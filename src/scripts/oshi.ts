@@ -1,0 +1,14 @@
+const key = 'chiisoku:characters:v1';
+const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-character]')];
+const rows = [...document.querySelectorAll<HTMLElement>('[data-characters]')];
+const status = document.querySelector<HTMLElement>('#oshi-status');
+let selected: string[] = [];
+try { const value = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(value)) selected = value.filter(x => typeof x === 'string' && buttons.some(button => button.dataset.character === x)); } catch { /* use no selection */ }
+function render() {
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(selected.includes(button.dataset.character || ''))));
+  let count = 0;
+  rows.forEach(row => { const tags: string[] = JSON.parse(row.dataset.characters || '[]'); row.hidden = !selected.length || !selected.some(character => tags.includes(character)); if (!row.hidden) count++; });
+  if (status) status.textContent = !selected.length ? 'キャラクターを選んでください。' : count ? `${selected.join('・')}に関連する記事：${count}件` : '選んだキャラクターの記事はまだありません。';
+}
+buttons.forEach(button => button.addEventListener('click', () => { const character = button.dataset.character; if (!character) return; selected = selected.includes(character) ? selected.filter(value => value !== character) : [...selected, character]; let saved = true; try { localStorage.setItem(key, JSON.stringify(selected)); } catch { saved = false; } render(); if (!saved && status) status.textContent += ' このブラウザでは選択を保存できません。'; }));
+render();

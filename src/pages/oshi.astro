@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { news } from '../data/news';
+const characters = ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'シーサー', 'ラッコ', '古本屋', 'カブトムシ', 'オデ', 'ポシェットの鎧さん', 'あのこ'];
+---
+<Layout title="推しキャラで探す｜ちい速" description="推しキャラクターに関連するちいかわのグッズ情報を探せます。">
+  <main class="wrap oshi-page">
+    <p class="eyebrow">FIND YOUR FAVORITE</p><h1>推しキャラで探す</h1>
+    <p>気になるキャラクターを選ぶと、関連が確認できた記事を表示します。選択はこのブラウザに保存されます。</p>
+    <div class="character-list" role="group" aria-label="推しキャラクター">{characters.map(character => <button type="button" data-character={character} aria-pressed="false">{character}</button>)}</div>
+    <p id="oshi-status" aria-live="polite">キャラクターを選んでください。</p>
+    <div id="oshi-results">{news.filter(item => item.characters.length).map(item => <article class="oshi-row" data-characters={JSON.stringify(item.characters)} hidden><p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p><h2><a href={`/news/${item.slug}/`}>{item.title}</a></h2><p>{item.summary}</p></article>)}</div>
+    <p>キャラクター別に確認できない共通情報もあります。<a href="/">すべてのニュース</a>もご覧ください。</p>
+  </main>
+</Layout>
+<script>import '../scripts/oshi';</script>
+<style is:global>
+.oshi-page{max-width:800px}.oshi-page>p{max-width:42em}.character-list{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0}.character-list button{font:inherit;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:8px 16px;cursor:pointer}.character-list button[aria-pressed="true"]{background:var(--pink);color:#fff;border-color:var(--pink)}.oshi-row{padding:16px 0;border-bottom:1px solid var(--line)}.oshi-row h2{font-size:19px;line-height:1.5}.oshi-row a{color:var(--ink)}.oshi-row p{margin:8px 0}
+</style>
