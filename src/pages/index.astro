@@ -1,0 +1,6 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { news } from '../data/news';
+---
+<Layout><section class="hero"><div class="wrap"><div class="eyebrow">CHIIKAWA NEWS &amp; MORE</div><h1>ちいかわの「気になる」を、<br/>見逃さない。</h1><p>グッズも、イベントも、コラボも。<br/>知りたいニュースを、さっとお届け。</p></div></section><main class="wrap" id="news"><div class="section-head"><h2>最新ニュース</h2><p>NEWS &amp; TOPICS</p></div>{news.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>)}</main></Layout>
+<script>import '../scripts/favorites';</script>
