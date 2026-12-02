@@ -11,11 +11,7 @@ export const news: NewsItem[] = [
     title: 'ちいかわPOP UP STOREが佐野に登場！12月11日から開催',
     summary: 'イオンモール佐野新都市の1階で12月11日から27日まで開催。会場と期間をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
-    sections: [
-      { heading: '佐野の開催期間と会場', paragraphs: ['ちいかわPOP UP STOREが、イオンモール佐野新都市で2026年12月11日（金）から12月27日（日）まで開催されます。会場は1階のグランサックス前です。'], bullets: ['期間：2026年12月11日（金）〜12月27日（日）', '会場：イオンモール佐野新都市 1F グランサックス前', '所在地：栃木県佐野市高萩町1324-1'] },
-      { heading: 'グッズや入場方法を確認', paragraphs: ['公式のポップアップ一覧では、イベント開催記念グッズや新商品を案内しています。佐野会場の取扱商品や在庫、入場方法は、会場の案内をお出かけ前に確認してください。', '混雑状況などによって運営方法が変更される可能性があります。開催時間や当日の案内も、公式情報をご確認ください。'] },
-      { heading: '水戸の会場との違い', paragraphs: ['水戸エクセル本館では12月4日から20日まで開催予定です。佐野会場は12月11日から27日までで、開始日と終了日が異なります。訪問先を間違えないよう、会場名と日程をチェックしましょう。'] },
-    ],
+    sections: [], // 本文は src/content/blog/sano-popup-2026/index.mdx
     extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }],
   },
   {

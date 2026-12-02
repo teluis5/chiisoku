@@ -1,0 +1,14 @@
+---
+interface Props { title?: string }
+const { title = '開催情報' } = Astro.props;
+---
+<aside class="event-info" aria-label={title}>
+  <p class="event-info__title">{title}</p>
+  <div class="event-info__body"><slot /></div>
+</aside>
+<style>
+  .event-info { background: var(--cream); padding: 24px; margin: 32px 0; border-radius: 12px; }
+  .event-info__title { color: var(--pink); font-weight: 700; margin: 0 0 12px; }
+  .event-info__body :global(ul) { padding-left: 1.5em; margin: 0; }
+  .event-info__body :global(li + li) { margin-top: 8px; }
+</style>

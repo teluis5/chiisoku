@@ -1,0 +1,13 @@
+---
+interface Props { title?: string }
+const { title = '確認しておきたいこと' } = Astro.props;
+---
+<aside class="article-note" aria-label={title}>
+  <p class="article-note__title">{title}</p>
+  <div><slot /></div>
+</aside>
+<style>
+  .article-note { background: var(--cream); padding: 24px; margin: 32px 0; border-radius: 12px; }
+  .article-note__title { color: var(--pink); font-weight: 700; margin: 0 0 8px; }
+  .article-note :global(p) { margin: 0; }
+</style>

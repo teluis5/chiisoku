@@ -1,8 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { news } from '../../data/news';
+const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: true });
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
+const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any } | undefined;
+const ArticleContent = mdxArticle?.default;
 ---
 <Layout title={`${item.title}｜ちい速`} description={item.summary}>
   <main class="wrap article">
@@ -10,7 +13,7 @@ const { item } = Astro.props;
     <p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p>
     <h1>{item.title}</h1><p>{item.summary}</p>
     <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>
-    {item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
+    {ArticleContent ? <ArticleContent /> : item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
     {item.characters.length > 0 && <p>登場キャラクター：{item.characters.join('、')}</p>}
     <h2>参考にした公式情報</h2>
     <ul><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
