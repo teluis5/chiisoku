@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { events } from '../data/events';
+---
+<Layout title="発売・イベントカレンダー｜ちい速" description="ちいかわのグッズ発売日やイベントの開催予定をカレンダーで確認できます。">
+  <main class="wrap calendar-page">
+    <p class="eyebrow">CALENDAR</p><h1>発売・イベントカレンダー</h1>
+    <p>ちいかわの発売日やイベント開催予定をチェック。日程は変更される場合があるため、お出かけ前に公式案内をご確認ください。</p>
+    <div id="calendar" hidden>
+      <div class="calendar-toolbar"><button type="button" id="calendar-prev" aria-label="前の月へ">←</button><h2 id="calendar-month" aria-live="polite"></h2><button type="button" id="calendar-next" aria-label="次の月へ">→</button><button type="button" id="calendar-today">今月</button></div>
+      <div class="calendar-scroll"><table class="calendar-grid"><thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead><tbody id="calendar-days"></tbody></table></div>
+      <section aria-labelledby="calendar-list-title"><h2 id="calendar-list-title">この月の予定</h2><div id="calendar-list" aria-live="polite"></div></section>
+    </div>
+    <noscript><h2>掲載中の予定</h2><ul>{events.map(event => <li><time datetime={event.start}>{event.start}</time>〜<time datetime={event.end}>{event.end}</time> <a href={event.url}>{event.title}</a></li>)}</ul></noscript>
+  </main>
+</Layout>
+<script>import '../scripts/calendar';</script>
+<style is:global>
+.calendar-page{max-width:1000px}.calendar-page>p:not(.eyebrow){max-width:42em}.calendar-toolbar{display:flex;align-items:center;gap:12px;margin:40px 0 16px}.calendar-toolbar h2{min-width:160px;text-align:center;margin:0;font-size:22px}.calendar-toolbar button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}.calendar-scroll{overflow-x:auto}.calendar-grid{border-collapse:collapse;table-layout:fixed;width:100%;min-width:560px}.calendar-grid th{font-size:14px;padding:8px}.calendar-grid td{height:76px;vertical-align:top;border:1px solid var(--line);padding:8px}.calendar-grid td.empty{background:var(--cream)}.calendar-grid time{font-variant-numeric:tabular-nums}.calendar-grid .dot{display:block;color:var(--pink);font-size:13px}.event-row{padding:16px 0;border-bottom:1px solid var(--line)}.event-row time{font-size:14px;color:var(--muted)}.event-row a{display:block;color:var(--ink);font-weight:700}.calendar-page section{margin-top:40px}.calendar-page section h2{font-size:22px}@media(max-width:600px){.calendar-grid{min-width:0}.calendar-grid td{height:56px;padding:4px;font-size:14px}.calendar-grid .dot{font-size:11px}.calendar-toolbar{gap:8px}.calendar-toolbar h2{min-width:120px;font-size:19px}.calendar-toolbar button{padding:8px}}
+</style>
