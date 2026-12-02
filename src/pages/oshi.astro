@@ -6,7 +6,7 @@ const characters = ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ',
 <Layout title="推しキャラで探す｜ちい速" description="推しキャラクターに関連するちいかわのグッズ情報を探せます。">
   <main class="wrap oshi-page">
     <p class="eyebrow">FIND YOUR FAVORITE</p><h1>推しキャラで探す</h1>
-    <p>気になるキャラクターを選ぶと、関連が確認できた記事を表示します。選択はこのブラウザに保存されます。</p>
+    <p>気になるキャラクターを選ぶと、関連が確認できた記事を表示します。複数選んだ場合は、最後に選んだキャラクターの色がサイト全体に反映されます。選択はこのブラウザに保存されます。</p>
     <div class="character-list" role="group" aria-label="推しキャラクター">{characters.map(character => <button type="button" data-character={character} aria-pressed="false">{character}</button>)}</div>
     <p id="oshi-status" aria-live="polite">キャラクターを選んでください。</p>
     <div id="oshi-results">{news.filter(item => item.characters.length).map(item => <article class="oshi-row" data-characters={JSON.stringify(item.characters)} hidden><p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p><h2><a href={`/news/${item.slug}/`}>{item.title}</a></h2><p>{item.summary}</p></article>)}</div>

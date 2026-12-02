@@ -5,6 +5,7 @@ const status = document.querySelector<HTMLElement>('#oshi-status');
 let selected: string[] = [];
 try { const value = JSON.parse(localStorage.getItem(key) || '[]'); if (Array.isArray(value)) selected = value.filter(x => typeof x === 'string' && buttons.some(button => button.dataset.character === x)); } catch { /* use no selection */ }
 function render() {
+  window.dispatchEvent(new CustomEvent('chiisoku:characters', { detail: selected }));
   buttons.forEach(button => button.setAttribute('aria-pressed', String(selected.includes(button.dataset.character || ''))));
   let count = 0;
   rows.forEach(row => { const tags: string[] = JSON.parse(row.dataset.characters || '[]'); row.hidden = !selected.length || !selected.some(character => tags.includes(character)); if (!row.hidden) count++; });
