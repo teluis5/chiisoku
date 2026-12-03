@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { categories } from '../../data/categories';
+import { news } from '../../data/news';
+---
+<Layout title="カテゴリから探す｜ちいそく" description="グッズやポップアップなど、ちいかわの情報をカテゴリから探せます。">
+  <main class="wrap category-page">
+    <p class="eyebrow">CATEGORIES</p><h1>カテゴリから探す</h1>
+    <p>気になるジャンルの記事をチェックできます。</p>
+    <div class="category-list">{categories.map(category => <a href={`/categories/${category.slug}/`}><strong>{category.name}</strong><span>{category.description}</span><small>{news.filter(item => item.category === category.name).length}件の記事 →</small></a>)}</div>
+  </main>
+</Layout>
+<style>.category-page{max-width:900px}.category-page h1{line-height:1.3}.category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:32px 0}.category-list a{display:flex;flex-direction:column;gap:8px;background:var(--cream);padding:24px;text-decoration:none;border-radius:8px}.category-list strong{font-size:20px}.category-list span{color:var(--muted)}.category-list small{color:var(--pink);font-size:14px;font-weight:700}</style>

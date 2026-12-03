@@ -1,5 +1,6 @@
+import type { NewsCategory } from './categories';
 export type NewsItem = {
-  slug: string; category: string; date: string; title: string; summary: string;
+  slug: string; category: NewsCategory; date: string; title: string; summary: string;
   source: string; sourceLabel: string; characters: string[];
   sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
   extraSources?: { label: string; url: string }[];
@@ -7,7 +8,7 @@ export type NewsItem = {
 
 export const news: NewsItem[] = [
   {
-    slug: 'tsukuccho-2026', category: '発売', date: '2026-12-03',
+    slug: 'tsukuccho-2026', category: 'グッズ', date: '2026-12-03',
     title: 'アニメちいかわ つくっチョは12月7日発売｜全4種のチョコ作りキット',
     summary: '溶かしたチョコをトレイに流して作るキット。価格や内容を紹介します。',
     source: 'https://heart-ltd.jp/product/113156/', sourceLabel: '株式会社ハート｜アニメちいかわ つくっチョ', characters: [],
@@ -18,7 +19,7 @@ export const news: NewsItem[] = [
     ],
   },
   {
-    slug: 'chocolate-pouch-2027', category: '発売', date: '2026-12-03',
+    slug: 'chocolate-pouch-2027', category: 'グッズ', date: '2026-12-03',
     title: 'ちいかわポーチギフトは1月11日発売｜刺繍入りポーチとチョコ',
     summary: 'ちいかわ・ハチワレ・うさぎの刺繍入りポーチに、チョコが2個入ります。',
     source: 'https://heart-ltd.jp/product/popular/112098/', sourceLabel: '株式会社ハート｜ちいかわポーチギフト', characters: ['ちいかわ', 'ハチワレ', 'うさぎ'],
@@ -28,7 +29,7 @@ export const news: NewsItem[] = [
     ],
   },
   {
-    slug: 'chocolate-wrapping-tin-2027', category: '発売', date: '2026-12-03',
+    slug: 'chocolate-wrapping-tin-2027', category: 'グッズ', date: '2026-12-03',
     title: 'ちいかわチョコラッピング缶は1月11日発売｜チョコ9個入り',
     summary: 'キャラクターをあしらった缶に転写チョコなど9個入り。価格とサイズをまとめました。',
     source: 'https://heart-ltd.jp/product/112100/', sourceLabel: '株式会社ハート｜ちいかわチョコラッピング缶', characters: [],
@@ -39,7 +40,7 @@ export const news: NewsItem[] = [
     extraSources: [{ label: '株式会社ハート｜ちいかわポーチギフト', url: 'https://heart-ltd.jp/product/popular/112098/' }],
   },
   {
-    slug: 'wafer-yell-card-2026', category: '発売', date: '2026-12-03',
+    slug: 'wafer-yell-card-2026', category: 'グッズ', date: '2026-12-03',
     title: 'ちいかわウエハース エールカードは12月発売｜全25種・176円',
     summary: 'いちごクリーム味ウエハースにメタリックカード1枚付き。発売日は月単位で案内されています。',
     source: 'https://www.bandai.co.jp/candy/products/2026/4570117930188000.html', sourceLabel: 'バンダイ キャンディ｜商品情報', characters: [],
@@ -49,7 +50,7 @@ export const news: NewsItem[] = [
     ],
   },
   {
-    slug: 'shimoda-popup-2026', category: 'イベント', date: '2026-12-03',
+    slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03',
     title: 'ちいかわPOP UP STOREが下田に登場｜12月11日から',
     summary: 'イオンモール下田の1階で12月11日から27日まで開催。会場と開催期間を紹介します。',
     source: 'https://chiikawa-info.jp/p26/pus_amsd/index.html', sourceLabel: 'ちいかわインフォ｜下田会場', characters: [],
@@ -60,7 +61,7 @@ export const news: NewsItem[] = [
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
-    slug: 'mizonokuchi-popup-2026', category: 'イベント', date: '2026-12-03',
+    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03',
     title: 'ちいかわPOP UP STOREが溝口に登場｜12月11日から',
     summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。佐野・下田との会期の違いも確認。',
     source: 'https://chiikawa-info.jp/p26/pus_mfmg/index.html', sourceLabel: 'ちいかわインフォ｜溝口会場', characters: [],
@@ -72,7 +73,7 @@ export const news: NewsItem[] = [
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }, { label: 'マルイ｜店舗一覧', url: 'https://www.0101.co.jp/stores/' }],
   },
   {
-    slug: 'sano-popup-2026', category: 'イベント', date: '2026-12-03',
+    slug: 'sano-popup-2026', category: 'ポップアップ', date: '2026-12-03',
     title: 'ちいかわPOP UP STOREが佐野に登場！12月11日から開催',
     summary: 'イオンモール佐野新都市の1階で12月11日から27日まで開催。会場と期間をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
@@ -80,7 +81,7 @@ export const news: NewsItem[] = [
     extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }],
   },
   {
-    slug: 'anime-chiikawa-carddass-2026', category: '発売', date: '2026-12-03',
+    slug: 'anime-chiikawa-carddass-2026', category: 'グッズ', date: '2026-12-03',
     title: 'カードダス アニメちいかわは12月4日発売！パックと自販機の違い',
     summary: 'パックは12月4日発売で税込220円。自販機版の時期や価格とあわせて紹介します。',
     source: 'https://toy.bandai.co.jp/ja/item/01_21097/', sourceLabel: 'BANDAI TOYS｜カードダス アニメちいかわ（パック）', characters: [],
@@ -105,7 +106,7 @@ export const news: NewsItem[] = [
     extraSources: [{ label: 'ちいかわマーケット｜ナースなハチワレの商品詳細', url: 'https://chiikawamarket.jp/collections/preorder/products/4571609408703-01' }],
   },
   {
-    slug: 'mito-popup-2026', category: 'イベント', date: '2026-12-02',
+    slug: 'mito-popup-2026', category: 'ポップアップ', date: '2026-12-02',
     title: 'ちいかわPOP UP STORE、水戸エクセル本館で12月4日から開催',
     summary: '水戸エクセル本館で12月4日から20日まで開催。お出かけ前に公式案内を確認しましょう。',
     source: 'https://chiikawa-info.jp/p26/pus_mtes/index.html', sourceLabel: 'ちいかわインフォ｜水戸エクセル本館の開催案内', characters: [],

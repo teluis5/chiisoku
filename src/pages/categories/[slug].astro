@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { categories } from '../../data/categories';
+import { news } from '../../data/news';
+export function getStaticPaths() { return categories.map(category => ({ params: { slug: category.slug }, props: { category } })); }
+const { category } = Astro.props;
+const articles = news.filter(item => item.category === category.name);
+---
+<Layout title={`${category.name}の記事｜ちいそく`} description={`${category.description}をまとめています。`}>
+  <main class="wrap category-page">
+    <p><a href="/categories/">カテゴリ一覧</a> / {category.name}</p>
+    <p class="eyebrow">CATEGORY</p><h1>{category.name}</h1><p>{category.description}</p>
+    {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p>このカテゴリの記事はまだありません。</p>}
+    <p><a href="/categories/">← カテゴリ一覧へ</a></p>
+  </main>
+</Layout>
+<script>import '../../scripts/favorites';</script>
+<style>.category-page{max-width:900px}.category-page h1{line-height:1.3}</style>
