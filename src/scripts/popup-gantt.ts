@@ -46,7 +46,7 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
     const label = document.createElement('div'); label.className = 'gantt-axis-label'; label.textContent = '会場 / 開催期間';
     const dates = document.createElement('div'); dates.className = 'gantt-dates';
     const dayTypes: string[] = [];
-    for (let i = 0; i < days; i++) { const date = new Date(start + i * dayMs); const weekday = date.getUTCDay(); const holiday = holidayNames[dateText(date.getTime())]; const kind = holiday || weekday === 0 ? 'holiday' : weekday === 6 ? 'saturday' : ''; dayTypes.push(kind); const span = document.createElement('span'); span.className = kind; span.textContent = `${date.getUTCMonth() + 1}/${date.getUTCDate()}（${'日月火水木金土'[weekday]}）`; if (holiday) span.title = holiday; dates.append(span); }
+    for (let i = 0; i < days; i++) { const date = new Date(start + i * dayMs); const weekday = date.getUTCDay(); const holiday = holidayNames[dateText(date.getTime())]; const kind = holiday || weekday === 0 ? 'holiday' : weekday === 6 ? 'saturday' : ''; const isToday = dateText(date.getTime()) === jst; dayTypes.push([kind, isToday ? 'today' : ''].filter(Boolean).join(' ')); const span = document.createElement('span'); span.className = [kind, isToday ? 'today' : ''].filter(Boolean).join(' '); span.textContent = `${date.getUTCMonth() + 1}/${date.getUTCDate()}（${'日月火水木金土'[weekday]}）`; if (isToday) { const todayLabel = document.createElement('b'); todayLabel.textContent = '今日'; span.append(todayLabel); } if (holiday) span.title = holiday; dates.append(span); }
     axis.append(label, dates); inner.append(axis);
     const rows: { row: HTMLElement; event: typeof items[number]; region: string }[] = [];
     const headings = new Map<string, HTMLElement>();
