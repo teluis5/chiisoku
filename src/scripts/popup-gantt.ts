@@ -1,5 +1,20 @@
 import { events } from '../data/events';
 import { news } from '../data/news';
+import holidays from '../data/holidays.json';
+
+const regions = [
+  ['北海道・東北', '北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'],
+  ['関東', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県'],
+  ['中部', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県'],
+  ['近畿', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県'],
+  ['中国', '鳥取県', '島根県', '岡山県', '広島県', '山口県'],
+  ['四国', '徳島県', '香川県', '愛媛県', '高知県'],
+  ['九州・沖縄', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'],
+];
+const prefectures = regions.flatMap(region => region.slice(1));
+const regionFor = (prefecture?: string) => regions.find(region => region.slice(1).includes(prefecture || ''))?.[0] || '地域未登録';
+const orderFor = (prefecture?: string) => { const index = prefectures.indexOf(prefecture || ''); return index < 0 ? prefectures.length : index; };
+const holidayNames: Record<string, string> = holidays;
 
 const root = document.querySelector<HTMLElement>('#popup-gantt');
 const rangeLabel = document.querySelector<HTMLElement>('#gantt-range');
@@ -15,7 +30,7 @@ const popupIds = new Set(news.filter(item => item.category === 'ポップアッ�
 if (root && rangeLabel && content) {
   root.hidden = false;
   rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から90日後まで）`;
-  const items = events.filter(event => popupIds.has(event.id) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
+  const items = events.filter(event => popupIds.has(event.id) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
   if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間のポップアップは登録されていません。'; content.append(p); }
   else {
     const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'ポップアップ開催期間。横にスクロールできます');
@@ -23,17 +38,23 @@ if (root && rangeLabel && content) {
     const axis = document.createElement('div'); axis.className = 'gantt-axis'; axis.setAttribute('aria-hidden', 'true');
     const label = document.createElement('div'); label.className = 'gantt-axis-label'; label.textContent = '会場 / 開催期間';
     const dates = document.createElement('div'); dates.className = 'gantt-dates';
-    for (let i = 0; i < days; i++) { const date = new Date(start + i * dayMs); const span = document.createElement('span'); span.textContent = `${date.getUTCMonth() + 1}/${date.getUTCDate()}`; dates.append(span); }
+    const dayTypes: string[] = [];
+    for (let i = 0; i < days; i++) { const date = new Date(start + i * dayMs); const weekday = date.getUTCDay(); const holiday = holidayNames[dateText(date.getTime())]; const kind = holiday || weekday === 0 ? 'holiday' : weekday === 6 ? 'saturday' : ''; dayTypes.push(kind); const span = document.createElement('span'); span.className = kind; span.textContent = `${date.getUTCMonth() + 1}/${date.getUTCDate()}（${'日月火水木金土'[weekday]}）`; if (holiday) span.title = holiday; dates.append(span); }
     axis.append(label, dates); inner.append(axis);
+    let previousRegion = '';
     for (const event of items) {
+      const region = regionFor(event.prefecture);
+      if (region !== previousRegion) { const heading = document.createElement('div'); heading.className = 'gantt-region'; const text = document.createElement('span'); text.textContent = region; heading.append(text); inner.append(heading); previousRegion = region; }
       const row = document.createElement('div'); row.className = 'gantt-row';
       const name = document.createElement('div'); name.className = 'gantt-name';
       const link = document.createElement('a'); link.href = event.url; link.textContent = event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
-      const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(link, period);
+      const place = document.createElement('span'); place.className = 'gantt-prefecture'; place.textContent = event.prefecture || '都道府県未登録';
+      const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
       const track = document.createElement('div'); track.className = 'gantt-track'; track.setAttribute('aria-hidden', 'true');
+      dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
       const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
-      const bar = document.createElement('span'); bar.className = 'gantt-bar'; bar.style.gridColumn = `${first + 1} / ${last + 2}`; track.append(bar); row.append(name, track); inner.append(row);
+      const bar = document.createElement('span'); bar.className = 'gantt-bar'; bar.style.gridColumn = `${first + 1} / ${last + 2}`; bar.style.gridRow = '1'; track.append(bar); row.append(name, track); inner.append(row);
     }
     scroll.append(inner); content.append(scroll);
   }
