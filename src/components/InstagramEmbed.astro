@@ -1,0 +1,18 @@
+---
+interface Props { url: string; title?: string }
+const { url, title = 'Instagramの投稿' } = Astro.props;
+let postUrl: URL;
+try { postUrl = new URL(url); } catch { throw new Error('InstagramEmbed: 有効な投稿URLを指定してください'); }
+const match = postUrl.pathname.match(/^\/(p|reel)\/([A-Za-z0-9_-]+)\/?$/);
+if (postUrl.protocol !== 'https:' || !['instagram.com', 'www.instagram.com'].includes(postUrl.hostname) || !match) {
+  throw new Error('InstagramEmbed: Instagramの投稿またはリールのURLを指定してください');
+}
+const canonical = `https://www.instagram.com/${match[1]}/${match[2]}/`;
+---
+<figure class="instagram-embed">
+  <iframe src={`${canonical}embed/`} title={title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowtransparency="true"></iframe>
+  <figcaption><a href={canonical} target="_blank" rel="noopener noreferrer">Instagramで投稿を見る</a></figcaption>
+</figure>
+<style>
+.instagram-embed{width:100%;max-width:440px;margin:32px auto}.instagram-embed iframe{display:block;width:100%;height:480px;border:0}.instagram-embed figcaption{margin-top:8px;font-size:14px}.instagram-embed a{color:var(--pink)}
+</style>
