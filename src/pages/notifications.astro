@@ -20,7 +20,7 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
         <p>前日受付の10分前・5分前にお知らせします。</p>
       </div>
       <div id="active-ticket-list" class="event-list">
-        {events.map(event => <article class="event-row" data-reminder-end={event.lastReminderDate}>
+        {events.map(event => <article id={`reminder-${event.id}`} class="event-row" data-reminder-end={event.lastReminderDate}>
           <div class="event-info">
             <h3><a class="event-link" href={`${event.articleUrl}#ticket`}>{event.title}</a></h3>
             <p class="event-description">{ticketDates(event.id) && <><strong>要整理券</strong>　{ticketDates(event.id)}　</>}{event.description.replace(/^.+?まで、/, '').replace(/^翌日/, '')}</p>

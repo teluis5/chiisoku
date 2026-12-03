@@ -1,6 +1,7 @@
 import { events } from '../data/events';
 import { news } from '../data/news';
 import holidays from '../data/holidays.json';
+import ticketReminders from '../data/ticket-reminders.json';
 
 const regions = [
   ['北海道・東北', '北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'],
@@ -35,10 +36,11 @@ const end = today + 90 * dayMs;
 const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
 const popupIds = new Set(news.filter(item => item.category === 'ポップアップ').map(item => item.slug));
+const remindersById = new Map(ticketReminders.map(reminder => [reminder.id, reminder]));
 if (root && rangeLabel && content && regionSelect && prefectureSelect && statusSelect && seriesSelect && searchInput && resetButton && count) {
   root.hidden = false;
   rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から90日後まで）`;
-  const items = events.filter(event => popupIds.has(event.id) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
+  const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
   if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間のポップアップは登録されていません。'; content.append(p); }
   else {
     const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'ポップアップ開催期間。横にスクロールできます');
@@ -63,7 +65,15 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
       if (event.seriesLabel) { const chip = document.createElement('span'); chip.className = 'gantt-series'; chip.textContent = event.seriesLabel; place.append(' ', chip); }
       const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
       const hours = document.createElement('small'); hours.className = 'gantt-hours'; hours.textContent = event.openingHours ? `営業時間：${event.openingHours}` : '営業時間：未確認'; name.append(hours);
-      const ticketInfo = document.createElement('small'); ticketInfo.className = event.ticketPeriods?.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = event.ticketPeriods?.length ? `整理券対象日：${event.ticketPeriods.map(ticket => `${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}${ticket.applicationHint ? `、受付案内：${ticket.applicationHint}` : '、受付時刻未確認'}`).join('、')}` : '整理券：未確認'; name.append(ticketInfo);
+      const reminder = remindersById.get(event.id);
+      const ticketInfo = document.createElement('small'); ticketInfo.className = event.ticketPeriods?.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = event.ticketPeriods?.length ? `整理券対象日：${event.ticketPeriods.map(ticket => `${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}、受付案内：${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`).join('、')}` : '整理券：未確認'; name.append(ticketInfo);
+      if (reminder && reminder.lastReminderDate >= jst) {
+        const reminderLink = document.createElement('a');
+        reminderLink.className = 'gantt-reminder-link';
+        reminderLink.href = `/notifications/#reminder-${encodeURIComponent(reminder.id)}`;
+        reminderLink.textContent = '整理券の通知設定';
+        name.append(reminderLink);
+      }
       const track = document.createElement('div'); track.className = 'gantt-track'; track.setAttribute('aria-hidden', 'true');
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
@@ -74,7 +84,7 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
         const ticketFirst = Math.max(0, Math.round((Date.parse(`${ticket.start}T00:00:00Z`) - start) / dayMs));
         const ticketLast = Math.min(days - 1, Math.round((Date.parse(`${ticket.end}T00:00:00Z`) - start) / dayMs));
         const ticketBar = document.createElement('span'); ticketBar.className = 'gantt-ticket-bar'; ticketBar.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketBar.style.gridRow = '1';
-        const ticketLabel = document.createElement('span'); ticketLabel.className = 'gantt-ticket-label'; ticketLabel.textContent = ticket.applicationHint ? `要整理券｜${ticket.applicationHint}` : '要整理券｜受付時刻未確認'; ticketLabel.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketLabel.style.gridRow = '2'; track.append(ticketBar, ticketLabel);
+        const ticketLabel = document.createElement('span'); ticketLabel.className = 'gantt-ticket-label'; ticketLabel.textContent = `要整理券｜${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`; ticketLabel.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketLabel.style.gridRow = '2'; track.append(ticketBar, ticketLabel);
       }
       row.append(name, track); inner.append(row);
     }
