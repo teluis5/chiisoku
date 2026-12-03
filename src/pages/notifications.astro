@@ -15,7 +15,7 @@ const formatDate = (date: string) => { const [, month, day] = date.split('-').ma
     <section aria-labelledby="ticket-title" class="ticket-section">
       <div class="section-heading">
         <h2 id="ticket-title">整理券の通知</h2>
-        <p>会場を選んで登録すると、前日受付の10分前・5分前にお知らせします。</p>
+        <p>前日受付の10分前・5分前にお知らせします。</p>
       </div>
       <div id="active-ticket-list" class="event-list">
         {events.map(event => <article class="event-row" data-reminder-end={event.lastReminderDate}>
