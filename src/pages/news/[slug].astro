@@ -7,7 +7,7 @@ const { item } = Astro.props;
 const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any } | undefined;
 const ArticleContent = mdxArticle?.default;
 ---
-<Layout title={`${item.title}｜ちい速`} description={item.summary}>
+<Layout title={`${item.title}｜ちいそく`} description={item.summary}>
   <main class="wrap article">
     <p><a href="/">ホーム</a> / {item.category}</p>
     <p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p>

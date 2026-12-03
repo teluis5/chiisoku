@@ -2,13 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 const formUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSeeqbtArE0i-4VNRbTMEotlKRxBn-NshGR4Hw9C-UWLRiIo2g/viewform';
 ---
-<Layout title="お問い合わせ｜ちい速" description="ちい速への記事に関するご指摘、ご質問などはこちらからお寄せください。">
+<Layout title="お問い合わせ｜ちいそく" description="ちいそくへの記事に関するご指摘、ご質問などはこちらからお寄せください。">
   <main class="wrap article">
     <h1>お問い合わせ</h1>
     <p>記事に関するご指摘、ご質問、掲載内容や権利に関するご連絡は、以下のフォームからお寄せください。内容を確認のうえ対応します。</p>
-    <p>ほかの運営サイトと共通のフォームです。お問い合わせ内容に「ちい速」と対象ページの URL を添えていただくと、確認がスムーズです。</p>
+    <p>ほかの運営サイトと共通のフォームです。お問い合わせ内容に「ちいそく」と対象ページの URL を添えていただくと、確認がスムーズです。</p>
     <p>フォームで入力された情報の取り扱いは、<a href="/privacy/">プライバシーポリシー</a>をご確認ください。パスワードや決済情報などは入力しないでください。</p>
     <p>フォームが表示されない場合は、<a href={formUrl} target="_blank" rel="noopener noreferrer">お問い合わせフォームを別のタブで開く</a>ことができます。</p>
-    <iframe class="contact-frame" src={`${formUrl}?embedded=true`} title="ちい速へのお問い合わせフォーム" loading="lazy">フォームを読み込めませんでした。上のリンクからお開きください。</iframe>
+    <iframe class="contact-frame" src={`${formUrl}?embedded=true`} title="ちいそくへのお問い合わせフォーム" loading="lazy">フォームを読み込めませんでした。上のリンクからお開きください。</iframe>
   </main>
 </Layout>
