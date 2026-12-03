@@ -1,6 +1,8 @@
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
+import TicketReminder from '../../../components/TicketReminder.astro';
+import PopupAction from '../../../components/PopupAction.astro';
 
 export const articleMenu = [
   { href: '#section-1', label: 'JR池袋駅の会期と会場' },
@@ -27,7 +29,20 @@ export const articleMenu = [
 
 <h2 id="section-2">入場整理券は必要？</h2>
 
-公式ページでは会期中の全日程で入場整理券を配布すると案内しています。混雑状況によりフリー入場に切り替える場合があります。整理券の取得方法や開始時刻は最新の会場案内をご確認ください。
+11月24日〜12月7日の全日程で、LINE上で取得する入場整理券が配布されます。期間中の入場は1人1回限りです。
+
+| 希望する入場枠 | 申込み受付開始 |
+| :--- | :--- |
+| 12:30入場まで | 前日19:00 |
+| 13:00入場から | 各回の入場時刻の1時間前 |
+
+<TicketReminder eventId="ikebukuro-popup-2026" description="翌日12:30までの入場枠は前日19:00に受付開始" />
+
+整理券の有効期限は、取得した券の入場開始時刻から1時間です。
+
+<PopupAction href="https://miniapp.line.me/2007306327-qpN4VkXk/event/NZ9VZQ7yESUuEtAYMZWl/booth/?eventID=NZ9VZQ7yESUuEtAYMZWl" label="LINEで入場整理券を申し込む" note="※LINEミニアプリの予約画面が直接開きます。" />
+
+混雑状況によりフリー入場に切り替える場合があります。
 
 公式ページの記載は変更される場合があります。受付方法や入場できる時間帯は、訪問前に確認しましょう。
 

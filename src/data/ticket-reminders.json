@@ -9,5 +9,16 @@
     "minute": 0,
     "lineUrl": "https://miniapp.line.me/2007306327-qpN4VkXk/event/waYlAMpI0alpraswb6Fo/booth/?eventID=waYlAMpI0alpraswb6Fo",
     "articleUrl": "/news/chiikawa-sushi-chitose-2026/"
+  },
+  {
+    "id": "ikebukuro-popup-2026",
+    "title": "ちいかわPOP UP STORE JR池袋駅",
+    "description": "翌日12:30までの入場枠は前日19:00に受付開始",
+    "firstReminderDate": "2026-11-23",
+    "lastReminderDate": "2026-12-06",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2007306327-qpN4VkXk/event/NZ9VZQ7yESUuEtAYMZWl/booth/?eventID=NZ9VZQ7yESUuEtAYMZWl",
+    "articleUrl": "/news/ikebukuro-popup-2026/"
   }
 ]
