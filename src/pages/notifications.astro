@@ -2,19 +2,128 @@
 import Layout from '../layouts/Layout.astro';
 import TicketReminder from '../components/TicketReminder.astro';
 import ticketEvents from '../data/ticket-reminders.json';
+const events = [...ticketEvents].sort((a, b) => a.lastReminderDate.localeCompare(b.lastReminderDate));
+const formatDate = (date: string) => { const [, month, day] = date.split('-').map(Number); return `${month}月${day}日`; };
 ---
-<Layout title="通知の設定｜ちいそく" description="ちいそくの新着ニュースやイベントの通知を設定できます。">
-  <main class="wrap article">
-    <h1>通知の設定</h1>
-    <p>新着ニュースや、翌日に始まるイベント・発売情報をお知らせします。通知はいつでも停止できます。</p>
-    <p>iPhone・iPad では、共有メニューから「ホーム画面に追加」し、ホーム画面から開いて設定してください。</p>
-    <p id="push-status" role="status" aria-live="polite">通知の利用状況を確認しています。</p>
-    <button class="favorite" id="push-enable" type="button" hidden>通知を受け取る</button>
-    <button class="favorite" id="push-disable" type="button" hidden>通知を停止する</button>
-    <h2>整理券の通知</h2>
-    <p>会場ごとに整理券の通知を登録・解除できます。</p>
-    {ticketEvents.map(event => <section><h3>{event.title}</h3><TicketReminder eventId={event.id} description={event.description} /><p><a href={`/tickets/${event.id}/`}>整理券の案内を見る</a></p></section>)}
-    <p>通知サービスに保存する情報は<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
+<Layout title="通知の設定｜ちいそく" description="整理券や新着ニュースの通知を設定できます。">
+  <main class="wrap notification-page">
+    <header class="page-heading">
+      <p class="eyebrow">NOTIFICATIONS</p>
+      <h1>通知の設定</h1>
+      <p>整理券の受付や、新着情報の通知をこの端末で管理できます。</p>
+    </header>
+    <section aria-labelledby="ticket-title" class="ticket-section">
+      <div class="section-heading">
+        <h2 id="ticket-title">整理券の通知</h2>
+        <p>会場を選んで登録すると、前日受付の10分前・5分前にお知らせします。</p>
+      </div>
+      <div id="active-ticket-list" class="event-list">
+        {events.map(event => <article class="event-row" data-reminder-end={event.lastReminderDate}>
+          <div class="event-info">
+            <p class="event-date">通知は{formatDate(event.lastReminderDate)}まで</p>
+            <h3>{event.title}</h3>
+            <p class="event-description">{event.description}</p>
+            <a class="event-link" href={`/tickets/${event.id}/`}>整理券の案内を見る <span aria-hidden="true">↗</span></a>
+          </div>
+          <TicketReminder eventId={event.id} description={event.description} compact />
+        </article>)}
+      </div>
+      <p id="no-active-events" hidden>現在、受付予定の整理券通知はありません。</p>
+      <details id="past-events" hidden>
+        <summary>通知期間が終了した会場 <span id="past-events-count"></span></summary>
+        <p class="past-note">登録済みの通知は、ここから解除できます。</p>
+        <div id="past-ticket-list" class="event-list"></div>
+      </details>
+    </section>
+    <section aria-labelledby="test-title" class="test-section">
+      <h2 id="test-title">通知をテスト</h2>
+      <p>この端末でプッシュ通知を受け取れるか確認できます。</p>
+      <button type="button" id="test-push">テスト通知を送る</button>
+      <p id="test-status" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="news-title" class="news-section">
+      <h2 id="news-title">新着情報の通知</h2>
+      <p>新着ニュースや、翌日に始まるイベント・発売情報をお知らせします。</p>
+      <p id="push-status" role="status" aria-live="polite">通知の利用状況を確認しています。</p>
+      <button class="favorite" id="push-enable" type="button" hidden>新着通知を受け取る</button>
+      <button class="favorite" id="push-disable" type="button" hidden>新着通知を停止する</button>
+    </section>
+    <p class="help">iPhone・iPadは、共有メニューから「ホーム画面に追加」し、ホーム画面から開いて設定してください。</p>
+    <p class="help">通知サービスに保存する情報は<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
   </main>
 </Layout>
-<script>import '../scripts/push-client';</script>
+<script>
+  import '../scripts/push-client';
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const active = document.querySelector('#active-ticket-list');
+  const past = document.querySelector('#past-ticket-list');
+  const pastDetails = document.querySelector<HTMLDetailsElement>('#past-events');
+  if (active && past && pastDetails) {
+    active.querySelectorAll<HTMLElement>('[data-reminder-end]').forEach(row => {
+      if ((row.dataset.reminderEnd || '') < today) {
+        past.append(row);
+        const enable = row.querySelector<HTMLButtonElement>('[data-ticket-enable]');
+        if (enable) { enable.disabled = true; enable.textContent = '通知期間は終了しました'; }
+      }
+    });
+    const count = past.children.length;
+    pastDetails.hidden = count === 0;
+    const countLabel = document.querySelector('#past-events-count');
+    if (countLabel) countLabel.textContent = `（${count}件）`;
+    const empty = document.querySelector<HTMLElement>('#no-active-events');
+    if (empty) empty.hidden = active.children.length > 0;
+  }
+  const test = document.querySelector<HTMLButtonElement>('#test-push');
+  const testStatus = document.querySelector<HTMLElement>('#test-status');
+  test?.addEventListener('click', async () => {
+    if (!testStatus) return;
+    test.disabled = true;
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || !window.isSecureContext) { testStatus.textContent = 'このブラウザでは通知を利用できません。'; return; }
+      if (await Notification.requestPermission() !== 'granted') { testStatus.textContent = '通知が許可されていません。端末やブラウザの設定をご確認ください。'; return; }
+      testStatus.textContent = 'テスト通知を送信しています。';
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        const response = await fetch('https://notify.chiisoku.com/key');
+        if (!response.ok) throw new Error('key');
+        const { key } = await response.json();
+        const bytes = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4)), c => c.charCodeAt(0));
+        subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+      }
+      const response = await fetch('https://notify.chiisoku.com/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token: crypto.randomUUID() }) });
+      if (response.status === 429) { testStatus.textContent = 'テストは1分後にもう一度お試しください。'; return; }
+      if (!response.ok) throw new Error('test');
+      testStatus.textContent = 'テスト通知を送信しました。端末に通知が届くかご確認ください。';
+    } catch { testStatus.textContent = 'テスト通知を送信できませんでした。通知設定と通信環境を確認してお試しください。'; }
+    finally { test.disabled = false; }
+  });
+</script>
+<style>
+  .notification-page { max-width: 800px; padding-top: 32px; padding-bottom: 64px; }
+  .page-heading { margin-bottom: 40px; }
+  .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 36px); line-height: 1.3; }
+  h2 { margin: 0 0 8px; font-size: 22px; }
+  h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+  p { line-height: 1.7; }
+  .page-heading > p:last-child, .section-heading p, .news-section > p, .test-section > p { margin: 0; }
+  .section-heading { margin-bottom: 16px; }
+  .event-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto); gap: 16px 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); }
+  .event-date { margin: 0 0 4px; color: var(--pink); font-size: 13px; font-weight: 700; }
+  .event-description { margin: 0 0 8px; font-size: 14px; }
+  .event-link { font-size: 14px; font-weight: 700; }
+  details { border-top: 1px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  .past-note { font-size: 14px; }
+  .test-section, .news-section { margin-top: 40px; padding: 24px; background: var(--cream); border-radius: 12px; }
+  #test-push { margin-top: 16px; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 24px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  #test-push:disabled { opacity: .6; }
+  .test-section #test-status:not(:empty), .news-section #push-status { margin: 12px 0; }
+  .help { margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 600px) {
+    .notification-page { padding-top: 24px; }
+    .page-heading { margin-bottom: 32px; }
+    .event-row { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>

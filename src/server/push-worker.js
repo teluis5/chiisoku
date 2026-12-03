@@ -11,7 +11,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
-  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/test'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'Forbidden' }, 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json({ error: 'Invalid content type' }, 415);
   if (Number(request.headers.get('content-length') || 0) > 8192) return json({ error: 'Too large' }, 413);
@@ -27,6 +27,18 @@ async function fetchHandler(request, env) {
   let endpoint; try { endpoint = new URL(subscription.endpoint); } catch { return json({ error: 'Invalid endpoint' }, 400); }
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.port || !ALLOWED_HOSTS.test(endpoint.hostname)) return json({ error: 'Unsupported endpoint' }, 400);
   const id = await digest(subscription.endpoint), tokenHash = await digest(token);
+  if (url.pathname === '/test') {
+    if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
+    const now = Date.now();
+    const throttle = await env.DB.prepare('INSERT INTO ticket_test_limits (id, last_sent) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET last_sent = excluded.last_sent WHERE last_sent <= ?').bind(id, now, now - 60000).run();
+    if (!throttle.meta.changes) return json({ error: 'Please wait before trying again' }, 429);
+    try {
+      const push = await buildPushPayload({ data: JSON.stringify({ title: '通知のテスト', body: 'ちいそくからの通知が届いています。', url: '/notifications/' }), options: { ttl: 300 } }, subscription, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
+      const result = await fetch(subscription.endpoint, push);
+      if (!result.ok) return json({ error: 'Push service rejected request' }, 502);
+      return json({ ok: true });
+    } catch { return json({ error: 'Push request failed' }, 502); }
+  }
   const ticketEvent = ticketEvents.find(event => event.id === payload.eventId);
   if (url.pathname.startsWith('/ticket-') && !ticketEvent) return json({ error: 'Invalid event' }, 400);
   if (url.pathname === '/ticket-test') {

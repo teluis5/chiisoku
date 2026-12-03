@@ -1,12 +1,11 @@
 ---
-interface Props { eventId: string; description: string }
-const { eventId, description } = Astro.props;
+interface Props { eventId: string; description: string; compact?: boolean }
+const { eventId, description, compact = false } = Astro.props;
 ---
-<div class="ticket-reminder" data-ticket-event={eventId}>
+<div class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId}>
   <button type="button" data-ticket-enable>整理券のプッシュ通知を追加</button>
-  <button type="button" data-ticket-test hidden>通知をテスト</button>
   <button type="button" data-ticket-disable hidden>この通知を解除</button>
-  <p>{description}。受付開始の10分前・5分前に通知します。</p>
+  {!compact && <p>{description}。受付開始の10分前・5分前に通知します。</p>}
   <p data-ticket-status role="status" aria-live="polite"></p>
 </div>
 <script>
@@ -19,9 +18,8 @@ const { eventId, description } = Astro.props;
   const enable = card.querySelector<HTMLButtonElement>('[data-ticket-enable]')!;
   const disable = card.querySelector<HTMLButtonElement>('[data-ticket-disable]')!;
   const status = card.querySelector<HTMLElement>('[data-ticket-status]')!;
-  const test = card.querySelector<HTMLButtonElement>('[data-ticket-test]')!;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext;
-  const show = (enabled: boolean) => { enable.hidden = enabled; disable.hidden = !enabled; test.hidden = !enabled; status.textContent = enabled ? 'この会場の整理券通知を登録しています。' : ''; };
+  const show = (enabled: boolean) => { enable.hidden = enabled; disable.hidden = !enabled; status.textContent = enabled ? 'この会場の整理券通知を登録しています。' : ''; };
   if (!supported) { enable.disabled = true; status.textContent = 'このブラウザでは通知を利用できません。iPhone・iPadはホーム画面に追加して開いてください。'; }
   else if (Notification.permission === 'denied') { enable.disabled = true; status.textContent = '通知がブロックされています。端末の設定をご確認ください。'; }
   else navigator.serviceWorker.register('/sw.js').then(async registration => { show(Boolean(await registration.pushManager.getSubscription()) && localStorage.getItem(enabledKey) === '1'); }).catch(() => { status.textContent = '通知の設定を確認できませんでした。'; });
@@ -40,22 +38,6 @@ const { eventId, description } = Astro.props;
       localStorage.setItem(tokenKey, token); localStorage.setItem(enabledKey, '1'); show(true);
     } catch { status.textContent = '登録できませんでした。時間をおいて再度お試しください。'; }
     finally { enable.disabled = false; }
-  });
-  test.addEventListener('click', async () => {
-    test.disabled = true;
-    status.textContent = 'テスト通知を送信しています。';
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      const token = localStorage.getItem(tokenKey);
-      if (!subscription || !token) { show(false); status.textContent = '通知の登録が見つかりません。もう一度登録してください。'; return; }
-      const result = await fetch(`${api}/ticket-test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token, eventId }) });
-      if (result.status === 429) { status.textContent = 'テストは1分後にもう一度お試しください。'; return; }
-      if (result.status === 404) { localStorage.removeItem(enabledKey); show(false); status.textContent = '通知の登録が見つかりません。もう一度登録してください。'; return; }
-      if (!result.ok) throw new Error();
-      status.textContent = 'テスト通知を送信しました。端末に通知が届くかご確認ください。';
-    } catch { status.textContent = 'テスト通知を送信できませんでした。時間をおいてお試しください。'; }
-    finally { test.disabled = false; }
   });
   disable.addEventListener('click', async () => {
     disable.disabled = true;
@@ -76,4 +58,8 @@ const { eventId, description } = Astro.props;
   .ticket-reminder button:disabled { opacity: .6; }
   .ticket-reminder p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
   .ticket-reminder [data-ticket-status]:empty { display: none; }
+  .ticket-reminder.compact { margin: 0; padding: 0; border: 0; text-align: left; }
+  .ticket-reminder.compact button { margin: 4px 8px 4px 0; }
+  .ticket-reminder.compact [data-ticket-disable] { color: var(--ink); background: var(--cream); }
+  .ticket-reminder.compact [data-ticket-status] { font-size: 14px; }
 </style>
