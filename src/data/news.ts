@@ -144,7 +144,7 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわマーケット｜ナースなハチワレの商品詳細', url: 'https://chiikawamarket.jp/collections/preorder/products/4571609408703-01' }],
   },
   {
-    slug: 'mito-popup-2026', category: 'ポップアップ', date: '2026-12-02',
+    slug: 'mito-popup-2026', category: 'ポップアップ', date: '2026-12-02', updatedDate: '2026-12-04', updateLog: [{ date: '2026-12-04', text: '整理券の受付時刻・申込先と通知設定を追加' }],
     title: 'ちいかわPOP UP STORE、水戸エクセル本館で12月4日から開催',
     summary: '水戸エクセル本館で12月4日から20日まで開催。お出かけ前に公式案内を確認しましょう。',
     source: 'https://chiikawa-info.jp/p26/pus_mtes/index.html', sourceLabel: 'ちいかわインフォ｜水戸エクセル本館の開催案内', characters: [],

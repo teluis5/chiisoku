@@ -1,0 +1,44 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import EventInfo from '../../../components/EventInfo.astro';
+import TicketReminder from '../../../components/TicketReminder.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+
+export const articleMenu = [
+  { href: '#venue', label: '会期と会場' },
+  { href: '#ticket', label: '整理券' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<h2 id="venue">開催期間と会場</h2>
+
+ちいかわPOP UP STOREが、茨城県の水戸エクセル本館で開催されます。開催期間は2026年12月4日（金）から12月20日（日）まで。会場は本館3階の特設会場です。
+
+<EventInfo title="開催情報">
+
+- 期間：2026年12月4日（金）〜12月20日（日）
+- 会場：水戸エクセル本館3階 特設会場
+
+</EventInfo>
+
+<h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
+
+12月4日（金）〜6日（日）は、LINEで取得できる入場整理券が配布されます。この期間の入場は1人1回限りです。
+
+| 希望する入場枠 | 申込み受付開始 |
+| :--- | :--- |
+| 12:30入場まで | 前日19:00 |
+| 13:00入場から | 各回の入場時刻の1時間前 |
+
+<TicketReminder eventId="mito-popup-2026" description="12月5日まで、翌日12:30までの入場枠は前日19:00に受付開始" />
+
+整理券の有効期限は、取得した券の入場開始時刻から1時間です。
+
+<PopupAction href="https://miniapp.line.me/2007306327-qpN4VkXk/event/ApOErndDIvvSKz8K4MMn/booth/?eventID=ApOErndDIvvSKz8K4MMn" label="LINEで入場整理券を申し込む" note="※LINEミニアプリの予約画面が直接開きます。" />
+
+販売商品や入場方法は変更される場合があります。お出かけ前に[公式案内](https://chiikawa-info.jp/p26/pus_mtes/index.html)をご確認ください。
+
+</PopupGuide>

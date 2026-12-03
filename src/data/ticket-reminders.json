@@ -20,5 +20,16 @@
     "minute": 0,
     "lineUrl": "https://miniapp.line.me/2007306327-qpN4VkXk/event/NZ9VZQ7yESUuEtAYMZWl/booth/?eventID=NZ9VZQ7yESUuEtAYMZWl",
     "articleUrl": "/news/ikebukuro-popup-2026/"
+  },
+  {
+    "id": "mito-popup-2026",
+    "title": "ちいかわPOP UP STORE 水戸エクセル本館",
+    "description": "12月5日まで、翌日12:30までの入場枠は前日19:00に受付開始",
+    "firstReminderDate": "2026-12-03",
+    "lastReminderDate": "2026-12-05",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ApOErndDIvvSKz8K4MMn/booth/?eventID=ApOErndDIvvSKz8K4MMn",
+    "articleUrl": "/news/mito-popup-2026/"
   }
 ]
