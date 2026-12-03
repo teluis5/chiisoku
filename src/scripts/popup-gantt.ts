@@ -57,8 +57,9 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
       const row = document.createElement('div'); row.className = 'gantt-row';
       rows.push({ row, event, region });
       const name = document.createElement('div'); name.className = 'gantt-name';
-      const link = document.createElement('a'); link.href = event.url; link.textContent = event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
+      const link = document.createElement('a'); link.href = event.url; link.textContent = event.venueLabel || event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
       const place = document.createElement('span'); place.className = 'gantt-prefecture'; place.textContent = event.prefecture || '都道府県未登録';
+      if (event.seriesLabel) { const chip = document.createElement('span'); chip.className = 'gantt-series'; chip.textContent = event.seriesLabel; place.append(' ', chip); }
       const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
       const ticketInfo = document.createElement('small'); ticketInfo.className = event.ticketPeriods?.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = event.ticketPeriods?.length ? `整理券対象日：${event.ticketPeriods.map(ticket => `${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}${ticket.applicationHint ? `、受付案内：${ticket.applicationHint}` : '、受付時刻未確認'}`).join('、')}` : '整理券：未確認'; name.append(ticketInfo);
       const track = document.createElement('div'); track.className = 'gantt-track'; track.setAttribute('aria-hidden', 'true');
