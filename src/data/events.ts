@@ -2,6 +2,7 @@
 export type CalendarCategory = '発売' | 'イベント';
 export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; ticketPeriods?: { start: string; end: string }[] };
 export const events: CalendarEvent[] = [
+  { id: 'chiikawa-sushi-chitose-2026', title: 'むちゃうま!!ちいかわ寿司 POP UP STORE 新千歳空港', category: 'イベント', start: '2026-11-27', end: '2026-12-20', url: '/news/chiikawa-sushi-chitose-2026/', prefecture: '北海道', ticketPeriods: [{ start: '2026-11-27', end: '2026-12-20' }] },
   { id: 'taichung-popup-2026', title: 'ちいかわPOP UP STORE 臺中驛鐵道文化園區 A2', category: 'イベント', start: '2026-12-12', end: '2027-02-14', url: '/news/taichung-popup-2026/', prefecture: '台湾' },
   { id: "hanyu-popup-2026", title: "ちいかわPOP UP STORE イオンモール羽生", category: 'イベント', start: "2026-11-28", end: "2026-12-13", url: "/news/hanyu-popup-2026/", prefecture: "埼玉県" },
   { id: "narita-popup-2026", title: "ちいかわPOP UP STORE イオンモール成田", category: 'イベント', start: "2026-11-27", end: "2026-12-14", url: "/news/narita-popup-2026/", prefecture: "千葉県" },
