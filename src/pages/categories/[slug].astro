@@ -2,17 +2,34 @@
 import Layout from '../../layouts/Layout.astro';
 import { categories } from '../../data/categories';
 import { news } from '../../data/news';
+import { events } from '../../data/events';
 export function getStaticPaths() { return categories.map(category => ({ params: { slug: category.slug }, props: { category } })); }
 const { category } = Astro.props;
 const articles = news.filter(item => item.category === category.name);
+const ids = new Set(articles.map(item => item.slug));
+const schedule = events.filter(event => ids.has(event.id)).sort((a, b) => a.start.localeCompare(b.start));
+const labels: Record<string, { title: string; intro: string; schedule: string }> = {
+  popup: { title: 'ポップアップストア', intro: '期間限定ショップの開催日や会場、グッズ・購入特典をチェック。', schedule: '開催中・これからのポップアップ' },
+  goods: { title: 'グッズ', intro: '新商品の発売日や価格、予約・購入情報をチェック。', schedule: 'これからの発売予定' },
+  shops: { title: '店舗・カフェ', intro: 'ちいかわのお店やカフェ、飲食店の情報をチェック。', schedule: '店舗・カフェの予定' },
+  collaboration: { title: 'コラボ', intro: '企業や施設とのコラボ情報をチェック。', schedule: 'コラボの予定' },
+  'anime-movie': { title: 'アニメ・映画', intro: 'アニメの放送や映画に関する情報をチェック。', schedule: 'アニメ・映画の予定' },
+  games: { title: 'ゲーム', intro: 'ゲームやアプリに関する情報をチェック。', schedule: 'ゲームの予定' },
+};
+const page = labels[category.slug];
 ---
-<Layout title={`${category.name}の記事｜ちいそく`} description={`${category.description}をまとめています。`}>
+<Layout title={`${page.title}の情報｜ちいそく`} description={page.intro}>
   <main class="wrap category-page">
-    <p><a href="/categories/">カテゴリ一覧</a> / {category.name}</p>
-    <p class="eyebrow">CATEGORY</p><h1>{category.name}</h1><p>{category.description}</p>
-    {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p>このカテゴリの記事はまだありません。</p>}
-    <p><a href="/categories/">← カテゴリ一覧へ</a></p>
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
+    <header class="category-hero"><p class="eyebrow">{category.slug.toUpperCase()}</p><h1>{page.title}</h1><p>{page.intro}</p><a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && <a href="#category-schedule">予定を見る ↓</a>}</header>
+    {schedule.length > 0 && <section class="category-section" id="category-schedule" aria-labelledby="schedule-title"><div class="section-head"><h2 id="schedule-title">{page.schedule}</h2><a href="/calendar/">カレンダー →</a></div><p class="category-description">掲載中の予定を開始日順に表示します。最新情報は各記事の公式案内をご確認ください。</p><div>{schedule.map(event => <article class="category-event" data-category-end={event.end}><p><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <> 〜 <time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p><a href={event.url}>{event.title}</a></article>)}</div><p id="category-schedule-empty" hidden>開催中・これからの登録予定はありません。</p><noscript><p>終了した予定も含めて表示しています。</p></noscript></section>}
+    <section class="category-section" id="category-news" aria-labelledby="category-news-title"><div class="section-head"><h2 id="category-news-title">{category.name}の記事</h2><p>{articles.length}件</p></div>
+      {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p class="category-empty">このカテゴリの記事はまだありません。新しい情報をお届けするまで、ほかのカテゴリもご覧ください。</p>}
+    </section>
+    <section class="category-section" aria-labelledby="other-categories-title"><div class="section-head"><h2 id="other-categories-title">ほかのカテゴリ</h2></div><nav class="category-links" aria-label="ほかのカテゴリ">{categories.filter(item => item.slug !== category.slug).map(item => <a href={`/categories/${item.slug}/`}>{item.name} →</a>)}</nav></section>
   </main>
 </Layout>
-<script>import '../../scripts/favorites';</script>
-<style>.category-page{max-width:900px}.category-page h1{line-height:1.3}</style>
+<script>import '../../scripts/favorites'; import '../../scripts/category-schedule';</script>
+<style>
+.category-page{max-width:900px}.breadcrumb{font-size:14px;color:var(--muted)}.category-hero{background:var(--cream);padding:32px;margin:24px 0 40px;border-radius:12px}.category-hero h1{line-height:1.3;font-size:clamp(26px,4vw,36px);margin:8px 0}.category-hero p:not(.eyebrow){margin:8px 0 16px}.category-hero a{display:inline-block;margin:0 24px 0 0;color:var(--pink);font-weight:700}.category-section{margin:40px 0}.category-section .section-head h2{font-size:22px}.category-section .section-head a{font-size:14px;color:var(--pink)}.category-description{font-size:14px;color:var(--muted)}.category-event{padding:16px 0;border-bottom:1px solid var(--line)}.category-event p{font-size:14px;color:var(--muted);margin:0 0 4px}.category-event a{font-weight:700}.category-empty{padding:24px 0}.category-links{display:flex;flex-wrap:wrap;gap:16px 24px;margin-top:24px}.category-links a{color:var(--pink);font-size:15px}@media(max-width:600px){.category-hero{padding:24px;margin:16px 0 32px}.category-section .section-head h2{font-size:18px}.category-section .section-head{gap:8px}.category-event a{line-height:1.5}}
+</style>
