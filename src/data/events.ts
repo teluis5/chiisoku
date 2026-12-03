@@ -1,25 +1,25 @@
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; ticketPeriods?: { start: string; end: string }[] };
 export const events: CalendarEvent[] = [
   { id: 'taichung-popup-2026', title: 'ちいかわPOP UP STORE 臺中驛鐵道文化園區 A2', category: 'イベント', start: '2026-12-12', end: '2027-02-14', url: '/news/taichung-popup-2026/', prefecture: '台湾' },
   { id: "hanyu-popup-2026", title: "ちいかわPOP UP STORE イオンモール羽生", category: 'イベント', start: "2026-11-28", end: "2026-12-13", url: "/news/hanyu-popup-2026/", prefecture: "埼玉県" },
   { id: "narita-popup-2026", title: "ちいかわPOP UP STORE イオンモール成田", category: 'イベント', start: "2026-11-27", end: "2026-12-14", url: "/news/narita-popup-2026/", prefecture: "千葉県" },
-  { id: "kyoto-popup-2026", title: "ちいかわPOP UP STORE エキマル ア・ラ・モードJR京都駅西口店", category: 'イベント', start: "2026-11-26", end: "2026-12-10", url: "/news/kyoto-popup-2026/", prefecture: "京都府" },
-  { id: "ikebukuro-popup-2026", title: "ちいかわPOP UP STORE JR池袋駅", category: 'イベント', start: "2026-11-24", end: "2026-12-07", url: "/news/ikebukuro-popup-2026/", prefecture: "東京都" },
+  { id: "kyoto-popup-2026", title: "ちいかわPOP UP STORE エキマル ア・ラ・モードJR京都駅西口店", category: 'イベント', start: "2026-11-26", end: "2026-12-10", url: "/news/kyoto-popup-2026/", prefecture: "京都府" , ticketPeriods: [{ start: '2026-11-26', end: '2026-11-29' }] },
+  { id: "ikebukuro-popup-2026", title: "ちいかわPOP UP STORE JR池袋駅", category: 'イベント', start: "2026-11-24", end: "2026-12-07", url: "/news/ikebukuro-popup-2026/", prefecture: "東京都" , ticketPeriods: [{ start: '2026-11-24', end: '2026-12-07' }] },
   { id: "asahikawa-popup-2026", title: "ちいかわPOP UP STORE イオンモール旭川駅前", category: 'イベント', start: "2026-11-21", end: "2026-12-06", url: "/news/asahikawa-popup-2026/", prefecture: "北海道" },
   { id: "hamamatsu-popup-2026", title: "ちいかわPOP UP STORE イオンモール浜松市野", category: 'イベント', start: "2026-11-20", end: "2026-12-07", url: "/news/hamamatsu-popup-2026/", prefecture: "静岡県" },
   { id: "ota-popup-2026", title: "ちいかわPOP UP STORE イオンモール太田", category: 'イベント', start: "2026-11-20", end: "2026-12-07", url: "/news/ota-popup-2026/", prefecture: "群馬県" },
   { id: "naha-popup-2026", title: "ちいかわPOP UP STORE 0%NAHA", category: 'イベント', start: "2026-08-13", end: "2027-02-14", url: "/news/naha-popup-2026/", prefecture: "沖縄県" },
-  { id: 'shinrifu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール新利府', category: 'イベント', start: '2026-12-18', end: '2027-01-05', url: '/news/shinrifu-popup-2026/', prefecture: '宮城県' },
-  { id: 'takasaki-popup-2026', title: 'ちいかわPOP UP STORE 高崎髙島屋', category: 'イベント', start: '2026-12-16', end: '2027-01-04', url: '/news/takasaki-popup-2026/', prefecture: '群馬県' },
-  { id: 'kisarazu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール木更津', category: 'イベント', start: '2026-12-16', end: '2026-12-27', url: '/news/kisarazu-popup-2026/', prefecture: '千葉県' },
+  { id: 'shinrifu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール新利府', category: 'イベント', start: '2026-12-18', end: '2027-01-05', url: '/news/shinrifu-popup-2026/', prefecture: '宮城県' , ticketPeriods: [{ start: '2026-12-18', end: '2026-12-20' }] },
+  { id: 'takasaki-popup-2026', title: 'ちいかわPOP UP STORE 高崎髙島屋', category: 'イベント', start: '2026-12-16', end: '2027-01-04', url: '/news/takasaki-popup-2026/', prefecture: '群馬県' , ticketPeriods: [{ start: '2026-12-16', end: '2026-12-20' }] },
+  { id: 'kisarazu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール木更津', category: 'イベント', start: '2026-12-16', end: '2026-12-27', url: '/news/kisarazu-popup-2026/', prefecture: '千葉県' , ticketPeriods: [{ start: '2026-12-16', end: '2026-12-20' }] },
   { id: 'tsukuccho-2026', title: 'アニメちいかわ つくっチョ発売', category: '発売', start: '2026-12-07', end: '2026-12-07', url: '/news/tsukuccho-2026/' },
   { id: 'chocolate-pouch-2027', title: 'ちいかわポーチギフト発売', category: '発売', start: '2027-01-11', end: '2027-01-11', url: '/news/chocolate-pouch-2027/' },
   { id: 'chocolate-wrapping-tin-2027', title: 'ちいかわチョコラッピング缶発売', category: '発売', start: '2027-01-11', end: '2027-01-11', url: '/news/chocolate-wrapping-tin-2027/' },
-  { id: 'shimoda-popup-2026', title: 'ちいかわPOP UP STORE イオンモール下田', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/shimoda-popup-2026/', prefecture: '青森県' },
-  { id: 'mizonokuchi-popup-2026', title: 'ちいかわPOP UP STORE マルイファミリー溝口', category: 'イベント', start: '2026-12-11', end: '2027-01-10', url: '/news/mizonokuchi-popup-2026/', prefecture: '神奈川県' },
-  { id: 'sano-popup-2026', title: 'ちいかわPOP UP STORE イオンモール佐野新都市', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/sano-popup-2026/', prefecture: '栃木県' },
+  { id: 'shimoda-popup-2026', title: 'ちいかわPOP UP STORE イオンモール下田', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/shimoda-popup-2026/', prefecture: '青森県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
+  { id: 'mizonokuchi-popup-2026', title: 'ちいかわPOP UP STORE マルイファミリー溝口', category: 'イベント', start: '2026-12-11', end: '2027-01-10', url: '/news/mizonokuchi-popup-2026/', prefecture: '神奈川県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
+  { id: 'sano-popup-2026', title: 'ちいかわPOP UP STORE イオンモール佐野新都市', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/sano-popup-2026/', prefecture: '栃木県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
   { id: 'anime-chiikawa-carddass-2026', title: 'カードダス アニメちいかわ（パック）発売', category: '発売', start: '2026-12-04', end: '2026-12-04', url: '/news/anime-chiikawa-carddass-2026/' },
-  { id: 'mito-popup-2026', title: 'ちいかわPOP UP STORE 水戸エクセル本館', category: 'イベント', start: '2026-12-04', end: '2026-12-20', url: '/news/mito-popup-2026/', prefecture: '茨城県' },
+  { id: 'mito-popup-2026', title: 'ちいかわPOP UP STORE 水戸エクセル本館', category: 'イベント', start: '2026-12-04', end: '2026-12-20', url: '/news/mito-popup-2026/', prefecture: '茨城県' , ticketPeriods: [{ start: '2026-12-04', end: '2026-12-06' }] },
 ];
