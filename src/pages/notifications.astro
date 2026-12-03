@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import TicketReminder from '../components/TicketReminder.astro';
 import ticketEvents from '../data/ticket-reminders.json';
 const events = [...ticketEvents].sort((a, b) => a.lastReminderDate.localeCompare(b.lastReminderDate));
-const formatDate = (date: string) => { const [, month, day] = date.split('-').map(Number); return `${month}月${day}日`; };
 ---
 <Layout title="通知の設定｜ちいそく" description="整理券や新着ニュースの通知を設定できます。">
   <main class="wrap notification-page">
@@ -20,10 +19,8 @@ const formatDate = (date: string) => { const [, month, day] = date.split('-').ma
       <div id="active-ticket-list" class="event-list">
         {events.map(event => <article class="event-row" data-reminder-end={event.lastReminderDate}>
           <div class="event-info">
-            <p class="event-date">通知は{formatDate(event.lastReminderDate)}まで</p>
-            <h3>{event.title}</h3>
-            <p class="event-description">{event.description}</p>
-            <a class="event-link" href={`/tickets/${event.id}/`}>整理券の案内を見る <span aria-hidden="true">↗</span></a>
+            <h3><a class="event-link" href={`${event.articleUrl}#ticket`}>{event.title}</a></h3>
+            <p class="event-description">{event.description.replace(/^.+?まで、/, '')}</p>
           </div>
           <TicketReminder eventId={event.id} description={event.description} compact />
         </article>)}
@@ -110,9 +107,8 @@ const formatDate = (date: string) => { const [, month, day] = date.split('-').ma
   .page-heading > p:last-child, .section-heading p, .news-section > p, .test-section > p { margin: 0; }
   .section-heading { margin-bottom: 16px; }
   .event-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto); gap: 16px 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); }
-  .event-date { margin: 0 0 4px; color: var(--pink); font-size: 13px; font-weight: 700; }
   .event-description { margin: 0 0 8px; font-size: 14px; }
-  .event-link { font-size: 14px; font-weight: 700; }
+  .event-link { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   details { border-top: 1px solid var(--line); padding-top: 16px; }
   summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
   .past-note { font-size: 14px; }
