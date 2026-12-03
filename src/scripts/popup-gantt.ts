@@ -10,6 +10,7 @@ const regions = [
   ['中国', '鳥取県', '島根県', '岡山県', '広島県', '山口県'],
   ['四国', '徳島県', '香川県', '愛媛県', '高知県'],
   ['九州・沖縄', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'],
+  ['海外', '台湾'],
 ];
 const prefectures = regions.flatMap(region => region.slice(1));
 const regionFor = (prefecture?: string) => regions.find(region => region.slice(1).includes(prefecture || ''))?.[0] || '地域未登録';
@@ -71,7 +72,7 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
     for (const region of availableRegions) regionSelect.add(new Option(region, region));
     const updatePrefectures = () => {
       const previous = prefectureSelect.value;
-      prefectureSelect.replaceChildren(new Option('すべての都道府県', ''));
+      prefectureSelect.replaceChildren(new Option('すべての都道府県・地域', ''));
       const available = new Set(rows.filter(item => !regionSelect.value || item.region === regionSelect.value).map(item => item.event.prefecture).filter((value): value is string => Boolean(value)));
       for (const prefecture of prefectures) if (available.has(prefecture)) prefectureSelect.add(new Option(prefecture, prefecture));
       if (available.has(previous)) prefectureSelect.value = previous;

@@ -2,6 +2,15 @@
 export type CalendarCategory = '発売' | 'イベント';
 export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string };
 export const events: CalendarEvent[] = [
+  { id: 'taichung-popup-2026', title: 'ちいかわPOP UP STORE 臺中驛鐵道文化園區 A2', category: 'イベント', start: '2026-12-12', end: '2027-02-14', url: '/news/taichung-popup-2026/', prefecture: '台湾' },
+  { id: "hanyu-popup-2026", title: "ちいかわPOP UP STORE イオンモール羽生", category: 'イベント', start: "2026-11-28", end: "2026-12-13", url: "/news/hanyu-popup-2026/", prefecture: "埼玉県" },
+  { id: "narita-popup-2026", title: "ちいかわPOP UP STORE イオンモール成田", category: 'イベント', start: "2026-11-27", end: "2026-12-14", url: "/news/narita-popup-2026/", prefecture: "千葉県" },
+  { id: "kyoto-popup-2026", title: "ちいかわPOP UP STORE エキマル ア・ラ・モードJR京都駅西口店", category: 'イベント', start: "2026-11-26", end: "2026-12-10", url: "/news/kyoto-popup-2026/", prefecture: "京都府" },
+  { id: "ikebukuro-popup-2026", title: "ちいかわPOP UP STORE JR池袋駅", category: 'イベント', start: "2026-11-24", end: "2026-12-07", url: "/news/ikebukuro-popup-2026/", prefecture: "東京都" },
+  { id: "asahikawa-popup-2026", title: "ちいかわPOP UP STORE イオンモール旭川駅前", category: 'イベント', start: "2026-11-21", end: "2026-12-06", url: "/news/asahikawa-popup-2026/", prefecture: "北海道" },
+  { id: "hamamatsu-popup-2026", title: "ちいかわPOP UP STORE イオンモール浜松市野", category: 'イベント', start: "2026-11-20", end: "2026-12-07", url: "/news/hamamatsu-popup-2026/", prefecture: "静岡県" },
+  { id: "ota-popup-2026", title: "ちいかわPOP UP STORE イオンモール太田", category: 'イベント', start: "2026-11-20", end: "2026-12-07", url: "/news/ota-popup-2026/", prefecture: "群馬県" },
+  { id: "naha-popup-2026", title: "ちいかわPOP UP STORE 0%NAHA", category: 'イベント', start: "2026-08-13", end: "2027-02-14", url: "/news/naha-popup-2026/", prefecture: "沖縄県" },
   { id: 'shinrifu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール新利府', category: 'イベント', start: '2026-12-18', end: '2027-01-05', url: '/news/shinrifu-popup-2026/', prefecture: '宮城県' },
   { id: 'takasaki-popup-2026', title: 'ちいかわPOP UP STORE 高崎髙島屋', category: 'イベント', start: '2026-12-16', end: '2027-01-04', url: '/news/takasaki-popup-2026/', prefecture: '群馬県' },
   { id: 'kisarazu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール木更津', category: 'イベント', start: '2026-12-16', end: '2026-12-27', url: '/news/kisarazu-popup-2026/', prefecture: '千葉県' },
