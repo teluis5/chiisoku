@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "requestedId": "2128315318011678922",
+  "id": "2128315318011678922",
+  "url": "https://x.com/momotantan_t2/status/2128315318011678922",
+  "author": {
+    "id": "1660619571269890048",
+    "name": "たんたん",
+    "username": "momotantan_t2",
+    "profileImageUrl": "https://pbs.twimg.com/profile_images/1777463630130487296/hpzZzjSl_normal.jpg"
+  },
+  "text": "新千歳空港のちいかわ寿司POP UP🍣\n在庫潤沢だった☺️ https://t.co/9iLvFuwYNv",
+  "segments": [
+    {
+      "text": "新千歳空港のちいかわ寿司POP UP🍣\n在庫潤沢だった☺️ "
+    },
+    {
+      "text": "pic.x.com/9iLvFuwYNv",
+      "href": "https://t.co/9iLvFuwYNv"
+    }
+  ],
+  "media": [
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 2048,
+      "height": 1202,
+      "url": "https://pbs.twimg.com/media/HYlLf5maEAAx4KP.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1447,
+      "height": 874,
+      "url": "https://pbs.twimg.com/media/HYlLf5lb0AABlBZ.jpg"
+    }
+  ],
+  "createdAt": "2026-12-03T02:28:08.000Z",
+  "fetchedAt": 1796289275.1309574,
+  "checkedAt": 1796289275.1309574,
+  "editHistoryIds": [
+    "2128315318011678922"
+  ]
+}

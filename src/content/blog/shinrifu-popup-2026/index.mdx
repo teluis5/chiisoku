@@ -1,7 +1,20 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
-## 新利府会場は12月18日から
+export const articleMenu = [
+  { href: '#section-1', label: '新利府会場は12月18日から' },
+  { href: '#section-2', label: '12月18日〜20日は入場整理券' },
+  { href: '#section-3', label: '購入特典と限定グッズ' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+
+<h2 id="section-1">新利府会場は12月18日から</h2>
 
 ちいかわPOP UP STOREが、宮城県のイオンモール新利府で2026年12月18日（金）から2027年1月5日（火）まで開催されます。会場は2階のライブスクエアです。
 
@@ -15,7 +28,7 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 
 公式Xは当初の開始日を12月15日と案内していましたが、12月18日へ変更しています。開催期間は、出発前にも公式案内をご確認ください。
 
-## 12月18日〜20日は入場整理券
+<h2 id="section-2">12月18日〜20日は入場整理券</h2>
 
 公式会場ページでは、12月18日（金）〜20日（日）に入場整理券を配布すると案内しています。混雑状況によってフリー入場へ切り替える場合もあります。
 
@@ -27,8 +40,10 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 
 </ArticleNote>
 
-## 購入特典と限定グッズ
+<h2 id="section-3">購入特典と限定グッズ</h2>
 
 会場の公式ページでは、ちいかわ関連商品の購入でオリジナルステッカー、税込2,200円以上の購入で専用ショッパーが案内されています。各特典は1人1会計につき1枚で、カプセルトイの購入は対象外。なくなり次第終了です。
 
 新利府会場だけの限定グッズや価格は確認できていません。在庫や入荷状況は公式Xでお確かめください。
+
+</PopupGuide>

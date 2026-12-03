@@ -1,3 +1,5 @@
+import { events } from './events';
+import { formatEventArticleTitle, type EventTitleTemplate } from './event-title';
 import type { NewsCategory } from './categories';
 export type NewsItem = {
   slug: string; category: NewsCategory; date: string; title: string; summary: string;
@@ -5,11 +7,12 @@ export type NewsItem = {
   sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
   extraSources?: { label: string; url: string }[];
   updatedDate?: string; updateLog?: { date: string; text: string }[];
-  share?: boolean; calendarEventId?: string; relatedSlugs?: string[];
+  share?: boolean; calendarEventId?: string; relatedSlugs?: string[]; eventTitle?: EventTitleTemplate;
 };
 
-export const news: NewsItem[] = [
-  { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '整理券の確認状況を整理し、公式告知と来場者の投稿を追加' }], share: true, calendarEventId: 'chiikawa-sushi-chitose-2026', relatedSlugs: ['asahikawa-popup-2026', 'shimoda-popup-2026', 'sano-popup-2026', 'mizonokuchi-popup-2026'], title: 'ちいかわ寿司が新千歳空港に！12月20日までの整理券・グッズ・特典', summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
+type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
+const newsItems: NewsInput[] = [
+  { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '公式Xの整理券案内を反映。LINE申込先・受付開始時刻・有効期限・期間中1人1回の入場条件を追記' }, { date: '2026-12-03', text: '整理券の確認状況を整理し、公式告知と来場者の投稿を追加' }], share: true, calendarEventId: 'chiikawa-sushi-chitose-2026', relatedSlugs: ['asahikawa-popup-2026', 'shimoda-popup-2026', 'sano-popup-2026', 'mizonokuchi-popup-2026'], eventTitle: { eventName: 'ちいかわ寿司', venue: '新千歳空港' }, summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
   { slug: 'taichung-popup-2026', category: 'ポップアップ', date: '2026-12-03', title: 'ちいかわポップアップが台湾・台中に登場｜12月12日から', summary: '臺中驛鐵道文化園區 A2で2026年12月12日から2027年2月14日まで開催。', source: 'https://chiikawa-info.jp/p26/pus_ticg/index.html', sourceLabel: 'ちいかわインフォ｜台湾・台中会場', characters: [], sections: [] },
   { slug: "hanyu-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール羽生｜開催期間・整理券情報", summary: "埼玉県羽生市のイオンモール羽生で2026年11月28日〜2026年12月13日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahny/index.html", sourceLabel: "ちいかわインフォ｜イオンモール羽生会場", characters: [], sections: [] },
   { slug: "narita-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール成田｜開催期間・整理券情報", summary: "千葉県成田市のイオンモール成田で2026年11月27日〜2026年12月14日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_anrt/index.html", sourceLabel: "ちいかわインフォ｜イオンモール成田会場", characters: [], sections: [] },
@@ -148,3 +151,21 @@ export const news: NewsItem[] = [
     sections: [{ heading: '開催期間と会場', paragraphs: ['ちいかわPOP UP STOREが、茨城県の水戸エクセル本館で開催されます。開催期間は2026年12月4日（金）から12月20日（日）まで。会場は本館3階の特設会場です。', '販売商品や入場方法などは変更される場合があります。お出かけ前に公式案内をご確認ください。'] }],
   },
 ];
+
+export const news: NewsItem[] = newsItems.map(item => {
+  if (item.eventTitle) {
+    const event = events.find(entry => entry.id === item.calendarEventId);
+    if (!event) throw new Error(`タイトルの日程が見つかりません: ${item.slug}`);
+    return { ...item, title: formatEventArticleTitle(item.eventTitle, event) };
+  }
+  if (item.category === 'ポップアップ') {
+    const event = events.find(entry => entry.id === item.slug);
+    if (event) {
+      const venue = event.venueLabel || event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
+      const topics = item.slug === 'mito-popup-2026' ? ['開催情報'] : ['shimoda-popup-2026', 'mizonokuchi-popup-2026'].includes(item.slug) ? ['グッズ', '購入特典'] : ['整理券', 'グッズ', '購入特典'];
+      return { ...item, calendarEventId: item.slug, share: true, title: formatEventArticleTitle({ eventName: 'ちいかわPOP UP STORE', venue, topics }, event) };
+    }
+  }
+  if (!item.title) throw new Error(`記事タイトルが未設定です: ${item.slug}`);
+  return { ...item, title: item.title };
+});

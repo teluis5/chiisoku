@@ -1,0 +1,8 @@
+---
+interface Props { items: { href: string; label: string }[] }
+const { items } = Astro.props;
+---
+<div class="guide-contents">
+  <p class="guide-contents-title">知りたい情報へジャンプ</p>
+  <nav class="guide-jump" aria-label="記事の目次">{items.map(item => <a href={item.href}>{item.label} <span aria-hidden="true">↓</span></a>)}</nav>
+</div>

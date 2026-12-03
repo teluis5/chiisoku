@@ -1,0 +1,33 @@
+---
+interface Props {
+  period: string;
+  schedules: { dates: string; status: 'required' | 'not-required' | 'unknown'; note?: string }[];
+  note?: string;
+}
+const { period, schedules, note } = Astro.props;
+const labels = { required: '整理券が必要', 'not-required': '整理券不要', unknown: '確認中' };
+---
+<section class="ticket-schedule" aria-label="会期と整理券の日程">
+  <h3>会期と整理券の日程</h3>
+  <p class="period">会期 <strong>{period}</strong></p>
+  <table>
+    <thead><tr><th scope="col">日程</th><th scope="col">入場方法</th></tr></thead>
+    <tbody>{schedules.map(row => <tr><th scope="row">{row.dates}</th><td><span class:list={['status', `status--${row.status}`]}>{labels[row.status]}</span>{row.note && <small>{row.note}</small>}</td></tr>)}</tbody>
+  </table>
+  {note && <p class="note">{note}</p>}
+</section>
+<style>
+  .ticket-schedule { margin: 24px 0; padding: 20px; background: var(--cream); border-radius: 12px; }
+  .ticket-schedule h3 { margin: 0 0 8px; font-size: 18px; }
+  .ticket-schedule .period { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .period strong { margin-left: 8px; color: var(--ink); }
+  .ticket-schedule table { width: 100%; margin: 0; border-collapse: collapse; }
+  .ticket-schedule th, .ticket-schedule td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; color: var(--ink); }
+  .ticket-schedule thead th { background: transparent; color: var(--muted); }
+  .ticket-schedule tbody th { font-weight: 600; }
+  .status { font-weight: 700; color: var(--pink); }
+  .status--not-required { color: var(--ink); }
+  .status--unknown { color: var(--muted); }
+  .ticket-schedule small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .ticket-schedule .note { margin: 12px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+</style>

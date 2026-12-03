@@ -1,6 +1,18 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 
-## 台湾・台中会場は12月12日から
+export const articleMenu = [
+  { href: '#section-1', label: '台湾・台中会場は12月12日から' },
+  { href: '#section-2', label: '整理券・グッズ情報' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+
+<h2 id="section-1">台湾・台中会場は12月12日から</h2>
 
 ちいかわPOP UP STOREが台湾・台中の臺中驛鐵道文化園區 A2で、2026年12月12日から2027年2月14日まで開催されます。
 
@@ -12,6 +24,8 @@ import EventInfo from '../../../components/EventInfo.astro';
 
 </EventInfo>
 
-## 整理券・グッズ情報
+<h2 id="section-2">整理券・グッズ情報</h2>
 
 現地での入場方法や整理券の有無、会場限定グッズと購入特典の条件は確認できていません。訪問前に公式の現地向け案内をご確認ください。
+
+</PopupGuide>

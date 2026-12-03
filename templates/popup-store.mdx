@@ -1,56 +1,91 @@
-{/* このファイルを src/content/blog/記事のslug/index.mdx にコピーして使います。
-タイトル、日付、要約、公式情報などは src/data/news.ts に同じ slug で登録し、sections は [] にします。
-開催日程は src/data/events.ts に登録します。［ ］は確認済みの情報に置き換え、
-未発表の情報はその旨を記載するか削除します。画像は利用権を確認してください。 */}
+{/* src/content/blog/<slug>/index.mdx にコピー。［ ］を会場の公式情報で置換し、不要な欄は削除。
+news.ts に同じ slug、日付、summary、source、sections: [] を登録。events.ts に開催日程を登録。
+タイトルは news.ts に eventTitle: { eventName: 'イベント名', venue: '会場名', topics: ['整理券', 'グッズ', '購入特典'] } と calendarEventId を登録。
+開催前【開始日から】・開催中【終了日まで】・終了後【終了】に切り替わる。静的サイトのため再ビルド・公開が必要。
+heroPost は登録済みXキャッシュがある場合のみ export。未登録・不要なら export 自体を削除する。
+CachedXPost は登録済みキャッシュがないと表示されない。登録は docs/x-post-cache.md を参照。
+整理券通知は src/data/ticket-reminders.json の正確な日程・受付時刻・申込先を登録し通知Workerへ反映した会場のみ使用。
+確認できない情報を「なし」「不要」「限定」と断定しない。X投稿は利用条件を確認する。 */}
 
+{/* 任意のヒーローを使う場合は次の行を本文先頭で export：
+export const heroPost = { url: 'https://x.com/アカウント/status/投稿ID', label: '公式Xの開催告知' };
+本文のX投稿：CachedXPost を import し、url と label を指定する。
+通知対応済み会場のみ：TicketReminder を import し、eventId と description を指定する。 */}
+
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
+import TicketSchedule from '../../../components/TicketSchedule.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
-## ［地域・会場名］の開催期間と会場
+export const articleIntro = '［開催場所・開催期間・記事で分かることを簡潔に記載］';
+export const articleMenu = [
+  { href: '#ticket', label: '整理券' },
+  { href: '#goods', label: 'グッズ' },
+  { href: '#novelty', label: '購入特典' },
+  { href: '#access', label: 'アクセス' },
+];
 
-ちいかわPOP UP STOREが［施設名］で［開始年月日］から［終了年月日］まで開催されます。会場は［フロア・場所］です。
+<PopupGuide>
 
-<EventInfo title="［地域名］会場の開催情報">
+<PopupContents items={articleMenu} />
 
-- **期間：** ［開始年月日］〜［終了年月日］
-- **時間：** ［開催時間・最終日などの例外］
-- **会場：** ［施設名・フロア・場所］
-- **住所：** ［都道府県からの住所］
+## ［会場名］の開催期間と会場
+
+［開催期間・会場・時間の要点を記載］
+
+<EventInfo title="［会場名］の開催情報">
+
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>［開始日〜終了日］</dd></div>
+  <div><dt>時間</dt><dd>［営業時間・最終日の変更］</dd></div>
+  <div><dt>場所</dt><dd>［施設名・フロア］</dd></div>
+  <div><dt>入場料</dt><dd>［無料・料金・未確認］</dd></div>
+</dl>
 
 </EventInfo>
 
-## 入場方法・整理券は？
+<TicketSchedule period="［会期］" schedules={[{ dates: '［対象日］', status: 'unknown', note: '［整理券の案内を確認中］' }]} note="［混雑時の変更など、確認できた注意事項］" />
 
-［予約や整理券について、当該会場の公式発表に基づいて記載します。未発表の場合はその旨を記載します。］
+{/* status は required（必要）・not-required（不要）・unknown（確認中）。日程別に行を追加。 */}
 
-## 販売グッズ・購入特典は？
+<h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
-［当該会場で確認できた商品の種類、価格、購入制限、特典の条件や期間を記載します。］
+［配布日、受付開始時刻、入場条件、有効期限を会場公式情報に基づき記載。未確認ならその旨を明記。］
 
-<ArticleNote title="購入前に確認">
+<PopupAction href="［確認済みの申込先URL］" label="整理券の案内を確認する" note="［直接予約画面が開く場合などの案内］" />
 
-［在庫、販売方法、特典などについて公式に確認できた注意点を記載します。］
+<ArticleNote title="入場前に確認">
+
+［整理券の条件、変更の可能性、最新の公式情報への導線を記載］
 
 </ArticleNote>
 
-## 会場へのアクセス
+<h2 id="goods">どんなグッズが買える？</h2>
 
-［施設の公式情報に基づき、最寄り駅やアクセス方法を記載します。］
+［取扱商品と会場限定・イベント限定の区別を記載。未確認の情報は明記。］
+
+<h2 id="novelty">購入特典は？</h2>
+
+［特典の内容、対象金額、配布条件、なくなり次第終了などを確認して記載。未発表と特典なしを区別。］
+
+## ［会場名］の来場者の投稿
+
+［掲載する投稿がある場合のみ、投稿時点の情報である旨を記載し CachedXPost を挿入。不要なら見出しごと削除。］
+
+<h2 id="access">［会場名］へのアクセス</h2>
+
+［施設公式情報をもとに最寄り駅・バス・駐車場などを記載。住所はGoogleマップ検索にリンク。］
 
 ## よくある質問
 
+### 整理券なしでも入れますか？
+
+［公式に確認できた条件、未確認の場合はその旨を記載。］
+
 ### 開催はいつまで？
 
-［終了年月日・最終日の営業時間を記載します。］
+［終了日と最終日の営業時間を記載。］
 
-### 予約や整理券は必要？
-
-［確認できた入場条件を記載します。未発表の場合はその旨を記載します。］
-
-## お出かけ前に確認したいこと
-
-- ［会場と開催期間］
-- ［入場方法についての要点］
-- ［商品や営業時間についての要点］
-
-開催情報は変更される場合があります。最新情報は公式案内をご確認ください。
+</PopupGuide>

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "requestedId": "2128262964084105597",
+  "id": "2128262964084105597",
+  "url": "https://x.com/kj0729desu/status/2128262964084105597",
+  "author": {
+    "id": "1319814477949267969",
+    "name": "けぃじぇー！",
+    "username": "kj0729desu",
+    "profileImageUrl": "https://pbs.twimg.com/profile_images/1505937224181121025/uWFmy0Zv_normal.jpg"
+  },
+  "text": "大阪〜札幌①\n①#伊丹空港②#新千歳空港③#ちいかわ寿司@新千歳空港④ジオラマ #さっぽろ駅 #レゴランド https://t.co/LepV3uQUWS",
+  "segments": [
+    {
+      "text": "大阪〜札幌①\n①"
+    },
+    {
+      "text": "#伊丹空港",
+      "href": "https://x.com/hashtag/%E4%BC%8A%E4%B8%B9%E7%A9%BA%E6%B8%AF"
+    },
+    {
+      "text": "②"
+    },
+    {
+      "text": "#新千歳空港",
+      "href": "https://x.com/hashtag/%E6%96%B0%E5%8D%83%E6%AD%B3%E7%A9%BA%E6%B8%AF"
+    },
+    {
+      "text": "③"
+    },
+    {
+      "text": "#ちいかわ寿司",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F%E5%AF%BF%E5%8F%B8"
+    },
+    {
+      "text": "@新千歳空港④ジオラマ "
+    },
+    {
+      "text": "#さっぽろ駅",
+      "href": "https://x.com/hashtag/%E3%81%95%E3%81%A3%E3%81%BD%E3%82%8D%E9%A7%85"
+    },
+    {
+      "text": " "
+    },
+    {
+      "text": "#レゴランド",
+      "href": "https://x.com/hashtag/%E3%83%AC%E3%82%B4%E3%83%A9%E3%83%B3%E3%83%89"
+    },
+    {
+      "text": " "
+    },
+    {
+      "text": "pic.x.com/LepV3uQUWS",
+      "href": "https://t.co/LepV3uQUWS"
+    }
+  ],
+  "media": [
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1200,
+      "url": "https://pbs.twimg.com/media/HYkbiMtb0AAgi5C.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1200,
+      "url": "https://pbs.twimg.com/media/HYkbiMebcAAPlT-.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1200,
+      "url": "https://pbs.twimg.com/media/HYkbiMhbYAAgP95.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1200,
+      "url": "https://pbs.twimg.com/media/HYkbiMsbAAAdi7V.jpg"
+    }
+  ],
+  "createdAt": "2026-12-02T23:00:06.000Z",
+  "fetchedAt": 1796289275.1871023,
+  "checkedAt": 1796289275.1871023,
+  "editHistoryIds": [
+    "2128262964084105597"
+  ]
+}

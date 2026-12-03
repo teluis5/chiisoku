@@ -7,9 +7,13 @@
   .sushi-guide :global(h3) { margin: 32px 0 8px; font-size: 18px; line-height: 1.5; }
   .sushi-guide :global(p) { margin: 16px 0; line-height: 1.9; }
   .sushi-guide :global(strong), .sushi-guide :global(b) { color: var(--guide-accent); }
-  .sushi-guide :global(.guide-jump) { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
-  .sushi-guide :global(.guide-jump a) { padding: 8px 14px; background: var(--guide-soft); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .sushi-guide :global(.guide-contents) { margin: 24px 0; }
+  .sushi-guide :global(.guide-contents-title) { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
+  .sushi-guide :global(.guide-jump) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .sushi-guide :global(.guide-jump a) { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--guide-soft); border-radius: 8px; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .sushi-guide :global(.guide-jump a span) { color: var(--guide-accent); font-size: 18px; }
   .sushi-guide :global(.guide-jump a:hover) { text-decoration: underline; }
+  .sushi-guide :global(h2[id]) { scroll-margin-top: 16px; }
   .sushi-guide :global(.guide-facts) { margin: 0; }
   .sushi-guide :global(.guide-facts > div) { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 10px 0; }
   .sushi-guide :global(.guide-facts > div + div) { border-top: 1px solid var(--line); }
@@ -21,10 +25,13 @@
   .sushi-guide :global(td:last-child) { font-weight: 700; color: var(--guide-accent); }
   .sushi-guide :global(ol), .sushi-guide :global(ul) { padding-left: 1.5em; }
   .sushi-guide :global(ol li), .sushi-guide :global(ul li) { padding-left: 4px; margin: 12px 0; }
+  .sushi-guide :global(.guide-cta-wrap) { text-align: center; }
+  .sushi-guide :global(.guide-cta-wrap p) { margin: 0; font-size: 13px; color: var(--muted); }
   .sushi-guide :global(.guide-cta) { display: inline-block; margin: 8px 0; padding: 12px 20px; border-radius: 8px; background: var(--guide-accent); color: #fff; font-weight: 700; text-decoration: none; }
   .sushi-guide :global(.guide-cta:hover) { text-decoration: underline; }
   @media (max-width: 600px) {
     .sushi-guide :global(h2) { margin-top: 48px; }
+    .sushi-guide :global(.guide-jump) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sushi-guide :global(th), .sushi-guide :global(td) { padding: 12px 8px; font-size: 15px; }
     .sushi-guide :global(.guide-facts > div) { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
   }

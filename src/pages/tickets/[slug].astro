@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ticketEvents from '../../data/ticket-reminders.json';
+export function getStaticPaths() { return ticketEvents.map(event => ({ params: { slug: event.id }, props: { event } })); }
+const { event } = Astro.props;
+---
+<Layout title={`${event.title}の整理券｜ちいそく`} description={`${event.title}の整理券申込案内`}>
+  <main class="wrap ticket-page">
+    <p><a href="/notifications/">通知管理</a> / 整理券のご案内</p>
+    <h1>{event.title}</h1>
+    <p class="lead">{event.description}</p>
+    <p>受付開始時刻や入場条件は変更される場合があります。申込み前に最新の案内をご確認ください。</p>
+    <a class="ticket-link" href={event.lineUrl} target="_blank" rel="noopener noreferrer">LINEで整理券を申し込む ↗</a>
+    <p class="hint">LINEミニアプリの予約画面が直接開きます。</p>
+    <p><a href={event.articleUrl}>会場の記事で詳しく確認する</a></p>
+    <!-- 広告の実装時にここへ追加 -->
+  </main>
+</Layout>
+<style>
+  .ticket-page { max-width: 720px; }
+  h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
+  .lead { font-weight: 700; }
+  .ticket-link { display: block; width: fit-content; margin: 28px auto 8px; padding: 14px 24px; border-radius: 28px; background: var(--pink); color: white; font-weight: 700; text-decoration: none; text-align: center; }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; }
+</style>

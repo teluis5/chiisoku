@@ -1,18 +1,28 @@
+import TicketReminder from '../../../components/TicketReminder.astro';
+import TicketSchedule from '../../../components/TicketSchedule.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
-import XPost from '../../../components/XPost.astro';
-import ChitoseSushiGuide from '../../../components/ChitoseSushiGuide.astro';
+import CachedXPost from '../../../components/CachedXPost.astro';
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
 
-<ChitoseSushiGuide>
+export const heroPost = { url: 'https://x.com/chiikawa_popup/status/2121171933580705825', label: 'ちいかわPOP UP STORE公式Xの新千歳空港開催告知' };
 
-寿司をテーマにしたちいかわのグッズが、新千歳空港に登場。<b>12月20日（日）まで</b>、国内線ターミナル2階で開催中です。
+export const articleMenu = [
+  { href: '#ticket', label: '整理券' },
+  { href: '#goods', label: 'グッズ' },
+  { href: '#novelty', label: '購入特典' },
+  { href: '#access', label: 'アクセス' },
+];
 
-<nav className="guide-jump" aria-label="記事内の案内">
-  <a href="#ticket">整理券</a>
-  <a href="#goods">グッズ</a>
-  <a href="#novelty">購入特典</a>
-  <a href="#access">アクセス</a>
-</nav>
+export const articleIntro = '新千歳空港の国内線ターミナル2階で、12月20日（日）まで開催中。LINE入場整理券の受付時刻やグッズ、税込2,200円ごとのカード特典を紹介します。';
+
+<PopupGuide>
+
+
+
+<PopupContents items={articleMenu} />
 
 ## 開催期間は12月20日まで、入場は無料
 
@@ -29,39 +39,38 @@ import ChitoseSushiGuide from '../../../components/ChitoseSushiGuide.astro';
 
 </EventInfo>
 
-<b>※会期中はオンラインで事前の入場整理券を配布。混雑状況によりフリー入場に切り替わる場合があります。</b>
-
-<XPost url="https://x.com/chiikawa_popup/status/2121171933580705825" label="ちいかわPOP UP STORE公式Xの新千歳空港開催告知" />
+<TicketSchedule period="2026年11月27日（金）〜12月20日（日）" schedules={[{ dates: "11月27日（金）〜12月20日（日）", status: "required", note: "全日程でLINE整理券を配布" }]} note="混雑状況によりフリー入場へ切り替わる場合があります。当日の最新案内をご確認ください。" />
 
 開催初日にも、公式Xから新千歳空港会場の案内が投稿されています。
 
-<XPost url="https://x.com/chiikawa_popup/status/2126114736978944260" label="ちいかわPOP UP STORE公式Xの開催初日のお知らせ" />
+<CachedXPost url="https://x.com/chiikawa_popup/status/2126114736978944260" label="ちいかわPOP UP STORE公式Xの開催初日のお知らせ" />
 
-<span id="ticket"></span>
+<h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
-## 入場整理券の取り方と受付開始時刻
+11月20日のちいかわPOP UP STORE公式Xの案内では、**11月27日（金）〜12月20日（日）の全日程で、LINE上で取得する入場整理券を配布**します。案内された期間の入場は**1人1回限り**です。
 
-会期中は、混雑緩和のためオンラインで事前の入場整理券を配布します。混雑状況によりフリー入場に切り替わる場合もあります。
+| 希望する入場枠 | 申込み受付開始 |
+| :--- | :--- |
+| 12:30入場までの整理券 | 前日19:00 |
+| 13:00入場からの整理券 | 各回の入場時刻の1時間前 |
 
-整理券の申込方法や受付開始時刻は、新千歳会場向けの確実な案内を確認できていません。
+<TicketReminder eventId="chiikawa-sushi-chitose-2026" description="翌日12:30までの入場枠は前日19:00に受付開始" />
 
-<ArticleNote title="受付方法を確認">
+**整理券の有効期限は、取得した券の入場開始時刻から1時間**です。取得後は券面の入場時刻を確認して会場へ向かいましょう。
 
-12月3日の確認時点では、会場の公式ページ内に横浜会場の日程・会場名が書かれた整理券の詳細画像も表示されています。横浜会場の受付時刻を新千歳会場に当てはめず、申込み前に新千歳会場の最新案内をご確認ください。記事上部の「♡ 保存」で、あとから続報を確認できます。
+1. [公式案内のLINE申込先](https://miniapp.line.me/2007306327-qpN4VkXk/event/waYlAMpI0alpraswb6Fo/booth/?eventID=waYlAMpI0alpraswb6Fo)を開きます。
+2. 希望する入場枠の受付開始時刻に、画面の案内に沿って整理券を取得します。
+3. 券面の入場開始時刻・有効期限を確認し、時間に余裕を持って会場へ向かいます。
+
+<PopupAction href="https://miniapp.line.me/2007306327-qpN4VkXk/event/waYlAMpI0alpraswb6Fo/booth/?eventID=waYlAMpI0alpraswb6Fo" label="LINEで入場整理券を申し込む" note="※LINEミニアプリの予約画面が直接開きます。" />
+
+<ArticleNote title="入場前に確認">
+
+会期中の入場は1人1回限りです。混雑状況によりフリー入場に切り替わる場合があるため、当日の変更は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は商品の在庫を保証するものではありません。
 
 </ArticleNote>
 
-1. [新千歳会場の公式ページ](https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/)や[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で、整理券の最新案内を確認します。
-2. 案内されている申込先を開き、希望する入場枠と条件を確認して申し込みます。
-3. 取得した整理券の表示内容と有効時間を確認して会場へ向かいます。
-
-<a className="guide-cta" href="https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/">公式の整理券案内を確認する →</a>
-
-申込先や同行者の条件は、最新の公式案内を確認してください。整理券は商品の在庫を保証するものではないため、欲しい商品がある人は欠品情報も確認しましょう。
-
-<span id="goods"></span>
-
-## どんなグッズが買える？新千歳限定商品はある？
+<h2 id="goods">どんなグッズが買える？新千歳限定商品はある？</h2>
 
 公式ページには、ちいかわ寿司のイベント記念商品の取扱いが掲載されています。マスコットやお寿司をモチーフにした雑貨などが案内されています。
 
@@ -69,25 +78,7 @@ import ChitoseSushiGuide from '../../../components/ChitoseSushiGuide.astro';
 
 希望する商品は、[新千歳会場の公式ページ](https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/)で商品名や価格を確認し、在庫は公式Xなどの最新案内を確認してください。
 
-## 新千歳空港での来場者の投稿
-
-新千歳空港の会場を訪れた方々のX投稿を紹介します。写真や在庫の状況は投稿時点のもので、現在の状況とは異なる場合があります。
-
-<XPost url="https://x.com/momotantan_t2/status/2128315318011678922" label="たんたんさんの新千歳空港会場の投稿" />
-
-<XPost url="https://x.com/55Gom_a_ji0524/status/2128303903926272043" label="るるもさんの新千歳空港会場の投稿" />
-
-<XPost url="https://x.com/sashimi_svt615/status/2128279428245676422" label="sashimiさんの新千歳空港会場の投稿" />
-
-<XPost url="https://x.com/kj0729desu/status/2128262964084105597" label="けぃじぇー！さんの新千歳空港会場の投稿" />
-
-<XPost url="https://x.com/annaebisuanna/status/2128123025501630937" label="あんなさんの新千歳空港会場の投稿" />
-
-<XPost url="https://x.com/KojiSfc2025/status/2128368198072561834" label="Kojiさんの新千歳空港会場でのお買い物の投稿" />
-
-<span id="novelty"></span>
-
-## 購入特典はお皿みたいなカード全8種
+<h2 id="novelty">購入特典はお皿みたいなカード全8種</h2>
 
 ちいかわ寿司のイベント記念商品を税込2,200円購入するごとに、カードが1枚もらえます。「お皿みたいなトレーディングカード」全8種からランダムでの配布です。
 
@@ -98,9 +89,21 @@ import ChitoseSushiGuide from '../../../components/ChitoseSushiGuide.astro';
 
 特典は1人1会計の購入金額に応じて渡され、カプセルトイ筐体での購入は対象外です。会計の合算・分割はできず、絵柄も選べません。特典はなくなり次第終了します。
 
-<span id="access"></span>
+## 新千歳空港での来場者の投稿
 
-## JR新千歳空港駅から会場への行き方
+新千歳空港の会場を訪れた方々のX投稿を紹介します。写真や在庫の状況は投稿時点のもので、現在の状況とは異なる場合があります。
+
+<CachedXPost url="https://x.com/momotantan_t2/status/2128315318011678922" label="たんたんさんの新千歳空港会場の投稿" />
+
+<CachedXPost url="https://x.com/55Gom_a_ji0524/status/2128303903926272043" label="るるもさんの新千歳空港会場の投稿" />
+
+<CachedXPost url="https://x.com/kj0729desu/status/2128262964084105597" label="けぃじぇー！さんの新千歳空港会場の投稿" />
+
+<CachedXPost url="https://x.com/annaebisuanna/status/2128123025501630937" label="あんなさんの新千歳空港会場の投稿" />
+
+<CachedXPost url="https://x.com/KojiSfc2025/status/2128368198072561834" label="Kojiさんの新千歳空港会場でのお買い物の投稿" />
+
+<h2 id="access">JR新千歳空港駅から会場への行き方</h2>
 
 JR新千歳空港駅から[新千歳空港](https://www.google.com/maps/search/?api=1&query=新千歳空港国内線ターミナル)の国内線ターミナル2階へ上がり、センタープラザへ向かいます。空港公式サイトには、駅からセンタープラザまでの移動ルートも掲載されています。
 
@@ -114,7 +117,7 @@ JR新千歳空港駅から[新千歳空港](https://www.google.com/maps/search/?
 
 ### 整理券なしでも入れますか？
 
-混雑状況によってはフリー入場に切り替わる場合があります。当日の入場方法は公式Xなどの最新案内を確認してください。
+11月27日〜12月20日はLINEで入場整理券を配布します。混雑状況によってはフリー入場に切り替わる場合があるため、当日の入場方法は公式Xの最新案内を確認してください。
 
 ### 飛行機に乗らなくても行けますか？
 
@@ -124,4 +127,4 @@ JR新千歳空港駅から[新千歳空港](https://www.google.com/maps/search/?
 
 新千歳会場での取り置きについては確認できていません。在庫や特典の残数は変わるため、公式案内をご確認ください。
 
-</ChitoseSushiGuide>
+</PopupGuide>

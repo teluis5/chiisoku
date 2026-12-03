@@ -1,3 +1,4 @@
+import ticketEvents from '../data/ticket-reminders.json' with { type: 'json' };
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
@@ -10,7 +11,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
-  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'Forbidden' }, 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json({ error: 'Invalid content type' }, 415);
   if (Number(request.headers.get('content-length') || 0) > 8192) return json({ error: 'Too large' }, 413);
@@ -26,6 +27,30 @@ async function fetchHandler(request, env) {
   let endpoint; try { endpoint = new URL(subscription.endpoint); } catch { return json({ error: 'Invalid endpoint' }, 400); }
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.port || !ALLOWED_HOSTS.test(endpoint.hostname)) return json({ error: 'Unsupported endpoint' }, 400);
   const id = await digest(subscription.endpoint), tokenHash = await digest(token);
+  const ticketEvent = ticketEvents.find(event => event.id === payload.eventId);
+  if (url.pathname.startsWith('/ticket-') && !ticketEvent) return json({ error: 'Invalid event' }, 400);
+  if (url.pathname === '/ticket-test') {
+    const sub = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM ticket_reminders_v2 WHERE event_id = ? AND id = ? AND token_hash = ?').bind(ticketEvent.id, id, tokenHash).first();
+    if (!sub) return json({ error: 'Notification not registered' }, 404);
+    const now = Date.now();
+    const throttle = await env.DB.prepare('INSERT INTO ticket_test_limits (id, last_sent) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET last_sent = excluded.last_sent WHERE last_sent <= ?').bind(id, now, now - 60000).run();
+    if (!throttle.meta.changes) return json({ error: 'Please wait before trying again' }, 429);
+    try {
+      const push = await buildPushPayload({ data: JSON.stringify({ title: '通知のテスト', body: `${ticketEvent.title}の整理券通知テストです。`, url: `/tickets/${ticketEvent.id}/` }), options: { ttl: 300 } }, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null }, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
+      const result = await fetch(sub.endpoint, push);
+      if (!result.ok) return json({ error: 'Push service rejected request' }, 502);
+      return json({ ok: true });
+    } catch { return json({ error: 'Push request failed' }, 502); }
+  }
+  if (url.pathname === '/ticket-unsubscribe') {
+    await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE event_id = ? AND id = ? AND token_hash = ?').bind(ticketEvent.id, id, tokenHash).run();
+    return json({ ok: true });
+  }
+  if (url.pathname === '/ticket-subscribe') {
+    if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
+    await env.DB.prepare('INSERT INTO ticket_reminders_v2 (event_id, id, endpoint, p256dh, auth, token_hash, created) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(event_id, id) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, token_hash=excluded.token_hash, created=excluded.created').bind(ticketEvent.id, id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash, Date.now()).run();
+    return json({ ok: true });
+  }
   if (url.pathname === '/unsubscribe') {
     await env.DB.prepare('DELETE FROM subscriptions WHERE id = ? AND token_hash = ?').bind(id, tokenHash).run();
     return json({ ok: true });
@@ -33,6 +58,36 @@ async function fetchHandler(request, env) {
   if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
   await env.DB.prepare('INSERT INTO subscriptions (id, endpoint, p256dh, auth, token_hash, created) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, token_hash=excluded.token_hash').bind(id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash, Date.now()).run();
   return json({ ok: true });
+}
+
+async function ticketReminders(env, scheduledTime) {
+  const date = new Date(scheduledTime + 9 * 3600000);
+  const day = date.toISOString().slice(0, 10);
+  const minute = date.getUTCHours() * 60 + date.getUTCMinutes();
+  if (Date.now() >= scheduledTime + 60000) return;
+  for (const event of ticketEvents) {
+    if (day < event.firstReminderDate || day > event.lastReminderDate) continue;
+    const remaining = event.hour * 60 + event.minute - minute;
+    if (![10, 5, 1].includes(remaining)) continue;
+    let cursor = '';
+    for (;;) {
+      const { results } = await env.DB.prepare('SELECT * FROM ticket_reminders_v2 WHERE event_id = ? AND id > ? AND created <= ? ORDER BY id LIMIT 100').bind(event.id, cursor, scheduledTime).all();
+      if (!results.length) break;
+      for (const sub of results) {
+        const job = `${event.id}:${day}:${remaining}`;
+        const claim = await env.DB.prepare('INSERT OR IGNORE INTO ticket_deliveries_v2 (job_id, subscription_id, created) VALUES (?, ?, ?)').bind(job, sub.id, scheduledTime).run();
+        if (!claim.meta.changes) continue;
+        try {
+          const request = await buildPushPayload({ data: JSON.stringify({ title: `整理券受付まであと${remaining}分`, body: `${event.title}：${event.description}`, url: `/tickets/${event.id}/` }), options: { ttl: 60 } }, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null }, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
+          const result = await fetch(sub.endpoint, request);
+          if (result.status === 404 || result.status === 410) await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE event_id = ? AND id = ?').bind(event.id, sub.id).run();
+          else if (!result.ok) console.error('Ticket push delivery failed', result.status);
+        } catch { console.error('Ticket push delivery failed'); }
+      }
+      cursor = results[results.length - 1].id;
+      if (results.length < 100) break;
+    }
+  }
 }
 
 async function scheduledHandler(env) {
@@ -81,4 +136,4 @@ async function scheduledHandler(env) {
   await env.DB.prepare('DELETE FROM jobs WHERE created < ?').bind(now - 604800000).run();
 }
 
-export default { fetch: fetchHandler, scheduled(_event, env, ctx) { ctx.waitUntil(scheduledHandler(env)); } };
+export default { fetch: fetchHandler, scheduled(event, env, ctx) { if (event.cron === '* * * * *') ctx.waitUntil(ticketReminders(env, event.scheduledTime)); else ctx.waitUntil(scheduledHandler(env)); } };

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "requestedId": "2128303903926272043",
+  "id": "2128303903926272043",
+  "url": "https://x.com/55Gom_a_ji0524/status/2128303903926272043",
+  "author": {
+    "id": "1636681157122326528",
+    "name": "るるも🧸",
+    "username": "55Gom_a_ji0524",
+    "profileImageUrl": "https://pbs.twimg.com/profile_images/2074811953244155904/BpgZc-Ly_normal.jpg"
+  },
+  "text": "新千歳空港\nむちゃうま!!ちいかわ寿司🍣\n\nらしい。ちいかわはミリしらだけど親戚の子に写真送って！とせがまれてww https://t.co/gxf3i7w7K1",
+  "segments": [
+    {
+      "text": "新千歳空港\nむちゃうま!!ちいかわ寿司🍣\n\nらしい。ちいかわはミリしらだけど親戚の子に写真送って！とせがまれてww "
+    },
+    {
+      "text": "pic.x.com/gxf3i7w7K1",
+      "href": "https://t.co/gxf3i7w7K1"
+    }
+  ],
+  "media": [
+    {
+      "type": "video",
+      "alt": "",
+      "width": 1920,
+      "height": 1080,
+      "url": "https://video.twimg.com/amplify_video/2128303383769677824/vid/avc1/1920x1080/4dnlQsphPZHctVMf.mp4",
+      "poster": "https://pbs.twimg.com/amplify_video_thumb/2128303383769677824/img/ZWUioZz7iQS-d8na.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 2812,
+      "height": 2196,
+      "url": "https://pbs.twimg.com/media/HYlBFoPakAApFUj.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 3774,
+      "height": 2196,
+      "url": "https://pbs.twimg.com/media/HYlBGnkbAAAPY6h.jpg"
+    }
+  ],
+  "createdAt": "2026-12-03T01:42:47.000Z",
+  "fetchedAt": 1796289275.1480007,
+  "checkedAt": 1796289275.1480007,
+  "editHistoryIds": [
+    "2128303903926272043"
+  ]
+}

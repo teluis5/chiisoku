@@ -1,0 +1,23 @@
+# X投稿キャッシュ
+
+新千歳記事は `CachedXPost.astro` から `src/data/x-posts/<元ID>.json` を静的表示する。本文は省略せず、投稿者・公式Xロゴ・日時・Xで見るリンクを表示する。画像・動画はXのURLを直接参照する。記事表示とビルドから有料APIは呼ばない。
+
+ワークスペースルートで実行：
+
+```powershell
+python 5_script/register_chiisoku_x_post.py --article chiikawa-sushi-chitose-2026
+python 5_script/register_chiisoku_x_post.py --url https://x.com/user/status/123 --refresh
+python 5_script/check_chiisoku_x_posts.py --force
+python 5_script/check_chiisoku_x_posts.py --publish
+& ./5_script/register_chiisoku_x_cache_task.ps1
+```
+
+登録は有料のX API v2を使う。既存のローカル認証ローダー（環境変数/.envのBearerまたは既存ユーザー認証）を使い、認証情報をサイト・JSON・ログに含めない。登録済みはスキップ。編集期限内は登録を拒否し、編集履歴に新IDがあれば最新版を取得する。登録後の編集はない前提で、更新が必要なら手動でrefreshする。
+
+定期タスクは1時間ごとの期限判定とログオン時に実行し、投稿ごとの最後の確認成功から24時間経過したときのみ無料oEmbedを確認する。日次実行のわずかな時刻ずれで確認が翌々日に延びることを避ける。タスク設定とファイルロックで多重起動を防ぐ。PC停止中には確認できない。ローカル台帳 `5_script/data/chiisoku_x_cache/state.json` のcheckedAtが最新成功確認時刻で、公開JSONのcheckedAtは初回取得時刻。台帳と実行ログは公開しない。
+
+404/403/410は閲覧不可としてキャッシュを削除する。これはoEmbedの判定に基づく運用で、削除・非公開の厳密な原因判別や規約適合の保証はしない。429/5xx/タイムアウト/不正な200応答は保持し、バックオフ後に再確認する。手動--forceで再確認可能。本文・メディアの編集、プロフィール変更の自動同期はしない。
+
+--publishは対象JSONの削除のみコミットしmainへpushする。別のステージ済み変更やローカル/リモート履歴の差分があれば停止する。変更日時だけではコミットしない。公開記事から対象IDが消えたことを確認する（Cloudflare BuildsのAPI監視とは別）。失敗はタスク終了コードとchecks.logで確認し、次回再試行する。削除後もGit履歴には元データが残るため、履歴を含む削除依頼は別途対応が必要。
+
+他記事の従来のXPostは公式ウィジェットのまま。CachedXPostでJSONが欠けた投稿は表示しない。

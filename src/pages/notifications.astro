@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TicketReminder from '../components/TicketReminder.astro';
+import ticketEvents from '../data/ticket-reminders.json';
 ---
 <Layout title="通知の設定｜ちいそく" description="ちいそくの新着ニュースやイベントの通知を設定できます。">
   <main class="wrap article">
@@ -9,6 +11,9 @@ import Layout from '../layouts/Layout.astro';
     <p id="push-status" role="status" aria-live="polite">通知の利用状況を確認しています。</p>
     <button class="favorite" id="push-enable" type="button" hidden>通知を受け取る</button>
     <button class="favorite" id="push-disable" type="button" hidden>通知を停止する</button>
+    <h2>整理券の通知</h2>
+    <p>会場ごとに整理券の通知を登録・解除できます。</p>
+    {ticketEvents.map(event => <section><h3>{event.title}</h3><TicketReminder eventId={event.id} description={event.description} /><p><a href={`/tickets/${event.id}/`}>整理券の案内を見る</a></p></section>)}
     <p>通知サービスに保存する情報は<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
   </main>
 </Layout>

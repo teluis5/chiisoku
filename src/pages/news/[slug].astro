@@ -1,5 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import CachedXPost from '../../components/CachedXPost.astro';
+import PopupGuide from '../../components/PopupGuide.astro';
+import TicketSchedule from '../../components/TicketSchedule.astro';
+import PopupContents from '../../components/PopupContents.astro';
 import { news } from '../../data/news';
 import { categories } from '../../data/categories';
 import { events } from '../../data/events';
@@ -7,39 +11,102 @@ const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: tru
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
 const category = categories.find(entry => entry.name === item.category);
-const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any } | undefined;
+const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any; heroPost?: { url: string; label: string }; articleMenu?: { href: string; label: string }[]; articleIntro?: string } | undefined;
 const ArticleContent = mdxArticle?.default;
+const isPopup = item.category === 'ポップアップ';
+const menu = mdxArticle?.articleMenu ?? (isPopup ? item.sections.map((section, i) => ({ href: `#section-${i + 1}`, label: section.heading })) : []);
 const articleUrl = new URL(`/news/${item.slug}/`, Astro.site).toString();
 const shareX = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: item.title, url: articleUrl })}`;
 const shareLine = `https://social-plugins.line.me/lineit/share?${new URLSearchParams({ url: articleUrl })}`;
 const calendarEvent = events.find(event => event.id === item.calendarEventId);
+const dateLabel = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+const ticketRows: { dates: string; status: 'required' | 'unknown'; note: string }[] = calendarEvent?.ticketPeriods?.map(period => ({ dates: period.start === period.end ? dateLabel(period.start) : `${dateLabel(period.start)}〜${dateLabel(period.end)}`, status: 'required' as const, note: '混雑状況により変更される場合があります' })) ?? [];
+if (calendarEvent && (!calendarEvent.ticketPeriods?.length || !calendarEvent.ticketPeriods.some(period => period.start <= calendarEvent.start && period.end >= calendarEvent.end))) ticketRows.push({ dates: ticketRows.length ? '上記以外の日程' : '会期中', status: 'unknown', note: '入場方法は最新の公式案内をご確認ください' });
 const endExclusive = calendarEvent ? new Date(`${calendarEvent.end}T00:00:00Z`) : undefined;
 if (endExclusive) endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
 const calendarUrl = calendarEvent && endExclusive ? `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: calendarEvent.title, dates: `${calendarEvent.start.replaceAll('-', '')}/${endExclusive.toISOString().slice(0, 10).replaceAll('-', '')}`, details: articleUrl })}` : undefined;
-const related = (item.relatedSlugs ?? []).map(slug => news.find(entry => entry.slug === slug)).filter(entry => entry && entry.slug !== item.slug);
+const relatedSlugs = item.relatedSlugs ?? (isPopup ? news.filter(entry => entry.category === item.category && entry.slug !== item.slug).slice(0, 4).map(entry => entry.slug) : []);
+const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)).filter(entry => entry && entry.slug !== item.slug);
 ---
 <Layout title={`${item.title}｜ちいそく`} description={item.summary}>
-  <main class="wrap article">
-    <p><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/categories/${category.slug}/`}>{item.category}</a>}</p>
+  <main class:list={["wrap", "article", { "has-hero": Boolean(mdxArticle?.heroPost), "has-popup": isPopup }]}>
+    <div class="article-heading">
+    <p class="article-breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/categories/${category.slug}/`}>{item.category}</a>}</p>
     <p class="meta">公開日 <time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>{item.updatedDate && <>　最終更新日 <time datetime={item.updatedDate}>{item.updatedDate.replaceAll('-', '.')}</time></>}　{item.category}</p>
-    <h1>{item.title}</h1><p>{item.summary}</p>
+    <h1 class="article-title">{item.title}</h1>
+    {mdxArticle?.heroPost && <div class="article-hero"><CachedXPost {...mdxArticle.heroPost} variant="hero" /></div>}
+    </div>
+    <div class:list={["article-body-layout", { "with-menu": Boolean(menu.length) }]}>
+      {menu.length > 0 && <aside class="article-sidebar"><nav aria-label="記事の目次"><p>この記事の目次</p>{menu.map(link => <a href={link.href}>{link.label}<span aria-hidden="true">↓</span></a>)}</nav></aside>}
+      <div class="article-main-body">
+    <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
+    <div class="article-tools" aria-label="記事の保存と共有">
     <div class="article-actions">
       <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>
       {item.share && <><a class="action-link" href={shareX} target="_blank" rel="noopener noreferrer">Xでシェア</a><a class="action-link" href={shareLine} target="_blank" rel="noopener noreferrer">LINEでシェア</a><button class="favorite" type="button" data-copy-url={articleUrl}>URLコピー</button></>}
+      {calendarUrl && <a class="calendar-action" href={calendarUrl} target="_blank" rel="noopener noreferrer">カレンダーに追加 <span>Google ↗</span></a>}
     </div>
     {item.share && <p class="copy-status" role="status" aria-live="polite"></p>}
-    {calendarUrl && <p><a href={calendarUrl} target="_blank" rel="noopener noreferrer">Googleカレンダーに追加（開催期間）</a></p>}
-    {item.updateLog?.length && <aside class="update-log" aria-label="更新履歴"><b>更新履歴</b><ul>{item.updateLog.map(log => <li><time datetime={log.date}>{log.date.replaceAll('-', '.')}</time> {log.text}</li>)}</ul></aside>}
-    {ArticleContent ? <ArticleContent /> : item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
+    </div>
+    {item.updateLog?.length && <details class="update-log"><summary>更新履歴 <span>最新 {item.updatedDate?.replaceAll('-', '.') ?? item.date.replaceAll('-', '.')}</span></summary><ul>{item.updateLog.map(log => <li><time datetime={log.date}>{log.date.replaceAll('-', '.')}</time> {log.text}</li>)}</ul></details>}
+    {isPopup && calendarEvent && item.slug !== 'chiikawa-sushi-chitose-2026' && <TicketSchedule period={`${dateLabel(calendarEvent.start)}〜${dateLabel(calendarEvent.end)}`} schedules={ticketRows} note="整理券の対象日と入場方法は変更される場合があります。" />}
+    {ArticleContent ? <ArticleContent /> : isPopup ? <PopupGuide><PopupContents items={menu} />{item.sections.map((section, i) => <section><h2 id={`section-${i + 1}`}>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}</PopupGuide> : item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
     {item.characters.length > 0 && <p>登場キャラクター：{item.characters.join('、')}</p>}
     <h2>参考にした公式情報</h2>
     <ul><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
     <p>掲載内容は公式情報の確認時点のものです。最新の状況は公式案内をご確認ください。</p>
     {related.length > 0 && <section aria-labelledby="related-heading"><h2 id="related-heading">関連記事</h2><ul>{related.map(entry => entry && <li><a href={`/news/${entry.slug}/`}>{entry.title}</a></li>)}</ul></section>}
     <p><a href="/calendar/">発売・イベントカレンダー</a>　<a href="/">ニュース一覧へ</a></p>
+      </div>
+    </div>
   </main>
 </Layout>
 <style>
+  .article-heading { display: grid; grid-template-areas: 'breadcrumb' 'meta' 'title' 'hero'; }
+  .article-breadcrumb { grid-area: breadcrumb; margin: 0 0 8px; font-size: 13px; }
+  .article-heading > .meta { grid-area: meta; margin: 0 0 8px; }
+  .article-title { grid-area: title; margin: 0; }
+  .article-hero { grid-area: hero; min-width: 0; }
+  .article-hero :global(.cached-x) { margin-top: 8px; }
+  .article-main-body { min-width: 0; }
+  .article-sidebar { display: none; }
+  @media(min-width:768px) {
+    main.has-popup { max-width: 1100px; }
+    .has-popup .article-body-layout.with-menu { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 32px; }
+    .article-sidebar { display: block; position: sticky; top: 24px; }
+    .article-sidebar nav { display: flex; flex-direction: column; gap: 0; }
+    .article-sidebar p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .article-sidebar a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+    .has-popup :global(.guide-contents) { display: none; }
+  }
+  @media(min-width:768px) and (max-width:999px) {
+    .has-popup .article-body-layout.with-menu { grid-template-columns: 144px minmax(0, 1fr); gap: 24px; }
+  }
+  @media(max-width:767px) {
+    .has-hero .article-heading { grid-template-areas: 'hero' 'title' 'meta'; }
+    .has-hero .article-breadcrumb { display: none; }
+    .has-hero .article-title { margin: 8px 0 12px; }
+    .has-hero .article-heading > .meta { margin: 0 0 16px; }
+    .has-hero .article-hero :global(.cached-x) { margin: 0; }
+  }
+  .article-intro { margin: 0 0 16px; }
+  .article-tools { margin-bottom: 12px; }
+  .calendar-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; text-decoration: none; }
+  .calendar-action span { color: var(--muted); font-size: 11px; }
+  .calendar-action:hover { text-decoration: underline; }
+  .has-hero .article-actions { gap: 4px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .has-hero .article-actions .action-link, .has-hero .article-actions [data-copy-url] { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 2px; border: 0; border-radius: 0; background: transparent; font-size: 13px; }
+  .has-hero .article-actions .action-link:hover, .has-hero [data-copy-url]:hover { text-decoration: underline; }
+  .has-hero .article-actions [data-favorite] { min-height: 44px; }
+  .has-hero .calendar-action { margin-left: auto; }
+  .update-log summary { cursor: pointer; font-weight: 700; }
+  .update-log summary span { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .has-hero .update-log { margin: 0 0 24px; padding: 0; background: none; border-radius: 0; font-size: 13px; }
+  .update-log[open] ul { margin-top: 12px; }
+  @media(max-width:767px) {
+    .has-hero .calendar-action { margin-left: 0; flex-basis: 100%; }
+    .has-hero .article-actions { column-gap: 14px; }
+  }
   .article-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .action-link { border: 1px solid var(--line); background: white; border-radius: 30px; padding: 8px 16px; font-size: 14px; text-decoration: none; }
   .copy-status:empty { display: none; }

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "requestedId": "2128368198072561834",
+  "id": "2128368198072561834",
+  "url": "https://x.com/KojiSfc2025/status/2128368198072561834",
+  "author": {
+    "id": "1935222787209314305",
+    "name": "Koji✈︎ My Journey",
+    "username": "KojiSfc2025",
+    "profileImageUrl": "https://pbs.twimg.com/profile_images/1935223071797035010/tS8DWKSu_normal.jpg"
+  },
+  "text": "ちいかわゲット❣️\n新千歳空港で開催中のちいかわ寿司ポップアップストアの入場整理券を受け取りちいかわグッズを購入して来ました❣️\n#ちいかわ　#ちいかわ寿司　#ANA https://t.co/YoYX5JVPQC",
+  "segments": [
+    {
+      "text": "ちいかわゲット❣️\n新千歳空港で開催中のちいかわ寿司ポップアップストアの入場整理券を受け取りちいかわグッズを購入して来ました❣️\n"
+    },
+    {
+      "text": "#ちいかわ",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F"
+    },
+    {
+      "text": "　"
+    },
+    {
+      "text": "#ちいかわ寿司",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F%E5%AF%BF%E5%8F%B8"
+    },
+    {
+      "text": "　"
+    },
+    {
+      "text": "#ANA",
+      "href": "https://x.com/hashtag/ANA"
+    },
+    {
+      "text": " "
+    },
+    {
+      "text": "pic.x.com/YoYX5JVPQC",
+      "href": "https://t.co/YoYX5JVPQC"
+    }
+  ],
+  "media": [
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 2048,
+      "height": 1536,
+      "url": "https://pbs.twimg.com/media/HYl7l60aIAEoURr.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1536,
+      "height": 2048,
+      "url": "https://pbs.twimg.com/media/HYl7l7GbMAAtDJW.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 2048,
+      "height": 1536,
+      "url": "https://pbs.twimg.com/media/HYl7l60a8AAiN5-.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 2048,
+      "height": 1536,
+      "url": "https://pbs.twimg.com/media/HYl7l62bsAA2t-j.jpg"
+    }
+  ],
+  "createdAt": "2026-12-03T05:58:16.000Z",
+  "fetchedAt": 1796289275.2307687,
+  "checkedAt": 1796289275.2307687,
+  "editHistoryIds": [
+    "2128368198072561834"
+  ]
+}

@@ -1,8 +1,23 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 import XPost from '../../../components/XPost.astro';
 
-## 佐野の開催期間と会場
+export const articleMenu = [
+  { href: '#section-1', label: '佐野の開催期間と会場' },
+  { href: '#section-2', label: '限定グッズの販売は？' },
+  { href: '#section-3', label: 'ノベルティはステッカーと専用ショッパー' },
+  { href: '#section-4', label: '入場方法を確認' },
+  { href: '#section-5', label: '水戸の会場との違い' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+
+<h2 id="section-1">佐野の開催期間と会場</h2>
 
 ちいかわPOP UP STOREが、イオンモール佐野新都市で2026年12月11日（金）から12月27日（日）まで開催されます。会場は1階のグランサックス前です。
 
@@ -21,13 +36,13 @@ import XPost from '../../../components/XPost.astro';
 
 <XPost url="https://x.com/chiikawa_popup/status/2126260723571646747" label="ちいかわPOP UP STORE公式Xの開催告知" />
 
-## 限定グッズの販売は？
+<h2 id="section-2">限定グッズの販売は？</h2>
 
 公式のポップアップ一覧では、イベント開催記念グッズや新商品を案内しています。12月3日時点で、佐野会場の限定商品の一覧や価格は確認できていません。佐野だけの限定商品があるかも不明です。記事上部の「♡ 保存」で、あとから続報を確認できます。
 
 品切れや再入荷は、[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認できます。入場時に希望の商品が完売している場合もあります。
 
-## ノベルティはステッカーと専用ショッパー
+<h2 id="section-3">ノベルティはステッカーと専用ショッパー</h2>
 
 佐野会場では、お買い上げ特典としてステッカーとPOP UP STORE専用ショッパーが案内されています。
 
@@ -41,7 +56,7 @@ import XPost from '../../../components/XPost.astro';
 
 会場案内では、ステッカー特典について会計を分けることはできないとしています。詳しい対象商品や条件は、来店前に会場の公式案内をご確認ください。
 
-## 入場方法を確認
+<h2 id="section-4">入場方法を確認</h2>
 
 ちいかわ公式の佐野会場ページでは、12月11日から13日まで入場整理券を配布すると案内しています。混雑状況によりフリー入場へ切り替える場合があります。
 
@@ -53,6 +68,8 @@ import XPost from '../../../components/XPost.astro';
 
 </ArticleNote>
 
-## 水戸の会場との違い
+<h2 id="section-5">水戸の会場との違い</h2>
 
 [水戸エクセル本館の会場](/news/mito-popup-2026/)では12月4日から20日まで開催予定です。佐野会場は12月11日から27日までで、開始日と終了日が異なります。訪問先を間違えないよう、会場名と日程をチェックしましょう。
+
+</PopupGuide>
