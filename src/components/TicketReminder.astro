@@ -6,7 +6,7 @@ const { eventId, description } = Astro.props;
   <button type="button" data-ticket-enable>整理券のプッシュ通知を追加</button>
   <button type="button" data-ticket-test hidden>通知をテスト</button>
   <button type="button" data-ticket-disable hidden>この通知を解除</button>
-  <p>{description}。受付開始の10分前・5分前・1分前に通知します。</p>
+  <p>{description}。受付開始の10分前・5分前に通知します。</p>
   <p data-ticket-status role="status" aria-live="polite"></p>
 </div>
 <script>

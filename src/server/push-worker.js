@@ -68,7 +68,7 @@ async function ticketReminders(env, scheduledTime) {
   for (const event of ticketEvents) {
     if (day < event.firstReminderDate || day > event.lastReminderDate) continue;
     const remaining = event.hour * 60 + event.minute - minute;
-    if (![10, 5, 1].includes(remaining)) continue;
+    if (![10, 5].includes(remaining)) continue;
     let cursor = '';
     for (;;) {
       const { results } = await env.DB.prepare('SELECT * FROM ticket_reminders_v2 WHERE event_id = ? AND id > ? AND created <= ? ORDER BY id LIMIT 100').bind(event.id, cursor, scheduledTime).all();
