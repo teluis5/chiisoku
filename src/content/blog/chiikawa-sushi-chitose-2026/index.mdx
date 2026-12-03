@@ -1,7 +1,17 @@
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
+import ChitoseSushiGuide from '../../../components/ChitoseSushiGuide.astro';
 
-「むちゃうま!!ちいかわ寿司 POP UP STORE」が、2026年12月20日（日）まで新千歳空港で開催中です。会場は国内線ターミナル2階のセンタープラザ。整理券の案内や、対象商品2,200円ごとの購入特典を紹介します。
+<ChitoseSushiGuide>
+
+寿司をテーマにしたちいかわのグッズが、新千歳空港に登場。<b>12月20日（日）まで</b>、国内線ターミナル2階で開催中です。
+
+<nav className="guide-jump" aria-label="記事内の案内">
+  <a href="#ticket">整理券</a>
+  <a href="#goods">グッズ</a>
+  <a href="#novelty">購入特典</a>
+  <a href="#access">アクセス</a>
+</nav>
 
 ## 開催期間は12月20日まで、入場は無料
 
@@ -9,12 +19,16 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 
 <EventInfo title="新千歳空港会場の開催情報">
 
-- 会期：2026年11月27日（金）〜12月20日（日）
-- 時間：10:00〜19:00
-- 場所：新千歳空港 国内線ターミナルビル2階 センタープラザ
-- 入場料：無料
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>11月27日（金）〜12月20日（日）</dd></div>
+  <div><dt>時間</dt><dd>10:00〜19:00</dd></div>
+  <div><dt>場所</dt><dd>新千歳空港 国内線ターミナル2階 センタープラザ</dd></div>
+  <div><dt>入場料</dt><dd>無料</dd></div>
+</dl>
 
 </EventInfo>
+
+<span id="ticket"></span>
 
 ## 入場整理券の取り方と受付開始時刻
 
@@ -39,7 +53,11 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 2. 案内されている申込先を開き、希望する入場枠と条件を確認して申し込みます。
 3. 取得した整理券の表示内容と有効時間を確認して会場へ向かいます。
 
+<a className="guide-cta" href="https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/">公式の整理券案内を確認する →</a>
+
 申込先や同行者の条件は、最新の公式案内を確認してください。整理券は商品の在庫を保証するものではないため、欲しい商品がある人は欠品情報も確認しましょう。
+
+<span id="goods"></span>
 
 ## どんなグッズが買える？新千歳限定商品はある？
 
@@ -48,6 +66,8 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 新千歳会場だけの限定商品や、各商品の現在の在庫は確認できていません。同じ商品を扱うほかの店舗もあるため、掲載商品すべてが新千歳限定とは限りません。
 
 希望する商品は、[新千歳会場の公式ページ](https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/)で商品名や価格を確認し、在庫は公式Xなどの最新案内を確認してください。
+
+<span id="novelty"></span>
 
 ## 購入特典はお皿みたいなカード全8種
 
@@ -59,6 +79,8 @@ import ArticleNote from '../../../components/ArticleNote.astro';
 | 税込4,400円 | 2枚 |
 
 特典は1人1会計の購入金額に応じて渡され、カプセルトイ筐体での購入は対象外です。会計の合算・分割はできず、絵柄も選べません。特典はなくなり次第終了します。
+
+<span id="access"></span>
 
 ## JR新千歳空港駅から会場への行き方
 
@@ -83,3 +105,5 @@ JR新千歳空港駅から国内線ターミナル2階へ上がり、センタ�
 ### 欲しいグッズや特典は取り置きできますか？
 
 新千歳会場での取り置きについては確認できていません。在庫や特典の残数は変わるため、公式案内をご確認ください。
+
+</ChitoseSushiGuide>
