@@ -8,6 +8,27 @@ export type NewsItem = {
 
 export const news: NewsItem[] = [
   {
+    slug: 'shinrifu-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    title: 'ちいかわポップアップが新利府に登場｜12月18日から・整理券情報',
+    summary: 'イオンモール新利府で12月18日から開催。開始日が変更され、12月18日〜20日は整理券が案内されています。',
+    source: 'https://chiikawa-info.jp/p26/pus_amsr/', sourceLabel: 'ちいかわインフォ｜新利府会場', characters: [], sections: [],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催期間変更', url: 'https://x.com/chiikawa_popup/status/2128106441043231224' }],
+  },
+  {
+    slug: 'takasaki-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    title: 'ちいかわポップアップが高崎髙島屋に登場｜12月16日から・整理券情報',
+    summary: '高崎髙島屋6階で12月16日から開催。12月16日〜20日の入場整理券と購入特典を確認。',
+    source: 'https://chiikawa-info.jp/p26/pus_tsts/', sourceLabel: 'ちいかわインフォ｜高崎髙島屋会場', characters: [], sections: [],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061590385877447' }],
+  },
+  {
+    slug: 'kisarazu-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    title: 'ちいかわポップアップが木更津に登場｜12月16日から・整理券情報',
+    summary: 'イオンモール木更津で12月16日から27日まで。12月16日〜20日の入場整理券と購入特典を確認。',
+    source: 'https://chiikawa-info.jp/p26/pus_aksr/', sourceLabel: 'ちいかわインフォ｜木更津会場', characters: [], sections: [],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061041452241257' }],
+  },
+  {
     slug: 'tsukuccho-2026', category: 'グッズ', date: '2026-12-03',
     title: 'アニメちいかわ つくっチョは12月7日発売｜全4種のチョコ作りキット',
     summary: '溶かしたチョコをトレイに流して作るキット。価格や内容を紹介します。',

@@ -2,6 +2,9 @@
 export type CalendarCategory = '発売' | 'イベント';
 export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string };
 export const events: CalendarEvent[] = [
+  { id: 'shinrifu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール新利府', category: 'イベント', start: '2026-12-18', end: '2027-01-05', url: '/news/shinrifu-popup-2026/', prefecture: '宮城県' },
+  { id: 'takasaki-popup-2026', title: 'ちいかわPOP UP STORE 高崎髙島屋', category: 'イベント', start: '2026-12-16', end: '2027-01-04', url: '/news/takasaki-popup-2026/', prefecture: '群馬県' },
+  { id: 'kisarazu-popup-2026', title: 'ちいかわPOP UP STORE イオンモール木更津', category: 'イベント', start: '2026-12-16', end: '2026-12-27', url: '/news/kisarazu-popup-2026/', prefecture: '千葉県' },
   { id: 'tsukuccho-2026', title: 'アニメちいかわ つくっチョ発売', category: '発売', start: '2026-12-07', end: '2026-12-07', url: '/news/tsukuccho-2026/' },
   { id: 'chocolate-pouch-2027', title: 'ちいかわポーチギフト発売', category: '発売', start: '2027-01-11', end: '2027-01-11', url: '/news/chocolate-pouch-2027/' },
   { id: 'chocolate-wrapping-tin-2027', title: 'ちいかわチョコラッピング缶発売', category: '発売', start: '2027-01-11', end: '2027-01-11', url: '/news/chocolate-wrapping-tin-2027/' },
