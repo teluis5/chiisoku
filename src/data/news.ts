@@ -12,7 +12,7 @@ export const news: NewsItem[] = [
     summary: 'イオンモール佐野新都市の1階で12月11日から27日まで開催。会場と期間をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
     sections: [], // 本文は src/content/blog/sano-popup-2026/index.mdx
-    extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }],
+    extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }],
   },
   {
     slug: 'anime-chiikawa-carddass-2026', category: '発売', date: '2026-12-03',
