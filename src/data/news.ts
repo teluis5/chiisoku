@@ -4,10 +4,12 @@ export type NewsItem = {
   source: string; sourceLabel: string; characters: string[];
   sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
   extraSources?: { label: string; url: string }[];
+  updatedDate?: string; updateLog?: { date: string; text: string }[];
+  share?: boolean; calendarEventId?: string; relatedSlugs?: string[];
 };
 
 export const news: NewsItem[] = [
-  { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', title: 'ちいかわ寿司が新千歳空港に！12月20日までの整理券・グッズ・特典', summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
+  { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '整理券の確認状況を整理し、公式告知と来場者の投稿を追加' }], share: true, calendarEventId: 'chiikawa-sushi-chitose-2026', relatedSlugs: ['asahikawa-popup-2026', 'shimoda-popup-2026', 'sano-popup-2026', 'mizonokuchi-popup-2026'], title: 'ちいかわ寿司が新千歳空港に！12月20日までの整理券・グッズ・特典', summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
   { slug: 'taichung-popup-2026', category: 'ポップアップ', date: '2026-12-03', title: 'ちいかわポップアップが台湾・台中に登場｜12月12日から', summary: '臺中驛鐵道文化園區 A2で2026年12月12日から2027年2月14日まで開催。', source: 'https://chiikawa-info.jp/p26/pus_ticg/index.html', sourceLabel: 'ちいかわインフォ｜台湾・台中会場', characters: [], sections: [] },
   { slug: "hanyu-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール羽生｜開催期間・整理券情報", summary: "埼玉県羽生市のイオンモール羽生で2026年11月28日〜2026年12月13日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahny/index.html", sourceLabel: "ちいかわインフォ｜イオンモール羽生会場", characters: [], sections: [] },
   { slug: "narita-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール成田｜開催期間・整理券情報", summary: "千葉県成田市のイオンモール成田で2026年11月27日〜2026年12月14日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_anrt/index.html", sourceLabel: "ちいかわインフォ｜イオンモール成田会場", characters: [], sections: [] },
@@ -105,11 +107,13 @@ export const news: NewsItem[] = [
   },
   {
     slug: 'sano-popup-2026', category: 'ポップアップ', date: '2026-12-03',
-    title: 'ちいかわPOP UP STOREが佐野に登場！12月11日から開催',
+    title: 'ちいかわPOP UP STOREが佐野に登場｜12月11日から',
+    updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '整理券とアクセス情報を追記' }],
+    share: true, calendarEventId: 'sano-popup-2026', relatedSlugs: ['mizonokuchi-popup-2026', 'shimoda-popup-2026', 'mito-popup-2026', 'takasaki-popup-2026'],
     summary: 'イオンモール佐野新都市の1階で12月11日から27日まで開催。会場と期間をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
     sections: [], // 本文は src/content/blog/sano-popup-2026/index.mdx
-    extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }],
+    extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }, { label: '佐野市｜路線バス時刻表', url: 'https://www.city.sano.lg.jp/material/files/group/107/20260401_01ueshimotakahagi.pdf' }, { label: 'イオン銀行｜佐野新都市店アクセス', url: 'https://map.aeonbank.co.jp/aeonbank/spot/detail?code=0000000831' }],
   },
   {
     slug: 'anime-chiikawa-carddass-2026', category: 'グッズ', date: '2026-12-03',

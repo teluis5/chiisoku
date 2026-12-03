@@ -2,25 +2,58 @@
 import Layout from '../../layouts/Layout.astro';
 import { news } from '../../data/news';
 import { categories } from '../../data/categories';
+import { events } from '../../data/events';
 const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: true });
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
 const category = categories.find(entry => entry.name === item.category);
 const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any } | undefined;
 const ArticleContent = mdxArticle?.default;
+const articleUrl = new URL(`/news/${item.slug}/`, Astro.site).toString();
+const shareX = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: item.title, url: articleUrl })}`;
+const shareLine = `https://social-plugins.line.me/lineit/share?${new URLSearchParams({ url: articleUrl })}`;
+const calendarEvent = events.find(event => event.id === item.calendarEventId);
+const endExclusive = calendarEvent ? new Date(`${calendarEvent.end}T00:00:00Z`) : undefined;
+if (endExclusive) endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+const calendarUrl = calendarEvent && endExclusive ? `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: calendarEvent.title, dates: `${calendarEvent.start.replaceAll('-', '')}/${endExclusive.toISOString().slice(0, 10).replaceAll('-', '')}`, details: articleUrl })}` : undefined;
+const related = (item.relatedSlugs ?? []).map(slug => news.find(entry => entry.slug === slug)).filter(entry => entry && entry.slug !== item.slug);
 ---
 <Layout title={`${item.title}｜ちいそく`} description={item.summary}>
   <main class="wrap article">
     <p><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/categories/${category.slug}/`}>{item.category}</a>}</p>
-    <p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p>
+    <p class="meta">公開日 <time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>{item.updatedDate && <>　最終更新日 <time datetime={item.updatedDate}>{item.updatedDate.replaceAll('-', '.')}</time></>}　{item.category}</p>
     <h1>{item.title}</h1><p>{item.summary}</p>
-    <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>
+    <div class="article-actions">
+      <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>
+      {item.share && <><a class="action-link" href={shareX} target="_blank" rel="noopener noreferrer">Xでシェア</a><a class="action-link" href={shareLine} target="_blank" rel="noopener noreferrer">LINEでシェア</a><button class="favorite" type="button" data-copy-url={articleUrl}>URLコピー</button></>}
+    </div>
+    {item.share && <p class="copy-status" role="status" aria-live="polite"></p>}
+    {calendarUrl && <p><a href={calendarUrl} target="_blank" rel="noopener noreferrer">Googleカレンダーに追加（開催期間）</a></p>}
+    {item.updateLog?.length && <aside class="update-log" aria-label="更新履歴"><b>更新履歴</b><ul>{item.updateLog.map(log => <li><time datetime={log.date}>{log.date.replaceAll('-', '.')}</time> {log.text}</li>)}</ul></aside>}
     {ArticleContent ? <ArticleContent /> : item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
     {item.characters.length > 0 && <p>登場キャラクター：{item.characters.join('、')}</p>}
     <h2>参考にした公式情報</h2>
     <ul><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
     <p>掲載内容は公式情報の確認時点のものです。最新の状況は公式案内をご確認ください。</p>
+    {related.length > 0 && <section aria-labelledby="related-heading"><h2 id="related-heading">関連記事</h2><ul>{related.map(entry => entry && <li><a href={`/news/${entry.slug}/`}>{entry.title}</a></li>)}</ul></section>}
     <p><a href="/calendar/">発売・イベントカレンダー</a>　<a href="/">ニュース一覧へ</a></p>
   </main>
 </Layout>
-<script>import '../../scripts/favorites';</script>
+<style>
+  .article-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .action-link { border: 1px solid var(--line); background: white; border-radius: 30px; padding: 8px 16px; font-size: 14px; text-decoration: none; }
+  .copy-status:empty { display: none; }
+  .copy-status { font-size: 14px; }
+  .update-log { margin: 24px 0; padding: 16px 24px; background: var(--cream); border-radius: 12px; font-size: 14px; }
+  .update-log ul { margin: 4px 0 0; padding-left: 1.5em; }
+</style>
+<script>
+  import '../../scripts/favorites';
+  document.querySelector<HTMLButtonElement>('[data-copy-url]')?.addEventListener('click', async event => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const status = document.querySelector<HTMLElement>('.copy-status');
+    if (!status) return;
+    try { await navigator.clipboard.writeText(button.dataset.copyUrl || ''); status.textContent = 'URLをコピーしました。'; }
+    catch { status.textContent = `コピーできませんでした。URLを選択してコピーしてください：${button.dataset.copyUrl}`; }
+  });
+</script>

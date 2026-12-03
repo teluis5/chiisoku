@@ -1,0 +1,21 @@
+---
+interface Props { url: string; label: string }
+const { url, label } = Astro.props;
+---
+<div class="x-post">
+  <blockquote class="twitter-tweet" data-dnt="true" data-lang="ja">
+    <a href={url}>{label}（Xで見る）</a>
+  </blockquote>
+</div>
+<script>
+  const widget = document.createElement('script');
+  widget.src = 'https://platform.twitter.com/widgets.js';
+  widget.async = true;
+  widget.charset = 'utf-8';
+  document.head.appendChild(widget);
+</script>
+<style>
+  .x-post { max-width: 550px; margin: 24px auto; }
+  .x-post :global(blockquote) { margin: 0; overflow-wrap: anywhere; }
+  .x-post :global(iframe) { max-width: 100% !important; }
+</style>
