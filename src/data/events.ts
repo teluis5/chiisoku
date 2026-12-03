@@ -1,8 +1,8 @@
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[] };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[] };
 export const events: CalendarEvent[] = [
-  { id: 'chiikawa-sushi-chitose-2026', title: 'むちゃうま!!ちいかわ寿司 POP UP STORE 新千歳空港', category: 'イベント', start: '2026-11-27', end: '2026-12-20', url: '/news/chiikawa-sushi-chitose-2026/', prefecture: '北海道', venueLabel: '新千歳空港', seriesLabel: 'ちいかわ寿司', ticketPeriods: [{ start: '2026-11-27', end: '2026-12-20', applicationHint: '12:30まで 前日19時／13時以降 1時間前（要確認）' }] },
+  { id: 'chiikawa-sushi-chitose-2026', title: 'むちゃうま!!ちいかわ寿司 POP UP STORE 新千歳空港', category: 'イベント', start: '2026-11-27', end: '2026-12-20', url: '/news/chiikawa-sushi-chitose-2026/', prefecture: '北海道', venueLabel: '新千歳空港', seriesLabel: 'ちいかわ寿司', openingHours: '10:00〜19:00', ticketPeriods: [{ start: '2026-11-27', end: '2026-12-20', applicationHint: '12:30まで 前日19時／13時以降 1時間前（要確認）' }] },
   { id: 'taichung-popup-2026', title: 'ちいかわPOP UP STORE 臺中驛鐵道文化園區 A2', category: 'イベント', start: '2026-12-12', end: '2027-02-14', url: '/news/taichung-popup-2026/', prefecture: '台湾' },
   { id: "hanyu-popup-2026", title: "ちいかわPOP UP STORE イオンモール羽生", category: 'イベント', start: "2026-11-28", end: "2026-12-13", url: "/news/hanyu-popup-2026/", prefecture: "埼玉県" },
   { id: "narita-popup-2026", title: "ちいかわPOP UP STORE イオンモール成田", category: 'イベント', start: "2026-11-27", end: "2026-12-14", url: "/news/narita-popup-2026/", prefecture: "千葉県" },
@@ -20,7 +20,7 @@ export const events: CalendarEvent[] = [
   { id: 'chocolate-wrapping-tin-2027', title: 'ちいかわチョコラッピング缶発売', category: '発売', start: '2027-01-11', end: '2027-01-11', url: '/news/chocolate-wrapping-tin-2027/' },
   { id: 'shimoda-popup-2026', title: 'ちいかわPOP UP STORE イオンモール下田', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/shimoda-popup-2026/', prefecture: '青森県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
   { id: 'mizonokuchi-popup-2026', title: 'ちいかわPOP UP STORE マルイファミリー溝口', category: 'イベント', start: '2026-12-11', end: '2027-01-10', url: '/news/mizonokuchi-popup-2026/', prefecture: '神奈川県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
-  { id: 'sano-popup-2026', title: 'ちいかわPOP UP STORE イオンモール佐野新都市', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/sano-popup-2026/', prefecture: '栃木県' , ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
+  { id: 'sano-popup-2026', title: 'ちいかわPOP UP STORE イオンモール佐野新都市', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/sano-popup-2026/', prefecture: '栃木県', openingHours: '10:00〜19:00（最終日18:00まで）', ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
   { id: 'anime-chiikawa-carddass-2026', title: 'カードダス アニメちいかわ（パック）発売', category: '発売', start: '2026-12-04', end: '2026-12-04', url: '/news/anime-chiikawa-carddass-2026/' },
   { id: 'mito-popup-2026', title: 'ちいかわPOP UP STORE 水戸エクセル本館', category: 'イベント', start: '2026-12-04', end: '2026-12-20', url: '/news/mito-popup-2026/', prefecture: '茨城県' , ticketPeriods: [{ start: '2026-12-04', end: '2026-12-06' }] },
 ];
