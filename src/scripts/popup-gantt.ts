@@ -44,7 +44,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'ポップアップ開催期間。横にスクロールできます');
     const inner = document.createElement('div'); inner.className = 'gantt-inner'; inner.style.setProperty('--days', String(days));
     const axis = document.createElement('div'); axis.className = 'gantt-axis'; axis.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('div'); label.className = 'gantt-axis-label'; label.textContent = '会場 / 開催期間';
+    const label = document.createElement('div'); label.className = 'gantt-axis-label'; label.textContent = '会場 / 整理券';
     const dates = document.createElement('div'); dates.className = 'gantt-dates';
     const dayTypes: string[] = [];
     for (let i = 0; i < days; i++) { const date = new Date(start + i * dayMs); const weekday = date.getUTCDay(); const holiday = holidayNames[dateText(date.getTime())]; const kind = holiday || weekday === 0 ? 'holiday' : weekday === 6 ? 'saturday' : ''; const isToday = dateText(date.getTime()) === jst; dayTypes.push([kind, isToday ? 'today' : ''].filter(Boolean).join(' ')); const span = document.createElement('span'); span.className = [kind, isToday ? 'today' : ''].filter(Boolean).join(' '); span.textContent = `${date.getUTCMonth() + 1}/${date.getUTCDate()}`; const dayLabel = document.createElement('i'); dayLabel.textContent = `（${'日月火水木金土'[weekday]}）`; span.append(dayLabel); if (isToday) { const todayLabel = document.createElement('b'); todayLabel.textContent = '今日'; span.append(todayLabel); } if (holiday) span.title = holiday; dates.append(span); }
@@ -72,7 +72,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const contains = (periods: { start: string; end: string }[], date: string) => periods.some(period => period.start <= date && date <= period.end);
       const isOngoing = event.start <= jst && jst <= event.end;
       const stateFor = (date: string) => contains(required, date) ? 'required' : isOngoing && date >= jst ? 'free' : contains(scheduledFree, date) || (lastRequired && date > lastRequired) ? 'planned' : 'unknown';
-      const stateInfo = { required: { label: '整理券：必要', short: '要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不', className: 'gantt-free-bar' }, planned: { label: '整理券：不要予定', short: '予定', className: 'gantt-free-bar planned' }, unknown: { label: '整理券：未定', short: '？', className: 'gantt-bar' } } as const;
+      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, planned: { label: '整理券：不要予定', short: '不要', className: 'gantt-free-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;
