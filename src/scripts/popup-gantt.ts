@@ -21,12 +21,9 @@ const holidayNames: Record<string, string> = holidays;
 const root = document.querySelector<HTMLElement>('#popup-gantt');
 const rangeLabel = document.querySelector<HTMLElement>('#gantt-range');
 const content = document.querySelector<HTMLElement>('#gantt-content');
-const regionSelect = document.querySelector<HTMLSelectElement>('#gantt-region');
-const prefectureSelect = document.querySelector<HTMLSelectElement>('#gantt-prefecture');
-const statusSelect = document.querySelector<HTMLSelectElement>('#gantt-status');
-const seriesSelect = document.querySelector<HTMLSelectElement>('#gantt-series-filter');
-const searchInput = document.querySelector<HTMLInputElement>('#gantt-search');
-const resetButton = document.querySelector<HTMLButtonElement>('#gantt-reset');
+const statusChips = document.querySelector<HTMLElement>('#gantt-status');
+const seriesChips = document.querySelector<HTMLElement>('#gantt-series-filter');
+const sortSelect = document.querySelector<HTMLSelectElement>('#gantt-sort');
 const count = document.querySelector<HTMLElement>('#gantt-count');
 const jst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dayMs = 86400000;
@@ -37,7 +34,7 @@ const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
 const popupIds = new Set(news.filter(item => item.category === 'ポップアップ').map(item => item.slug));
 const remindersById = new Map(ticketReminders.map(reminder => [reminder.id, reminder]));
-if (root && rangeLabel && content && regionSelect && prefectureSelect && statusSelect && seriesSelect && searchInput && resetButton && count) {
+if (root && rangeLabel && content && statusChips && seriesChips && sortSelect && count) {
   root.hidden = false;
   rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から90日後まで）`;
   const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
@@ -64,7 +61,6 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
       const place = document.createElement('span'); place.className = 'gantt-prefecture'; place.textContent = event.prefecture || '都道府県未登録';
       if (event.seriesLabel) { const chip = document.createElement('span'); chip.className = 'gantt-series'; chip.textContent = event.seriesLabel; place.append(' ', chip); }
       const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
-      const hours = document.createElement('small'); hours.className = 'gantt-hours'; hours.textContent = event.openingHours ? `営業時間：${event.openingHours}` : '営業時間：未確認'; name.append(hours);
       const reminder = remindersById.get(event.id);
       const ticketInfo = document.createElement('small'); ticketInfo.className = event.ticketPeriods?.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = event.ticketPeriods?.length ? `整理券対象日：${event.ticketPeriods.map(ticket => `${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}、受付案内：${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`).join('、')}` : '整理券：未確認'; name.append(ticketInfo);
       if (reminder && reminder.lastReminderDate >= jst) {
@@ -90,38 +86,39 @@ if (root && rangeLabel && content && regionSelect && prefectureSelect && statusS
     }
     scroll.append(inner); content.append(scroll);
     const empty = document.createElement('p'); empty.className = 'gantt-empty'; empty.textContent = '条件に合う会場はありません。条件を変更してください。'; empty.hidden = true; content.append(empty);
-    const availableRegions = [...new Set(rows.map(item => item.region))];
-    for (const region of availableRegions) regionSelect.add(new Option(region, region));
-    for (const series of [...new Set(rows.map(item => item.event.seriesLabel || 'ちいかわ'))]) seriesSelect.add(new Option(series, series));
-    const updatePrefectures = () => {
-      const previous = prefectureSelect.value;
-      prefectureSelect.replaceChildren(new Option('すべての都道府県・地域', ''));
-      const available = new Set(rows.filter(item => !regionSelect.value || item.region === regionSelect.value).map(item => item.event.prefecture).filter((value): value is string => Boolean(value)));
-      for (const prefecture of prefectures) if (available.has(prefecture)) prefectureSelect.add(new Option(prefecture, prefecture));
-      if (available.has(previous)) prefectureSelect.value = previous;
-    };
+    for (const series of [...new Set(rows.map(item => item.event.seriesLabel || 'ちいかわ'))]) {
+      const button = document.createElement('button'); button.type = 'button'; button.dataset.value = series; button.setAttribute('aria-pressed', 'false'); button.textContent = series; seriesChips.append(button);
+    }
     const applyFilters = () => {
-      const query = searchInput.value.normalize('NFKC').toLocaleLowerCase('ja').trim();
+      const selectedStatus = statusChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value || '';
+      const selectedSeries = seriesChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value || '';
       let visible = 0;
       const visibleRegions = new Set<string>();
       for (const item of rows) {
         const event = item.event;
         const status = event.start > jst ? 'upcoming' : event.end < jst ? 'ended' : 'open';
-        const searchable = `${event.title} ${event.prefecture || ''}`.normalize('NFKC').toLocaleLowerCase('ja');
-        const matches = (!regionSelect.value || item.region === regionSelect.value) && (!prefectureSelect.value || event.prefecture === prefectureSelect.value) && (!statusSelect.value || status === statusSelect.value) && (!seriesSelect.value || (event.seriesLabel || 'ちいかわ') === seriesSelect.value) && (!query || searchable.includes(query));
+        const matches = (!selectedStatus || status === selectedStatus) && (!selectedSeries || (event.seriesLabel || 'ちいかわ') === selectedSeries);
         item.row.hidden = !matches;
         if (matches) { visible++; visibleRegions.add(item.region); }
       }
-      for (const [region, heading] of headings) heading.hidden = !visibleRegions.has(region);
+      const byDate = sortSelect.value === 'date';
+      const sorted = [...rows].sort((a, b) => byDate ? a.event.start.localeCompare(b.event.start) || orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.title.localeCompare(b.event.title, 'ja') : orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.start.localeCompare(b.event.start) || a.event.title.localeCompare(b.event.title, 'ja'));
+      let lastRegion = '';
+      for (const item of sorted) {
+        if (!byDate && item.region !== lastRegion) { const heading = headings.get(item.region); if (heading) { heading.hidden = !visibleRegions.has(item.region); inner.append(heading); } lastRegion = item.region; }
+        inner.append(item.row);
+      }
+      if (byDate) for (const heading of headings.values()) heading.hidden = true;
       scroll.hidden = visible === 0; empty.hidden = visible !== 0;
       count.textContent = `${visible}件を表示（対象期間の全${items.length}件）`;
     };
-    regionSelect.addEventListener('change', () => { updatePrefectures(); applyFilters(); });
-    prefectureSelect.addEventListener('change', applyFilters);
-    statusSelect.addEventListener('change', applyFilters);
-    seriesSelect.addEventListener('change', applyFilters);
-    searchInput.addEventListener('input', applyFilters);
-    resetButton.addEventListener('click', () => { regionSelect.value = ''; statusSelect.value = ''; seriesSelect.value = ''; searchInput.value = ''; prefectureSelect.value = ''; updatePrefectures(); applyFilters(); });
-    updatePrefectures(); applyFilters();
+    for (const group of [statusChips, seriesChips]) group.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
+      if (!button || !group.contains(button)) return;
+      group.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      applyFilters();
+    });
+    sortSelect.addEventListener('change', applyFilters);
+    applyFilters();
   }
 }
