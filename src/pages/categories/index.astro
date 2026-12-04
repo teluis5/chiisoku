@@ -2,12 +2,33 @@
 import Layout from '../../layouts/Layout.astro';
 import { categories } from '../../data/categories';
 import { news } from '../../data/news';
+const categoryItems = categories.map((category, index) => {
+  const items = news.filter(item => item.category === category.name);
+  return { ...category, index, count: items.length, latest: items.reduce((date, item) => item.date > date ? item.date : date, '') };
+});
 ---
 <Layout title="カテゴリから探す｜ちいそく" description="グッズやポップアップなど、ちいかわの情報をカテゴリから探せます。">
   <main class="wrap category-page">
     <p class="eyebrow">CATEGORIES</p><h1>カテゴリから探す</h1>
     <p>気になるジャンルの記事をチェックできます。</p>
-    <div class="category-list">{categories.map(category => <a href={`/categories/${category.slug}/`}><strong>{category.name}</strong><span>{category.description}</span><small>{news.filter(item => item.category === category.name).length}件の記事 →</small></a>)}</div>
+    <div class="sort-controls"><label for="category-sort">並べ替え</label><select id="category-sort"><option value="default">おすすめ順</option><option value="count">記事数の多い順</option><option value="latest">新着記事の新しい順</option><option value="name">カテゴリ名順</option></select></div>
+    <div class="category-list" id="category-list">{categoryItems.map(category => <a href={`/categories/${category.slug}/`} data-order={category.index} data-count={category.count} data-latest={category.latest} data-name={category.name}><strong>{category.name}</strong><span>{category.description}</span><small>{category.count}件の記事 →</small></a>)}</div>
   </main>
 </Layout>
-<style>.category-page{max-width:900px}.category-page h1{line-height:1.3}.category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:32px 0}.category-list a{display:flex;flex-direction:column;gap:8px;background:var(--cream);padding:24px;text-decoration:none;border-radius:8px}.category-list strong{font-size:20px}.category-list span{color:var(--muted)}.category-list small{color:var(--pink);font-size:14px;font-weight:700}</style>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#category-sort');
+  const list = document.querySelector<HTMLElement>('#category-list');
+  select?.addEventListener('change', () => {
+    if (!list) return;
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-order]'));
+    cards.sort((a, b) => {
+      const fallback = Number(a.dataset.order) - Number(b.dataset.order);
+      if (select.value === 'count') return Number(b.dataset.count) - Number(a.dataset.count) || fallback;
+      if (select.value === 'latest') return (b.dataset.latest || '').localeCompare(a.dataset.latest || '') || fallback;
+      if (select.value === 'name') return (a.dataset.name || '').localeCompare(b.dataset.name || '', 'ja') || fallback;
+      return fallback;
+    });
+    list.append(...cards);
+  });
+</script>
+<style>.category-page{max-width:900px}.category-page h1{line-height:1.3}.sort-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:32px}.sort-controls label{font-size:14px;font-weight:700}.sort-controls select{min-height:44px;max-width:100%;padding:8px 36px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}.category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:16px 0 32px}.category-list a{display:flex;flex-direction:column;gap:8px;background:var(--cream);padding:24px;text-decoration:none;border-radius:8px}.category-list strong{font-size:20px}.category-list span{color:var(--muted)}.category-list small{color:var(--pink);font-size:14px;font-weight:700}</style>
