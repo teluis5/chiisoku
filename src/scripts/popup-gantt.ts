@@ -67,18 +67,21 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
         ...(event.ticketNotRequiredPeriods || []).map(ticket => `整理券なし予定：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}`),
       ];
       const ticketInfo = document.createElement('small'); ticketInfo.className = ticketDetails.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = ticketDetails.length ? ticketDetails.join('、') : '整理券：未確認'; name.append(ticketInfo);
+      const track = document.createElement('div'); track.className = 'gantt-track';
+      dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
+      const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
+      const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
+      const bar = document.createElement('span'); bar.className = 'gantt-bar'; bar.style.gridColumn = `${first + 1} / ${last + 2}`; bar.style.gridRow = '1'; track.append(bar);
       if (reminder && reminder.lastReminderDate >= jst) {
         const reminderLink = document.createElement('a');
         reminderLink.className = 'gantt-reminder-link';
         reminderLink.href = `/notifications/#reminder-${encodeURIComponent(reminder.id)}`;
         reminderLink.textContent = '整理券の通知設定';
-        name.append(reminderLink);
+        reminderLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の通知設定`);
+        reminderLink.style.gridColumn = `${first + 1} / ${last + 2}`;
+        reminderLink.style.gridRow = '1';
+        track.append(reminderLink);
       }
-      const track = document.createElement('div'); track.className = 'gantt-track'; track.setAttribute('aria-hidden', 'true');
-      dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
-      const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
-      const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
-      const bar = document.createElement('span'); bar.className = 'gantt-bar'; bar.style.gridColumn = `${first + 1} / ${last + 2}`; bar.style.gridRow = '1'; track.append(bar);
       for (const ticket of event.ticketPeriods || []) {
         if (ticket.end < dateText(start) || ticket.start > dateText(end)) continue;
         const ticketFirst = Math.max(0, Math.round((Date.parse(`${ticket.start}T00:00:00Z`) - start) / dayMs));
