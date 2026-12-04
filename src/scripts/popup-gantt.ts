@@ -79,7 +79,7 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
         reminderLink.textContent = '整理券の通知設定';
         reminderLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の通知設定`);
         reminderLink.style.gridColumn = `${first + 1} / ${last + 2}`;
-        reminderLink.style.gridRow = '1';
+        reminderLink.style.gridRow = '2';
         track.append(reminderLink);
       }
       for (const ticket of event.ticketPeriods || []) {
@@ -87,7 +87,7 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
         const ticketFirst = Math.max(0, Math.round((Date.parse(`${ticket.start}T00:00:00Z`) - start) / dayMs));
         const ticketLast = Math.min(days - 1, Math.round((Date.parse(`${ticket.end}T00:00:00Z`) - start) / dayMs));
         const ticketBar = document.createElement('span'); ticketBar.className = 'gantt-ticket-bar'; ticketBar.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketBar.style.gridRow = '1';
-        const ticketLabel = document.createElement('span'); ticketLabel.className = 'gantt-ticket-label'; ticketLabel.textContent = `整理券あり予定｜${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`; ticketLabel.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketLabel.style.gridRow = '2'; track.append(ticketBar, ticketLabel);
+        const ticketLabel = document.createElement('span'); ticketLabel.className = 'gantt-ticket-label'; ticketLabel.textContent = '要整理券'; ticketLabel.setAttribute('aria-hidden', 'true'); ticketBar.append(ticketLabel); track.append(ticketBar);
       }
       for (const ticket of event.ticketNotRequiredPeriods || []) {
         if (ticket.end < dateText(start) || ticket.start > dateText(end)) continue;
