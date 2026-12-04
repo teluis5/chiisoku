@@ -8,7 +8,7 @@ export function getTicketStatus(event: CalendarEvent, date: string, today: strin
   const contains = (periods: { start: string; end: string }[]) => periods.some(period => period.start <= date && date <= period.end);
   if (contains(required)) return 'required';
   const lastRequired = required.reduce((latest, period) => period.end > latest ? period.end : latest, '');
-  if (contains(event.ticketNotRequiredPeriods || []) || (event.start <= today && today <= event.end && date >= today) || (lastRequired && date > lastRequired)) return 'free';
+  if (contains(event.ticketNotRequiredPeriods || []) || (event.start <= today && today <= event.end) || (lastRequired && date > lastRequired)) return 'free';
   return 'unknown';
 }
 export const events: CalendarEvent[] = [
