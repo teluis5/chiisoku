@@ -32,7 +32,7 @@ const page = labels[category.slug];
       </div>
       <p class="gantt-count" id="gantt-count" aria-live="polite"></p>
       <div id="gantt-content"></div>
-      <p class="category-description">※整理券の対象日は入場日です。申込受付期間ではありません。混雑状況により変更される場合があります。整理券の対象期間後は「不要予定」として表示しており、変更される場合があります。</p>
+      <p class="category-description">※整理券の対象日は入場日です。開催中の会場は、整理券が必要と案内された期間以外を「不要」と表示しています。入場方法は変更される場合があるため、最新の公式案内をご確認ください。</p>
     </section>}
     {schedule.length > 0 && category.slug !== 'popup' && <section class="category-section" id="category-schedule" aria-labelledby="schedule-title"><div class="section-head"><h2 id="schedule-title">{page.schedule}</h2><a href="/calendar/">カレンダー →</a></div><p class="category-description">掲載中の予定を開始日順に表示します。最新情報は各記事の公式案内をご確認ください。</p><div>{schedule.map(event => <article class="category-event" data-category-end={event.end}><p><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <> 〜 <time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p><a href={event.url}>{event.title}</a></article>)}</div><p id="category-schedule-empty" hidden>開催中・これからの登録予定はありません。</p><noscript>終了した予定も含めて表示しています。</noscript></section>}
     <section class="category-section" id="category-news" aria-labelledby="category-news-title"><div class="section-head"><h2 id="category-news-title">{category.name}の記事</h2><p>{articles.length}件</p></div>

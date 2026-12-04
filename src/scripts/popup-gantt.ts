@@ -66,8 +66,9 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const lastRequired = required.reduce((latest, period) => period.end > latest ? period.end : latest, '');
       const scheduledFree = [...(event.ticketNotRequiredPeriods || []), ...(event.ticketNotRequiredPlannedPeriods || [])];
       const contains = (periods: { start: string; end: string }[], date: string) => periods.some(period => period.start <= date && date <= period.end);
-      const stateFor = (date: string) => contains(required, date) ? 'required' : contains(scheduledFree, date) || (lastRequired && date > lastRequired) ? 'planned' : 'unknown';
-      const stateInfo = { required: { label: '整理券：必要', className: 'gantt-ticket-bar' }, planned: { label: '整理券：不要予定', className: 'gantt-free-bar planned' }, unknown: { label: '整理券：未定', className: 'gantt-bar' } } as const;
+      const isOngoing = event.start <= jst && jst <= event.end;
+      const stateFor = (date: string) => contains(required, date) ? 'required' : isOngoing && date >= jst ? 'free' : contains(scheduledFree, date) || (lastRequired && date > lastRequired) ? 'planned' : 'unknown';
+      const stateInfo = { required: { label: '整理券：必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', className: 'gantt-free-bar' }, planned: { label: '整理券：不要予定', className: 'gantt-free-bar planned' }, unknown: { label: '整理券：未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;
