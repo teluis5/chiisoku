@@ -1,4 +1,4 @@
-import { events } from '../data/events';
+import { events, getTicketStatus } from '../data/events';
 import { news } from '../data/news';
 import holidays from '../data/holidays.json';
 
@@ -66,13 +66,8 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
       const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
-      const required = event.ticketPeriods || [];
-      const lastRequired = required.reduce((latest, period) => period.end > latest ? period.end : latest, '');
-      const scheduledFree = [...(event.ticketNotRequiredPeriods || []), ...(event.ticketNotRequiredPlannedPeriods || [])];
-      const contains = (periods: { start: string; end: string }[], date: string) => periods.some(period => period.start <= date && date <= period.end);
-      const isOngoing = event.start <= jst && jst <= event.end;
-      const stateFor = (date: string) => contains(required, date) ? 'required' : isOngoing && date >= jst ? 'free' : contains(scheduledFree, date) || (lastRequired && date > lastRequired) ? 'planned' : 'unknown';
-      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, planned: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
+      const stateFor = (date: string) => getTicketStatus(event, date, jst);
+      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;
