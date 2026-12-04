@@ -83,16 +83,6 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
           const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = '未定'; bar.append(label); track.append(bar); unknownFirst = null;
         }
       }
-      if (reminder && reminder.lastReminderDate >= jst) {
-        const reminderLink = document.createElement('a');
-        reminderLink.className = 'gantt-reminder-link';
-        reminderLink.href = `/notifications/#reminder-${encodeURIComponent(reminder.id)}`;
-        reminderLink.textContent = '整理券の通知設定';
-        reminderLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の通知設定`);
-        reminderLink.style.gridColumn = `${first + 1} / ${last + 2}`;
-        reminderLink.style.gridRow = '2';
-        track.append(reminderLink);
-      }
       for (const ticket of event.ticketPeriods || []) {
         if (ticket.end < dateText(start) || ticket.start > dateText(end)) continue;
         const ticketFirst = Math.max(0, Math.round((Date.parse(`${ticket.start}T00:00:00Z`) - start) / dayMs));
