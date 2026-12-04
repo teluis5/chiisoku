@@ -1,5 +1,4 @@
-import { events, getTicketStatus } from '../data/events';
-import { news } from '../data/news';
+import { getTicketStatus, type CalendarEvent } from '../data/events';
 import holidays from '../data/holidays.json';
 
 const regions = [
@@ -17,12 +16,12 @@ const regionFor = (prefecture?: string) => regions.find(region => region.slice(1
 const orderFor = (prefecture?: string) => { const index = prefectures.indexOf(prefecture || ''); return index < 0 ? prefectures.length : index; };
 const holidayNames: Record<string, string> = holidays;
 
-const root = document.querySelector<HTMLElement>('#popup-gantt');
-const rangeLabel = document.querySelector<HTMLElement>('#gantt-range');
-const content = document.querySelector<HTMLElement>('#gantt-content');
-const seriesChips = document.querySelector<HTMLElement>('#gantt-series-filter');
-const sortChips = document.querySelector<HTMLElement>('#gantt-sort');
-const count = document.querySelector<HTMLElement>('#gantt-count');
+document.querySelectorAll<HTMLElement>('.ticket-gantt').forEach(root => {
+const rangeLabel = root.querySelector<HTMLElement>('[data-gantt="range"]');
+const content = root.querySelector<HTMLElement>('[data-gantt="content"]');
+const seriesChips = root.querySelector<HTMLElement>('[data-gantt="series-filter"]');
+const sortChips = root.querySelector<HTMLElement>('[data-gantt="sort"]');
+const count = root.querySelector<HTMLElement>('[data-gantt="count"]');
 const jst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dayMs = 86400000;
 const today = Date.parse(`${jst}T00:00:00Z`);
@@ -30,18 +29,18 @@ const start = today - dayMs;
 const end = today + 60 * dayMs;
 const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
-const popupIds = new Set(news.filter(item => item.category === 'ポップアップ').map(item => item.slug));
+const events = JSON.parse(root.dataset.events || '[]') as CalendarEvent[];
 if (root && rangeLabel && content && seriesChips && sortChips && count) {
   root.hidden = false;
   rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から60日後まで）`;
-  const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
-  if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間のポップアップは登録されていません。'; content.append(p); }
+  const items = events.filter(event => event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
+  if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間の会場は登録されていません。'; content.append(p); }
   else {
     const dialog = document.createElement('dialog'); dialog.className = 'gantt-status-dialog';
     const dialogText = document.createElement('p');
     const close = document.createElement('button'); close.type = 'button'; close.textContent = '閉じる'; close.addEventListener('click', () => dialog.close());
     dialog.append(dialogText, close); root.append(dialog);
-    const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'ポップアップ開催期間。横にスクロールできます');
+    const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', '開催期間と整理券情報。横にスクロールできます');
     const inner = document.createElement('div'); inner.className = 'gantt-inner'; inner.style.setProperty('--days', String(days));
     const axis = document.createElement('div'); axis.className = 'gantt-axis'; axis.setAttribute('aria-hidden', 'true');
     const label = document.createElement('div'); label.className = 'gantt-axis-label'; label.textContent = '会場 / 整理券';
@@ -146,3 +145,4 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     applyFilters();
   }
 }
+});
