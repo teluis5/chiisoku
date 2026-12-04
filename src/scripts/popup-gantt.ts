@@ -20,9 +20,8 @@ const holidayNames: Record<string, string> = holidays;
 const root = document.querySelector<HTMLElement>('#popup-gantt');
 const rangeLabel = document.querySelector<HTMLElement>('#gantt-range');
 const content = document.querySelector<HTMLElement>('#gantt-content');
-const statusChips = document.querySelector<HTMLElement>('#gantt-status');
 const seriesChips = document.querySelector<HTMLElement>('#gantt-series-filter');
-const sortSelect = document.querySelector<HTMLSelectElement>('#gantt-sort');
+const sortChips = document.querySelector<HTMLElement>('#gantt-sort');
 const count = document.querySelector<HTMLElement>('#gantt-count');
 const jst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dayMs = 86400000;
@@ -32,7 +31,7 @@ const end = today + 90 * dayMs;
 const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
 const popupIds = new Set(news.filter(item => item.category === 'ポップアップ').map(item => item.slug));
-if (root && rangeLabel && content && statusChips && seriesChips && sortSelect && count) {
+if (root && rangeLabel && content && seriesChips && sortChips && count) {
   root.hidden = false;
   rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から90日後まで）`;
   const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
@@ -88,22 +87,20 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
     }
     scroll.append(inner); content.append(scroll);
     const empty = document.createElement('p'); empty.className = 'gantt-empty'; empty.textContent = '条件に合う会場はありません。条件を変更してください。'; empty.hidden = true; content.append(empty);
-    for (const series of [...new Set(rows.map(item => item.event.seriesLabel || 'ちいかわ'))]) {
+    for (const series of [...new Set(rows.map(item => item.event.seriesLabel).filter((label): label is string => Boolean(label) && label !== 'ちいかわ'))]) {
       const button = document.createElement('button'); button.type = 'button'; button.dataset.value = series; button.setAttribute('aria-pressed', 'false'); button.textContent = series; seriesChips.append(button);
     }
     const applyFilters = () => {
-      const selectedStatus = statusChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value || '';
-      const selectedSeries = seriesChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value || '';
+      const selectedSeries = Array.from(seriesChips.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"][data-value]:not([data-value=""])')).map(button => button.dataset.value);
       let visible = 0;
       const visibleRegions = new Set<string>();
       for (const item of rows) {
         const event = item.event;
-        const status = event.start > jst ? 'upcoming' : event.end < jst ? 'ended' : 'open';
-        const matches = (!selectedStatus || status === selectedStatus) && (!selectedSeries || (event.seriesLabel || 'ちいかわ') === selectedSeries);
+        const matches = selectedSeries.length === 0 || selectedSeries.includes(event.seriesLabel);
         item.row.hidden = !matches;
         if (matches) { visible++; visibleRegions.add(item.region); }
       }
-      const byDate = sortSelect.value === 'date';
+      const byDate = sortChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value === 'date';
       const sorted = [...rows].sort((a, b) => byDate ? a.event.start.localeCompare(b.event.start) || orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.title.localeCompare(b.event.title, 'ja') : orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.start.localeCompare(b.event.start) || a.event.title.localeCompare(b.event.title, 'ja'));
       let lastRegion = '';
       for (const item of sorted) {
@@ -114,13 +111,22 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
       scroll.hidden = visible === 0; empty.hidden = visible !== 0;
       count.textContent = `${visible}件を表示（対象期間の全${items.length}件）`;
     };
-    for (const group of [statusChips, seriesChips]) group.addEventListener('click', event => {
+    seriesChips.addEventListener('click', event => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
-      if (!button || !group.contains(button)) return;
-      group.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      if (!button || !seriesChips.contains(button)) return;
+      const all = seriesChips.querySelector<HTMLButtonElement>('button[data-value=""]');
+      if (!button.dataset.value) seriesChips.querySelectorAll<HTMLButtonElement>('button[data-value]:not([data-value=""])').forEach(item => item.setAttribute('aria-pressed', 'false'));
+      else button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      const any = Boolean(seriesChips.querySelector('button[aria-pressed="true"][data-value]:not([data-value=""])'));
+      all?.setAttribute('aria-pressed', String(!any));
       applyFilters();
     });
-    sortSelect.addEventListener('change', applyFilters);
+    sortChips.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
+      if (!button || !sortChips.contains(button)) return;
+      sortChips.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      applyFilters();
+    });
     applyFilters();
   }
 }

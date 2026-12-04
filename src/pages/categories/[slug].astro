@@ -28,8 +28,7 @@ const page = labels[category.slug];
       <p class="gantt-range" id="gantt-range"></p>
       <div class="gantt-filters">
         <div class="gantt-filter-group"><span id="series-label">シリーズ</span><div class="gantt-chips" id="gantt-series-filter" role="group" aria-labelledby="series-label"><button type="button" data-value="" aria-pressed="true">すべて</button></div></div>
-        <div class="gantt-filter-group"><span id="status-label">開催状況</span><div class="gantt-chips" id="gantt-status" role="group" aria-labelledby="status-label"><button type="button" data-value="" aria-pressed="true">すべて</button><button type="button" data-value="open" aria-pressed="false">開催中</button><button type="button" data-value="upcoming" aria-pressed="false">開催予定</button><button type="button" data-value="ended" aria-pressed="false">終了</button></div></div>
-        <label class="gantt-sort">並べ替え<select id="gantt-sort"><option value="region">地方・都道府県順</option><option value="date">開催日順</option></select></label>
+        <div class="gantt-filter-group"><span id="sort-label">並べ替え</span><div class="gantt-chips" id="gantt-sort" role="group" aria-labelledby="sort-label"><button type="button" data-value="region" aria-pressed="true">地方・都道府県順</button><button type="button" data-value="date" aria-pressed="false">開催日順</button></div></div>
       </div>
       <div class="gantt-notification"><div><strong>整理券通知</strong><p>受付の10分前・5分前にお知らせ</p></div><a href="/notifications/">整理券の詳細と通知</a></div>
       <p class="gantt-count" id="gantt-count" aria-live="polite"></p>
