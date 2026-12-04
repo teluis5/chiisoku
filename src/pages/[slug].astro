@@ -23,7 +23,7 @@ const page = labels[category.slug];
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
     <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{page.title}</h1><p>{page.intro}</p><a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>
     {category.slug === 'popup' && <section class="category-section" aria-labelledby="gantt-title" id="popup-gantt" hidden>
-      <div class="section-head"><h2 id="gantt-title">ポップアップ開催期間</h2><p class="gantt-range" id="gantt-range"></p></div>
+      <div class="section-head"><h2 id="gantt-title">ポップアップ開催期間と整理券情報</h2><p class="gantt-range" id="gantt-range"></p></div>
       <div class="gantt-filters">
         <div class="gantt-filter-group"><span id="series-label">シリーズ</span><div class="gantt-chips" id="gantt-series-filter" role="group" aria-labelledby="series-label"><button type="button" data-value="" aria-pressed="true">すべて</button></div></div>
         <div class="gantt-filter-group"><span id="sort-label">並べ替え</span><div class="gantt-chips" id="gantt-sort" role="group" aria-labelledby="sort-label"><button type="button" data-value="region" aria-pressed="false">地方・都道府県順</button><button type="button" data-value="date" aria-pressed="true">開催日順</button></div></div>
