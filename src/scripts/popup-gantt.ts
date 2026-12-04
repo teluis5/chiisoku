@@ -37,6 +37,10 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
   const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
   if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間のポップアップは登録されていません。'; content.append(p); }
   else {
+    const dialog = document.createElement('dialog'); dialog.className = 'gantt-status-dialog';
+    const dialogText = document.createElement('p');
+    const close = document.createElement('button'); close.type = 'button'; close.textContent = '閉じる'; close.addEventListener('click', () => dialog.close());
+    dialog.append(dialogText, close); root.append(dialog);
     const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'ポップアップ開催期間。横にスクロールできます');
     const inner = document.createElement('div'); inner.className = 'gantt-inner'; inner.style.setProperty('--days', String(days));
     const axis = document.createElement('div'); axis.className = 'gantt-axis'; axis.setAttribute('aria-hidden', 'true');
@@ -68,7 +72,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const contains = (periods: { start: string; end: string }[], date: string) => periods.some(period => period.start <= date && date <= period.end);
       const isOngoing = event.start <= jst && jst <= event.end;
       const stateFor = (date: string) => contains(required, date) ? 'required' : isOngoing && date >= jst ? 'free' : contains(scheduledFree, date) || (lastRequired && date > lastRequired) ? 'planned' : 'unknown';
-      const stateInfo = { required: { label: '整理券：必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', className: 'gantt-free-bar' }, planned: { label: '整理券：不要予定', className: 'gantt-free-bar planned' }, unknown: { label: '整理券：未定', className: 'gantt-bar' } } as const;
+      const stateInfo = { required: { label: '整理券：必要', short: '要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不', className: 'gantt-free-bar' }, planned: { label: '整理券：不要予定', short: '予定', className: 'gantt-free-bar planned' }, unknown: { label: '整理券：未定', short: '？', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;
@@ -77,8 +81,11 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         const next = day <= last ? stateFor(dateText(start + day * dayMs)) : null;
         if (next !== state) {
           const info = stateInfo[state];
-          const bar = document.createElement('span'); bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1';
-          const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.label; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
+          const firstDate = dateText(start + runStart * dayMs); const lastDate = dateText(start + (day - 1) * dayMs);
+          const periodText = firstDate === lastDate ? firstDate : `${firstDate}〜${lastDate}`;
+          const description = `${event.venueLabel || event.title}　${periodText}　${info.label}`;
+          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialog.showModal(); });
+          const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.short; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
           if (state === 'required') {
             const linkArea = document.createElement('span');
             linkArea.className = 'gantt-detail-area';
@@ -123,7 +130,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       }
       if (byDate) for (const heading of headings.values()) heading.hidden = true;
       scroll.hidden = visible === 0; empty.hidden = visible !== 0;
-      count.textContent = `${visible}件を表示（対象期間の全${items.length}件）`;
+      count.textContent = `${visible}件を表示（全${items.length}件）・バーを押すと詳細を表示`;
     };
     seriesChips.addEventListener('click', event => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
