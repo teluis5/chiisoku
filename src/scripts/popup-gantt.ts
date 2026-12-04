@@ -79,14 +79,17 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
           const bar = document.createElement('span'); bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1';
           const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.label; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
           if (state === 'required') {
+            const linkArea = document.createElement('span');
+            linkArea.className = 'gantt-detail-area';
+            linkArea.style.gridColumn = `${runStart + 1} / ${day + 1}`;
+            linkArea.style.gridRow = '2';
             const ticketLink = document.createElement('a');
             ticketLink.className = 'gantt-detail-link';
             ticketLink.href = `${event.url}#ticket`;
             ticketLink.textContent = '整理券の詳細と通知';
             ticketLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の詳細と通知`);
-            ticketLink.style.gridColumn = `${runStart + 1} / ${day + 1}`;
-            ticketLink.style.gridRow = '2';
-            track.append(ticketLink);
+            linkArea.append(ticketLink);
+            track.append(linkArea);
           }
           details.push(`${info.label} ${dateText(start + runStart * dayMs)}〜${dateText(start + (day - 1) * dayMs)}`);
           if (next) { runStart = day; state = next; }
