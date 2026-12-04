@@ -63,15 +63,26 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
       const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
       const reminder = remindersById.get(event.id);
       const ticketDetails = [
-        ...(event.ticketPeriods || []).map(ticket => `整理券あり予定：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}、受付案内：${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`),
-        ...(event.ticketNotRequiredPeriods || []).map(ticket => `整理券なし予定：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}`),
+        ...(event.ticketPeriods || []).map(ticket => `要整理券：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}、受付案内：${ticket.applicationHint || reminder?.description || '受付時刻未確認'}`),
+        ...(event.ticketNotRequiredPeriods || []).map(ticket => `整理券不要：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}`),
+        ...(event.ticketNotRequiredPlannedPeriods || []).map(ticket => `整理券不要予定：${ticket.start.replaceAll('-', '/')}〜${ticket.end.replaceAll('-', '/')}`),
       ];
-      const ticketInfo = document.createElement('small'); ticketInfo.className = ticketDetails.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = ticketDetails.length ? ticketDetails.join('、') : '整理券：未確認'; name.append(ticketInfo);
+      const ticketInfo = document.createElement('small'); ticketInfo.className = ticketDetails.length ? 'gantt-sr-only' : 'gantt-ticket-info'; ticketInfo.textContent = ticketDetails.length ? ticketDetails.join('、') : '整理券：未定'; name.append(ticketInfo);
       const track = document.createElement('div'); track.className = 'gantt-track';
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
       const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
-      const bar = document.createElement('span'); bar.className = 'gantt-bar'; bar.style.gridColumn = `${first + 1} / ${last + 2}`; bar.style.gridRow = '1'; track.append(bar);
+      const knownPeriods = [...(event.ticketPeriods || []), ...(event.ticketNotRequiredPeriods || []), ...(event.ticketNotRequiredPlannedPeriods || [])];
+      let unknownFirst: number | null = null;
+      for (let day = first; day <= last + 1; day++) {
+        const date = dateText(start + day * dayMs);
+        const unknown = day <= last && !knownPeriods.some(period => period.start <= date && date <= period.end);
+        if (unknown && unknownFirst === null) unknownFirst = day;
+        if (!unknown && unknownFirst !== null) {
+          const bar = document.createElement('span'); bar.className = 'gantt-bar gantt-status-bar'; bar.style.gridColumn = `${unknownFirst + 1} / ${day + 1}`; bar.style.gridRow = '1';
+          const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = '未定'; bar.append(label); track.append(bar); unknownFirst = null;
+        }
+      }
       if (reminder && reminder.lastReminderDate >= jst) {
         const reminderLink = document.createElement('a');
         reminderLink.className = 'gantt-reminder-link';
@@ -89,12 +100,12 @@ if (root && rangeLabel && content && statusChips && seriesChips && sortSelect &&
         const ticketBar = document.createElement('span'); ticketBar.className = 'gantt-ticket-bar'; ticketBar.style.gridColumn = `${ticketFirst + 1} / ${ticketLast + 2}`; ticketBar.style.gridRow = '1';
         const ticketLabel = document.createElement('span'); ticketLabel.className = 'gantt-ticket-label'; ticketLabel.textContent = '要整理券'; ticketLabel.setAttribute('aria-hidden', 'true'); ticketBar.append(ticketLabel); track.append(ticketBar);
       }
-      for (const ticket of event.ticketNotRequiredPeriods || []) {
+      for (const { ticket, planned } of [...(event.ticketNotRequiredPeriods || []).map(ticket => ({ ticket, planned: false })), ...(event.ticketNotRequiredPlannedPeriods || []).map(ticket => ({ ticket, planned: true }))]) {
         if (ticket.end < dateText(start) || ticket.start > dateText(end)) continue;
         const firstDay = Math.max(0, Math.round((Date.parse(`${ticket.start}T00:00:00Z`) - start) / dayMs));
         const lastDay = Math.min(days - 1, Math.round((Date.parse(`${ticket.end}T00:00:00Z`) - start) / dayMs));
-        const freeBar = document.createElement('span'); freeBar.className = 'gantt-free-bar'; freeBar.style.gridColumn = `${firstDay + 1} / ${lastDay + 2}`; freeBar.style.gridRow = '1';
-        const freeLabel = document.createElement('span'); freeLabel.className = 'gantt-free-label'; freeLabel.textContent = '整理券なし予定'; freeLabel.style.gridColumn = `${firstDay + 1} / ${lastDay + 2}`; freeLabel.style.gridRow = '2'; track.append(freeBar, freeLabel);
+        const freeBar = document.createElement('span'); freeBar.className = `gantt-free-bar gantt-status-bar${planned ? ' planned' : ''}`; freeBar.style.gridColumn = `${firstDay + 1} / ${lastDay + 2}`; freeBar.style.gridRow = '1';
+        const freeLabel = document.createElement('span'); freeLabel.className = 'gantt-status-label'; freeLabel.textContent = planned ? '整理券不要予定' : '整理券不要'; freeLabel.setAttribute('aria-hidden', 'true'); freeBar.append(freeLabel); track.append(freeBar);
       }
       row.append(name, track); inner.append(row);
     }
