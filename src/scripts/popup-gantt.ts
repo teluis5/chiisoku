@@ -27,13 +27,13 @@ const jst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'nu
 const dayMs = 86400000;
 const today = Date.parse(`${jst}T00:00:00Z`);
 const start = today - dayMs;
-const end = today + 90 * dayMs;
+const end = today + 60 * dayMs;
 const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
 const popupIds = new Set(news.filter(item => item.category === 'ポップアップ').map(item => item.slug));
 if (root && rangeLabel && content && seriesChips && sortChips && count) {
   root.hidden = false;
-  rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から90日後まで）`;
+  rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から60日後まで）`;
   const items = events.filter(event => event.category === 'イベント' && (popupIds.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)) && event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
   if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間のポップアップは登録されていません。'; content.append(p); }
   else {
