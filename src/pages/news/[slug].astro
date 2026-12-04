@@ -49,7 +49,7 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
     {item.share && <p class="copy-status" role="status" aria-live="polite"></p>}
     </div>
     {item.updateLog?.length && <details class="update-log"><summary>更新履歴 <span>最新 {item.updatedDate?.replaceAll('-', '.') ?? item.date.replaceAll('-', '.')}</span></summary><ul>{item.updateLog.map(log => <li><time datetime={log.date}>{log.date.replaceAll('-', '.')}</time> {log.text}</li>)}</ul></details>}
-    {isPopup && calendarEvent && item.slug !== 'chiikawa-sushi-chitose-2026' && <TicketSchedule period={`${dateLabel(calendarEvent.start)}〜${dateLabel(calendarEvent.end)}`} schedules={ticketRows} note="整理券の対象日と入場方法は変更される場合があります。" />}
+    {isPopup && calendarEvent && item.slug !== 'chiikawa-sushi-chitose-2026' && <div id={!ArticleContent ? 'ticket' : undefined}><TicketSchedule period={`${dateLabel(calendarEvent.start)}〜${dateLabel(calendarEvent.end)}`} schedules={ticketRows} note="整理券の対象日と入場方法は変更される場合があります。" /></div>}
     {ArticleContent ? <ArticleContent /> : isPopup ? <PopupGuide><PopupContents items={menu} />{item.sections.map((section, i) => <section><h2 id={`section-${i + 1}`}>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}</PopupGuide> : item.sections.map(section => <section><h2>{section.heading}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}{section.bullets && <ul>{section.bullets.map(bullet => <li>{bullet}</li>)}</ul>}</section>)}
     {item.characters.length > 0 && <p>登場キャラクター：{item.characters.join('、')}</p>}
     <h2>参考にした公式情報</h2>
