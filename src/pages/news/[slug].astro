@@ -39,6 +39,7 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
     <div class:list={["article-body-layout", { "with-menu": Boolean(menu.length) }]}>
       {menu.length > 0 && <aside class="article-sidebar"><nav aria-label="記事の目次"><p>この記事の目次</p>{menu.map(link => <a href={link.href}>{link.label}<span aria-hidden="true">↓</span></a>)}</nav></aside>}
       <div class="article-main-body">
+    <div id="admin-source" data-slug={item.slug} hidden></div>
     <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
     <div class="article-tools" aria-label="記事の保存と共有">
     <div class="article-actions">
@@ -116,6 +117,7 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
 </style>
 <script>
   import '../../scripts/favorites';
+  import '../../scripts/admin-source';
   document.querySelector<HTMLButtonElement>('[data-copy-url]')?.addEventListener('click', async event => {
     const button = event.currentTarget as HTMLButtonElement;
     const status = document.querySelector<HTMLElement>('.copy-status');
