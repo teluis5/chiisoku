@@ -1,6 +1,6 @@
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[] };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[] };
 export const events: CalendarEvent[] = [
   { id: 'chiikawa-sushi-chitose-2026', title: 'むちゃうま!!ちいかわ寿司 POP UP STORE 新千歳空港', category: 'イベント', start: '2026-11-27', end: '2026-12-20', url: '/news/chiikawa-sushi-chitose-2026/', prefecture: '北海道', venueLabel: '新千歳空港', seriesLabel: 'ちいかわ寿司', openingHours: '10:00〜19:00', ticketPeriods: [{ start: '2026-11-27', end: '2026-12-20', applicationHint: '12:30入場まで 前日19時／13:00入場から 各回1時間前' }] },
   { id: 'taichung-popup-2026', title: 'ちいかわPOP UP STORE 臺中驛鐵道文化園區 A2', category: 'イベント', start: '2026-12-12', end: '2027-02-14', url: '/news/taichung-popup-2026/', prefecture: '台湾' },
