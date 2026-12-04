@@ -11,6 +11,7 @@ const categoryItems = categories.map((category, index) => {
   <main class="wrap category-page">
     <p class="eyebrow">CATEGORIES</p><h1>カテゴリから探す</h1>
     <p>気になるジャンルの記事をチェックできます。</p>
+    <p><a href="/clinic/">ちいかわクリニック特集 →</a></p>
     <div class="sort-controls"><label for="category-sort">並べ替え</label><select id="category-sort"><option value="default">おすすめ順</option><option value="count">記事数の多い順</option><option value="latest">新着記事の新しい順</option><option value="name">カテゴリ名順</option></select></div>
     <div class="category-list" id="category-list">{categoryItems.map(category => <a href={`/${category.slug}/`} data-order={category.index} data-count={category.count} data-latest={category.latest} data-name={category.name}><strong>{category.name}</strong><span>{category.description}</span><small>{category.count}件の記事 →</small></a>)}</div>
   </main>

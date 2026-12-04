@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TicketGantt from '../components/TicketGantt.astro';
+import { events } from '../data/events';
+import { news } from '../data/news';
+const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
+const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
+const venues = [
+  ['東京都', '東京駅一番街 いちばんプラザ', '2026-12-24'],
+  ['東京都', 'ギンザミライミュージアム', '2026-12-27'],
+  ['愛知県', '名古屋PARCO 東館', '2026-12-20'],
+  ['熊本県', 'アミュプラザくまもと', '2027-01-11'],
+  ['宮城県', '仙台PARCO1', '2026-12-20'],
+  ['北海道', '札幌アピア', '2027-01-05'],
+  ['大阪府', 'キデイランド大阪梅田店 POP UP SHOP', '2026-12-09'],
+  ['広島県', 'キデイランド広島パルコ店 POP UP SHOP', '2027-01-06'],
+];
+---
+<Layout title="ちいかわクリニック｜開催場所・入店予約・グッズ・購入特典" description="ちいかわクリニックの国内8会場、入店予約、グッズと購入特典をまとめます。">
+  <main class="wrap clinic">
+    <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
+    <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">情報確認日：2026年12月4日</p></header>
+    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#venues">開催場所</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">購入特典</a></nav>
+    <section class="intro"><h2>ちいかわクリニックはどこで買える？</h2><p>第1弾は11月27日から販売。国内の期間限定会場8か所のほか、対象のちいかわらんどや公式通販で展開されています。第2弾は12月11日から発売予定です。</p><p>会場によって終了日や入店方法が異なります。お出かけ前に公式案内をご確認ください。</p></section>
+    {clinicEvents.some(event => event.ticketPeriods?.length) && <TicketGantt items={clinicEvents} title="ちいかわクリニック開催期間と入店予約" id="clinic-schedule" />}
+    <section id="venues"><div class="section-head"><h2>開催場所・開催期間</h2></div><p>国内の期間限定会場は、いずれも2026年11月27日から。終了日は会場によって異なります。</p><div class="venue-list">{venues.map(([prefecture, name, end]) => <div class="venue"><div><span class="prefecture">{prefecture}</span><strong>{name}</strong></div><time datetime={end}>{end.slice(0,4)}年{Number(end.slice(5,7))}月{Number(end.slice(8,10))}日まで</time></div>)}</div><p class="note">熊本会場は2027年1月1日が休館日です。営業時間や年末年始の営業は各施設の案内をご確認ください。</p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">開催会場の公式発表を見る ↗</a></section>
+    <section id="ticket"><div class="section-head"><h2>入店予約・整理券</h2></div><p>会場によって入店予約が必要です。アミュプラザくまもとはLINEを使った予約制の入場制限を案内しています。</p><p>会場ごとの予約対象日・受付方法は、確認できた情報だけでは一覧にできていません。予約不要とは限らないため、来店前に公式の最新案内をご確認ください。</p><div class="link-row"><a href="https://chiikawa-info.jp/p26/chiikawaclinic/" target="_blank" rel="noopener noreferrer">ちいかわクリニック公式案内 ↗</a><a href="https://www.jrkumamotocity.com/uploads/pdfs/jrkumamotocity/000002/000002/7724de90.pdf" target="_blank" rel="noopener noreferrer">熊本会場の入場案内 ↗</a></div></section>
+    <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾は12月11日から発売予定です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>
+    <section id="benefits"><div class="section-head"><h2>購入特典</h2></div><p>期間限定会場などでは、対象商品を税込3,300円以上でプラスチックカード、5,500円以上でボールペン、8,800円以上でぬいぐるみおかおバッジが案内されています。特典はなくなり次第終了です。</p><p>通販の特典は条件が異なります。対象商品や配布状況は、各販売先でご確認ください。</p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">会場の購入特典の公式発表を見る ↗</a></section>
+    <nav class="bottom-links"><a href="/popup/">ポップアップ開催情報 →</a><a href="/goods/">グッズの記事 →</a></nav>
+  </main>
+</Layout>
+<style>
+.clinic{max-width:900px}.breadcrumb{font-size:14px;color:var(--muted);margin:24px 0 12px}.clinic-hero{background:var(--cream);padding:24px;border-radius:12px}.clinic-hero h1{font-size:clamp(26px,4vw,36px);margin:4px 0 8px}.clinic-hero p{margin:8px 0}.clinic-hero .eyebrow{font-size:12px;letter-spacing:.08em}.updated,.note{font-size:13px;color:var(--muted)}.quick-links,.link-row,.bottom-links{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.quick-links a{padding:8px 16px;border:1px solid var(--line);border-radius:24px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}.clinic section{margin:36px 0}.clinic section p{line-height:1.8}.clinic .section-head h2,.intro h2{font-size:22px}.venue-list{border-top:1px solid var(--line)}.venue{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.venue>div{display:flex;align-items:center;gap:12px}.prefecture{color:var(--muted);font-size:13px;min-width:3em}.venue time{color:var(--muted);font-size:14px;white-space:nowrap}.source-link,.link-row a,.bottom-links a{color:var(--pink);font-weight:700}.article-card{display:flex;flex-direction:column;gap:4px;margin:16px 0;padding:16px;background:var(--cream);border-radius:8px;text-decoration:none;color:var(--ink)}.article-card span,.article-card small{font-size:13px;color:var(--muted)}@media(max-width:600px){.clinic-hero{padding:16px}.clinic section{margin:28px 0}.clinic .section-head h2,.intro h2{font-size:19px}.venue{align-items:flex-start;flex-direction:column;gap:2px}.venue time{padding-left:3.8em}}
+</style>
+

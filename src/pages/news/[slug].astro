@@ -31,7 +31,7 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
 <Layout title={`${item.title}｜ちいそく`} description={item.summary}>
   <main class:list={["wrap", "article", { "has-hero": Boolean(mdxArticle?.heroPost), "has-popup": isPopup }]}>
     <div class="article-heading">
-    <p class="article-breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/${category.slug}/`}>{item.category}</a>}</p>
+    <p class="article-breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/${category.slug}/`}>{item.category}</a>}{item.slug === 'clinic-nurse-mascot-2026' && <> / <a href="/clinic/">ちいかわクリニック</a></>}</p>
     <p class="meta">公開日 <time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>{item.updatedDate && <>　最終更新日 <time datetime={item.updatedDate}>{item.updatedDate.replaceAll('-', '.')}</time></>}　{item.category}</p>
     <h1 class="article-title">{item.title}</h1>
     {mdxArticle?.heroPost && <div class="article-hero"><CachedXPost {...mdxArticle.heroPost} variant="hero" /></div>}
