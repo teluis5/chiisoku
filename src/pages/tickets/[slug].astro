@@ -1,8 +1,17 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ticketEvents from '../../data/ticket-reminders.json';
-export function getStaticPaths() { return ticketEvents.map(event => ({ params: { slug: event.id }, props: { event } })); }
+import { news } from '../../data/news';
+import { events } from '../../data/events';
+export function getStaticPaths() {
+  return events.filter(event => event.ticketPeriods?.length).map(calendarEvent => {
+    const reminder = ticketEvents.find(event => event.id === calendarEvent.id);
+    const event = { id: calendarEvent.id, title: reminder?.title || calendarEvent.venueLabel || calendarEvent.title, description: reminder?.description || '入場整理券の配布日や受付方法は公式案内をご確認ください。', lineUrl: reminder?.lineUrl, articleUrl: reminder?.articleUrl || calendarEvent.url };
+    return { params: { slug: event.id }, props: { event } };
+  });
+}
 const { event } = Astro.props;
+const officialUrl = news.find(item => item.slug === event.id)?.source;
 ---
 <Layout title={`${event.title}の整理券｜ちいそく`} description={`${event.title}の整理券申込案内`}>
   <main class="wrap ticket-page">
@@ -10,16 +19,44 @@ const { event } = Astro.props;
     <h1>{event.title}</h1>
     <p class="lead">{event.description}</p>
     <p>受付開始時刻や入場条件は変更される場合があります。申込み前に最新の案内をご確認ください。</p>
-    <a class="ticket-link" href={event.lineUrl} target="_blank" rel="noopener noreferrer">LINEで整理券を申し込む ↗</a>
-    <p class="hint">LINEミニアプリの予約画面が直接開きます。</p>
-    <p><a href={event.articleUrl}>会場の記事で詳しく確認する</a></p>
+    {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
+    {event.lineUrl ? <><a class="ticket-link" href={event.lineUrl} target="_blank" rel="noopener noreferrer">LINEで整理券を申し込む ↗</a><p class="hint">LINEミニアプリの予約画面が直接開きます。</p></> : <p>申込先の直接リンクは確認できていません。公式案内から申込方法をご確認ください。</p>}
+    <p><a href={`${event.articleUrl}#ticket`}>会場の記事で詳しく確認する</a></p>
+    {event.lineUrl && <p><a href="/notifications/">整理券の通知を管理する</a></p>}
+    <dialog class="ticket-confirm" aria-labelledby="ticket-confirm-title" aria-describedby="ticket-confirm-description" data-event-id={event.id}>
+      <h2 id="ticket-confirm-title">お申し込み前の確認</h2>
+      <p id="ticket-confirm-description">公式の注意事項や入場条件を確認してからお申し込みください。</p>
+      {officialUrl && <p><a class="official-link" href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項を確認する ↗</a></p>}
+      <form method="dialog"><button type="submit">確認しました</button></form>
+      <p class="confirmation-note">確認状況は、この端末のブラウザに保存されます。</p>
+    </dialog>
     <!-- 広告の実装時にここへ追加 -->
   </main>
 </Layout>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.ticket-confirm');
+  if (dialog) {
+    const key = `chiisoku:ticket-confirmed:v1:${dialog.dataset.eventId}`;
+    let confirmed = false;
+    try { confirmed = localStorage.getItem(key) === '1'; } catch { /* 保存できない場合は訪問ごとに確認 */ }
+    if (!confirmed) dialog.showModal();
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.querySelector('form')?.addEventListener('submit', () => {
+      try { localStorage.setItem(key, '1'); } catch { /* 保存できなくても今回の確認を閉じる */ }
+    });
+  }
+</script>
 <style>
   .ticket-page { max-width: 720px; }
   h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
   .lead { font-weight: 700; }
   .ticket-link { display: block; width: fit-content; margin: 28px auto 8px; padding: 14px 24px; border-radius: 28px; background: var(--pink); color: white; font-weight: 700; text-decoration: none; text-align: center; }
   .hint { text-align: center; color: var(--muted); font-size: 13px; }
+  .ticket-confirm { width: min(90vw, 440px); padding: 24px; border: 0; border-radius: 12px; color: var(--ink); background: var(--paper); box-shadow: 0 8px 32px #0003; }
+  .ticket-confirm::backdrop { background: #0008; }
+  .ticket-confirm h2 { margin: 0 0 12px; font-size: 20px; }
+  .ticket-confirm p { line-height: 1.7; }
+  .official-link { color: var(--pink); font-weight: 700; }
+  .ticket-confirm button { display: block; margin: 20px auto 0; padding: 12px 28px; min-height: 44px; border: 0; border-radius: 24px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  .confirmation-note { margin-bottom: 0; color: var(--muted); font-size: 13px; text-align: center; }
 </style>

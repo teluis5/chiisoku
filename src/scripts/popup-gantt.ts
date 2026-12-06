@@ -87,7 +87,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
             linkArea.style.gridRow = '2';
             const ticketLink = document.createElement('a');
             ticketLink.className = 'gantt-detail-link';
-            ticketLink.href = `${event.url}#ticket`;
+            ticketLink.href = `/tickets/${event.id}/`;
             ticketLink.textContent = '整理券の詳細と通知';
             ticketLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の詳細と通知`);
             linkArea.append(ticketLink);
