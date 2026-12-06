@@ -3,13 +3,24 @@ export type CalendarCategory = '発売' | 'イベント';
 export type TicketStatus = 'required' | 'free' | 'unknown';
 export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; ticketApplicationUrl?: string };
 
-export function getTicketStatus(event: CalendarEvent, date: string, today: string): TicketStatus {
+export function getTicketStatus(event: CalendarEvent, date: string): TicketStatus {
   const required = event.ticketPeriods || [];
   const contains = (periods: { start: string; end: string }[]) => periods.some(period => period.start <= date && date <= period.end);
   if (contains(required)) return 'required';
-  const lastRequired = required.reduce((latest, period) => period.end > latest ? period.end : latest, '');
-  if (contains(event.ticketNotRequiredPeriods || []) || (event.start <= today && today <= event.end) || (lastRequired && date > lastRequired)) return 'free';
+  if (contains(event.ticketNotRequiredPeriods || [])) return 'free';
   return 'unknown';
+}
+export function getTicketStatusPeriods(event: CalendarEvent): { start: string; end: string; status: TicketStatus }[] {
+  const periods: { start: string; end: string; status: TicketStatus }[] = [];
+  const end = Date.parse(`${event.end}T00:00:00Z`);
+  for (let day = Date.parse(`${event.start}T00:00:00Z`); day <= end; day += 86400000) {
+    const date = new Date(day).toISOString().slice(0, 10);
+    const status = getTicketStatus(event, date);
+    const last = periods[periods.length - 1];
+    if (last && last.status === status) last.end = date;
+    else periods.push({ start: date, end: date, status });
+  }
+  return periods;
 }
 export const events: CalendarEvent[] = [
   { id: 'chiikawa-sushi-chitose-2026', title: 'むちゃうま!!ちいかわ寿司 POP UP STORE 新千歳空港', category: 'イベント', start: '2026-11-27', end: '2026-12-20', url: '/news/chiikawa-sushi-chitose-2026/', prefecture: '北海道', venueLabel: '新千歳空港', seriesLabel: 'ちいかわ寿司', openingHours: '10:00〜19:00', ticketPeriods: [{ start: '2026-11-27', end: '2026-12-20', applicationHint: '12:30入場まで 前日19時／13:00入場から 各回1時間前' }] },

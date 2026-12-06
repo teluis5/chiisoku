@@ -1,0 +1,9 @@
+---
+import { events } from '../data/events';
+interface Props { eventId: string }
+const { eventId } = Astro.props;
+const event = events.find(item => item.id === eventId);
+const format = (date: string) => `${Number(date.slice(5,7))}月${Number(date.slice(8,10))}日`;
+const periods = event?.ticketPeriods?.map(p => p.start === p.end ? format(p.start) : `${format(p.start)}〜${format(p.end)}`).join('、');
+---
+{periods ? <p>整理券の対象日は<strong>{periods}</strong>です。入場方法は変更される場合がありますので、最新の公式案内をご確認ください。</p> : <p>整理券の対象日は確認できていません。最新の公式案内をご確認ください。</p>}

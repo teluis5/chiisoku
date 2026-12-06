@@ -1,3 +1,4 @@
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
@@ -29,7 +30,9 @@ export const articleMenu = [
 
 <h2 id="ticket"><span id="section-2"></span>入場整理券は必要？</h2>
 
-11月24日〜12月7日の全日程で、LINE上で取得する入場整理券が配布されます。期間中の入場は1人1回限りです。
+<TicketPeriodSummary eventId="ikebukuro-popup-2026" />
+
+案内された期間の入場は1人1回限りです。
 
 | 希望する入場枠 | 申込み受付開始 |
 | :--- | :--- |

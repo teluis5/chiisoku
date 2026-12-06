@@ -1,3 +1,4 @@
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import TicketReminder from '../../../components/TicketReminder.astro';
 import TicketSchedule from '../../../components/TicketSchedule.astro';
 import EventInfo from '../../../components/EventInfo.astro';
@@ -39,7 +40,7 @@ export const articleIntro = '新千歳空港の国内線ターミナル2階で�
 
 </EventInfo>
 
-<TicketSchedule period="2026年11月27日（金）〜12月20日（日）" schedules={[{ dates: "11月27日（金）〜12月20日（日）", status: "required", note: "全日程でLINE整理券を配布" }]} note="混雑状況によりフリー入場へ切り替わる場合があります。当日の最新案内をご確認ください。" />
+<TicketSchedule eventId="chiikawa-sushi-chitose-2026" note="混雑状況によりフリー入場へ切り替わる場合があります。当日の最新案内をご確認ください。" />
 
 開催初日にも、公式Xから新千歳空港会場の案内が投稿されています。
 
@@ -47,7 +48,9 @@ export const articleIntro = '新千歳空港の国内線ターミナル2階で�
 
 <h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
-11月20日のちいかわPOP UP STORE公式Xの案内では、**11月27日（金）〜12月20日（日）の全日程で、LINE上で取得する入場整理券を配布**します。案内された期間の入場は**1人1回限り**です。
+<TicketPeriodSummary eventId="chiikawa-sushi-chitose-2026" />
+
+案内された期間の入場は1人1回限りです。
 
 | 希望する入場枠 | 申込み受付開始 |
 | :--- | :--- |

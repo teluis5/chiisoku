@@ -1,3 +1,4 @@
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import EventInfo from '../../../components/EventInfo.astro';
@@ -26,7 +27,9 @@ export const articleMenu = [
 
 <h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
-12月4日（金）〜6日（日）は、LINEで取得できる入場整理券が配布されます。この期間の入場は1人1回限りです。
+<TicketPeriodSummary eventId="mito-popup-2026" />
+
+案内された期間の入場は1人1回限りです。
 
 | 希望する入場枠 | 申込み受付開始 |
 | :--- | :--- |

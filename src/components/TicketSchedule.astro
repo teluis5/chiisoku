@@ -1,10 +1,16 @@
 ---
+import { events, getTicketStatusPeriods } from '../data/events';
 interface Props {
-  period: string;
-  schedules: { dates: string; status: 'required' | 'not-required' | 'unknown'; note?: string }[];
+  eventId?: string;
+  period?: string;
+  schedules?: { dates: string; status: 'required' | 'not-required' | 'unknown'; note?: string }[];
   note?: string;
 }
-const { period, schedules, note } = Astro.props;
+const { eventId, note } = Astro.props;
+const event = eventId ? events.find(item => item.id === eventId) : undefined;
+const dateLabel = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+const period = event ? `${dateLabel(event.start)}〜${dateLabel(event.end)}` : Astro.props.period;
+const schedules = event ? getTicketStatusPeriods(event).map(row => ({ dates: row.start === row.end ? dateLabel(row.start) : `${dateLabel(row.start)}〜${dateLabel(row.end)}`, status: row.status === 'free' ? 'not-required' as const : row.status, note: '' })) : (Astro.props.schedules ?? []);
 const labels = { required: '整理券が必要', 'not-required': '整理券不要', unknown: '確認中' };
 ---
 <section class="ticket-schedule" aria-label="会期と整理券の日程">
