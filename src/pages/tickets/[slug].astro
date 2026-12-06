@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import TicketReminder from '../../components/TicketReminder.astro';
 import ticketEvents from '../../data/ticket-reminders.json';
 import { news } from '../../data/news';
 import { events } from '../../data/events';
@@ -22,7 +23,11 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
     {event.applicationUrl ? <><a class="ticket-link" href={event.applicationUrl} target="_blank" rel="noopener noreferrer">整理券を申し込む ↗</a><p class="hint">{event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></> : <p>申込先の直接リンクは確認できていません。公式案内から申込方法をご確認ください。</p>}
     <p><a href={`${event.articleUrl}#ticket`}>会場の記事で詳しく確認する</a></p>
-    {event.hasReminder && <p><a href="/notifications/">整理券の通知を管理する</a></p>}
+    <section aria-labelledby="reminder-title">
+      <h2 id="reminder-title">整理券の通知設定</h2>
+      {event.hasReminder ? <TicketReminder eventId={event.id} description={event.description} /> : <p>この会場の受付開始時刻は確認できていないため、通知を設定できません。</p>}
+      <p><a href="/notifications/">通知の設定を管理する</a></p>
+    </section>
     <dialog class="ticket-confirm" aria-labelledby="ticket-confirm-title" aria-describedby="ticket-confirm-description" data-event-id={event.id}>
       <h2 id="ticket-confirm-title">お申し込み前の確認</h2>
       <p id="ticket-confirm-description">公式の注意事項や入場条件を確認してからお申し込みください。</p>
