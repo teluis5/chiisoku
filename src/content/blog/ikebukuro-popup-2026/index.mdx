@@ -1,3 +1,4 @@
+import TicketEntryRules from '../../../components/TicketEntryRules.astro';
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
@@ -32,16 +33,9 @@ export const articleMenu = [
 
 <TicketPeriodSummary eventId="ikebukuro-popup-2026" />
 
-案内された期間の入場は1人1回限りです。
+<TicketEntryRules eventId="ikebukuro-popup-2026" />
 
-| 希望する入場枠 | 申込み受付開始 |
-| :--- | :--- |
-| 12:30入場まで | 前日19:00 |
-| 13:00入場から | 各回の入場時刻の1時間前 |
-
-<TicketReminder eventId="ikebukuro-popup-2026" description="翌日12:30までの入場枠は前日19:00に受付開始" />
-
-整理券の有効期限は、取得した券の入場開始時刻から1時間です。
+<TicketReminder eventId="ikebukuro-popup-2026" />
 
 <PopupAction href="/tickets/ikebukuro-popup-2026/" label="整理券の申込ページへ" note="※次のページで公式の注意事項を確認してから申し込めます。" />
 

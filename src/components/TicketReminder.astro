@@ -1,8 +1,13 @@
 ---
-interface Props { eventId: string; description: string; compact?: boolean }
-const { eventId, description, compact = false } = Astro.props;
+import ticketEvents from '../data/ticket-reminders.json';
+import { reminderDescription } from '../data/ticket-reminders';
+interface Props { eventId: string; description?: string; compact?: boolean }
+const { eventId, compact = false } = Astro.props;
+const reminder = ticketEvents.find(event => event.id === eventId);
+const description = reminder ? reminderDescription(eventId) : '';
+const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}:00+09:00`) - 5 * 60_000 : 0;
 ---
-<div class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId}>
+<div class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId} data-last-notification={lastNotification}>
   <button type="button" data-ticket-enable>整理券のプッシュ通知を追加</button>
   <button type="button" data-ticket-disable hidden>この通知を解除</button>
   {!compact && <p>{description}。受付開始の10分前・5分前に通知します。</p>}
@@ -19,11 +24,13 @@ const { eventId, description, compact = false } = Astro.props;
   const disable = card.querySelector<HTMLButtonElement>('[data-ticket-disable]')!;
   const status = card.querySelector<HTMLElement>('[data-ticket-status]')!;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext;
-  const show = (enabled: boolean) => { enable.hidden = enabled; disable.hidden = !enabled; status.textContent = enabled ? 'この会場の整理券通知を登録しています。' : ''; };
+  const expired = () => Date.now() >= Number(card.dataset.lastNotification);
+  const show = (enabled: boolean) => { enable.hidden = enabled || expired(); disable.hidden = !enabled; status.textContent = expired() ? (enabled ? '通知期間は終了しました。登録済みの通知は解除できます。' : 'この会場の通知受付は終了しました。') : enabled ? 'この会場の整理券通知を登録しています。' : ''; };
   if (!supported) { enable.disabled = true; status.textContent = 'このブラウザでは通知を利用できません。iPhone・iPadはホーム画面に追加して開いてください。'; }
   else if (Notification.permission === 'denied') { enable.disabled = true; status.textContent = '通知がブロックされています。端末の設定をご確認ください。'; }
   else navigator.serviceWorker.register('/sw.js').then(async registration => { show(Boolean(await registration.pushManager.getSubscription()) && localStorage.getItem(enabledKey) === '1'); }).catch(() => { status.textContent = '通知の設定を確認できませんでした。'; });
   enable.addEventListener('click', async () => {
+    if (expired()) { show(false); return; }
     enable.disabled = true;
     try {
       if (await Notification.requestPermission() !== 'granted') { status.textContent = '通知が許可されませんでした。'; return; }

@@ -119,7 +119,7 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }, { label: '佐野市｜路線バス時刻表', url: 'https://www.city.sano.lg.jp/material/files/group/107/20260401_01ueshimotakahagi.pdf' }, { label: 'イオン銀行｜佐野新都市店アクセス', url: 'https://map.aeonbank.co.jp/aeonbank/spot/detail?code=0000000831' }],
   },
   {
-    slug: 'anime-chiikawa-carddass-2026', category: 'グッズ', date: '2026-12-03',
+    slug: 'anime-chiikawa-carddass-2026', category: 'グッズ', date: '2026-12-03', updatedDate: '2026-12-06', updateLog: [{ date: '2026-12-06', text: '通販での取扱例と在庫確認時点を追記' }],
     title: 'カードダス アニメちいかわは12月4日発売！パックと自販機の違い',
     summary: 'パックは12月4日発売で税込220円。自販機版との違いや通販での取扱例を紹介します。',
     source: 'https://toy.bandai.co.jp/ja/item/01_21097/', sourceLabel: 'BANDAI TOYS｜カードダス アニメちいかわ（パック）', characters: [],
@@ -132,7 +132,7 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'BANDAI TOYS｜カードダス アニメちいかわ（自販機）', url: 'https://toy.bandai.co.jp/ja/item/01_21096/' }, { label: 'ヨドバシ.com｜パック版20パック入りBOX', url: 'https://www.yodobashi.com/product/100000001010084790/' }],
   },
   {
-    slug: 'clinic-nurse-mascot-2026', category: 'グッズ', date: '2026-12-03',
+    slug: 'clinic-nurse-mascot-2026', category: 'グッズ', date: '2026-12-03', updatedDate: '2026-12-06', updateLog: [{ date: '2026-12-06', text: 'ハチワレの予約・受注生産の条件を追記' }],
     title: 'ちいかわクリニックのナースマスコット全12種｜予約と発送の注意点',
     summary: 'ナースなハチワレの予約商品は数量限定で受注生産ではありません。各商品の予約・発送条件を紹介します。',
     source: 'https://chiikawamarket.jp/collections/chiikawaclinic-nurse-mascot', sourceLabel: 'ちいかわマーケット｜ナースなマスコット一覧',

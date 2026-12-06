@@ -1,0 +1,9 @@
+---
+import reminders from '../data/ticket-reminders.json';
+interface Props { eventId: string }
+const { eventId } = Astro.props;
+const reminder = reminders.find(item => item.id === eventId);
+const rules = reminder?.entryRules;
+const firstTime = reminder ? `前日${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}` : '';
+---
+{rules && <div class="ticket-rules"><p>{rules.visitLimit}</p><table><thead><tr><th>希望する入場枠</th><th>申込み受付開始</th></tr></thead><tbody>{rules.slots.map(slot => <tr><td>{slot.entry}</td><td>{slot.useReminderTime ? firstTime : slot.application}</td></tr>)}</tbody></table><p>{rules.validity}</p></div>}

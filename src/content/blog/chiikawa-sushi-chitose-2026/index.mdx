@@ -1,3 +1,4 @@
+import TicketEntryRules from '../../../components/TicketEntryRules.astro';
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import TicketReminder from '../../../components/TicketReminder.astro';
 import TicketSchedule from '../../../components/TicketSchedule.astro';
@@ -50,16 +51,9 @@ export const articleIntro = '新千歳空港の国内線ターミナル2階で�
 
 <TicketPeriodSummary eventId="chiikawa-sushi-chitose-2026" />
 
-案内された期間の入場は1人1回限りです。
+<TicketEntryRules eventId="chiikawa-sushi-chitose-2026" />
 
-| 希望する入場枠 | 申込み受付開始 |
-| :--- | :--- |
-| 12:30入場までの整理券 | 前日19:00 |
-| 13:00入場からの整理券 | 各回の入場時刻の1時間前 |
-
-<TicketReminder eventId="chiikawa-sushi-chitose-2026" description="翌日12:30までの入場枠は前日19:00に受付開始" />
-
-**整理券の有効期限は、取得した券の入場開始時刻から1時間**です。取得後は券面の入場時刻を確認して会場へ向かいましょう。
+<TicketReminder eventId="chiikawa-sushi-chitose-2026" />
 
 1. [整理券の申込ページ](/tickets/chiikawa-sushi-chitose-2026/)を開きます。
 2. 希望する入場枠の受付開始時刻に、画面の案内に沿って整理券を取得します。
@@ -69,7 +63,7 @@ export const articleIntro = '新千歳空港の国内線ターミナル2階で�
 
 <ArticleNote title="入場前に確認">
 
-会期中の入場は1人1回限りです。混雑状況によりフリー入場に切り替わる場合があるため、当日の変更は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は商品の在庫を保証するものではありません。
+混雑状況によりフリー入場に切り替わる場合があるため、当日の変更は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は商品の在庫を保証するものではありません。
 
 </ArticleNote>
 
@@ -120,7 +114,7 @@ JR新千歳空港駅から[新千歳空港](https://www.google.com/maps/search/?
 
 ### 整理券なしでも入れますか？
 
-11月27日〜12月20日はLINEで入場整理券を配布します。混雑状況によってはフリー入場に切り替わる場合があるため、当日の入場方法は公式Xの最新案内を確認してください。
+整理券の対象日は上の会期と整理券の日程をご確認ください。混雑状況によってはフリー入場に切り替わる場合があるため、当日の入場方法は公式Xの最新案内を確認してください。
 
 ### 飛行機に乗らなくても行けますか？
 

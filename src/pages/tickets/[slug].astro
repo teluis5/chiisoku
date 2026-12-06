@@ -2,12 +2,18 @@
 import Layout from '../../layouts/Layout.astro';
 import TicketReminder from '../../components/TicketReminder.astro';
 import ticketEvents from '../../data/ticket-reminders.json';
+import archivedTicketPages from '../../data/ticket-pages.json';
+import { reminderDescription } from '../../data/ticket-reminders';
 import { news } from '../../data/news';
 import { events } from '../../data/events';
 export function getStaticPaths() {
-  return events.filter(event => event.ticketPeriods?.length).map(calendarEvent => {
-    const reminder = ticketEvents.find(event => event.id === calendarEvent.id);
-    const event = { id: calendarEvent.id, title: reminder?.title || calendarEvent.venueLabel || calendarEvent.title, description: reminder?.description || '入場整理券の配布日や受付方法は公式案内をご確認ください。', applicationUrl: calendarEvent.ticketApplicationUrl || reminder?.lineUrl, hasReminder: Boolean(reminder), articleUrl: reminder?.articleUrl || calendarEvent.url };
+  const pages = new Map(archivedTicketPages.map(page => [page.id, page]));
+  for (const entry of events.filter(event => event.category === 'イベント')) pages.set(entry.id, { id: entry.id, title: entry.venueLabel || entry.title, articleUrl: entry.url });
+  for (const entry of ticketEvents) if (!pages.has(entry.id)) pages.set(entry.id, { id: entry.id, title: entry.title, articleUrl: entry.articleUrl });
+  return [...pages.values()].map(page => {
+    const calendarEvent = events.find(entry => entry.id === page.id);
+    const reminder = ticketEvents.find(entry => entry.id === page.id);
+    const event = { id: page.id, title: reminder?.title || page.title, description: reminderDescription(page.id), applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl, hasReminder: Boolean(reminder), articleUrl: reminder?.articleUrl || page.articleUrl };
     return { params: { slug: event.id }, props: { event } };
   });
 }
@@ -25,7 +31,7 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
     <p><a href={`${event.articleUrl}#ticket`}>会場の記事で詳しく確認する</a></p>
     <section aria-labelledby="reminder-title">
       <h2 id="reminder-title">整理券の通知設定</h2>
-      {event.hasReminder ? <TicketReminder eventId={event.id} description={event.description} /> : <p>この会場の受付開始時刻は確認できていないため、通知を設定できません。</p>}
+      {event.hasReminder ? <TicketReminder eventId={event.id} /> : <p>この会場の受付開始時刻は確認できていないため、通知を設定できません。</p>}
       <p><a href="/notifications/">通知の設定を管理する</a></p>
     </section>
     <dialog class="ticket-confirm" aria-labelledby="ticket-confirm-title" aria-describedby="ticket-confirm-description" data-event-id={event.id}>

@@ -38,8 +38,9 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
   else {
     const dialog = document.createElement('dialog'); dialog.className = 'gantt-status-dialog';
     const dialogText = document.createElement('p');
+    const dialogLink = document.createElement('a'); dialogLink.className = 'gantt-dialog-link'; dialogLink.textContent = '整理券の詳細と通知'; dialogLink.hidden = true;
     const close = document.createElement('button'); close.type = 'button'; close.textContent = '閉じる'; close.addEventListener('click', () => dialog.close());
-    dialog.append(dialogText, close); root.append(dialog);
+    dialog.append(dialogText, dialogLink, close); root.append(dialog);
     const scroll = document.createElement('div'); scroll.className = 'gantt-scroll'; scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', '開催期間と整理券情報。横にスクロールできます');
     const inner = document.createElement('div'); inner.className = 'gantt-inner'; inner.style.setProperty('--days', String(days));
     const axis = document.createElement('div'); axis.className = 'gantt-axis'; axis.setAttribute('aria-hidden', 'true');
@@ -75,10 +76,11 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         const next = day <= last ? stateFor(dateText(start + day * dayMs)) : null;
         if (next !== state) {
           const info = stateInfo[state];
+          const statusAtRun = state;
           const firstDate = dateText(start + runStart * dayMs); const lastDate = dateText(start + (day - 1) * dayMs);
           const periodText = firstDate === lastDate ? firstDate : `${firstDate}〜${lastDate}`;
           const description = `${event.venueLabel || event.title}　${periodText}　${info.label}`;
-          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialog.showModal(); });
+          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = statusAtRun !== 'required'; if (statusAtRun === 'required') dialogLink.href = `/tickets/${event.id}/`; dialog.showModal(); });
           const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.short; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
           if (state === 'required') {
             const linkArea = document.createElement('span');
@@ -88,7 +90,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
             const ticketLink = document.createElement('a');
             ticketLink.className = 'gantt-detail-link';
             ticketLink.href = `/tickets/${event.id}/`;
-            ticketLink.textContent = '整理券の詳細と通知';
+            ticketLink.textContent = day - runStart <= 2 ? '詳細' : '整理券の詳細と通知';
             ticketLink.setAttribute('aria-label', `${event.venueLabel || event.title}の整理券の詳細と通知`);
             linkArea.append(ticketLink);
             track.append(linkArea);
