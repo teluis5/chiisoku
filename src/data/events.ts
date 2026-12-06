@@ -1,7 +1,7 @@
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
 export type TicketStatus = 'required' | 'free' | 'unknown';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[] };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string; applicationHint?: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; ticketApplicationUrl?: string };
 
 export function getTicketStatus(event: CalendarEvent, date: string, today: string): TicketStatus {
   const required = event.ticketPeriods || [];

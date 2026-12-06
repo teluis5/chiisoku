@@ -6,7 +6,7 @@ import { events } from '../../data/events';
 export function getStaticPaths() {
   return events.filter(event => event.ticketPeriods?.length).map(calendarEvent => {
     const reminder = ticketEvents.find(event => event.id === calendarEvent.id);
-    const event = { id: calendarEvent.id, title: reminder?.title || calendarEvent.venueLabel || calendarEvent.title, description: reminder?.description || '入場整理券の配布日や受付方法は公式案内をご確認ください。', lineUrl: reminder?.lineUrl, articleUrl: reminder?.articleUrl || calendarEvent.url };
+    const event = { id: calendarEvent.id, title: reminder?.title || calendarEvent.venueLabel || calendarEvent.title, description: reminder?.description || '入場整理券の配布日や受付方法は公式案内をご確認ください。', applicationUrl: calendarEvent.ticketApplicationUrl || reminder?.lineUrl, hasReminder: Boolean(reminder), articleUrl: reminder?.articleUrl || calendarEvent.url };
     return { params: { slug: event.id }, props: { event } };
   });
 }
@@ -20,9 +20,9 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
     <p class="lead">{event.description}</p>
     <p>受付開始時刻や入場条件は変更される場合があります。申込み前に最新の案内をご確認ください。</p>
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
-    {event.lineUrl ? <><a class="ticket-link" href={event.lineUrl} target="_blank" rel="noopener noreferrer">LINEで整理券を申し込む ↗</a><p class="hint">LINEミニアプリの予約画面が直接開きます。</p></> : <p>申込先の直接リンクは確認できていません。公式案内から申込方法をご確認ください。</p>}
+    {event.applicationUrl ? <><a class="ticket-link" href={event.applicationUrl} target="_blank" rel="noopener noreferrer">整理券を申し込む ↗</a><p class="hint">{event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></> : <p>申込先の直接リンクは確認できていません。公式案内から申込方法をご確認ください。</p>}
     <p><a href={`${event.articleUrl}#ticket`}>会場の記事で詳しく確認する</a></p>
-    {event.lineUrl && <p><a href="/notifications/">整理券の通知を管理する</a></p>}
+    {event.hasReminder && <p><a href="/notifications/">整理券の通知を管理する</a></p>}
     <dialog class="ticket-confirm" aria-labelledby="ticket-confirm-title" aria-describedby="ticket-confirm-description" data-event-id={event.id}>
       <h2 id="ticket-confirm-title">お申し込み前の確認</h2>
       <p id="ticket-confirm-description">公式の注意事項や入場条件を確認してからお申し込みください。</p>
