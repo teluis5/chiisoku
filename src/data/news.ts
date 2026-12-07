@@ -20,7 +20,7 @@ const newsItems: NewsInput[] = [
     summary: '西武池袋本店1階特設会場で2026年12月19日〜2027年1月17日に開催。第5弾グッズや購入特典をまとめました。',
     source: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/tokyo.html', sourceLabel: 'ちいかわインフォ｜西武池袋本店会場',
     extraSources: [{ label: 'ちいかわインフォ｜第5弾特設ページ', url: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/' }],
-    characters: [], sections: [],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   {
     slug: 'chiikawa-pocket5-sendai-2026', category: 'ポップアップ', date: '2026-12-07',
@@ -30,7 +30,7 @@ const newsItems: NewsInput[] = [
     summary: '仙台PARCO1/5Fで2026年12月25日〜2027年1月11日に開催。第5弾グッズや購入特典をまとめました。',
     source: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/sendai.html', sourceLabel: 'ちいかわインフォ｜仙台PARCO会場',
     extraSources: [{ label: 'ちいかわインフォ｜第5弾特設ページ', url: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/' }],
-    characters: [], sections: [],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   {
     slug: 'chiikawa-pocket5-tennoji-2026', category: 'ポップアップ', date: '2026-12-07',
@@ -40,7 +40,7 @@ const newsItems: NewsInput[] = [
     summary: '天王寺ミオ本館6Fミオラボで2026年12月26日〜2027年1月12日に開催。第5弾グッズや購入特典をまとめました。',
     source: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/osaka.html', sourceLabel: 'ちいかわインフォ｜天王寺ミオ会場',
     extraSources: [{ label: 'ちいかわインフォ｜第5弾特設ページ', url: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/' }],
-    characters: [], sections: [],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   {
     slug: 'chiikawa-pocket5-nagoya-2027', category: 'ポップアップ', date: '2026-12-07',
@@ -50,7 +50,7 @@ const newsItems: NewsInput[] = [
     summary: '名古屋PARCO西館8Fイベントスペースで2027年1月16日〜1月31日に開催。第5弾グッズや購入特典をまとめました。',
     source: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/nagoya.html', sourceLabel: 'ちいかわインフォ｜名古屋PARCO会場',
     extraSources: [{ label: 'ちいかわインフォ｜第5弾特設ページ', url: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/' }],
-    characters: [], sections: [],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   {
     slug: 'chiikawa-pocket5-hakata-2027', category: 'ポップアップ', date: '2026-12-07',
@@ -60,7 +60,7 @@ const newsItems: NewsInput[] = [
     summary: '博多マルイ7Fイベントスペースで2027年1月29日〜2月14日に開催。第5弾グッズや購入特典をまとめました。',
     source: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/fukuoka.html', sourceLabel: 'ちいかわインフォ｜博多マルイ会場',
     extraSources: [{ label: 'ちいかわインフォ｜第5弾特設ページ', url: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/' }],
-    characters: [], sections: [],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '公式Xの整理券案内を反映。LINE申込先・受付開始時刻・有効期限・期間中1人1回の入場条件を追記' }, { date: '2026-12-03', text: '整理券の確認状況を整理し、公式告知と来場者の投稿を追加' }], share: true, calendarEventId: 'chiikawa-sushi-chitose-2026', relatedSlugs: ['asahikawa-popup-2026', 'shimoda-popup-2026', 'sano-popup-2026', 'mizonokuchi-popup-2026'], eventTitle: { eventName: 'ちいかわ寿司', venue: '新千歳空港' }, summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
   { slug: 'taichung-popup-2026', category: 'ポップアップ', date: '2026-12-03', title: 'ちいかわポップアップが台湾・台中に登場｜12月12日から', summary: '臺中驛鐵道文化園區 A2で2026年12月12日から2027年2月14日まで開催。', source: 'https://chiikawa-info.jp/p26/pus_ticg/index.html', sourceLabel: 'ちいかわインフォ｜台湾・台中会場', characters: [], sections: [] },

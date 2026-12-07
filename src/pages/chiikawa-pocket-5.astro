@@ -52,26 +52,36 @@ const venues = [
 ];
 
 const snowWhiteGoods = [
-  ['白雪姫なマスコット', '各2,200円'],
-  ['白雪姫なりんごのティーポット', '3,300円'],
-  ['白雪姫なりんごのマグカップ', '各2,200円'],
-  ['白雪姫な大きめトートバッグ', '3,630円'],
-  ['白雪姫なL/S Tシャツ ホワイト（フリーサイズ）', '4,510円'],
-  ['白雪姫なバスタオル', '3,025円'],
-  ['白雪姫なハンドタオル', '各880円'],
-  ['白雪姫なトレーディング刺繍缶バッジ', '単品385円 / BOX 2,695円'],
-  ['白雪姫なクリアファイル', '440円'],
-  ['白雪姫なスマホに貼れるサイズのステッカー', '各330円'],
+  { name: '白雪姫なマスコット', price: '各2,200円', spec: '全7種', chars: 'ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー（各1種）' },
+  { name: '白雪姫なりんごのティーポット', price: '3,300円', spec: '全1種', chars: '7キャラ集合' },
+  { name: '白雪姫なりんごのマグカップ', price: '各2,200円', spec: '全3種', chars: 'ちいかわ・ハチワレ・うさぎ（各1種）' },
+  { name: '白雪姫な大きめトートバッグ', price: '3,630円', spec: '全1種', chars: '7キャラ集合' },
+  { name: '白雪姫なL/S Tシャツ ホワイト（フリーサイズ）', price: '4,510円', spec: '全1種', chars: '7キャラ集合' },
+  { name: '白雪姫なバスタオル', price: '3,025円', spec: '全1種', chars: '7キャラ集合' },
+  { name: '白雪姫なハンドタオル', price: '各880円', spec: '全3種', chars: '7キャラが3種に分かれて登場（ペア・トリオ柄）' },
+  { name: '白雪姫なトレーディング刺繍缶バッジ', price: '単品385円 / BOX 2,695円', spec: '全7種（ランダム）', chars: 'ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー（各1種）' },
+  { name: '白雪姫なクリアファイル', price: '440円', spec: '全1種', chars: '7キャラ集合' },
+  { name: '白雪姫なスマホに貼れるサイズのステッカー', price: '各330円', spec: '全7種', chars: 'ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー（各1種）' },
 ];
 
 const circusGoods = [
-  ['サーカスなトレーディングアクリルスタンド', '単品495円 / BOX 3,465円'],
-  ['サーカスなL/S Tシャツ ブラック（フリーサイズ）', '4,510円'],
-  ['サーカスな大きめトートバッグ', '3,630円'],
-  ['サーカスなバスタオル', '3,025円'],
-  ['サーカスなハンドタオル', '各880円'],
-  ['サーカスなクリアファイル', '440円'],
-  ['サーカスなスマホに貼れるサイズのステッカー', '各330円'],
+  { name: 'サーカスなトレーディングアクリルスタンド', price: '単品495円 / BOX 3,465円', spec: '全7種（ランダム）', chars: 'ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー（各1種）' },
+  { name: 'サーカスなL/S Tシャツ ブラック（フリーサイズ）', price: '4,510円', spec: '全1種', chars: '7キャラ集合' },
+  { name: 'サーカスな大きめトートバッグ', price: '3,630円', spec: '全1種', chars: '7キャラ集合' },
+  { name: 'サーカスなバスタオル', price: '3,025円', spec: '全1種', chars: '7キャラ集合' },
+  { name: 'サーカスなハンドタオル', price: '各880円', spec: '全3種', chars: 'ちいかわ＆ハチワレ / うさぎ＆モモンガ / くりまんじゅう＆ラッコ＆シーサー' },
+  { name: 'サーカスなクリアファイル', price: '440円', spec: '全1種', chars: '集合デザイン（ちいかわ・ハチワレ・うさぎほか）' },
+  { name: 'サーカスなスマホに貼れるサイズのステッカー', price: '各330円', spec: '全7種', chars: 'ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー（各1種）' },
+];
+
+const characterMatrix = [
+  { name: 'ちいかわ', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー・りんごのマグカップ', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル' },
+  { name: 'ハチワレ', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー・りんごのマグカップ', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル' },
+  { name: 'うさぎ', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー・りんごのマグカップ', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル' },
+  { name: 'モモンガ', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル（白雪姫）' },
+  { name: 'くりまんじゅう', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル（白雪姫）' },
+  { name: 'ラッコ', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル（白雪姫）' },
+  { name: 'シーサー', solo: 'マスコット・刺繍缶バッジ・白雪姫ステッカー・アクスタ・サーカスステッカー', group: 'ハンドタオル・ティーポット・Tシャツ・トートバッグ・バスタオル・クリアファイル（白雪姫）' },
 ];
 ---
 <Layout
@@ -134,21 +144,61 @@ const circusGoods = [
 
     <section id="goods">
       <div class="section-head"><h2>公式グッズ第5弾（白雪姫・サーカス）</h2></div>
-      <p>2026年12月19日（土）より登場する第5弾グッズのラインナップです。画像をクリック（タップ）すると拡大して細部を確認できます。</p>
+      <p>2026年12月19日（土）より登場する第5弾グッズのラインナップです。画像をクリック（タップ）すると拡大して細部を確認できます。登場キャラクターは<strong>ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー</strong>の7キャラクターです。</p>
       <CachedXPost url="https://x.com/chiikawa_pt_jp/status/2129773010378952962" label="ちいかわぽけっと公式Xの公式グッズ第5弾のお知らせ" mediaLayout="stack" />
+
       <div class="goods-grid">
         <div class="goods-box">
-          <h3>白雪姫衣装モチーフ</h3>
+          <h3>白雪姫衣装モチーフ（全10種）</h3>
           <ul>
-            {snowWhiteGoods.map(([name, price]) => <li><span>{name}</span><strong>{price}</strong></li>)}
+            {snowWhiteGoods.map(item => (
+              <li>
+                <div class="goods-top">
+                  <span class="goods-name">{item.name}</span>
+                  <strong>{item.price}</strong>
+                </div>
+                <div class="goods-chars"><span class="goods-spec">{item.spec}</span> {item.chars}</div>
+              </li>
+            ))}
           </ul>
         </div>
         <div class="goods-box">
-          <h3>サーカス衣装モチーフ</h3>
+          <h3>サーカス衣装モチーフ（全7種）</h3>
           <ul>
-            {circusGoods.map(([name, price]) => <li><span>{name}</span><strong>{price}</strong></li>)}
+            {circusGoods.map(item => (
+              <li>
+                <div class="goods-top">
+                  <span class="goods-name">{item.name}</span>
+                  <strong>{item.price}</strong>
+                </div>
+                <div class="goods-chars"><span class="goods-spec">{item.spec}</span> {item.chars}</div>
+              </li>
+            ))}
           </ul>
         </div>
+      </div>
+
+      <h3 class="subhead">キャラ別・登場アイテム早見表</h3>
+      <p class="note">第5弾の7キャラクターがそれぞれどのアイテムに登場するかの一覧です（「りんごのマグカップ」のみ、ちいかわ・ハチワレ・うさぎの3キャラ展開です）。</p>
+      <div class="char-table-wrap">
+        <table class="char-table">
+          <thead>
+            <tr>
+              <th>キャラクター</th>
+              <th>個別・キャラ別デザイン</th>
+              <th>集合・複数キャラデザイン</th>
+            </tr>
+          </thead>
+          <tbody>
+            {characterMatrix.map(row => (
+              <tr>
+                <th>{row.name}</th>
+                <td>{row.solo}</td>
+                <td>{row.group}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <p class="note">※価格は税込表記です。入荷状況や購入制限は会場・販売先により異なる場合があります。<a class="source-link" href="https://chiikawa-pocket-goods-store.com" target="_blank" rel="noopener noreferrer">ちいかわぽけっと公式グッズストア ↗</a></p>
     </section>
@@ -213,9 +263,19 @@ const circusGoods = [
   .goods-box { background: var(--cream); padding: 16px 20px; border-radius: 10px; }
   .goods-box h3 { margin: 0 0 12px; font-size: 17px; }
   .goods-box ul { list-style: none; padding: 0; margin: 0; }
-  .goods-box li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .goods-box li { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .goods-box li:last-child { border-bottom: 0; }
+  .goods-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .goods-name { font-weight: 700; }
+  .goods-chars { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .goods-spec { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-right: 4px; font-weight: 700; color: var(--ink); }
   .goods-box strong { white-space: nowrap; color: var(--pink); }
+  .subhead { margin: 28px 0 8px; font-size: 18px; }
+  .char-table-wrap { overflow-x: auto; margin: 12px 0; }
+  .char-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  .char-table th, .char-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; line-height: 1.6; }
+  .char-table thead th { background: var(--cream); font-weight: 700; }
+  .char-table tbody th { white-space: nowrap; font-weight: 700; background: #fffaf3; }
   .articles-grid { display: grid; gap: 12px; margin-top: 16px; }
   .article-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--cream); border-radius: 8px; text-decoration: none; color: var(--ink); }
   .article-card small { font-size: 13px; color: var(--muted); }
