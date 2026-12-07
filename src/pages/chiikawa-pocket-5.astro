@@ -1,0 +1,232 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TicketGantt from '../components/TicketGantt.astro';
+import CachedXPost from '../components/CachedXPost.astro';
+import { events } from '../data/events';
+import { news } from '../data/news';
+
+const pocketEvents = events.filter(event => event.seriesLabel === 'ちいぽけ第5弾');
+const pocketNews = news.filter(item => item.slug.startsWith('chiikawa-pocket5-'));
+
+const venues = [
+  {
+    slug: 'chiikawa-pocket5-ikebukuro-2026',
+    prefecture: '東京都',
+    name: '西武池袋本店 1階 特設会場（明治通り側）',
+    period: '2026年12月19日（土）〜2027年1月17日（日）',
+    ticket: '12月19日〜1月11日（1月1日休館除く）',
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/tokyo.html',
+  },
+  {
+    slug: 'chiikawa-pocket5-sendai-2026',
+    prefecture: '宮城県',
+    name: '仙台PARCO1/5F PARCO FACTORY SENDAI',
+    period: '2026年12月25日（金）〜2027年1月11日（月・祝）',
+    ticket: '12月25日〜1月3日（1月1日休館除く）',
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/sendai.html',
+  },
+  {
+    slug: 'chiikawa-pocket5-tennoji-2026',
+    prefecture: '大阪府',
+    name: '天王寺ミオ 本館6F ミオラボ',
+    period: '2026年12月26日（土）〜2027年1月12日（火）',
+    ticket: '12月26日〜1月5日（12月31日・1月1日休館除く）',
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/osaka.html',
+  },
+  {
+    slug: 'chiikawa-pocket5-nagoya-2027',
+    prefecture: '愛知県',
+    name: '名古屋PARCO 西館8F イベントスペース',
+    period: '2027年1月16日（土）〜1月31日（日）',
+    ticket: '1月16日〜1月24日',
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/nagoya.html',
+  },
+  {
+    slug: 'chiikawa-pocket5-hakata-2027',
+    prefecture: '福岡県',
+    name: '博多マルイ 7F イベントスペース',
+    period: '2027年1月29日（金）〜2月14日（日）',
+    ticket: '1月29日〜2月7日',
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/fukuoka.html',
+  },
+];
+
+const snowWhiteGoods = [
+  ['白雪姫なマスコット', '各2,200円'],
+  ['白雪姫なりんごのティーポット', '3,300円'],
+  ['白雪姫なりんごのマグカップ', '各2,200円'],
+  ['白雪姫な大きめトートバッグ', '3,630円'],
+  ['白雪姫なL/S Tシャツ ホワイト（フリーサイズ）', '4,510円'],
+  ['白雪姫なバスタオル', '3,025円'],
+  ['白雪姫なハンドタオル', '各880円'],
+  ['白雪姫なトレーディング刺繍缶バッジ', '単品385円 / BOX 2,695円'],
+  ['白雪姫なクリアファイル', '440円'],
+  ['白雪姫なスマホに貼れるサイズのステッカー', '各330円'],
+];
+
+const circusGoods = [
+  ['サーカスなトレーディングアクリルスタンド', '単品495円 / BOX 3,465円'],
+  ['サーカスなL/S Tシャツ ブラック（フリーサイズ）', '4,510円'],
+  ['サーカスな大きめトートバッグ', '3,630円'],
+  ['サーカスなバスタオル', '3,025円'],
+  ['サーカスなハンドタオル', '各880円'],
+  ['サーカスなクリアファイル', '440円'],
+  ['サーカスなスマホに貼れるサイズのステッカー', '各330円'],
+];
+---
+<Layout
+  title="ちいかわぽけっと POP UP STORE＜第5弾＞まとめ｜全国5会場・整理券・グッズ・特典"
+  description="『ちいかわぽけっと POP UP STORE』第5弾の全国5会場（池袋・仙台・天王寺・名古屋・博多）、整理券日程、白雪姫・サーカスグッズ、購入特典をまとめました。"
+>
+  <main class="wrap pocket-event">
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/popup/">ポップアップ</a> / ちいかわぽけっと＜第5弾＞</p>
+    <header class="event-hero">
+      <p class="eyebrow">CHIIKAWA POCKET POP UP STORE VOL.5</p>
+      <h1>ちいかわぽけっと POP UP STORE＜第5弾＞</h1>
+      <p>「白雪姫衣装」と「サーカス衣装」をモチーフにした第5弾グッズが登場。全国5会場の開催スケジュール、LINE入場整理券の対象日、グッズ・購入特典をまとめています。</p>
+      <p class="updated">情報確認日：2026年12月7日</p>
+    </header>
+
+    <nav class="quick-links" aria-label="ページ内メニュー">
+      <a href="#pocket-schedule">開催カレンダー</a>
+      <a href="#venues">全国5会場</a>
+      <a href="#ticket">入場整理券</a>
+      <a href="#goods">第5弾グッズ</a>
+      <a href="#benefits">購入特典</a>
+    </nav>
+
+    <TicketGantt items={pocketEvents} title="全国5会場の開催期間と整理券対象日" id="pocket-schedule" />
+
+    <section id="venues">
+      <div class="section-head"><h2>全国5会場の開催期間・詳細</h2></div>
+      <p>2026年12月19日（土）の西武池袋本店を皮切りに、2027年2月14日（日）の博多マルイまで順次開催されます。年末年始の営業日・時間は各施設の営業に準じ、混雑状況により営業終了時刻の30分前をもって最終入場となる場合があります。</p>
+      <div class="venue-list">
+        {venues.map(venue => (
+          <article class="venue-card">
+            <div class="venue-main">
+              <span class="prefecture">{venue.prefecture}</span>
+              <div>
+                <h3><a href={`/news/${venue.slug}/`}>{venue.name}</a></h3>
+                <p class="venue-meta">会期：{venue.period}</p>
+                <p class="venue-meta">整理券対象：{venue.ticket}</p>
+              </div>
+            </div>
+            <div class="venue-actions">
+              <a class="btn-outline" href={`/news/${venue.slug}/`}>会場記事</a>
+              <a class="btn-primary" href={`/tickets/${venue.slug}/`}>整理券案内</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="note"><a class="source-link" href="https://chiikawa-info.jp/p26/chiikawa_pocket052612/" target="_blank" rel="noopener noreferrer">ちいかわインフォ｜第5弾特設ページを見る ↗</a></p>
+    </section>
+
+    <section id="ticket">
+      <div class="section-head"><h2>入場整理券の共通ルール・受付時間</h2></div>
+      <p>各会場の初日〜指定期間は、LINE整理券による事前予約制（30分ごとの時間枠・距離制限なし）です。お申し込み時に顔写真と本人確認書類と同じ表記のお名前登録が必須で、当日は本人確認書類（コピー・スクリーンショット不可）の持参が必要です。対象期間中は1人1回限りのご入場となります。</p>
+      <ul class="rule-list">
+        <li><strong>西武池袋・仙台PARCO・名古屋PARCO・博多マルイ</strong>：開店〜12:30入場まで前日19:00一斉受付／13:00入場から各回1時間前受付</li>
+        <li><strong>天王寺ミオ</strong>：開店〜13:00入場まで前日19:00一斉受付／13:30入場から各回1時間前受付</li>
+        <li><strong>有効期限</strong>：取得した整理券の入場開始時間より1時間（例：11:00入場→12:00に無効）</li>
+      </ul>
+      <p class="note">年末年始に営業時間が変更になる場合も受付開始時間に変動はありません。各会場の最新案内は上記の「整理券案内」ページから確認できます。</p>
+    </section>
+
+    <section id="goods">
+      <div class="section-head"><h2>公式グッズ第5弾（白雪姫・サーカス）</h2></div>
+      <p>2026年12月19日（土）より登場する第5弾グッズのラインナップです。画像をクリック（タップ）すると拡大して細部を確認できます。</p>
+      <CachedXPost url="https://x.com/chiikawa_pt_jp/status/2129773010378952962" label="ちいかわぽけっと公式Xの公式グッズ第5弾のお知らせ" mediaLayout="stack" />
+      <div class="goods-grid">
+        <div class="goods-box">
+          <h3>白雪姫衣装モチーフ</h3>
+          <ul>
+            {snowWhiteGoods.map(([name, price]) => <li><span>{name}</span><strong>{price}</strong></li>)}
+          </ul>
+        </div>
+        <div class="goods-box">
+          <h3>サーカス衣装モチーフ</h3>
+          <ul>
+            {circusGoods.map(([name, price]) => <li><span>{name}</span><strong>{price}</strong></li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="note">※価格は税込表記です。入荷状況や購入制限は会場・販売先により異なる場合があります。<a class="source-link" href="https://chiikawa-pocket-goods-store.com" target="_blank" rel="noopener noreferrer">ちいかわぽけっと公式グッズストア ↗</a></p>
+    </section>
+
+    <section id="benefits">
+      <div class="section-head"><h2>お買い上げ特典</h2></div>
+      <ul class="rule-list">
+        <li><strong>ちいぽけ オリジナルスタンプ Vol.5</strong>：商品購入でプレゼント</li>
+        <li><strong>ちいぽけ POP UP STORE専用ショッパー</strong>：税込2,200円以上の購入でプレゼント</li>
+        <li><strong>ちいぽけ ホームアイテムステッカー（ヤカンとストーブ）</strong>：税込2,200円以上の購入でプレゼント（裏面シリアルコードでアプリ内ホームアイテムを入手可能）</li>
+      </ul>
+      <p class="note">特典はなくなり次第終了となります。シリアルコードの入力案内は<a class="source-link" href="https://jp.chiikawa-pocket.com/ja/serial-code/" target="_blank" rel="noopener noreferrer">公式シリアルコードページ ↗</a>をご確認ください。</p>
+    </section>
+
+    <section aria-labelledby="related-articles-title">
+      <div class="section-head"><h2 id="related-articles-title">各会場の個別記事</h2></div>
+      <div class="articles-grid">
+        {pocketNews.map(item => (
+          <a class="article-card" href={`/news/${item.slug}/`}>
+            <strong>{item.title}</strong>
+            <small>{item.summary}</small>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <nav class="bottom-links">
+      <a href="/popup/">ポップアップ開催情報一覧 →</a>
+      <a href="/calendar/">イベントカレンダー →</a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .pocket-event { max-width: 900px; }
+  .breadcrumb { font-size: 14px; color: var(--muted); margin: 24px 0 12px; }
+  .event-hero { background: var(--cream); padding: 24px; border-radius: 12px; }
+  .event-hero h1 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 8px; line-height: 1.35; }
+  .event-hero p { margin: 8px 0; }
+  .event-hero .eyebrow { font-size: 12px; letter-spacing: .08em; }
+  .updated, .note { font-size: 13px; color: var(--muted); }
+  .quick-links, .bottom-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+  .quick-links a { padding: 8px 16px; border: 1px solid var(--line); border-radius: 24px; color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .pocket-event section { margin: 36px 0; }
+  .pocket-event section p { line-height: 1.8; }
+  .pocket-event .section-head h2 { font-size: 22px; }
+  .venue-list { border-top: 1px solid var(--line); margin-top: 16px; }
+  .venue-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .venue-main { display: flex; align-items: flex-start; gap: 12px; }
+  .prefecture { display: inline-block; background: var(--cream); color: var(--ink); font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  .venue-main h3 { margin: 0 0 4px; font-size: 17px; }
+  .venue-main h3 a { text-decoration: none; }
+  .venue-main h3 a:hover { text-decoration: underline; }
+  .venue-meta { margin: 2px 0; font-size: 14px; color: var(--muted); }
+  .venue-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-outline, .btn-primary { display: inline-block; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .btn-outline { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+  .btn-primary { background: var(--pink); color: #fff; }
+  .rule-list { padding-left: 20px; line-height: 1.8; }
+  .rule-list li { margin: 6px 0; }
+  .goods-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  .goods-box { background: var(--cream); padding: 16px 20px; border-radius: 10px; }
+  .goods-box h3 { margin: 0 0 12px; font-size: 17px; }
+  .goods-box ul { list-style: none; padding: 0; margin: 0; }
+  .goods-box li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .goods-box li:last-child { border-bottom: 0; }
+  .goods-box strong { white-space: nowrap; color: var(--pink); }
+  .articles-grid { display: grid; gap: 12px; margin-top: 16px; }
+  .article-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--cream); border-radius: 8px; text-decoration: none; color: var(--ink); }
+  .article-card small { font-size: 13px; color: var(--muted); }
+  .source-link, .bottom-links a { color: var(--pink); font-weight: 700; }
+  @media (max-width: 720px) {
+    .venue-card { flex-direction: column; align-items: flex-start; }
+    .goods-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .event-hero { padding: 16px; }
+    .pocket-event section { margin: 28px 0; }
+    .pocket-event .section-head h2 { font-size: 19px; }
+  }
+</style>
