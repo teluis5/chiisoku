@@ -1,0 +1,42 @@
+---
+// chiisoku 共通広告コンポーネント（H2前・記事内など）
+interface Props {
+  label?: string;
+}
+
+const { label = '広告' } = Astro.props;
+---
+
+<div class="chiisoku-ad-slot" aria-label={label}>
+  <span class="chiisoku-ad-label">{label}</span>
+  <div class="chiisoku-ad-body">
+    <script is:inline src="https://adm.shinobi.jp/s/91b4bf683d1503476e22672918836cc6"></script>
+  </div>
+</div>
+
+<style is:global>
+  .chiisoku-ad-slot {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .chiisoku-ad-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 24px 0;
+      text-align: center;
+    }
+    .chiisoku-ad-label {
+      font-size: 11px;
+      color: var(--muted, #6d6260);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .chiisoku-ad-body {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+  }
+</style>
