@@ -1,20 +1,57 @@
 ---
-// chiisoku 共通広告コンポーネント（PC・スマホ出し分け）
+// chiisoku 共通広告コンポーネント（忍者AdMax + 楽天・Amazon）
 interface Props {
   label?: string;
+  type?: 'mixed' | 'admax' | 'rakuten' | 'amazon';
 }
 
-const { label = '広告' } = Astro.props;
+const { label = '広告', type = 'mixed' } = Astro.props;
+
+const AMAZON_TAG = 'teluis-22';
+const RAKUTEN_AFF_ID = '5a39a069.732141c2.5a39a06a.f9ab64de';
+
+const rakutenSearchUrl = `https://hb.afl.rakuten.co.jp/hgc/${RAKUTEN_AFF_ID}/?pc=${encodeURIComponent('https://search.rakuten.co.jp/search/mall/ちいかわ/')}&m=${encodeURIComponent('https://search.rakuten.co.jp/search/mall/ちいかわ/')}`;
+const amazonSearchUrl = `https://www.amazon.co.jp/s?k=${encodeURIComponent('ちいかわ')}&tag=${AMAZON_TAG}`;
 ---
 
 <div class="chiisoku-ad-slot" aria-label={label}>
   <span class="chiisoku-ad-label">{label}</span>
-  <div class="chiisoku-ad-body chiisoku-ad-pc">
-    <script is:inline src="https://adm.shinobi.jp/s/296f748e78d162819df0ac7537591b2e"></script>
-  </div>
-  <div class="chiisoku-ad-body chiisoku-ad-mobile">
-    <script is:inline src="https://adm.shinobi.jp/s/91b4bf683d1503476e22672918836cc6"></script>
-  </div>
+
+  {(type === 'mixed' || type === 'admax') && (
+    <>
+      <div class="chiisoku-ad-body chiisoku-ad-pc">
+        <script is:inline src="https://adm.shinobi.jp/s/296f748e78d162819df0ac7537591b2e"></script>
+      </div>
+      <div class="chiisoku-ad-body chiisoku-ad-mobile">
+        <script is:inline src="https://adm.shinobi.jp/s/91b4bf683d1503476e22672918836cc6"></script>
+      </div>
+    </>
+  )}
+
+  {(type === 'mixed' || type === 'rakuten' || type === 'amazon') && (
+    <div class="chiisoku-aff-links">
+      {(type === 'mixed' || type === 'rakuten') && (
+        <a
+          class="chiisoku-aff-btn chiisoku-aff-rakuten"
+          href={rakutenSearchUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >
+          楽天市場で「ちいかわ」グッズを探す →
+        </a>
+      )}
+      {(type === 'mixed' || type === 'amazon') && (
+        <a
+          class="chiisoku-aff-btn chiisoku-aff-amazon"
+          href={amazonSearchUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >
+          Amazonで「ちいかわ」グッズを探す →
+        </a>
+      )}
+    </div>
+  )}
 </div>
 
 <style is:global>
@@ -24,12 +61,12 @@ const { label = '広告' } = Astro.props;
     align-items: center;
     margin: 24px 0;
     text-align: center;
+    gap: 12px;
   }
   .chiisoku-ad-label {
     font-size: 11px;
     color: var(--muted, #6d6260);
     letter-spacing: 0.08em;
-    margin-bottom: 6px;
   }
   .chiisoku-ad-body {
     width: 100%;
@@ -40,12 +77,46 @@ const { label = '広告' } = Astro.props;
   .chiisoku-ad-mobile {
     display: none;
   }
+  .chiisoku-aff-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .chiisoku-aff-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #fff;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+  }
+  .chiisoku-aff-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  .chiisoku-aff-rakuten {
+    background: #bf0000;
+  }
+  .chiisoku-aff-amazon {
+    background: #232f3e;
+  }
   @media (max-width: 600px) {
     .chiisoku-ad-pc {
       display: none;
     }
     .chiisoku-ad-mobile {
       display: flex;
+    }
+    .chiisoku-aff-btn {
+      width: 100%;
+      font-size: 13px;
     }
   }
 </style>
