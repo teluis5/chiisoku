@@ -1,5 +1,5 @@
 ---
-// chiisoku 共通広告コンポーネント（H2前・記事内など）
+// chiisoku 共通広告コンポーネント（PC・スマホ出し分け）
 interface Props {
   label?: string;
 }
@@ -9,34 +9,43 @@ const { label = '広告' } = Astro.props;
 
 <div class="chiisoku-ad-slot" aria-label={label}>
   <span class="chiisoku-ad-label">{label}</span>
-  <div class="chiisoku-ad-body">
+  <div class="chiisoku-ad-body chiisoku-ad-pc">
+    <script is:inline src="https://adm.shinobi.jp/s/296f748e78d162819df0ac7537591b2e"></script>
+  </div>
+  <div class="chiisoku-ad-body chiisoku-ad-mobile">
     <script is:inline src="https://adm.shinobi.jp/s/91b4bf683d1503476e22672918836cc6"></script>
   </div>
 </div>
 
 <style is:global>
   .chiisoku-ad-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 24px 0;
+    text-align: center;
+  }
+  .chiisoku-ad-label {
+    font-size: 11px;
+    color: var(--muted, #6d6260);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .chiisoku-ad-body {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .chiisoku-ad-mobile {
     display: none;
   }
   @media (max-width: 600px) {
-    .chiisoku-ad-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 24px 0;
-      text-align: center;
+    .chiisoku-ad-pc {
+      display: none;
     }
-    .chiisoku-ad-label {
-      font-size: 11px;
-      color: var(--muted, #6d6260);
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-    }
-    .chiisoku-ad-body {
-      width: 100%;
+    .chiisoku-ad-mobile {
       display: flex;
-      justify-content: center;
-      overflow: hidden;
     }
   }
 </style>
