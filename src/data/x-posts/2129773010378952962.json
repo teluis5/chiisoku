@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "requestedId": "2129773010378952962",
+  "id": "2129773010378952962",
+  "url": "https://x.com/chiikawa_pt_jp/status/2129773010378952962",
+  "author": {
+    "id": "1813188251316023296",
+    "name": "ちいかわぽけっと公式",
+    "username": "chiikawa_pt_jp",
+    "profileImageUrl": "https://pbs.twimg.com/profile_images/2114975576910098432/WkSFxHBC_normal.png"
+  },
+  "text": "＼💌『 #ちいぽけ 』公式グッズ第5弾発売決定💌／\n\n12/19(土)より「🪞🍎白雪姫衣装🍎🪞」と「🃏🎪サーカス衣装🎪🃏」をモチーフにした『ちいかわぽけっと』の公式グッズ第5弾が登場します！\n\n▶︎詳細はこちら\nhttps://t.co/uU83UeJCnp\n\n#ちいかわぽけっと\n#ちいぽけグッズ\n#ちいぽけ白雪姫\n#ちいぽけサーカス",
+  "entities": {
+    "hashtags": [
+      {
+        "end": 9,
+        "start": 4,
+        "tag": "ちいぽけ"
+      },
+      {
+        "end": 140,
+        "start": 131,
+        "tag": "ちいかわぽけっと"
+      },
+      {
+        "end": 149,
+        "start": 141,
+        "tag": "ちいぽけグッズ"
+      },
+      {
+        "end": 158,
+        "start": 150,
+        "tag": "ちいぽけ白雪姫"
+      },
+      {
+        "end": 168,
+        "start": 159,
+        "tag": "ちいぽけサーカス"
+      }
+    ],
+    "urls": [
+      {
+        "display_url": "chiikawa-pocket-goods-store.com/news/detail/?n…",
+        "end": 129,
+        "expanded_url": "https://chiikawa-pocket-goods-store.com/news/detail/?newsId=635783774495",
+        "start": 106,
+        "url": "https://t.co/uU83UeJCnp"
+      }
+    ]
+  },
+  "segments": [
+    {
+      "text": "＼💌『 "
+    },
+    {
+      "text": "#ちいぽけ",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%BD%E3%81%91"
+    },
+    {
+      "text": " 』公式グッズ第5弾発売決定💌／\n\n12/19(土)より「🪞🍎白雪姫衣装🍎🪞」と「🃏🎪サーカス衣装🎪🃏」をモチーフにした『ちいかわぽけっと』の公式グッズ第5弾が登場します！\n\n▶︎詳細はこちら\n"
+    },
+    {
+      "text": "chiikawa-pocket-goods-store.com/news/detail/?n…",
+      "href": "https://t.co/uU83UeJCnp"
+    },
+    {
+      "text": "\n\n"
+    },
+    {
+      "text": "#ちいかわぽけっと",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F%E3%81%BD%E3%81%91%E3%81%A3%E3%81%A8"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "#ちいぽけグッズ",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%BD%E3%81%91%E3%82%B0%E3%83%83%E3%82%BA"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "#ちいぽけ白雪姫",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%BD%E3%81%91%E7%99%BD%E9%9B%AA%E5%A7%AB"
+    },
+    {
+      "text": "\n"
+    },
+    {
+      "text": "#ちいぽけサーカス",
+      "href": "https://x.com/hashtag/%E3%81%A1%E3%81%84%E3%81%BD%E3%81%91%E3%82%B5%E3%83%BC%E3%82%AB%E3%82%B9"
+    }
+  ],
+  "media": [
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1350,
+      "url": "https://pbs.twimg.com/media/HY55ODlboAABdRG.jpg"
+    },
+    {
+      "type": "photo",
+      "alt": "",
+      "width": 1200,
+      "height": 1350,
+      "url": "https://pbs.twimg.com/media/HY55P-ubsAAcZG1.jpg"
+    }
+  ],
+  "createdAt": "2026-12-07T03:00:29.000Z",
+  "fetchedAt": 1796626465.9899607,
+  "checkedAt": 1796626465.9899607,
+  "editHistoryIds": [
+    "2129773010378952962"
+  ]
+}

@@ -1,6 +1,6 @@
 ---
-interface Props { url: string; label: string; variant?: 'hero' | 'body' }
-const { url, variant = 'body' } = Astro.props;
+interface Props { url: string; label: string; variant?: 'hero' | 'body'; mediaLayout?: 'gallery' | 'stack' }
+const { url, variant = 'body', mediaLayout = 'gallery' } = Astro.props;
 const id = url.match(/\/status\/(\d+)/)?.[1];
 const files = import.meta.glob('../data/x-posts/*.json', { eager: true, import: 'default' });
 interface Post {
@@ -13,7 +13,7 @@ const post = files[`../data/x-posts/${id}.json`] as Post | undefined;
 const profile = post ? `https://x.com/${post.author.username}` : '';
 const lead = post?.media[0];
 const portrait = Boolean(lead?.width && lead?.height && lead.height > lead.width);
-const gallery = (post?.media.length ?? 0) > 1;
+const gallery = mediaLayout === 'gallery' && (post?.media.length ?? 0) > 1;
 const textLines: { text: string; href?: string }[][] = [[]];
 for (const segment of post?.segments ?? []) {
   segment.text.split('\n').forEach((text, index) => {
@@ -22,7 +22,7 @@ for (const segment of post?.segments ?? []) {
   });
 }
 ---
-{post && <article class:list={['cached-x', `cached-x--${variant}`, { 'hero-portrait': variant === 'hero' && portrait, 'post-gallery': gallery }]} style={`--media-ratio: ${lead?.width || 1} / ${lead?.height || 1}`} aria-label={`${post.author.name}さんのX投稿`}>
+{post && <article class:list={['cached-x', `cached-x--${variant}`, { 'hero-portrait': variant === 'hero' && portrait, 'post-gallery': gallery, 'post-stack': mediaLayout === 'stack' }]} style={`--media-ratio: ${lead?.width || 1} / ${lead?.height || 1}`} aria-label={`${post.author.name}さんのX投稿`}>
   <a class="post-surface" href={post.url} target="_blank" rel="noopener noreferrer" aria-label="Xで元の投稿を見る"></a>
   <header class="post-header">
     <a class="avatar-link" href={profile} target="_blank" rel="noopener noreferrer"><img class="avatar" src={post.author.profileImageUrl} alt={`${post.author.name}のプロフィール画像`} width="48" height="48" loading="lazy" /></a>
@@ -159,6 +159,7 @@ for (const segment of post?.segments ?? []) {
   .post-line--empty { height: 6px; line-height: 6px; }
   a:not(.post-surface), video { position: relative; pointer-events: auto; }
   .post-media { grid-area: media; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
+  .cached-x.post-stack .post-media { grid-template-columns: 1fr; gap: 12px; }
   .post-media > :only-child { grid-column: 1 / -1; }
   .post-media img, video { display: block; width: 100%; height: auto; border-radius: 8px; }
   .post-footer { grid-area: footer; display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; padding: 0; background: none; font-size: 14px; color: var(--muted); }
