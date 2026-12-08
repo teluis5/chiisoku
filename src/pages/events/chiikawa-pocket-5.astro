@@ -1,10 +1,10 @@
----
-import Layout from '../layouts/Layout.astro';
-import TicketGantt from '../components/TicketGantt.astro';
-import CachedXPost from '../components/CachedXPost.astro';
-import CharacterIcon, { CHARACTERS, type CharacterId } from '../components/CharacterIcon.astro';
-import { events } from '../data/events';
-import { news } from '../data/news';
+﻿---
+import Layout from '../../layouts/Layout.astro';
+import TicketGantt from '../../components/TicketGantt.astro';
+import CachedXPost from '../../components/CachedXPost.astro';
+import CharacterIcon, { CHARACTERS, type CharacterId } from '../../components/CharacterIcon.astro';
+import { events } from '../../data/events';
+import { news } from '../../data/news';
 
 const pocketEvents = events.filter(event => event.seriesLabel === 'ちいぽけ第5弾');
 const pocketNews = news.filter(item => item.slug.startsWith('chiikawa-pocket5-'));
@@ -259,7 +259,7 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
   description="『ちいかわぽけっと POP UP STORE』第5弾の全国5会場（池袋・仙台・天王寺・名古屋・博多）、整理券日程、白雪姫・サーカスグッズ、購入特典をまとめました。"
 >
   <main class="wrap pocket-event">
-    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/popup/">ポップアップ</a> / ちいかわぽけっと＜第5弾＞</p>
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/events/">イベント</a> / ちいかわぽけっと＜第5弾＞</p>
     <header class="event-hero">
       <p class="eyebrow">CHIIKAWA POCKET POP UP STORE VOL.5</p>
       <h1>ちいかわぽけっと POP UP STORE＜第5弾＞</h1>
@@ -728,3 +728,4 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
     });
   });
 </script>
+

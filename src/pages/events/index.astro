@@ -1,0 +1,76 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const specialEvents = [
+  {
+    href: '/events/chiikawa-pocket-5/',
+    eyebrow: 'CHIIKAWA POCKET POP UP STORE VOL.5',
+    title: 'ちいかわぽけっと POP UP STORE＜第5弾＞',
+    summary: '全国5会場（池袋・仙台・天王寺・名古屋・博多）の開催日程、LINE整理券、白雪姫・サーカスグッズ＆キャラ別早見表、購入特典まとめ。',
+    period: '2026年12月19日〜2027年2月14日',
+  },
+  {
+    href: '/clinic/',
+    eyebrow: 'CHIIKAWA CLINIC',
+    title: 'ちいかわクリニック',
+    summary: '国内8会場の開催場所・終了日、入店予約、ナース姿グッズと購入特典まとめ。',
+    period: '2026年11月27日〜2027年1月11日',
+  },
+];
+---
+<Layout
+  title="イベント特集一覧｜ちいそく"
+  description="ちいかわのポップアップストアや期間限定イベントの特集ページ一覧です。"
+>
+  <main class="wrap events-index">
+    <p class="breadcrumb"><a href="/">ホーム</a> / イベント</p>
+    <header class="events-hero">
+      <p class="eyebrow">SPECIAL EVENTS</p>
+      <h1>イベント特集一覧</h1>
+      <p>複数会場で開催されるポップアップストアや期間限定イベントの総合まとめページです。</p>
+    </header>
+
+    <section class="events-grid" aria-label="開催中・注目のイベント特集">
+      {specialEvents.map(item => (
+        <a class="event-card" href={item.href}>
+          <span class="eyebrow">{item.eyebrow}</span>
+          <h2>{item.title}</h2>
+          <p>{item.summary}</p>
+          <span class="event-period">開催期間：{item.period}</span>
+        </a>
+      ))}
+    </section>
+
+    <nav class="bottom-links">
+      <a href="/popup/">ポップアップ記事・一覧を見る →</a>
+      <a href="/calendar/">イベントカレンダーを見る →</a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .events-index { max-width: 900px; }
+  .breadcrumb { font-size: 14px; color: var(--muted); margin: 24px 0 12px; }
+  .events-hero { background: var(--cream); padding: 24px; border-radius: 12px; }
+  .events-hero h1 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 8px; line-height: 1.35; }
+  .events-hero p { margin: 8px 0 0; }
+  .events-grid { display: grid; gap: 16px; margin: 28px 0; }
+  .event-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: background-color 180ms ease-out;
+  }
+  .event-card:hover { background: var(--cream); }
+  .event-card h2 { margin: 0; font-size: 20px; color: var(--pink); }
+  .event-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .event-period { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .bottom-links { display: flex; gap: 16px; flex-wrap: wrap; margin: 24px 0; }
+  .bottom-links a { color: var(--pink); font-weight: 700; }
+</style>
