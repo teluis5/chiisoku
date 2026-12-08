@@ -150,8 +150,7 @@ if (selectedType === 'rakuten') {
   renderType = isAdEnabled ? 'adsense' : 'rakuten';
 } else {
   if (!isAdEnabled) {
-    if (position === 'bottom' || position === 'sidebar') renderType = 'amazon';
-    else renderType = 'rakuten';
+    renderType = Math.random() < 0.5 ? 'rakuten' : 'amazon';
   } else if (isYomilee) {
     renderType = 'adsense';
   } else {
