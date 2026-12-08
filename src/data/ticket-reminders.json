@@ -73,5 +73,130 @@
       "visitLimit": "案内された期間の入場は1人1回限りです。",
       "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
     }
+  },
+  {
+    "id": "chiikawa-pocket5-ikebukuro-2026",
+    "title": "ちいかわぽけっと POP UP STORE 西武池袋本店",
+    "description": "翌日の整理券受付（ちいかわぽけっと公式LINE）",
+    "firstReminderDate": "2026-12-18",
+    "lastReminderDate": "2027-01-10",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2006571323-Ve6JEwbq/event/FYby6KU9RDAw7FehSuom/booth/?spa=1",
+    "articleUrl": "/news/chiikawa-pocket5-ikebukuro-2026/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
+      "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
+    }
+  },
+  {
+    "id": "chiikawa-pocket5-sendai-2026",
+    "title": "ちいかわぽけっと POP UP STORE 仙台PARCO",
+    "description": "翌日の整理券受付（ちいかわぽけっと公式LINE）",
+    "firstReminderDate": "2026-12-24",
+    "lastReminderDate": "2027-01-02",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2006571323-Ve6JEwbq/event/4yFb7KMZvjkuxuKOlDag/booth/?spa=1",
+    "articleUrl": "/news/chiikawa-pocket5-sendai-2026/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
+      "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
+    }
+  },
+  {
+    "id": "chiikawa-pocket5-tennoji-2026",
+    "title": "ちいかわぽけっと POP UP STORE 天王寺ミオ",
+    "description": "翌日の整理券受付（ちいかわぽけっと公式LINE）",
+    "firstReminderDate": "2026-12-25",
+    "lastReminderDate": "2027-01-04",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2006571323-Ve6JEwbq/event/5DggzXBFylULDgQKS2BA/booth/?spa=1",
+    "articleUrl": "/news/chiikawa-pocket5-tennoji-2026/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "13:00入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:30入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
+      "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
+    }
+  },
+  {
+    "id": "chiikawa-pocket5-nagoya-2027",
+    "title": "ちいかわぽけっと POP UP STORE 名古屋PARCO",
+    "description": "翌日の整理券受付（ちいかわぽけっと公式LINE）",
+    "firstReminderDate": "2027-01-15",
+    "lastReminderDate": "2027-01-23",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2006571323-Ve6JEwbq/event/waft4u0ZFmwstMOBdO5r/booth/?spa=1",
+    "articleUrl": "/news/chiikawa-pocket5-nagoya-2027/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
+      "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
+    }
+  },
+  {
+    "id": "chiikawa-pocket5-hakata-2027",
+    "title": "ちいかわぽけっと POP UP STORE 博多マルイ",
+    "description": "翌日の整理券受付（ちいかわぽけっと公式LINE）",
+    "firstReminderDate": "2027-01-28",
+    "lastReminderDate": "2027-02-06",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://miniapp.line.me/2006571323-Ve6JEwbq/event/nNvVGgHN8hAjqIl3VEQF/booth/?spa=1",
+    "articleUrl": "/news/chiikawa-pocket5-hakata-2027/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
+      "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
+    }
   }
 ]

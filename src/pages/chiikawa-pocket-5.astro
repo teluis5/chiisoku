@@ -133,7 +133,11 @@ const characterMatrix = [
 
     <section id="ticket">
       <div class="section-head"><h2>入場整理券の共通ルール・受付時間</h2></div>
-      <p>各会場の初日〜指定期間は、LINE整理券による事前予約制（30分ごとの時間枠・距離制限なし）です。お申し込み時に顔写真と本人確認書類と同じ表記のお名前登録が必須で、当日は本人確認書類（コピー・スクリーンショット不可）の持参が必要です。対象期間中は1人1回限りのご入場となります。</p>
+      <div class="alert-box">
+        <strong>注意：申込先は「ちいかわぽけっと公式LINE」です</strong>
+        <p>今回の整理券は、通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>ちいかわぽけっと公式LINE</strong>（別アカウント）からの申し込みとなっています。すでに他会場の整理券で登録済みの方も、改めて「ちいかわぽけっと公式LINE」での友だち追加・顔写真とお名前の登録が必要です。</p>
+      </div>
+      <p>各会場の初日〜指定期間は、LINE整理券による事前予約制（30分ごとの時間枠・距離制限なし）です。当日は本人確認書類（コピー・スクリーンショット不可）の持参が必須となり、対象期間中は1人1回限りのご入場となります。</p>
       <ul class="rule-list">
         <li><strong>西武池袋・仙台PARCO・名古屋PARCO・博多マルイ</strong>：開店〜12:30入場まで前日19:00一斉受付／13:00入場から各回1時間前受付</li>
         <li><strong>天王寺ミオ</strong>：開店〜13:00入場まで前日19:00一斉受付／13:30入場から各回1時間前受付</li>
@@ -257,6 +261,9 @@ const characterMatrix = [
   .btn-outline, .btn-primary { display: inline-block; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
   .btn-outline { border: 1px solid var(--line); color: var(--ink); background: #fff; }
   .btn-primary { background: var(--pink); color: #fff; }
+  .alert-box { margin: 16px 0; padding: 14px 18px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 8px; }
+  .alert-box strong { display: block; color: var(--pink); margin-bottom: 4px; font-size: 15px; }
+  .alert-box p { margin: 0; font-size: 14px; line-height: 1.7; }
   .rule-list { padding-left: 20px; line-height: 1.8; }
   .rule-list li { margin: 6px 0; }
   .goods-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }

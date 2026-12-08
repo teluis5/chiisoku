@@ -1,5 +1,7 @@
 ﻿import Ad from '../../../components/Ad.astro';
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import TicketEntryRules from '../../../components/TicketEntryRules.astro';
+import TicketReminder from '../../../components/TicketReminder.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
@@ -46,7 +48,17 @@ export const articleMenu = [
 
 <h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
+<ArticleNote title="注意：申込先は「ちいかわぽけっと公式LINE」">
+
+今回の整理券は、通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>ちいかわぽけっと公式LINE</strong>（別アカウント）からの申し込みとなっています。他会場の整理券で登録済みの方も、改めて申込用アカウントの友だち追加と顔写真・お名前の登録をご確認ください。
+
+</ArticleNote>
+
 <TicketPeriodSummary eventId="chiikawa-pocket5-nagoya-2027" />
+
+<TicketEntryRules eventId="chiikawa-pocket5-nagoya-2027" />
+
+<TicketReminder eventId="chiikawa-pocket5-nagoya-2027" />
 
 名古屋PARCO会場では、**2027年1月16日（土）〜1月24日（日）**が入場整理券の対象日程です。お申し込みにはLINE整理券での顔写真・お名前の登録（本人確認書類と同じ表記）が必要で、当日は本人確認書類（コピー・スクリーンショット不可）の持参が必須となります。対象期間中はお1人さま1回限りのご入場です。
 

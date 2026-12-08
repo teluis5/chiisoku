@@ -26,6 +26,7 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
     <h1>{event.title}</h1>
     <p class="lead">{event.description}</p>
     <p>受付開始時刻や入場条件は変更される場合があります。申込み前に最新の案内をご確認ください。</p>
+    {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
     {event.applicationUrl ? <><a class="ticket-link" href={event.applicationUrl} target="_blank" rel="noopener noreferrer">整理券を申し込む ↗</a><p class="hint">{event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></> : <p>申込先の直接リンクは確認できていません。公式案内から申込方法をご確認ください。</p>}
     <p><a href={`${event.articleUrl}#ticket`}>会場の記事で詳しく確認する</a></p>
@@ -59,6 +60,7 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
 </script>
 <style>
   .ticket-page { max-width: 720px; }
+  .line-notice { padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 6px; font-size: 14px; line-height: 1.7; }
   h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
   .lead { font-weight: 700; }
   .ticket-link { display: block; width: fit-content; margin: 28px auto 8px; padding: 14px 24px; border-radius: 28px; background: var(--pink); color: white; font-weight: 700; text-decoration: none; text-align: center; }
