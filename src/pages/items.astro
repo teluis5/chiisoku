@@ -1,0 +1,985 @@
+---
+import Layout from '../layouts/Layout.astro';
+import goodsData from '../data/goods.json';
+
+interface GoodsItem {
+  id: string;
+  title: string;
+  price: number;
+  shopName?: string;
+  imageUrl: string;
+  rakutenUrl: string;
+  amazonUrl: string;
+  amazonAsin?: string | null;
+  amazonPrice?: number | null;
+  characters: string[];
+  category: string;
+  audiences?: string[];
+  reviewCount: number;
+  reviewAverage: number;
+  updatedAt: string;
+}
+
+const data = goodsData as {
+  updatedAt?: string;
+  totalDbCount?: number;
+  exportedCount?: number;
+  categories?: string[];
+  characters?: string[];
+  audiences?: string[];
+  items?: GoodsItem[];
+};
+
+const items = data.items ?? [];
+const categories = data.categories ?? [];
+const characters = data.characters ?? [];
+const audiences = data.audiences ?? ['小学生・キッズ', '大人・普段使い', 'ギフト・プレゼント'];
+const updatedLabel = data.updatedAt ? data.updatedAt.slice(0, 10).replaceAll('-', '.') : '';
+
+const AUDIENCE_META: Record<string, { icon: string; desc: string }> = {
+  '小学生・キッズ': {
+    icon: '🎒',
+    desc: '文房具・シール・水筒・ぬいぐるみ・おもちゃなど、お子さまにも選びやすいアイテム',
+  },
+  'ギフト・プレゼント': {
+    icon: '🎁',
+    desc: 'ぬいぐるみや特装版コミック、セット商品など贈り物に人気のアイテム',
+  },
+  '大人・普段使い': {
+    icon: '☕',
+    desc: 'マグカップ・タンブラー・ポーチ・エコバッグなど日常で使いやすいアイテム',
+  },
+};
+
+const groupedByAudience = audiences
+  .map((aud) => {
+    const matched = items.filter((item) => (item.audiences ?? []).includes(aud));
+    return {
+      key: aud,
+      icon: AUDIENCE_META[aud]?.icon ?? '✨',
+      desc: AUDIENCE_META[aud]?.desc ?? '',
+      total: matched.length,
+      preview: matched.slice(0, 8),
+    };
+  })
+  .filter((g) => g.total > 0);
+---
+
+<Layout
+  title="ちいかわグッズ一覧（楽天・Amazon）｜ちいそく"
+  description="楽天市場やAmazonで買えるちいかわグッズを小学生・キッズ向け、大人向け、キャラクター・カテゴリ別にグルーピングして探せる一覧ページです。"
+>
+  <section class="goods-hero">
+    <div class="wrap">
+      <p class="eyebrow">CHIIKAWA GOODS CATALOG</p>
+      <h1>ちいかわグッズ一覧</h1>
+      <p class="goods-lead">
+        楽天市場・Amazonで買えるちいかわのぬいぐるみ、文房具、雑貨、コミックをグループ別にまとめてチェック。小学生向け・キャラ別・カテゴリ別で探せます。
+      </p>
+      <p class="goods-pr-notice">
+        <span class="pr-pill">PR</span>
+        当ページはアフィリエイト広告を利用しています。価格・在庫・送料はリンク先のショップでご確認ください。{updatedLabel && `（データ更新: ${updatedLabel}）`}
+      </p>
+    </div>
+  </section>
+
+  <main class="wrap goods-main">
+    <section class="goods-controls" aria-label="グッズの絞り込み・表示切替">
+      <div class="view-mode-bar" role="group" aria-label="表示グループ切替">
+        <span class="filter-label">表示モード</span>
+        <div class="filter-chips" id="view-modes">
+          <button type="button" class="chip" data-mode="group-aud" aria-pressed="true">対象別グループ</button>
+          <button type="button" class="chip" data-mode="group-cat" aria-pressed="false">カテゴリ別グループ</button>
+          <button type="button" class="chip" data-mode="group-char" aria-pressed="false">キャラ別グループ</button>
+          <button type="button" class="chip" data-mode="list" aria-pressed="false">すべて一覧（並び替え）</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="search-box">
+          <span class="sr-only">キーワード検索</span>
+          <input
+            id="goods-search"
+            type="search"
+            placeholder="商品名・キーワードで検索（例: ぬいぐるみ、シール、水筒）"
+            autocomplete="off"
+          />
+        </label>
+        <label class="sort-box">
+          <span class="sort-label">並び替え</span>
+          <select id="goods-sort">
+            <option value="popular">人気・レビュー順</option>
+            <option value="price-asc">価格が安い順</option>
+            <option value="price-desc">価格が高い順</option>
+            <option value="rating">評価が高い順</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">対象・用途（小学生向けなど）</span>
+        <div class="filter-chips" id="aud-filters" role="group" aria-label="対象・用途で絞り込む">
+          <button type="button" class="chip" data-aud="" aria-pressed="true">すべて</button>
+          {audiences.map((aud) => (
+            <button type="button" class="chip" data-aud={aud} aria-pressed="false">{aud}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">キャラクター</span>
+        <div class="filter-chips" id="char-filters" role="group" aria-label="キャラクターで絞り込む">
+          <button type="button" class="chip" data-char="" aria-pressed="true">すべて</button>
+          {characters.map((char) => (
+            <button type="button" class="chip" data-char={char} aria-pressed="false">{char}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-label">カテゴリ</span>
+        <div class="filter-chips" id="cat-filters" role="group" aria-label="カテゴリで絞り込む">
+          <button type="button" class="chip" data-cat="" aria-pressed="true">すべて</button>
+          {categories.map((cat) => (
+            <button type="button" class="chip" data-cat={cat} aria-pressed="false">{cat}</button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <div class="goods-status-bar">
+      <p id="goods-count" aria-live="polite">対象別にグルーピング表示中（全{items.length}件）</p>
+      <button type="button" id="goods-reset" class="reset-btn" hidden>条件をリセット</button>
+    </div>
+
+    <div id="goods-groups" class="goods-groups">
+      {groupedByAudience.map((group) => (
+        <section class="goods-group-section">
+          <div class="group-head">
+            <div>
+              <h2 class="group-title">{group.icon} {group.key} <span class="group-count">({group.total}件)</span></h2>
+              {group.desc && <p class="group-desc">{group.desc}</p>}
+            </div>
+            {group.total > 8 && (
+              <button type="button" class="group-more-link" data-expand-aud={group.key}>
+                このグループをすべて見る ({group.total}件) →
+              </button>
+            )}
+          </div>
+          <div class="goods-grid">
+            {group.preview.map((item) => (
+              <article class="goods-card">
+                <a href={item.rakutenUrl} target="_blank" rel="sponsored noopener noreferrer" class="goods-thumb">
+                  <img src={item.imageUrl} alt={item.title} loading="lazy" decoding="async" />
+                </a>
+                <div class="goods-body">
+                  <div class="goods-tags">
+                    <span class="tag-cat">{item.category}</span>
+                    {item.audiences?.includes('小学生・キッズ') && <span class="tag-kids">小学生・キッズ</span>}
+                    {item.characters.slice(0, 2).map((c) => <span class="tag-char">{c}</span>)}
+                  </div>
+                  <h3 class="goods-title">
+                    <a href={item.rakutenUrl} target="_blank" rel="sponsored noopener noreferrer">{item.title}</a>
+                  </h3>
+                  <div class="goods-price-row">
+                    <span class="goods-price">¥{item.price.toLocaleString()}</span>
+                    {item.reviewCount > 0 && (
+                      <span class="goods-rating">★{item.reviewAverage.toFixed(1)} <span>({item.reviewCount})</span></span>
+                    )}
+                  </div>
+                  {item.shopName && <p class="goods-shop">{item.shopName}</p>}
+                  <div class="goods-actions">
+                    <a href={item.rakutenUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn-mall btn-rakuten">
+                      楽天市場で見る
+                    </a>
+                    <a href={item.amazonUrl} target="_blank" rel="sponsored noopener noreferrer" class="btn-mall btn-amazon">
+                      {item.amazonAsin ? 'Amazonで見る' : 'Amazonで探す'}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div id="goods-grid" class="goods-grid" hidden></div>
+
+    <p id="goods-empty" class="goods-empty" hidden>
+      条件に一致するグッズが見つかりませんでした。検索ワードや絞り込みを変更してみてください。
+    </p>
+
+    <div class="goods-more-wrap">
+      <button type="button" id="goods-more" class="more-btn" hidden>
+        さらにグッズを表示する
+      </button>
+    </div>
+  </main>
+
+  <script
+    id="goods-catalog-data"
+    type="application/json"
+    set:html={JSON.stringify({ items, categories, characters, audiences })}
+  ></script>
+</Layout>
+
+<script>
+  interface GoodsItem {
+    id: string;
+    title: string;
+    price: number;
+    shopName?: string;
+    imageUrl: string;
+    rakutenUrl: string;
+    amazonUrl: string;
+    amazonAsin?: string | null;
+    characters: string[];
+    category: string;
+    audiences?: string[];
+    reviewCount: number;
+    reviewAverage: number;
+  }
+
+  interface CatalogPayload {
+    items: GoodsItem[];
+    categories: string[];
+    characters: string[];
+    audiences: string[];
+  }
+
+  const dataEl = document.getElementById('goods-catalog-data');
+  const payload: CatalogPayload = dataEl
+    ? JSON.parse(dataEl.textContent || '{}')
+    : { items: [], categories: [], characters: [], audiences: [] };
+  const allItems = payload.items || [];
+
+  const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#view-modes .chip'));
+  const searchInput = document.getElementById('goods-search') as HTMLInputElement | null;
+  const sortSelect = document.getElementById('goods-sort') as HTMLSelectElement | null;
+  const audButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#aud-filters .chip'));
+  const charButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#char-filters .chip'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#cat-filters .chip'));
+  const groupsEl = document.getElementById('goods-groups');
+  const gridEl = document.getElementById('goods-grid');
+  const countEl = document.getElementById('goods-count');
+  const emptyEl = document.getElementById('goods-empty');
+  const resetBtn = document.getElementById('goods-reset') as HTMLButtonElement | null;
+  const moreBtn = document.getElementById('goods-more') as HTMLButtonElement | null;
+
+  const PAGE_SIZE = 24;
+  const GROUP_PREVIEW_SIZE = 8;
+
+  const AUDIENCE_META: Record<string, { icon: string; desc: string }> = {
+    '小学生・キッズ': {
+      icon: '🎒',
+      desc: '文房具・シール・水筒・ぬいぐるみ・おもちゃなど、お子さまにも選びやすいアイテム',
+    },
+    'ギフト・プレゼント': {
+      icon: '🎁',
+      desc: 'ぬいぐるみや特装版コミック、セット商品など贈り物に人気のアイテム',
+    },
+    '大人・普段使い': {
+      icon: '☕',
+      desc: 'マグカップ・タンブラー・ポーチ・エコバッグなど日常で使いやすいアイテム',
+    },
+  };
+
+  let state = {
+    mode: 'group-aud',
+    query: '',
+    char: '',
+    cat: '',
+    aud: '',
+    sort: 'popular',
+    limit: PAGE_SIZE,
+  };
+
+  const params = new URLSearchParams(location.search);
+  const urlChar = params.get('char') || '';
+  const urlCat = params.get('cat') || '';
+  const urlAud = params.get('aud') || '';
+  const urlQ = params.get('q') || '';
+  const urlMode = params.get('mode') || '';
+  if (urlChar) state.char = urlChar;
+  if (urlCat) state.cat = urlCat;
+  if (urlAud) state.aud = urlAud;
+  if (urlMode) state.mode = urlMode;
+  if (urlQ && searchInput) {
+    state.query = urlQ;
+    searchInput.value = urlQ;
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function syncChipStates() {
+    modeButtons.forEach((btn) => {
+      const active = (btn.dataset.mode || '') === state.mode;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    audButtons.forEach((btn) => {
+      const active = (btn.dataset.aud || '') === state.aud;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    charButtons.forEach((btn) => {
+      const active = (btn.dataset.char || '') === state.char;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    catButtons.forEach((btn) => {
+      const active = (btn.dataset.cat || '') === state.cat;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function sortItems(list: GoodsItem[]): GoodsItem[] {
+    if (state.sort === 'price-asc') {
+      return [...list].sort((a, b) => a.price - b.price);
+    }
+    if (state.sort === 'price-desc') {
+      return [...list].sort((a, b) => b.price - a.price);
+    }
+    if (state.sort === 'rating') {
+      return [...list].sort((a, b) => b.reviewAverage - a.reviewAverage || b.reviewCount - a.reviewCount);
+    }
+    return [...list].sort((a, b) => b.reviewCount - a.reviewCount || b.reviewAverage - a.reviewAverage);
+  }
+
+  function renderCard(item: GoodsItem, headingTag: 'h2' | 'h3' = 'h3'): string {
+    const kidsBadge = item.audiences?.includes('小学生・キッズ')
+      ? '<span class="tag-kids">小学生・キッズ</span>'
+      : '';
+    const charBadges = item.characters
+      .slice(0, 2)
+      .map((c) => `<span class="tag-char">${escapeHtml(c)}</span>`)
+      .join('');
+    const ratingHtml =
+      item.reviewCount > 0
+        ? `<span class="goods-rating">★${item.reviewAverage.toFixed(1)} <span>(${item.reviewCount})</span></span>`
+        : '';
+    const shopHtml = item.shopName ? `<p class="goods-shop">${escapeHtml(item.shopName)}</p>` : '';
+    const amzLabel = item.amazonAsin ? 'Amazonで見る' : 'Amazonで探す';
+    const titleEsc = escapeHtml(item.title);
+    return `
+      <article class="goods-card">
+        <a href="${escapeHtml(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="goods-thumb">
+          <img src="${escapeHtml(item.imageUrl)}" alt="${titleEsc}" loading="lazy" decoding="async" />
+        </a>
+        <div class="goods-body">
+          <div class="goods-tags">
+            <span class="tag-cat">${escapeHtml(item.category)}</span>
+            ${kidsBadge}
+            ${charBadges}
+          </div>
+          <${headingTag} class="goods-title">
+            <a href="${escapeHtml(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer">${titleEsc}</a>
+          </${headingTag}>
+          <div class="goods-price-row">
+            <span class="goods-price">¥${item.price.toLocaleString()}</span>
+            ${ratingHtml}
+          </div>
+          ${shopHtml}
+          <div class="goods-actions">
+            <a href="${escapeHtml(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="btn-mall btn-rakuten">楽天市場で見る</a>
+            <a href="${escapeHtml(item.amazonUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="btn-mall btn-amazon">${amzLabel}</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderGroupedSections(filtered: GoodsItem[]) {
+    if (!groupsEl || !gridEl || !countEl || !emptyEl || !moreBtn) return;
+
+    let groupKeys: string[] = [];
+    let matcher: (item: GoodsItem, key: string) => boolean;
+    let expandAttr = '';
+    let modeLabel = '';
+
+    if (state.mode === 'group-cat') {
+      groupKeys = payload.categories || [];
+      matcher = (item, key) => item.category === key;
+      expandAttr = 'data-expand-cat';
+      modeLabel = 'カテゴリ別';
+    } else if (state.mode === 'group-char') {
+      groupKeys = payload.characters || [];
+      matcher = (item, key) => item.characters.includes(key);
+      expandAttr = 'data-expand-char';
+      modeLabel = 'キャラクター別';
+    } else {
+      groupKeys = payload.audiences || ['小学生・キッズ', 'ギフト・プレゼント', '大人・普段使い'];
+      matcher = (item, key) => (item.audiences || []).includes(key);
+      expandAttr = 'data-expand-aud';
+      modeLabel = '対象別';
+    }
+
+    const sectionsHtml = groupKeys
+      .map((key) => {
+        const matched = filtered.filter((item) => matcher(item, key));
+        if (matched.length === 0) return '';
+        const meta = state.mode === 'group-aud' ? AUDIENCE_META[key] : undefined;
+        const icon = meta?.icon ? `${meta.icon} ` : '';
+        const descHtml = meta?.desc ? `<p class="group-desc">${escapeHtml(meta.desc)}</p>` : '';
+        const moreLinkHtml =
+          matched.length > GROUP_PREVIEW_SIZE
+            ? `<button type="button" class="group-more-link" ${expandAttr}="${escapeHtml(key)}">このグループをすべて見る (${matched.length}件) →</button>`
+            : '';
+        const cardsHtml = matched
+          .slice(0, GROUP_PREVIEW_SIZE)
+          .map((item) => renderCard(item, 'h3'))
+          .join('');
+        return `
+          <section class="goods-group-section">
+            <div class="group-head">
+              <div>
+                <h2 class="group-title">${icon}${escapeHtml(key)} <span class="group-count">(${matched.length}件)</span></h2>
+                ${descHtml}
+              </div>
+              ${moreLinkHtml}
+            </div>
+            <div class="goods-grid">${cardsHtml}</div>
+          </section>
+        `;
+      })
+      .filter(Boolean)
+      .join('');
+
+    groupsEl.innerHTML = sectionsHtml;
+    groupsEl.hidden = filtered.length === 0;
+    gridEl.hidden = true;
+    moreBtn.hidden = true;
+    emptyEl.hidden = filtered.length > 0;
+    countEl.textContent = filtered.length === 0 ? '0件' : `${modeLabel}にグルーピング表示中（対象 ${filtered.length}件）`;
+
+    // グループ展開ボタンにイベントを付与
+    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-aud]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.aud = btn.dataset.expandAud || '';
+        state.mode = 'list';
+        state.limit = PAGE_SIZE;
+        updateView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cat = btn.dataset.expandCat || '';
+        state.mode = 'list';
+        state.limit = PAGE_SIZE;
+        updateView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-char]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.char = btn.dataset.expandChar || '';
+        state.mode = 'list';
+        state.limit = PAGE_SIZE;
+        updateView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function updateView() {
+    if (!groupsEl || !gridEl || !countEl || !emptyEl || !moreBtn || !resetBtn) return;
+
+    const q = state.query.trim().toLowerCase();
+    const hasFilter = Boolean(q || state.char || state.cat || state.aud);
+
+    const filtered = sortItems(
+      allItems.filter((item) => {
+        if (state.char && !item.characters.includes(state.char)) return false;
+        if (state.cat && item.category !== state.cat) return false;
+        if (state.aud && !(item.audiences || []).includes(state.aud)) return false;
+        if (q) {
+          const hay = `${item.title} ${item.shopName || ''} ${item.category} ${item.characters.join(' ')} ${(item.audiences || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+    );
+
+    resetBtn.hidden = !(hasFilter || state.sort !== 'popular' || state.mode !== 'group-aud');
+    syncChipStates();
+
+    // 絞り込み中または一覧モード時はフラットグリッドで表示
+    if (state.mode === 'list' || hasFilter) {
+      groupsEl.hidden = true;
+      gridEl.hidden = false;
+      const visible = filtered.slice(0, state.limit);
+      gridEl.innerHTML = visible.map((item) => renderCard(item, 'h2')).join('');
+
+      if (filtered.length === 0) {
+        countEl.textContent = '0件';
+        emptyEl.hidden = false;
+        moreBtn.hidden = true;
+      } else {
+        countEl.textContent = `${filtered.length}件中 1〜${visible.length}件を表示`;
+        emptyEl.hidden = true;
+        moreBtn.hidden = visible.length >= filtered.length;
+      }
+      return;
+    }
+
+    renderGroupedSections(filtered);
+  }
+
+  modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode || 'group-aud';
+      state.limit = PAGE_SIZE;
+      // グループモードに戻すときは個別フィルターを解除して全体を見やすくする
+      if (state.mode.startsWith('group-')) {
+        state.char = '';
+        state.cat = '';
+        state.aud = '';
+        state.query = '';
+        if (searchInput) searchInput.value = '';
+      }
+      updateView();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    state.query = searchInput.value;
+    state.limit = PAGE_SIZE;
+    updateView();
+  });
+
+  sortSelect?.addEventListener('change', () => {
+    state.sort = sortSelect.value;
+    state.limit = PAGE_SIZE;
+    updateView();
+  });
+
+  audButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.aud = btn.dataset.aud || '';
+      state.limit = PAGE_SIZE;
+      updateView();
+    });
+  });
+
+  charButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.char = btn.dataset.char || '';
+      state.limit = PAGE_SIZE;
+      updateView();
+    });
+  });
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cat = btn.dataset.cat || '';
+      state.limit = PAGE_SIZE;
+      updateView();
+    });
+  });
+
+  moreBtn?.addEventListener('click', () => {
+    state.limit += PAGE_SIZE;
+    updateView();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    state = { mode: 'group-aud', query: '', char: '', cat: '', aud: '', sort: 'popular', limit: PAGE_SIZE };
+    if (searchInput) searchInput.value = '';
+    if (sortSelect) sortSelect.value = 'popular';
+    updateView();
+  });
+
+  if (urlChar || urlCat || urlAud || urlQ || urlMode) {
+    updateView();
+  }
+</script>
+
+<style is:global>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  .goods-hero {
+    background: var(--cream);
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .goods-hero h1 {
+    margin: 10px 0 12px;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.3;
+  }
+  .goods-lead {
+    margin: 0;
+    max-width: 46em;
+    color: var(--muted);
+  }
+  .goods-pr-notice {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pr-pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .goods-main {
+    padding-top: 28px;
+  }
+  .goods-controls {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    display: grid;
+    gap: 16px;
+  }
+  .view-mode-bar {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .control-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .search-box input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 15px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .sort-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sort-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .sort-box select {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .filter-group {
+    display: grid;
+    gap: 8px;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--pink);
+    border-color: var(--pink);
+    color: #fff;
+    font-weight: 700;
+  }
+  .goods-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .goods-status-bar p {
+    margin: 0;
+  }
+  .reset-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--pink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .goods-groups {
+    display: grid;
+    gap: 36px;
+  }
+  .goods-group-section {
+    padding-top: 8px;
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--pink);
+  }
+  .group-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .group-count {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .group-desc {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .group-more-link {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pink);
+    cursor: pointer;
+  }
+  .group-more-link:hover {
+    text-decoration: underline;
+  }
+  .goods-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .goods-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .goods-thumb {
+    display: block;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .goods-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+    display: block;
+  }
+  .goods-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 12px;
+    gap: 8px;
+  }
+  .goods-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tag-cat,
+  .tag-char,
+  .tag-kids {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+  .tag-cat {
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .tag-kids {
+    background: #e6f4ea;
+    color: #1e6b3a;
+    font-weight: 700;
+  }
+  .tag-char {
+    background: #fff0f1;
+    color: var(--pink);
+    font-weight: 700;
+  }
+  .goods-title {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .goods-title a {
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .goods-title a:hover {
+    text-decoration: underline;
+  }
+  .goods-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .goods-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pink);
+  }
+  .goods-rating {
+    font-size: 12px;
+    font-weight: 700;
+    color: #b45309;
+    white-space: nowrap;
+  }
+  .goods-rating span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .goods-shop {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .goods-actions {
+    display: grid;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .btn-mall {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+  }
+  .btn-rakuten {
+    background: #bf0000;
+    color: #fff;
+  }
+  .btn-amazon {
+    background: #ff9900;
+    color: #111;
+  }
+  .goods-empty {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--cream);
+    border-radius: 12px;
+  }
+  .goods-more-wrap {
+    margin-top: 28px;
+    text-align: center;
+  }
+  .more-btn {
+    min-height: 46px;
+    padding: 10px 28px;
+    border: 1px solid var(--pink);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .more-btn:hover {
+    background: var(--pink);
+    color: #fff;
+  }
+  @media (max-width: 960px) {
+    .goods-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .control-row {
+      grid-template-columns: 1fr;
+    }
+    .goods-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .goods-body {
+      padding: 10px;
+    }
+    .btn-mall {
+      min-height: 36px;
+      font-size: 12px;
+    }
+    .group-title {
+      font-size: 19px;
+    }
+  }
+</style>

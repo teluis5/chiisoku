@@ -1,0 +1,59 @@
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+import EventInfo from '../../../components/EventInfo.astro';
+import ArticleNote from '../../../components/ArticleNote.astro';
+
+export const articleIntro = '埼玉県のそごう大宮店7階催事場で2026年12月18日（金）〜2027年1月12日（火）に開催される「ちいかわPOP UP STORE」の会期・営業時間・整理券・購入特典をまとめました。';
+export const articleMenu = [
+  { href: '#section-1', label: '開催期間と会場' },
+  { href: '#ticket', label: '入場整理券' },
+  { href: '#novelty', label: '購入特典・グッズ' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<h2 id="section-1">そごう大宮店の開催期間と会場</h2>
+
+ちいかわPOP UP STOREが、埼玉県のそごう大宮店 7階 催事場で2026年12月18日（金）から2027年1月12日（火）まで開催されます。年末年始の変則営業や休館日（1月1日）があるため、お出かけ前に営業時間をご確認ください。
+
+<EventInfo title="そごう大宮店会場の開催情報">
+
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>2026年12月18日（金）〜2027年1月12日（火）</dd></div>
+  <div><dt>時間</dt><dd>10:00〜19:00（1/1は休館日、1/2は9:30〜18:30、最終日17:00閉場）</dd></div>
+  <div><dt>会場</dt><dd>そごう大宮店 7階 催事場</dd></div>
+  <div><dt>所在地</dt><dd>埼玉県さいたま市</dd></div>
+</dl>
+
+</EventInfo>
+
+※混雑状況により、閉場時間前に入場が制限される場合があります。
+
+<h2 id="ticket"><span id="ticket"></span>入場整理券</h2>
+
+<TicketPeriodSummary eventId="omiya-popup-2026" />
+
+12月18日（金）〜12月20日（日）は混雑が予想されるため、入場整理券が配布されます（混雑状況に応じてフリー入場に切り替える場合があります）。具体的な申込方法・受付開始時刻は[公式X](https://x.com/chiikawa_popup)の続報および[そごう大宮店会場の公式案内](https://chiikawa-info.jp/p26/pus_sgom/)をご確認ください。
+
+<PopupAction href="/tickets/omiya-popup-2026/" label="整理券の案内ページへ" note="※次のページで公式の注意事項を確認できます。" />
+
+<ArticleNote title="整理券について">
+
+整理券の対象日は入場する日の案内です。受付開始日を示すものではありません。
+
+</ArticleNote>
+
+<h2 id="novelty">購入特典とグッズ</h2>
+
+そごう大宮店会場では、ちいかわ関連商品の購入で以下の特典が案内されています（いずれも1人1会計につき1枚、会計の合算・分割不可、カプセルトイ筐体での購入は対象外、なくなり次第終了）。
+
+- **オリジナルステッカー（55mm角）**：お買い上げごとに1枚プレゼント
+- **POP UP STORE専用ショッパー**：税込2,200円以上のお買い上げで1枚プレゼント（サイズ選択不可）
+
+取扱商品の詳細は[そごう大宮店会場の公式案内](https://chiikawa-info.jp/p26/pus_sgom/)および[公式Xの開催告知](https://x.com/chiikawa_popup/status/2128821170996941153)をご確認ください。
+
+</PopupGuide>
