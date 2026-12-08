@@ -8,7 +8,7 @@ const events = [...ticketEvents].sort((a, b) => a.lastReminderDate.localeCompare
 const dateLabel = (date: string) => { const [, month, day] = date.split('-').map(Number); return `${month}/${day}`; };
 const ticketDates = (id: string) => calendarEvents.find(event => event.id === id)?.ticketPeriods?.map(period => `${dateLabel(period.start)}〜${dateLabel(period.end)}`).join('、');
 ---
-<Layout title="通知の設定｜ちいそく" description="整理券や新着ニュースの通知を設定できます。">
+<Layout title="通知の設定｜ちいそく" description="整理券や新着ニュースの通知を設定できます。" noindex>
   <main class="wrap notification-page">
     <header class="page-heading">
       <p class="eyebrow">NOTIFICATIONS</p>

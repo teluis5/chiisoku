@@ -5,7 +5,7 @@ import { news } from '../data/news';
 import { events } from '../data/events';
 import TicketGantt from '../components/TicketGantt.astro';
 import Ad from '../components/Ad.astro';
-export function getStaticPaths() { return categories.map(category => ({ params: { slug: category.slug }, props: { category } })); }
+export function getStaticPaths() { return categories.filter(category => news.some(item => item.category === category.name)).map(category => ({ params: { slug: category.slug }, props: { category } })); }
 const { category } = Astro.props;
 const articles = news.filter(item => item.category === category.name);
 const ids = new Set(articles.map(item => item.slug));
@@ -31,7 +31,7 @@ const page = labels[category.slug];
     <section class="category-section" id="category-news" aria-labelledby="category-news-title"><div class="section-head"><h2 id="category-news-title">{category.name}の記事</h2><p>{articles.length}件</p></div>
       {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p class="category-empty">このカテゴリの記事はまだありません。新しい情報をお届けするまで、ほかのカテゴリもご覧ください。</p>}
     </section>
-    <section class="category-section" aria-labelledby="other-categories-title"><div class="section-head"><h2 id="other-categories-title">ほかのカテゴリ</h2></div><nav class="category-links" aria-label="ほかのカテゴリ">{categories.filter(item => item.slug !== category.slug).map(item => <a href={`/${item.slug}/`}>{item.name} →</a>)}</nav></section>
+    <section class="category-section" aria-labelledby="other-categories-title"><div class="section-head"><h2 id="other-categories-title">ほかのカテゴリ</h2></div><nav class="category-links" aria-label="ほかのカテゴリ">{categories.filter(item => item.slug !== category.slug && news.some(entry => entry.category === item.name)).map(item => <a href={`/${item.slug}/`}>{item.name} →</a>)}</nav></section>
   </main>
 </Layout>
 <script>import '../scripts/favorites'; import '../scripts/category-schedule';</script>

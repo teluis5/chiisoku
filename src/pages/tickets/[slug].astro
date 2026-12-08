@@ -20,7 +20,7 @@ export function getStaticPaths() {
 const { event } = Astro.props;
 const officialUrl = news.find(item => item.slug === event.id)?.source;
 ---
-<Layout title={`${event.title}の整理券｜ちいそく`} description={`${event.title}の整理券申込案内`}>
+<Layout title={`${event.title}の整理券｜ちいそく`} description={`${event.title}の整理券申込案内`} noindex>
   <main class="wrap ticket-page">
     <p><a href="/notifications/">通知管理</a> / 整理券のご案内</p>
     <h1>{event.title}</h1>

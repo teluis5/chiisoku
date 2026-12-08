@@ -5,7 +5,7 @@ import { news } from '../../data/news';
 const categoryItems = categories.map((category, index) => {
   const items = news.filter(item => item.category === category.name);
   return { ...category, index, count: items.length, latest: items.reduce((date, item) => item.date > date ? item.date : date, '') };
-});
+}).filter(category => category.count > 0);
 ---
 <Layout title="カテゴリから探す｜ちいそく" description="グッズやポップアップなど、ちいかわの情報をカテゴリから探せます。">
   <main class="wrap category-page">
