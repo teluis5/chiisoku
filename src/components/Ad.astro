@@ -135,11 +135,26 @@ try {
   currentHost = '';
 }
 
-const isTeluisMain = currentHost === 'teluis.com' || currentHost === 'www.teluis.com';
-const isYomilee = currentHost === 'yomileeblog.com' || currentHost === 'www.yomileeblog.com' || currentHost.includes('yomilee');
+// ★ AdSense 有効/無効の一括管理テーブル（6_shared_ui で一元管理）
+const ADSENSE_SITE_CONFIG: Record<string, boolean> = {
+  'teluis.com': false,
+  'chiisoku.com': false,
+  'yomileeblog.com': true,
+  'telubiz.com': true,
+  'teluis-tech.com': true,
+  'qaaix.com': true,
+};
+const normalizedHost = currentHost.replace(/^www\./, '');
+const siteAdsenseEnabled = Object.entries(ADSENSE_SITE_CONFIG).find(([domain]) =>
+  normalizedHost === domain || normalizedHost.includes(domain.split('.')[0])
+)?.[1] ?? true;
 
-const isAdEnabled = false;
+const isYomilee = normalizedHost.includes('yomilee');
+const isAdEnabled = siteAdsenseEnabled && !disableAdsense;
 const showYomileeFirstH2Ad = isYomilee;
+
+const amazonSale = campaigns.find(c => c.provider === 'amazon');
+const rakutenWeight = rakutenSale && !amazonSale ? 0.7 : !rakutenSale && amazonSale ? 0.3 : 0.5;
 
 let renderType: 'adsense' | 'rakuten' | 'amazon' = 'adsense';
 if (selectedType === 'rakuten') {
@@ -147,15 +162,19 @@ if (selectedType === 'rakuten') {
 } else if (selectedType === 'amazon') {
   renderType = 'amazon';
 } else if (selectedType === 'googlead' || selectedType === 'adsense') {
-  renderType = isAdEnabled ? 'adsense' : 'rakuten';
+  renderType = isAdEnabled ? 'adsense' : (Math.random() < rakutenWeight ? 'rakuten' : 'amazon');
 } else {
+  const r = Math.random();
   if (!isAdEnabled) {
-    renderType = Math.random() < 0.5 ? 'rakuten' : 'amazon';
-  } else if (isYomilee) {
-    renderType = 'adsense';
+    renderType = r < rakutenWeight ? 'rakuten' : 'amazon';
   } else {
-    if (position === 'bottom') renderType = 'amazon';
-    else renderType = 'adsense';
+    const adsenseThreshold = (rakutenSale || amazonSale) ? 0.5 : 0.6;
+    if (r < adsenseThreshold) {
+      renderType = 'adsense';
+    } else {
+      const affRatio = (r - adsenseThreshold) / (1 - adsenseThreshold);
+      renderType = affRatio < rakutenWeight ? 'rakuten' : 'amazon';
+    }
   }
 }
 
