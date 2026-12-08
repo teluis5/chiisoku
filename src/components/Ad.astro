@@ -138,7 +138,7 @@ try {
 const isTeluisMain = currentHost === 'teluis.com' || currentHost === 'www.teluis.com';
 const isYomilee = currentHost === 'yomileeblog.com' || currentHost === 'www.yomileeblog.com' || currentHost.includes('yomilee');
 
-const isAdEnabled = (isYomilee || !isTeluisMain) && !disableAdsense;
+const isAdEnabled = false;
 const showYomileeFirstH2Ad = isYomilee;
 
 let renderType: 'adsense' | 'rakuten' | 'amazon' = 'adsense';
