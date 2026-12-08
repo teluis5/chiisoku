@@ -1,0 +1,100 @@
+import Ad from '../../../components/Ad.astro';
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+import EventInfo from '../../../components/EventInfo.astro';
+import ArticleNote from '../../../components/ArticleNote.astro';
+
+export const articleIntro = '青森県のイオンモール下田1階で、2026年12月11日（金）〜12月27日（日）に開催。12月11日〜13日の入場整理券情報、グッズ・特典の注意点、車・電車でのアクセスをまとめました。';
+
+export const articleMenu = [
+  { href: '#venue', label: '会期と会場' },
+  { href: '#ticket', label: '整理券' },
+  { href: '#goods', label: 'グッズ・特典' },
+  { href: '#access', label: 'アクセス' },
+  { href: '#compare', label: '東北エリアの他会場' },
+  { href: '#faq', label: 'よくある質問' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<Ad />
+
+<h2 id="venue">下田会場は12月11日から27日まで開催</h2>
+
+ちいかわPOP UP STOREが、青森県おいらせ町のイオンモール下田で開催されます。開催期間は2026年12月11日（金）から12月27日（日）まで。公式開催一覧によると、会場は1階の中央北口前通路です。
+
+<EventInfo title="下田会場の開催情報">
+
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>2026年12月11日（金）〜12月27日（日）</dd></div>
+  <div><dt>場所</dt><dd>イオンモール下田 1F 中央北口前通路</dd></div>
+  <div><dt>所在地</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=青森県上北郡おいらせ町中野平40-1" target="_blank" rel="noopener noreferrer">青森県上北郡おいらせ町中野平40-1</a></dd></div>
+  <div><dt>営業時間</dt><dd>お出かけ前に会場の公式案内をご確認ください</dd></div>
+</dl>
+
+</EventInfo>
+
+最終日は通常より早く営業を終了する会場が多いため、最終日（12月27日）に訪問予定の場合は、事前に[下田会場の公式案内](https://chiikawa-info.jp/p26/pus_amsd/index.html)で営業時間を確認しておくと安心です。
+
+<h2 id="ticket">入場整理券の対象日と確認ポイント</h2>
+
+<TicketPeriodSummary eventId="shimoda-popup-2026" />
+
+開催初日の12月11日（金）から週末の12月13日（日）までが入場整理券の対象日として案内されています。具体的な受付開始時刻や申込手順は変更されることがあるため、申込前に公式案内と専用ページを確認してください。
+
+<PopupAction href="/tickets/shimoda-popup-2026/" label="整理券の申込ページへ" note="※次のページで公式の注意事項を確認してから申し込めます。" />
+
+<ArticleNote title="入場前に確認しておきたい点">
+
+整理券の対象日以外の入場方法（フリー入場かどうか）や混雑時の切り替えは、当日の状況により変更される場合があります。最新の案内は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。なお、入場整理券は希望商品の購入や在庫を保証するものではありません。
+
+</ArticleNote>
+
+<Ad />
+
+<h2 id="goods">限定グッズ・購入特典の確認状況</h2>
+
+ちいかわPOP UP STOREではイベント開催記念商品や各種グッズが展開されますが、下田会場だけの限定商品や、各アイテムの価格・在庫状況は確認できていません。また、購入特典（ノベルティ）の配布条件もテキスト情報からは特定できていないため、配布なしと断定せず、来場前に[下田会場の公式ページ](https://chiikawa-info.jp/p26/pus_amsd/index.html)で詳細を確認してください。
+
+同じ期間に開催される他会場であっても、取扱商品や特典の条件、在庫の減り方は会場ごとに異なります。記事上部の「♡ 保存」を押しておくと、続報を確認するときにすぐ開き直せます。
+
+<h2 id="access">イオンモール下田へのアクセスと駐車場</h2>
+
+イオンモール下田は、<strong>車でのアクセスが非常に便利な立地</strong>です。最寄り駅からは距離があるため、公共交通機関を使う場合はバスまたはタクシーの利用を前提に計画するとスムーズです。
+
+- **車の場合：** 百石道路「下田百石IC」に隣接しています。八戸自動車道「八戸北IC」からは車で約12分です。
+- **駐車場：** 約4,000台収容の無料駐車場が用意されています。週末や開催初日は駐車場の出入口が混雑しやすいため、整理券の時間に合わせて余裕を持って到着するのがおすすめです。
+- **電車・バスの場合：** 青い森鉄道線「下田駅」が最寄りですが、徒歩だと約23〜32分かかります。路線バスで「イオンモール下田前」停留所を利用するか、駅からタクシーを使うと負担が少なく済みます。
+
+12月の青森県は降雪や路面凍結の恐れがあるため、車でお出かけの際は冬用タイヤの準備と時間に余裕を持った移動を心がけましょう。
+
+<Ad />
+
+<h2 id="compare">東北エリアの他会場との日程比較</h2>
+
+同じ東北エリアでは、宮城県の会場でも12月中旬からちいかわ関連のポップアップが予定されています。お住まいや予定に合わせて比較してみてください。
+
+- [イオンモール新利府（宮城県）](/news/shinrifu-popup-2026/)：2026年12月18日（金）〜2027年1月5日（火）
+- [ちいかわぽけっと POP UP STORE＜第5弾＞ 仙台PARCO（宮城県）](/news/chiikawa-pocket5-sendai-2026/)：2026年12月25日（金）〜2027年1月11日（月・祝）
+
+下田会場と同じ12月11日スタートの[イオンモール佐野新都市（栃木県）](/news/sano-popup-2026/)や[マルイファミリー溝口（神奈川県）](/news/mizonokuchi-popup-2026/)とも会期や終了日が異なります。
+
+<h2 id="faq">よくある質問</h2>
+
+### 12月14日以降は整理券なしで入れますか？
+
+確認できている整理券対象日は12月11日（金）〜12月13日（日）です。12月14日以降の入場方法は混雑状況によって変わる場合があるため、訪問前に公式ページや公式Xで最新案内を確認してください。
+
+### イオンモール下田の駐車場は無料ですか？
+
+はい、イオンモール下田の駐車場（約4,000台）は無料で利用できます。
+
+### 商品の取り置きや在庫確認はできますか？
+
+下田会場での取り置き対応は確認できていません。売り切れや再入荷の最新状況は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。
+
+</PopupGuide>

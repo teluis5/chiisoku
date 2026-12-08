@@ -1,0 +1,100 @@
+import Ad from '../../../components/Ad.astro';
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+import EventInfo from '../../../components/EventInfo.astro';
+import ArticleNote from '../../../components/ArticleNote.astro';
+
+export const articleIntro = '神奈川県のマルイファミリー溝口4階で、2026年12月11日（金）〜2027年1月10日（日）に開催。12月11日〜13日の入場整理券、年末年始の注意点、駅からのアクセスをまとめました。';
+
+export const articleMenu = [
+  { href: '#venue', label: '会期と会場' },
+  { href: '#ticket', label: '整理券' },
+  { href: '#goods', label: 'グッズ・特典' },
+  { href: '#access', label: 'アクセス' },
+  { href: '#compare', label: '関東エリアの他会場' },
+  { href: '#faq', label: 'よくある質問' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<Ad />
+
+<h2 id="venue">溝口会場は2027年1月10日まで開催</h2>
+
+ちいかわPOP UP STOREが、神奈川県川崎市のマルイファミリー溝口で開催されます。開催期間は2026年12月11日（金）から2027年1月10日（日）まで。公式開催一覧によると、会場は4階の溝ノ口テラスです。
+
+<EventInfo title="溝口会場の開催情報">
+
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>2026年12月11日（金）〜2027年1月10日（日）</dd></div>
+  <div><dt>場所</dt><dd>マルイファミリー溝口 4F 溝ノ口テラス</dd></div>
+  <div><dt>所在地</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=神奈川県川崎市高津区溝口1-4-1" target="_blank" rel="noopener noreferrer">神奈川県川崎市高津区溝口1-4-1</a></dd></div>
+  <div><dt>施設の通常営業時間</dt><dd>物販フロア 10:30〜20:00（催事時間・年末年始は要確認）</dd></div>
+</dl>
+
+</EventInfo>
+
+年末年始をまたぐ約1か月間の開催です。大晦日・元日・三が日の休業日や短縮営業、最終日の終了時刻は通常と異なる場合があるため、訪問前に[溝口会場の公式案内](https://chiikawa-info.jp/p26/pus_mfmg/index.html)とマルイ公式サイトをご確認ください。
+
+<h2 id="ticket">入場整理券の対象日と申し込み前チェック</h2>
+
+<TicketPeriodSummary eventId="mizonokuchi-popup-2026" />
+
+初日の12月11日（金）から12月13日（日）までの3日間が、入場整理券の対象日として案内されています。受付開始時刻や申込手順は専用ページおよび公式案内で確認してください。
+
+<PopupAction href="/tickets/mizonokuchi-popup-2026/" label="整理券の申込ページへ" note="※次のページで公式の注意事項を確認してから申し込めます。" />
+
+<ArticleNote title="入場前に確認">
+
+整理券対象日以外の入場方法や、混雑時の整理券配布への切り替えは、当日の状況により変更される場合があります。最新情報は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は希望商品の在庫を保証するものではありません。
+
+</ArticleNote>
+
+<Ad />
+
+<h2 id="goods">限定グッズ・購入特典の確認状況</h2>
+
+溝口会場だけの限定グッズの有無や、購入特典（ノベルティ）の配布条件は、確認できているテキスト情報からは特定できていません。配布なしと断定せず、最新の案内を[溝口会場の公式ページ](https://chiikawa-info.jp/p26/pus_mfmg/index.html)でご確認ください。
+
+同日スタートの他会場とは取扱商品や在庫状況が異なる場合があります。気になる方は記事上部の「♡ 保存」を使って、開催直前に最新情報を確認できるようにしておくと便利です。
+
+<h2 id="access">マルイファミリー溝口へのアクセス</h2>
+
+マルイファミリー溝口は、JR線・東急線の2駅から徒歩数分の駅近ロケーションです。電車での来場が最もスムーズです。
+
+- **JR南武線：** 「武蔵溝ノ口駅」北口から徒歩約2〜3分
+- **東急田園都市線・大井町線：** 「溝の口駅」東口から徒歩約3〜4分
+- **車の場合：** 第三京浜道路「京浜川崎IC」から車で約7〜8分。施設には提携のノクティ駐車場などがありますが、駅前エリアは週末に混雑しやすいため、公共交通機関の利用が安心です。
+
+駅からはペデストリアンデッキ（2階連絡通路）でノクティプラザ・マルイファミリー溝口方面へ直結しており、雨の日でも移動しやすいのが特徴です。
+
+<Ad />
+
+<h2 id="compare">同時期開催の関東エリア会場との違い</h2>
+
+関東エリアでは12月中旬から複数の会場でポップアップが開催されます。溝口会場は<strong>1月10日（日）まで</strong>と比較的長めの会期が特徴です。
+
+- [イオンモール佐野新都市（栃木県）](/news/sano-popup-2026/)：12月11日（金）〜12月27日（日）
+- [イオンモール木更津（千葉県）](/news/kisarazu-popup-2026/)：12月16日（水）〜12月27日（日）
+- [高崎髙島屋（群馬県）](/news/takasaki-popup-2026/)：12月16日（水）〜2027年1月4日（月）
+- [ちいかわぽけっと POP UP STORE＜第5弾＞ 西武池袋本店（東京都）](/news/chiikawa-pocket5-ikebukuro-2026/)：12月19日（土）〜2027年1月17日（日）
+
+<h2 id="faq">よくある質問</h2>
+
+### 12月14日以降は整理券なしで入場できますか？
+
+確認できている整理券対象日は12月11日（金）〜12月13日（日）です。それ以降の日程についても、混雑状況によっては整理券配布へ切り替わる場合があるため、当日の公式X案内をご確認ください。
+
+### 年末年始も営業していますか？
+
+商業施設の年末年始営業は休業日や短縮時間が設定されることが一般的です。12月末〜1月初旬に訪れる際は、事前にマルイファミリー溝口の公式営業時間をご確認ください。
+
+### 最寄り駅の「溝の口」と「武蔵溝ノ口」はどちらが近いですか？
+
+どちらも徒歩2〜4分程度で隣接しているため、利用しやすい路線（JR南武線なら武蔵溝ノ口駅、東急線なら溝の口駅）で問題ありません。
+
+</PopupGuide>

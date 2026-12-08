@@ -8,6 +8,7 @@ export type NewsItem = {
   extraSources?: { label: string; url: string }[];
   updatedDate?: string; updateLog?: { date: string; text: string }[];
   share?: boolean; calendarEventId?: string; relatedSlugs?: string[]; eventTitle?: EventTitleTemplate;
+  noindex?: boolean;
 };
 
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
@@ -63,14 +64,14 @@ const newsItems: NewsInput[] = [
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   { slug: 'chiikawa-sushi-chitose-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '公式Xの整理券案内を反映。LINE申込先・受付開始時刻・有効期限・期間中1人1回の入場条件を追記' }, { date: '2026-12-03', text: '整理券の確認状況を整理し、公式告知と来場者の投稿を追加' }], share: true, calendarEventId: 'chiikawa-sushi-chitose-2026', relatedSlugs: ['asahikawa-popup-2026', 'shimoda-popup-2026', 'sano-popup-2026', 'mizonokuchi-popup-2026'], eventTitle: { eventName: 'ちいかわ寿司', venue: '新千歳空港' }, summary: '2026年12月20日まで開催。全日程の入場整理券と、税込2,200円ごとのカード特典を紹介します。', source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/new_chitose/', sourceLabel: 'ちいかわインフォ｜新千歳空港会場', characters: [], sections: [], extraSources: [{ label: '新千歳空港｜イベント案内', url: 'https://www.hokkaido-airports.com/ja/new-chitose/spend/event/7956.html' }] },
-  { slug: 'taichung-popup-2026', category: 'ポップアップ', date: '2026-12-03', title: 'ちいかわポップアップが台湾・台中に登場｜12月12日から', summary: '臺中驛鐵道文化園區 A2で2026年12月12日から2027年2月14日まで開催。', source: 'https://chiikawa-info.jp/p26/pus_ticg/index.html', sourceLabel: 'ちいかわインフォ｜台湾・台中会場', characters: [], sections: [] },
-  { slug: "hanyu-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール羽生｜開催期間・整理券情報", summary: "埼玉県羽生市のイオンモール羽生で2026年11月28日〜2026年12月13日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahny/index.html", sourceLabel: "ちいかわインフォ｜イオンモール羽生会場", characters: [], sections: [] },
-  { slug: "narita-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール成田｜開催期間・整理券情報", summary: "千葉県成田市のイオンモール成田で2026年11月27日〜2026年12月14日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_anrt/index.html", sourceLabel: "ちいかわインフォ｜イオンモール成田会場", characters: [], sections: [] },
-  { slug: "kyoto-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ エキマル ア・ラ・モードJR京都駅西口店｜開催期間・整理券情報", summary: "京都府京都市のエキマル ア・ラ・モードJR京都駅西口店で2026年11月26日〜2026年12月10日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ekky/index.html", sourceLabel: "ちいかわインフォ｜エキマル ア・ラ・モードJR京都駅西口店会場", characters: [], sections: [] },
-  { slug: "ikebukuro-popup-2026", category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-04', updateLog: [{ date: '2026-12-04', text: '整理券の受付時刻・申込先と通知設定を追加' }], title: "ちいかわポップアップ JR池袋駅｜開催期間・整理券情報", summary: "東京都豊島区のJR池袋駅で2026年11月24日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ikek/index.html", sourceLabel: "ちいかわインフォ｜JR池袋駅会場", characters: [], sections: [] },
-  { slug: "asahikawa-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール旭川駅前｜開催期間・整理券情報", summary: "北海道旭川市のイオンモール旭川駅前で2026年11月21日〜2026年12月6日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_aake/index.html", sourceLabel: "ちいかわインフォ｜イオンモール旭川駅前会場", characters: [], sections: [] },
-  { slug: "hamamatsu-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール浜松市野｜開催期間・整理券情報", summary: "静岡県浜松市のイオンモール浜松市野で2026年11月20日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahmi/index.html", sourceLabel: "ちいかわインフォ｜イオンモール浜松市野会場", characters: [], sections: [] },
-  { slug: "ota-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ イオンモール太田｜開催期間・整理券情報", summary: "群馬県太田市のイオンモール太田で2026年11月20日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_amot/index.html", sourceLabel: "ちいかわインフォ｜イオンモール太田会場", characters: [], sections: [] },
+  { slug: 'taichung-popup-2026', category: 'ポップアップ', date: '2026-12-03', noindex: true, title: 'ちいかわポップアップが台湾・台中に登場｜12月12日から', summary: '臺中驛鐵道文化園區 A2で2026年12月12日から2027年2月14日まで開催。', source: 'https://chiikawa-info.jp/p26/pus_ticg/index.html', sourceLabel: 'ちいかわインフォ｜台湾・台中会場', characters: [], sections: [] },
+  { slug: "hanyu-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール羽生｜開催期間・整理券情報", summary: "埼玉県羽生市のイオンモール羽生で2026年11月28日〜2026年12月13日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahny/index.html", sourceLabel: "ちいかわインフォ｜イオンモール羽生会場", characters: [], sections: [] },
+  { slug: "narita-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール成田｜開催期間・整理券情報", summary: "千葉県成田市のイオンモール成田で2026年11月27日〜2026年12月14日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_anrt/index.html", sourceLabel: "ちいかわインフォ｜イオンモール成田会場", characters: [], sections: [] },
+  { slug: "kyoto-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ エキマル ア・ラ・モードJR京都駅西口店｜開催期間・整理券情報", summary: "京都府京都市のエキマル ア・ラ・モードJR京都駅西口店で2026年11月26日〜2026年12月10日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ekky/index.html", sourceLabel: "ちいかわインフォ｜エキマル ア・ラ・モードJR京都駅西口店会場", characters: [], sections: [] },
+  { slug: "ikebukuro-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, updatedDate: '2026-12-04', updateLog: [{ date: '2026-12-04', text: '整理券の受付時刻・申込先と通知設定を追加' }], title: "ちいかわポップアップ JR池袋駅｜開催期間・整理券情報", summary: "東京都豊島区のJR池袋駅で2026年11月24日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ikek/index.html", sourceLabel: "ちいかわインフォ｜JR池袋駅会場", characters: [], sections: [] },
+  { slug: "asahikawa-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール旭川駅前｜開催期間・整理券情報", summary: "北海道旭川市のイオンモール旭川駅前で2026年11月21日〜2026年12月6日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_aake/index.html", sourceLabel: "ちいかわインフォ｜イオンモール旭川駅前会場", characters: [], sections: [] },
+  { slug: "hamamatsu-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール浜松市野｜開催期間・整理券情報", summary: "静岡県浜松市のイオンモール浜松市野で2026年11月20日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_ahmi/index.html", sourceLabel: "ちいかわインフォ｜イオンモール浜松市野会場", characters: [], sections: [] },
+  { slug: "ota-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール太田｜開催期間・整理券情報", summary: "群馬県太田市のイオンモール太田で2026年11月20日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_amot/index.html", sourceLabel: "ちいかわインフォ｜イオンモール太田会場", characters: [], sections: [] },
   { slug: "naha-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ 0%NAHA｜開催期間・整理券情報", summary: "沖縄県那覇市の0%NAHAで2026年8月13日〜2027年2月14日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_naha/index.html", sourceLabel: "ちいかわインフォ｜0%NAHA会場", characters: [], sections: [] },
   {
     slug: 'shinrifu-popup-2026', category: 'ポップアップ', date: '2026-12-03',
@@ -136,26 +137,19 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-08',
     title: 'ちいかわPOP UP STOREが下田に登場｜12月11日から',
-    summary: 'イオンモール下田の1階で12月11日から27日まで開催。会場と開催期間を紹介します。',
+    summary: 'イオンモール下田の1階で12月11日から27日まで開催。整理券対象日や車・バスのアクセスをまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_amsd/index.html', sourceLabel: 'ちいかわインフォ｜下田会場', characters: [],
-    sections: [
-      { heading: '下田会場は12月11日から27日まで', paragraphs: ['ちいかわPOP UP STOREが、イオンモール下田で2026年12月11日から12月27日まで開催されます。公式開催一覧によると会場は1F中央北口前通路です。'], bullets: ['期間：2026年12月11日（金）〜12月27日（日）', '会場：イオンモール下田 1F 中央北口前通路'] },
-      { heading: '限定グッズ・ノベルティは？', paragraphs: ['12月3日時点で、下田会場だけの限定商品や購入特典の条件を、確認できたテキスト情報から特定できていません。配布なしとは限りません。最新の会場案内をご確認ください。', '佐野会場も同じ期間の開催ですが、入場方法や在庫、特典条件を同一とは判断せず、それぞれの会場の案内を確認してください。'] },
-    ],
+    sections: [], // 本文は src/content/blog/shimoda-popup-2026/index.mdx
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
-    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-08',
     title: 'ちいかわPOP UP STOREが溝口に登場｜12月11日から',
-    summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。佐野・下田との会期の違いも確認。',
+    summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。整理券対象日や駅からのアクセス、年末年始の注意点をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_mfmg/index.html', sourceLabel: 'ちいかわインフォ｜溝口会場', characters: [],
-    sections: [
-      { heading: '溝口会場は2027年1月10日まで', paragraphs: ['ちいかわPOP UP STOREが、マルイファミリー溝口で2026年12月11日から2027年1月10日まで開催されます。公式開催一覧に記載された会場は4F溝ノ口テラスです。'], bullets: ['期間：2026年12月11日（金）〜2027年1月10日（日）', '会場：マルイファミリー溝口 4F 溝ノ口テラス', '住所：神奈川県川崎市高津区溝口1-4-1'] },
-      { heading: '佐野・下田との日程の違い', paragraphs: ['佐野と下田は12月27日まで、溝口は翌年1月10日までの予定です。年末年始の休館日や営業時間は、訪問前に施設と会場の案内をご確認ください。'] },
-      { heading: '限定グッズと特典は確認中', paragraphs: ['12月3日時点で、溝口限定グッズや購入特典の条件は、確認できたテキスト情報から特定できていません。入場方法を含め、会場の最新案内をご確認ください。'] },
-    ],
+    sections: [], // 本文は src/content/blog/mizonokuchi-popup-2026/index.mdx
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }, { label: 'マルイ｜店舗一覧', url: 'https://www.0101.co.jp/stores/' }],
   },
   {

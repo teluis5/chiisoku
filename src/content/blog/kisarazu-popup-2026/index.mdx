@@ -2,53 +2,104 @@
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
+export const articleIntro = '千葉県のイオンモール木更津1階で、2026年12月16日（水）〜12月27日（日）に開催。12月16日〜20日の入場整理券、ステッカー＆ショッパー特典、木更津駅からのバス・車アクセスをまとめました。';
+
 export const articleMenu = [
-  { href: '#section-1', label: '木更津会場は12月16日から27日まで' },
+  { href: '#section-1', label: '会期と会場' },
   { href: '#section-2', label: '入場整理券' },
-  { href: '#section-3', label: '購入特典と限定グッズ' },
+  { href: '#section-3', label: '購入特典・グッズ' },
+  { href: '#access', label: 'アクセス・駐車場' },
+  { href: '#compare', label: '関東エリアの他会場' },
+  { href: '#faq', label: 'よくある質問' },
 ];
 
 <PopupGuide>
 
 <PopupContents items={articleMenu} />
 
-
-
 <Ad />
 
 <h2 id="section-1">木更津会場は12月16日から27日まで</h2>
 
-ちいかわPOP UP STOREが、千葉県のイオンモール木更津で2026年12月16日（水）から12月27日（日）まで開催されます。会場は1階のサウスアトリウムです。
+ちいかわPOP UP STOREが、千葉県木更津市のイオンモール木更津で開催されます。開催期間は2026年12月16日（水）から12月27日（日）までの12日間。会場は1階のサウスアトリウムです。
 
 <EventInfo title="木更津会場の開催情報">
 
-- 期間：2026年12月16日〜12月27日
-- 会場：イオンモール木更津 1F サウスアトリウム
-- 所在地：千葉県木更津市
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>2026年12月16日（水）〜12月27日（日）</dd></div>
+  <div><dt>場所</dt><dd>イオンモール木更津 1F サウスアトリウム</dd></div>
+  <div><dt>所在地</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=千葉県木更津市築地1-4" target="_blank" rel="noopener noreferrer">千葉県木更津市築地1-4</a></dd></div>
+  <div><dt>営業時間</dt><dd>お出かけ前に会場の公式案内をご確認ください</dd></div>
+</dl>
 
 </EventInfo>
 
+木更津市内には「三井アウトレットパーク 木更津」もありますが、今回の会場は<strong>イオンモール木更津（築地1-4）</strong>です。車やバスで行く際は目的地を間違えないようご注意ください。
 
-<h2 id="section-2"><span id="ticket"></span>入場整理券</h2>
+<h2 id="section-2"><span id="ticket"></span>入場整理券の対象日と確認先</h2>
 
 <TicketPeriodSummary eventId="kisarazu-popup-2026" />
 
-整理券の取得方法・受付開始時刻は、12月3日時点で確認できていません。[公式X](https://x.com/chiikawa_popup)の続報をご確認ください。
+12月16日（水）から12月20日（日）までの5日間が入場整理券の対象日として案内されています。具体的な取得方法や受付開始時刻は確認できていないため、[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)や会場ページの続報をご確認ください。
+
+<PopupAction href="/tickets/kisarazu-popup-2026/" label="整理券の案内ページへ" note="※次のページで公式の注意事項を確認できます。" />
 
 <ArticleNote title="整理券について">
 
-整理券の対象日は入場する日の案内です。受付開始日を示すものではありません。
+整理券の対象日は「入場する日」の案内であり、受付開始日を示すものではありません。また、整理券は希望商品の在庫や購入を保証するものではありません。
 
 </ArticleNote>
 
+<Ad />
 
-<h2 id="section-3">購入特典と限定グッズ</h2>
+<h2 id="section-3">購入特典はステッカーと専用ショッパー</h2>
 
-会場の公式ページでは、ちいかわ関連商品の購入でオリジナルステッカー、税込2,200円以上の購入で専用ショッパーが案内されています。各特典は1人1会計につき1枚で、カプセルトイの購入は対象外。なくなり次第終了です。
+会場の公式ページでは、2種類のお買い上げ特典が案内されています。
 
-木更津会場だけの限定グッズや価格は確認できていません。在庫や入荷状況は公式Xでお確かめください。
+<EventInfo title="木更津会場のお買い上げ特典">
+
+- **オリジナルステッカー：** ちいかわ関連商品の購入で1人1会計につき1枚
+- **POP UP STORE専用ショッパー：** 税込2,200円以上の購入で1人1会計につき1枚
+- **注意事項：** いずれもカプセルトイの購入は対象外。なくなり次第終了です。
+
+</EventInfo>
+
+木更津会場だけの限定グッズや各商品の価格は確認できていません。特典の残数や人気商品の在庫状況は変動するため、来場前に[木更津会場の公式案内](https://chiikawa-info.jp/p26/pus_aksr/)および公式Xでお確かめください。
+
+<h2 id="access">イオンモール木更津へのアクセス・駐車場</h2>
+
+JR木更津駅からは約3.8km（徒歩約40分）と距離があるため、<strong>車または路線バスの利用が基本</strong>になります。
+
+- **車の場合：** 館山自動車道「木更津南IC」や「木更津IC」からアクセスできます。駐車場は<strong>約4,000台すべて無料</strong>です。
+- **路線バスの場合：** JR内房線「木更津駅」西口から日東交通の路線バス（イオンモール木更津線など）で約10分。君津駅南口からも路線バスが運行しています。
+- **高速バスの場合：** バスターミナル東京八重洲などからの高速バス路線も乗り入れているため、都心方面から向かう選択肢もあります。
+
+<Ad />
+
+<h2 id="compare">同時期開催の関東エリア会場との違い</h2>
+
+千葉県周辺・関東エリアでは以下の会場も同時期に開催されます。木更津会場は12月27日（日）までなので、年末年始に行きたい場合は会期が長い他会場もチェックしてみてください。
+
+- [マルイファミリー溝口（神奈川県）](/news/mizonokuchi-popup-2026/)：12月11日（金）〜2027年1月10日（日）
+- [イオンモール佐野新都市（栃木県）](/news/sano-popup-2026/)：12月11日（金）〜12月27日（日）
+- [ちいかわぽけっと POP UP STORE＜第5弾＞ 西武池袋本店（東京都）](/news/chiikawa-pocket5-ikebukuro-2026/)：12月19日（土）〜2027年1月17日（日）
+
+<h2 id="faq">よくある質問</h2>
+
+### 12月21日以降は整理券なしで入れますか？
+
+整理券対象日として案内されているのは12月16日（水）〜12月20日（日）です。12月21日以降の入場方法は混雑状況により変更される場合があるため、当日の公式X案内をご確認ください。
+
+### カプセルトイだけでもステッカー特典はもらえますか？
+
+いいえ、公式案内ではカプセルトイの購入は特典の対象外とされています。特典を希望する場合は、対象となるちいかわ関連商品をご購入ください。
+
+### イオンモール木更津の駐車場は無料ですか？
+
+はい、約4,000台の駐車場が無料で利用できます。
 
 </PopupGuide>

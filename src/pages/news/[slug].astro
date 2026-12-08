@@ -26,7 +26,7 @@ const calendarUrl = calendarEvent && endExclusive ? `https://calendar.google.com
 const relatedSlugs = item.relatedSlugs ?? (isPopup ? news.filter(entry => entry.category === item.category && entry.slug !== item.slug).slice(0, 4).map(entry => entry.slug) : []);
 const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)).filter(entry => entry && entry.slug !== item.slug);
 ---
-<Layout title={`${item.title}｜ちいそく`} description={item.summary}>
+<Layout title={`${item.title}｜ちいそく`} description={item.summary} noindex={Boolean(item.noindex)}>
   <main class:list={["wrap", "article", { "has-hero": Boolean(mdxArticle?.heroPost), "has-popup": isPopup }]}>
     <div class="article-heading">
     <p class="article-breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/${category.slug}/`}>{item.category}</a>}{item.slug === 'clinic-nurse-mascot-2026' && <> / <a href="/clinic/">ちいかわクリニック</a></>}</p>
