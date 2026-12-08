@@ -4,6 +4,7 @@ import { categories } from '../data/categories';
 import { news } from '../data/news';
 import { events } from '../data/events';
 import TicketGantt from '../components/TicketGantt.astro';
+import ShopsGuide from '../components/ShopsGuide.astro';
 import Ad from '../components/Ad.astro';
 export function getStaticPaths() { return categories.filter(category => news.some(item => item.category === category.name)).map(category => ({ params: { slug: category.slug }, props: { category } })); }
 const { category } = Astro.props;
@@ -28,6 +29,7 @@ const page = labels[category.slug];
     {category.slug === 'popup' && <TicketGantt items={events.filter(event => event.category === 'イベント' && (ids.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)))} title="ポップアップ開催期間と整理券情報" />}
     {schedule.length > 0 && category.slug !== 'popup' && <section class="category-section" id="category-schedule" aria-labelledby="schedule-title"><div class="section-head"><h2 id="schedule-title">{page.schedule}</h2><a href="/calendar/">カレンダー →</a></div><p class="category-description">掲載中の予定を開始日順に表示します。最新情報は各記事の公式案内をご確認ください。</p><div>{schedule.map(event => <article class="category-event" data-category-end={event.end}><p><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <> 〜 <time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p><a href={event.url}>{event.title}</a></article>)}</div><p id="category-schedule-empty" hidden>開催中・これからの登録予定はありません。</p><noscript>終了した予定も含めて表示しています。</noscript></section>}
     {category.slug === 'goods' && <p><a href="/clinic/">ちいかわクリニック特集を見る →</a></p>}
+    {category.slug === 'shops' && <ShopsGuide />}
     <Ad />
     <section class="category-section" id="category-news" aria-labelledby="category-news-title"><div class="section-head"><h2 id="category-news-title">{category.name}の記事</h2><p>{articles.length}件</p></div>
       {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p class="category-empty">このカテゴリの記事はまだありません。新しい情報をお届けするまで、ほかのカテゴリもご覧ください。</p>}

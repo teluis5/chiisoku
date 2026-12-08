@@ -1,0 +1,174 @@
+---
+type ShopItem = {
+  brand: 'ちいかわらんど' | 'カフェ・飲食' | 'もぐもぐ本舗' | 'まじかるちいかわ' | 'その他公式店';
+  area: '北海道・東北' | '関東' | '北陸・東海' | '関西' | '中国・九州・沖縄';
+  prefecture: string;
+  name: string;
+  place: string;
+  note?: string;
+};
+
+const shops: ShopItem[] = [
+  // 北海道・東北
+  { brand: 'ちいかわらんど', area: '北海道・東北', prefecture: '北海道', name: 'ちいかわらんど 札幌パルコ店', place: '札幌PARCO' },
+  { brand: 'もぐもぐ本舗', area: '北海道・東北', prefecture: '北海道', name: 'ちいかわもぐもぐ本舗 小樽店', place: '北海道小樽市' },
+  { brand: 'ちいかわらんど', area: '北海道・東北', prefecture: '宮城県', name: 'ちいかわらんど 仙台パルコ店', place: '仙台PARCO' },
+  // 関東
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '埼玉県', name: 'ちいかわらんど 越谷レイクタウン店', place: 'イオンレイクタウン', note: '2026年6月オープン' },
+  { brand: 'もぐもぐ本舗', area: '関東', prefecture: '埼玉県', name: 'ちいかわもぐもぐ本舗 川越店', place: '川越 菓子屋横丁' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 原宿店', place: 'キデイランド原宿店' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 新宿店', place: '新宿オカダヤビル等・新宿エリア' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 池袋パルコ店', place: '池袋PARCO', note: '2026年4月オープン' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど TOKYO Station', place: '東京駅一番街 東京キャラクターストリート' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 東京スカイツリータウン・ソラマチ店', place: '東京ソラマチ' },
+  { brand: 'まじかるちいかわ', area: '関東', prefecture: '東京都', name: 'まじかるちいかわストア 新宿マルイ本館店', place: '新宿マルイ 本館' },
+  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわレストラン 池袋パルコ店', place: '池袋PARCO', note: '事前予約制の場合あり' },
+  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわラーメン 豚 池袋パルコ店', place: '池袋PARCO', note: '営業形態は公式要確認' },
+  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわベーカリー', place: '東急プラザ表参道「オモカド」', note: '事前予約制の場合あり' },
+  { brand: 'その他公式店', area: '関東', prefecture: '東京都', name: 'ちいかわパーク', place: '池袋 サンシャインシティ', note: '体験型施設・チケット要確認' },
+  { brand: 'ちいかわらんど', area: '関東', prefecture: '神奈川県', name: 'ちいかわらんど 横浜店', place: 'マルイシティ横浜エリア' },
+  // 北陸・東海
+  { brand: 'ちいかわらんど', area: '北陸・東海', prefecture: '石川県', name: 'ちいかわらんど 金沢フォーラス店', place: '金沢フォーラス' },
+  { brand: 'ちいかわらんど', area: '北陸・東海', prefecture: '愛知県', name: 'ちいかわらんど 名古屋パルコ店', place: '名古屋PARCO' },
+  { brand: 'まじかるちいかわ', area: '北陸・東海', prefecture: '愛知県', name: 'まじかるちいかわストア 名古屋パルコ店', place: '名古屋PARCO' },
+  // 関西
+  { brand: 'ちいかわらんど', area: '関西', prefecture: '京都府', name: 'ちいかわらんど 京都四条河原町店', place: '京都河原町エリア' },
+  { brand: 'もぐもぐ本舗', area: '関西', prefecture: '京都府', name: 'ちいかわもぐもぐ本舗 京都伏見店', place: '伏見稲荷エリア' },
+  { brand: 'ちいかわらんど', area: '関西', prefecture: '大阪府', name: 'ちいかわらんど 大阪梅田店', place: 'キデイランド大阪梅田店' },
+  { brand: 'ちいかわらんど', area: '関西', prefecture: '大阪府', name: 'ちいかわらんど 心斎橋パルコ店', place: '心斎橋PARCO' },
+  { brand: 'まじかるちいかわ', area: '関西', prefecture: '大阪府', name: 'まじかるちいかわストア 梅田HEP FIVE店', place: 'HEP FIVE' },
+  { brand: 'カフェ・飲食', area: '関西', prefecture: '大阪府', name: 'ちいかわラーメン 豚 心斎橋パルコ店', place: '心斎橋PARCO', note: '営業形態は公式要確認' },
+  // 中国・九州・沖縄
+  { brand: 'ちいかわらんど', area: '中国・九州・沖縄', prefecture: '広島県', name: 'ちいかわらんど 広島パルコ店', place: '広島PARCO' },
+  { brand: 'ちいかわらんど', area: '中国・九州・沖縄', prefecture: '福岡県', name: 'ちいかわらんど 福岡パルコ店', place: '福岡PARCO' },
+  { brand: 'カフェ・飲食', area: '中国・九州・沖縄', prefecture: '沖縄県', name: 'ちいかわレストラン 沖縄PARCO CITY店', place: 'サンエー浦添西海岸 PARCO CITY' },
+  { brand: 'その他公式店', area: '中国・九州・沖縄', prefecture: '沖縄県', name: 'シーサーのおみやげやさん', place: 'サンエー浦添西海岸 PARCO CITY・那覇空港など' },
+];
+
+const areas = ['すべて', '北海道・東北', '関東', '北陸・東海', '関西', '中国・九州・沖縄'] as const;
+const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'もぐもぐ本舗', 'まじかるちいかわ', 'その他公式店'] as const;
+---
+
+<section class="shops-guide" aria-labelledby="shops-directory-title">
+  <div class="section-head">
+    <h2 id="shops-directory-title">全国の公式常設店・テーマカフェ一覧</h2>
+    <p>{shops.length}スポット掲載</p>
+  </div>
+
+  <p class="shops-note">
+    新商品発売日や混雑時は<strong>事前予約・LINE整理券・入場抽選</strong>が必要になる場合があります。訪問前に必ず各ブランドの公式案内をご確認ください。
+  </p>
+
+  <div class="filter-group" role="group" aria-label="エリアで絞り込む">
+    <span class="filter-label">エリア</span>
+    <div class="filter-pills">
+      {areas.map((area, i) => (
+        <button type="button" class="filter-pill" data-filter-area={area} aria-pressed={i === 0 ? 'true' : 'false'}>{area}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="filter-group" role="group" aria-label="ブランドで絞り込む">
+    <span class="filter-label">ブランド</span>
+    <div class="filter-pills">
+      {brands.map((brand, i) => (
+        <button type="button" class="filter-pill" data-filter-brand={brand} aria-pressed={i === 0 ? 'true' : 'false'}>{brand}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="shops-grid" id="shops-grid">
+    {shops.map(shop => (
+      <article class="shop-card" data-area={shop.area} data-brand={shop.brand}>
+        <div class="shop-badges">
+          <span class="badge-pref">{shop.prefecture}</span>
+          <span class="badge-brand">{shop.brand}</span>
+        </div>
+        <h3>{shop.name}</h3>
+        <p class="shop-place">{shop.place}</p>
+        {shop.note && <p class="shop-note">{shop.note}</p>}
+        <a
+          class="shop-map-link"
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.place}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >Googleマップで見る ↗</a>
+      </article>
+    ))}
+  </div>
+  <p id="shops-empty" class="shops-empty" hidden>条件に一致する店舗・カフェがありません。</p>
+
+  <div class="official-links">
+    <h3>公式案内・予約情報の確認先</h3>
+    <ul>
+      <li><a href="https://chiikawa-info.jp/" target="_blank" rel="noopener noreferrer">ちいかわインフォ（公式総合案内） ↗</a></li>
+      <li><a href="https://chiikawamogumogu.jp/" target="_blank" rel="noopener noreferrer">ちいかわもぐもぐ本舗 公式サイト ↗</a></li>
+      <li><a href="https://chiikawabakery.jp/" target="_blank" rel="noopener noreferrer">ちいかわベーカリー 公式サイト ↗</a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  const areaBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-area]');
+  const brandBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-brand]');
+  const cards = document.querySelectorAll<HTMLElement>('#shops-grid .shop-card');
+  const empty = document.getElementById('shops-empty');
+  let activeArea = 'すべて';
+  let activeBrand = 'すべて';
+
+  const applyFilter = () => {
+    let visible = 0;
+    cards.forEach(card => {
+      const okArea = activeArea === 'すべて' || card.dataset.area === activeArea;
+      const okBrand = activeBrand === 'すべて' || card.dataset.brand === activeBrand;
+      const show = okArea && okBrand;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    if (empty) empty.hidden = visible > 0;
+  };
+
+  areaBtns.forEach(btn => btn.addEventListener('click', () => {
+    activeArea = btn.dataset.filterArea || 'すべて';
+    areaBtns.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    applyFilter();
+  }));
+
+  brandBtns.forEach(btn => btn.addEventListener('click', () => {
+    activeBrand = btn.dataset.filterBrand || 'すべて';
+    brandBtns.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    applyFilter();
+  }));
+</script>
+
+<style>
+  .shops-guide { margin: 24px 0 40px; }
+  .shops-note { margin: 14px 0 20px; padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 8px; font-size: 14px; line-height: 1.7; }
+  .filter-group { display: flex; align-items: flex-start; gap: 12px; margin: 12px 0; }
+  .filter-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 48px; padding-top: 7px; }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-pill { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .filter-pill[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: 700; }
+  .shops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+  .shop-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .shop-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge-pref, .badge-brand { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .badge-pref { background: var(--cream); color: var(--ink); }
+  .badge-brand { border: 1px solid var(--line); color: var(--pink); }
+  .shop-card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.4; }
+  .shop-place { margin: 0; font-size: 13px; color: var(--muted); }
+  .shop-note { margin: 0; font-size: 12px; color: var(--pink); font-weight: 700; }
+  .shop-map-link { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--pink); text-decoration: none; }
+  .shop-map-link:hover { text-decoration: underline; }
+  .shops-empty { padding: 24px 0; color: var(--muted); font-size: 14px; }
+  .official-links { margin-top: 28px; padding: 16px 20px; background: var(--cream); border-radius: 10px; }
+  .official-links h3 { margin: 0 0 8px; font-size: 16px; }
+  .official-links ul { margin: 0; padding-left: 18px; }
+  .official-links li { margin: 4px 0; font-size: 14px; }
+  .official-links a { color: var(--pink); font-weight: 700; }
+  @media (max-width: 640px) {
+    .filter-group { flex-direction: column; gap: 6px; }
+    .filter-label { padding-top: 0; }
+    .shops-grid { grid-template-columns: 1fr; }
+  }
+</style>
