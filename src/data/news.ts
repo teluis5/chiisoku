@@ -14,6 +14,16 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-sushi-kyoto-takashimaya-2026', category: 'ポップアップ', date: '2026-12-10',
+    share: true, calendarEventId: 'chiikawa-sushi-kyoto-takashimaya-2026',
+    relatedSlugs: ['chiikawa-sushi-kawagoe-2026', 'chiikawa-sushi-chitose-2026', 'nara-popup-2026'],
+    eventTitle: { eventName: 'むちゃうま!!ちいかわ寿司', venue: '京都髙島屋S.C.' },
+    summary: '京都髙島屋S.C.（百貨店）7階催会場で12月23日〜1月6日開催。年末年始の営業時間・休館日（1/1・1/2）や同時開催情報をまとめました。',
+    source: 'https://chiikawa-info.jp/', sourceLabel: 'ちいかわインフォ｜公式サイト',
+    extraSources: [{ label: '京都髙島屋S.C.｜公式サイト', url: 'https://www.takashimaya.co.jp/kyoto/' }],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'], sections: [],
+  },
+  {
     slug: 'chiikawa-sushi-kawagoe-2026', category: 'ポップアップ', date: '2026-12-10',
     share: true, calendarEventId: 'chiikawa-sushi-kawagoe-2026',
     relatedSlugs: ['chiikawa-sushi-chitose-2026', 'omiya-popup-2026', 'hanyu-popup-2026'],
