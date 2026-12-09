@@ -14,6 +14,15 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-sushi-kawagoe-2026', category: 'ポップアップ', date: '2026-12-10',
+    share: true, calendarEventId: 'chiikawa-sushi-kawagoe-2026',
+    relatedSlugs: ['chiikawa-sushi-chitose-2026', 'omiya-popup-2026', 'hanyu-popup-2026'],
+    eventTitle: { eventName: 'むちゃうま!!ちいかわ寿司', venue: 'まるひろ川越店' },
+    summary: '埼玉県のまるひろ川越店5階催場で12月23日〜1月11日開催。全日程の整理券案内、年末年始の営業時間、税込2,200円ごとのカード特典をまとめました。',
+    source: 'https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/', sourceLabel: 'ちいかわインフォ｜まるひろ川越店会場',
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'], sections: [],
+  },
+  {
     slug: 'chiikawa-seven-eleven-winter-2026', category: 'コラボ', date: '2026-12-08',
     share: true,
     title: 'セブン-イレブン「冬もちいかわとワクワクしよっ！」開催中｜商品・チャーム・クリアファイル',

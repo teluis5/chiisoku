@@ -1,0 +1,63 @@
+import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+import EventInfo from '../../../components/EventInfo.astro';
+import ArticleNote from '../../../components/ArticleNote.astro';
+
+export const articleIntro = '埼玉県のまるひろ川越店5階催場で2026年12月23日（水）〜2027年1月11日（月・祝）に開催される「むちゃうま!!ちいかわ寿司 POP UP STORE」の会期・営業時間・整理券・購入特典をまとめました。';
+export const articleMenu = [
+  { href: '#section-1', label: '開催期間と会場' },
+  { href: '#ticket', label: '入場整理券' },
+  { href: '#novelty', label: '購入特典' },
+  { href: '#goods', label: 'グッズ・店舗情報' },
+];
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<h2 id="section-1">まるひろ川越店の開催期間と会場</h2>
+
+『むちゃうま!!ちいかわ寿司 POP UP STORE』が、埼玉県のまるひろ川越店 5階催場で2026年12月23日（水）から2027年1月11日（月・祝）まで開催されます。年末年始は営業時間の変更や店休日（1月1日）があるためご注意ください。
+
+<EventInfo title="まるひろ川越店会場の開催情報">
+
+<dl className="guide-facts">
+  <div><dt>会期</dt><dd>2026年12月23日（水）〜2027年1月11日（月・祝）</dd></div>
+  <div><dt>時間</dt><dd>10:00〜19:00（12/30・31は9:00〜18:00、1/1は店休日、1/2・3は10:00〜18:00、最終日17:00閉場）</dd></div>
+  <div><dt>会場</dt><dd>まるひろ川越店 5階催場</dd></div>
+  <div><dt>所在地</dt><dd>埼玉県川越市</dd></div>
+</dl>
+
+</EventInfo>
+
+<h2 id="ticket"><span id="ticket"></span>入場整理券</h2>
+
+<TicketPeriodSummary eventId="chiikawa-sushi-kawagoe-2026" />
+
+まるひろ川越店会場では、混雑が予想されるため**全日程で入場整理券を配布**と案内されています（混雑状況に応じてフリー入場に切り替える場合があります）。具体的な申込方法や受付開始時刻の詳細は[公式X](https://x.com/chiikawa_popup)の続報および[まるひろ川越店会場の公式案内](https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/)をご確認ください。
+
+<PopupAction href="/tickets/chiikawa-sushi-kawagoe-2026/" label="整理券の案内ページへ" note="※次のページで公式の注意事項を確認できます。" />
+
+<ArticleNote title="整理券について">
+
+整理券の対象日は入場する日の案内です。受付開始日を示すものではありません。申込先や受付開始時刻は公式の続報をお待ちください。
+
+</ArticleNote>
+
+<h2 id="novelty">購入特典はお皿みたいなトレーディングカード（全8種）</h2>
+
+2026年12月23日（水）より、当イベント記念商品を**税込2,200円ご購入ごとに「お皿みたいなトレーディングカード（全8種）」（直径75mm）がランダムで1枚**プレゼントされます。
+
+- 1人1会計につき、購入金額に応じた枚数のお渡し（会計の合算・分割不可）
+- カプセルトイ筐体での購入は対象外
+- ノベルティはなくなり次第終了
+
+<h2 id="goods">グッズとアクセス</h2>
+
+お寿司に変身したちいかわたちのマスコットや雑貨など、イベント記念商品が展開予定です。取扱アイテムや最新の在庫状況は[まるひろ川越店会場の公式案内](https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/)をご確認ください。
+
+- 会場：[まるひろ川越店](https://www.google.com/maps/search/?api=1&query=%E3%81%BE%E3%82%8B%E3%81%B2%E3%82%8D%E5%B7%9D%E8%B6%8A%E5%BA%97)（埼玉県川越市）
+
+</PopupGuide>
