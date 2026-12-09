@@ -6,6 +6,7 @@ import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
+import EventClosedDates from '../../../components/EventClosedDates.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 import CachedXPost from '../../../components/CachedXPost.astro';
 
@@ -35,6 +36,7 @@ export const articleMenu = [
   <div><dt>会場</dt><dd>仙台PARCO1/5F PARCO FACTORY SENDAI</dd></div>
   <div><dt>所在地</dt><dd>宮城県仙台市</dd></div>
   <div><dt>時間</dt><dd>各施設の営業に準じる（年末年始の営業日・時間も施設に準じる）</dd></div>
+  <div><dt>休館日</dt><dd><EventClosedDates eventId="chiikawa-pocket5-sendai-2026" /></dd></div>
 </dl>
 
 </EventInfo>

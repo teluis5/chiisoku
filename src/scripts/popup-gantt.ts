@@ -1,4 +1,4 @@
-import { getTicketStatus, type CalendarEvent } from '../data/events';
+import { formatClosedDates, getTicketStatus, type CalendarEvent } from '../data/events';
 import holidays from '../data/holidays.json';
 
 const regions = [
@@ -61,13 +61,16 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const link = document.createElement('a'); link.href = event.url; link.textContent = event.venueLabel || event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
       const place = document.createElement('span'); place.className = 'gantt-prefecture'; place.textContent = event.prefecture || '都道府県未登録';
       if (event.seriesLabel) { const chip = document.createElement('span'); chip.className = 'gantt-series'; chip.textContent = event.seriesLabel; place.append(' ', chip); }
-      const period = document.createElement('small'); period.textContent = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`; name.append(place, link, period);
+      const period = document.createElement('small');
+      const closedText = formatClosedDates(event);
+      period.textContent = closedText ? `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}（休館：${closedText}）` : `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
+      name.append(place, link, period);
       const track = document.createElement('div'); track.className = 'gantt-track';
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
       const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
       const stateFor = (date: string) => getTicketStatus(event, date);
-      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
+      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, closed: { label: '休館日（お休み）', short: '休館', className: 'gantt-closed-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;

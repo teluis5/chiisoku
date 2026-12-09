@@ -1,0 +1,17 @@
+---
+import { events, formatClosedDates } from '../data/events';
+
+interface Props {
+  eventId: string;
+  fallback?: string;
+}
+
+const { eventId, fallback = '開催期間中の休館予定なし' } = Astro.props;
+const event = events.find(item => item.id === eventId);
+const closedText = formatClosedDates(event);
+---
+{closedText ? (
+  <span><strong>{closedText}</strong>（施設休館日のためお休み）</span>
+) : (
+  <span>{fallback}</span>
+)}

@@ -1,14 +1,24 @@
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
-export type TicketStatus = 'required' | 'free' | 'unknown';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; ticketApplicationUrl?: string };
+export type TicketStatus = 'required' | 'free' | 'closed' | 'unknown';
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; start: string; end: string; url: string; prefecture?: string; venueLabel?: string; seriesLabel?: string; openingHours?: string; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; ticketApplicationUrl?: string };
 
 export function getTicketStatus(event: CalendarEvent, date: string): TicketStatus {
+  if (event.closedDates?.includes(date)) return 'closed';
   const required = event.ticketPeriods || [];
   const contains = (periods: { start: string; end: string }[]) => periods.some(period => period.start <= date && date <= period.end);
   if (contains(required)) return 'required';
   if (contains(event.ticketNotRequiredPeriods || [])) return 'free';
   return 'unknown';
+}
+
+export function formatShortDate(date: string): string {
+  return `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
+}
+
+export function formatClosedDates(event?: Pick<CalendarEvent, 'closedDates'>): string {
+  if (!event?.closedDates?.length) return '';
+  return event.closedDates.map(formatShortDate).join('・');
 }
 export function getTicketStatusPeriods(event: CalendarEvent): { start: string; end: string; status: TicketStatus }[] {
   const periods: { start: string; end: string; status: TicketStatus }[] = [];
@@ -44,11 +54,11 @@ export const events: CalendarEvent[] = [
   { id: 'sano-popup-2026', title: 'ちいかわPOP UP STORE イオンモール佐野新都市', category: 'イベント', start: '2026-12-11', end: '2026-12-27', url: '/news/sano-popup-2026/', prefecture: '栃木県', openingHours: '10:00〜19:00（最終日18:00まで）', ticketPeriods: [{ start: '2026-12-11', end: '2026-12-13' }] },
   { id: 'anime-chiikawa-carddass-2026', title: 'カードダス アニメちいかわ（パック）発売', category: '発売', start: '2026-12-04', end: '2026-12-04', url: '/news/anime-chiikawa-carddass-2026/' },
   { id: 'mito-popup-2026', title: 'ちいかわPOP UP STORE 水戸エクセル本館', category: 'イベント', start: '2026-12-04', end: '2026-12-20', url: '/news/mito-popup-2026/', prefecture: '茨城県' , ticketPeriods: [{ start: '2026-12-04', end: '2026-12-06' }] },
-  { id: 'chiikawa-pocket5-ikebukuro-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 西武池袋本店', category: 'イベント', start: '2026-12-19', end: '2027-01-17', url: '/news/chiikawa-pocket5-ikebukuro-2026/', prefecture: '東京都', venueLabel: '西武池袋本店', seriesLabel: 'ちいぽけ第5弾', ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/FYby6KU9RDAw7FehSuom/booth/?spa=1', ticketPeriods: [{ start: '2026-12-19', end: '2026-12-31' }, { start: '2027-01-02', end: '2027-01-11' }] },
-  { id: 'chiikawa-pocket5-sendai-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 仙台PARCO', category: 'イベント', start: '2026-12-25', end: '2027-01-11', url: '/news/chiikawa-pocket5-sendai-2026/', prefecture: '宮城県', venueLabel: '仙台PARCO', seriesLabel: 'ちいぽけ第5弾', ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/4yFb7KMZvjkuxuKOlDag/booth/?spa=1', ticketPeriods: [{ start: '2026-12-25', end: '2026-12-31' }, { start: '2027-01-02', end: '2027-01-03' }] },
-  { id: 'chiikawa-pocket5-tennoji-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 天王寺ミオ', category: 'イベント', start: '2026-12-26', end: '2027-01-12', url: '/news/chiikawa-pocket5-tennoji-2026/', prefecture: '大阪府', venueLabel: '天王寺ミオ', seriesLabel: 'ちいぽけ第5弾', ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/5DggzXBFylULDgQKS2BA/booth/?spa=1', ticketPeriods: [{ start: '2026-12-26', end: '2026-12-30' }, { start: '2027-01-02', end: '2027-01-05' }] },
+  { id: 'chiikawa-pocket5-ikebukuro-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 西武池袋本店', category: 'イベント', start: '2026-12-19', end: '2027-01-17', url: '/news/chiikawa-pocket5-ikebukuro-2026/', prefecture: '東京都', venueLabel: '西武池袋本店', seriesLabel: 'ちいぽけ第5弾', closedDates: ['2027-01-01'], ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/FYby6KU9RDAw7FehSuom/booth/?spa=1', ticketPeriods: [{ start: '2026-12-19', end: '2026-12-31' }, { start: '2027-01-02', end: '2027-01-11' }] },
+  { id: 'chiikawa-pocket5-sendai-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 仙台PARCO', category: 'イベント', start: '2026-12-25', end: '2027-01-11', url: '/news/chiikawa-pocket5-sendai-2026/', prefecture: '宮城県', venueLabel: '仙台PARCO', seriesLabel: 'ちいぽけ第5弾', closedDates: ['2027-01-01'], ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/4yFb7KMZvjkuxuKOlDag/booth/?spa=1', ticketPeriods: [{ start: '2026-12-25', end: '2026-12-31' }, { start: '2027-01-02', end: '2027-01-03' }] },
+  { id: 'chiikawa-pocket5-tennoji-2026', title: 'ちいかわぽけっと POP UP STORE 第5弾 天王寺ミオ', category: 'イベント', start: '2026-12-26', end: '2027-01-12', url: '/news/chiikawa-pocket5-tennoji-2026/', prefecture: '大阪府', venueLabel: '天王寺ミオ', seriesLabel: 'ちいぽけ第5弾', closedDates: ['2026-12-31', '2027-01-01'], ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/5DggzXBFylULDgQKS2BA/booth/?spa=1', ticketPeriods: [{ start: '2026-12-26', end: '2026-12-30' }, { start: '2027-01-02', end: '2027-01-05' }] },
   { id: 'chiikawa-pocket5-nagoya-2027', title: 'ちいかわぽけっと POP UP STORE 第5弾 名古屋PARCO', category: 'イベント', start: '2027-01-16', end: '2027-01-31', url: '/news/chiikawa-pocket5-nagoya-2027/', prefecture: '愛知県', venueLabel: '名古屋PARCO', seriesLabel: 'ちいぽけ第5弾', ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/waft4u0ZFmwstMOBdO5r/booth/?spa=1', ticketPeriods: [{ start: '2027-01-16', end: '2027-01-24' }] },
   { id: 'chiikawa-pocket5-hakata-2027', title: 'ちいかわぽけっと POP UP STORE 第5弾 博多マルイ', category: 'イベント', start: '2027-01-29', end: '2027-02-14', url: '/news/chiikawa-pocket5-hakata-2027/', prefecture: '福岡県', venueLabel: '博多マルイ', seriesLabel: 'ちいぽけ第5弾', ticketApplicationUrl: 'https://miniapp.line.me/2006571323-Ve6JEwbq/event/nNvVGgHN8hAjqIl3VEQF/booth/?spa=1', ticketPeriods: [{ start: '2027-01-29', end: '2027-02-07' }] },
-  { id: 'omiya-popup-2026', title: 'ちいかわPOP UP STORE そごう大宮店', category: 'イベント', start: '2026-12-18', end: '2027-01-12', url: '/news/omiya-popup-2026/', prefecture: '埼玉県', venueLabel: 'そごう大宮店', openingHours: '10:00〜19:00（1/1休館・1/2は9:30〜18:30・最終日17:00まで）', ticketPeriods: [{ start: '2026-12-18', end: '2026-12-20' }] },
-  { id: 'nara-popup-2026', title: 'ちいかわPOP UP STORE 近鉄百貨店奈良店', category: 'イベント', start: '2026-12-18', end: '2027-01-04', url: '/news/nara-popup-2026/', prefecture: '奈良県', venueLabel: '近鉄百貨店奈良店', openingHours: '10:00〜19:00（12/31・1/2は18:00まで・1/1休館・最終日16:00まで）', ticketPeriods: [{ start: '2026-12-18', end: '2026-12-20' }] },
+  { id: 'omiya-popup-2026', title: 'ちいかわPOP UP STORE そごう大宮店', category: 'イベント', start: '2026-12-18', end: '2027-01-12', url: '/news/omiya-popup-2026/', prefecture: '埼玉県', venueLabel: 'そごう大宮店', openingHours: '10:00〜19:00（1/1休館・1/2は9:30〜18:30・最終日17:00まで）', closedDates: ['2027-01-01'], ticketPeriods: [{ start: '2026-12-18', end: '2026-12-20' }] },
+  { id: 'nara-popup-2026', title: 'ちいかわPOP UP STORE 近鉄百貨店奈良店', category: 'イベント', start: '2026-12-18', end: '2027-01-04', url: '/news/nara-popup-2026/', prefecture: '奈良県', venueLabel: '近鉄百貨店奈良店', openingHours: '10:00〜19:00（12/31・1/2は18:00まで・1/1休館・最終日16:00まで）', closedDates: ['2027-01-01'], ticketPeriods: [{ start: '2026-12-18', end: '2026-12-20' }] },
 ];

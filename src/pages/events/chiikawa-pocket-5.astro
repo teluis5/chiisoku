@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import TicketGantt from '../../components/TicketGantt.astro';
 import CachedXPost from '../../components/CachedXPost.astro';
 import CharacterIcon, { CHARACTERS, type CharacterId } from '../../components/CharacterIcon.astro';
-import { events } from '../../data/events';
+import { events, formatClosedDates } from '../../data/events';
 import { news } from '../../data/news';
 
 const pocketEvents = events.filter(event => event.seriesLabel === 'ちいぽけ第5弾');
@@ -281,22 +281,27 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
       <div class="section-head"><h2>全国5会場の開催期間・詳細</h2></div>
       <p>2026年12月19日（土）の西武池袋本店を皮切りに、2027年2月14日（日）の博多マルイまで順次開催されます。年末年始の営業日・時間は各施設の営業に準じ、混雑状況により営業終了時刻の30分前をもって最終入場となる場合があります。</p>
       <div class="venue-list">
-        {venues.map(venue => (
-          <article class="venue-card">
-            <div class="venue-main">
-              <span class="prefecture">{venue.prefecture}</span>
-              <div>
-                <h3><a href={`/news/${venue.slug}/`}>{venue.name}</a></h3>
-                <p class="venue-meta">会期：{venue.period}</p>
-                <p class="venue-meta">整理券対象：{venue.ticket}</p>
+        {venues.map(venue => {
+          const eventData = pocketEvents.find(e => e.id === venue.slug);
+          const closedText = formatClosedDates(eventData);
+          return (
+            <article class="venue-card">
+              <div class="venue-main">
+                <span class="prefecture">{venue.prefecture}</span>
+                <div>
+                  <h3><a href={`/news/${venue.slug}/`}>{venue.name}</a></h3>
+                  <p class="venue-meta">会期：{venue.period}</p>
+                  <p class="venue-meta">整理券対象：{venue.ticket}</p>
+                  {closedText && <p class="venue-meta venue-closed">休館日（お休み）：{closedText}</p>}
+                </div>
               </div>
-            </div>
-            <div class="venue-actions">
-              <a class="btn-outline" href={`/news/${venue.slug}/`}>会場記事</a>
-              <a class="btn-primary" href={`/tickets/${venue.slug}/`}>整理券案内</a>
-            </div>
-          </article>
-        ))}
+              <div class="venue-actions">
+                <a class="btn-outline" href={`/news/${venue.slug}/`}>会場記事</a>
+                <a class="btn-primary" href={`/tickets/${venue.slug}/`}>整理券案内</a>
+              </div>
+            </article>
+          );
+        })}
       </div>
       <p class="note"><a class="source-link" href="https://chiikawa-info.jp/p26/chiikawa_pocket052612/" target="_blank" rel="noopener noreferrer">ちいかわインフォ｜第5弾特設ページを見る ↗</a></p>
     </section>
@@ -470,6 +475,7 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
   .venue-main h3 a { text-decoration: none; }
   .venue-main h3 a:hover { text-decoration: underline; }
   .venue-meta { margin: 2px 0; font-size: 14px; color: var(--muted); }
+  .venue-closed { color: var(--pink); font-weight: 700; }
   .venue-actions { display: flex; gap: 8px; flex-shrink: 0; }
   .btn-outline, .btn-primary { display: inline-block; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
   .btn-outline { border: 1px solid var(--line); color: var(--ink); background: #fff; }

@@ -5,7 +5,7 @@ import ticketEvents from '../../data/ticket-reminders.json';
 import archivedTicketPages from '../../data/ticket-pages.json';
 import { reminderDescription } from '../../data/ticket-reminders';
 import { news } from '../../data/news';
-import { events } from '../../data/events';
+import { events, formatClosedDates } from '../../data/events';
 export function getStaticPaths() {
   const pages = new Map(archivedTicketPages.map(page => [page.id, page]));
   for (const entry of events.filter(event => event.category === 'イベント')) pages.set(entry.id, { id: entry.id, title: entry.venueLabel || entry.title, articleUrl: entry.url });
@@ -13,7 +13,7 @@ export function getStaticPaths() {
   return [...pages.values()].map(page => {
     const calendarEvent = events.find(entry => entry.id === page.id);
     const reminder = ticketEvents.find(entry => entry.id === page.id);
-    const event = { id: page.id, title: reminder?.title || page.title, description: reminderDescription(page.id), applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl, hasReminder: Boolean(reminder), articleUrl: reminder?.articleUrl || page.articleUrl };
+    const event = { id: page.id, title: reminder?.title || page.title, description: reminderDescription(page.id), applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl, hasReminder: Boolean(reminder), articleUrl: reminder?.articleUrl || page.articleUrl, closedText: formatClosedDates(calendarEvent) };
     return { params: { slug: event.id }, props: { event } };
   });
 }
@@ -25,6 +25,7 @@ const officialUrl = news.find(item => item.slug === event.id)?.source;
     <p><a href="/notifications/">通知管理</a> / 整理券のご案内</p>
     <h1>{event.title}</h1>
     <p class="lead">{event.description}</p>
+    {event.closedText && <p><strong>休館日（お休み）：</strong>{event.closedText}は施設休館日のため入場できません。</p>}
     <p>受付開始時刻や入場条件は変更される場合があります。申込み前に最新の案内をご確認ください。</p>
     {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
