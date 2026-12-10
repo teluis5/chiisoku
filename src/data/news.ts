@@ -215,7 +215,8 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
-    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-08',
+    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-10',
+    updateLog: [{ date: '2026-12-10', text: '公式LINEミニアプリの整理券申込リンクと営業時間（10:30〜19:00）・休館日（12/31〜1/3）を反映' }],
     title: 'ちいかわPOP UP STOREが溝口に登場｜12月11日から',
     summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。整理券対象日や駅からのアクセス、年末年始の注意点をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_mfmg/index.html', sourceLabel: 'ちいかわインフォ｜溝口会場', characters: [],
