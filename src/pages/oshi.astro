@@ -10,7 +10,7 @@ const characters = ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ',
     <div class="character-list" role="group" aria-label="推しキャラクター">{characters.map(character => <button type="button" data-character={character} aria-pressed="false">{character}</button>)}</div>
     <p id="oshi-status" aria-live="polite">キャラクターを選んでください。</p>
     <div id="oshi-results">{news.filter(item => item.characters.length).map(item => <article class="oshi-row" data-characters={JSON.stringify(item.characters)} hidden><p class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>　{item.category}</p><h2><a href={`/news/${item.slug}/`}>{item.title}</a></h2><p>{item.summary}</p></article>)}</div>
-    <p>キャラクター別に確認できない共通情報もあります。<a href="/">すべてのニュース</a>もご覧ください。</p>
+    <p>キャラクター別に確認できない共通情報もあります。<a href="/items/">ちいかわグッズ通販一覧</a>や<a href="/">すべてのニュース</a>もご覧ください。</p>
   </main>
 </Layout>
 <script>import '../scripts/oshi';</script>

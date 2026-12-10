@@ -15,6 +15,8 @@ interface GoodsItem {
   characters: string[];
   category: string;
   audiences?: string[];
+  scenes?: string[];
+  themes?: string[];
   reviewCount: number;
   reviewAverage: number;
   updatedAt: string;
@@ -27,37 +29,60 @@ const data = goodsData as {
   categories?: string[];
   characters?: string[];
   audiences?: string[];
+  scenes?: string[];
+  themes?: string[];
   items?: GoodsItem[];
 };
 
 const items = data.items ?? [];
 const categories = data.categories ?? [];
 const characters = data.characters ?? [];
-const audiences = data.audiences ?? ['小学生・キッズ', '大人・普段使い', 'ギフト・プレゼント'];
+const scenes = data.scenes ?? [
+  '学校・通学（小学生向け）',
+  'シール交換・推し活・デコ',
+  'おうち時間・コレクション',
+  'スマホ・おでかけ',
+  '誕生日・プレゼント',
+];
+const themes = data.themes ?? [
+  'ちいかわ寿司・レストラン・グルメ',
+  'まじかる・天使と悪魔',
+  'サンリオ・企業コラボ',
+  'パジャマ・討伐・季節イベント',
+  '原作コミック・アニメ',
+];
 const updatedLabel = data.updatedAt ? data.updatedAt.slice(0, 10).replaceAll('-', '.') : '';
 
-const AUDIENCE_META: Record<string, { icon: string; desc: string }> = {
-  '小学生・キッズ': {
+const SCENE_META: Record<string, { icon: string; desc: string }> = {
+  '学校・通学（小学生向け）': {
     icon: '🎒',
-    desc: '文房具・シール・水筒・ぬいぐるみ・おもちゃなど、お子さまにも選びやすいアイテム',
+    desc: '文房具・筆箱・水筒・お弁当・ハンカチ・タオルなど、学校や習い事で使えるアイテム',
   },
-  'ギフト・プレゼント': {
+  'シール交換・推し活・デコ': {
+    icon: '💖',
+    desc: 'シール・ステッカー・マスコット・キーホルダー・カードなど集めて飾れるアイテム',
+  },
+  'おうち時間・コレクション': {
+    icon: '🏠',
+    desc: 'ぬいぐるみ・パズル・コミック・食器など、おうちで楽しめるアイテム',
+  },
+  'スマホ・おでかけ': {
+    icon: '📱',
+    desc: 'スマホケース・ポーチ・バッグ・エコバッグなど、おでかけに便利なアイテム',
+  },
+  '誕生日・プレゼント': {
     icon: '🎁',
-    desc: 'ぬいぐるみや特装版コミック、セット商品など贈り物に人気のアイテム',
-  },
-  '大人・普段使い': {
-    icon: '☕',
-    desc: 'マグカップ・タンブラー・ポーチ・エコバッグなど日常で使いやすいアイテム',
+    desc: 'ぬいぐるみや特装版、セット商品などお祝い・ギフトに人気のアイテム',
   },
 };
 
-const groupedByAudience = audiences
-  .map((aud) => {
-    const matched = items.filter((item) => (item.audiences ?? []).includes(aud));
+const groupedByScene = scenes
+  .map((scene) => {
+    const matched = items.filter((item) => (item.scenes ?? []).includes(scene));
     return {
-      key: aud,
-      icon: AUDIENCE_META[aud]?.icon ?? '✨',
-      desc: AUDIENCE_META[aud]?.desc ?? '',
+      key: scene,
+      icon: SCENE_META[scene]?.icon ?? '✨',
+      desc: SCENE_META[scene]?.desc ?? '',
       total: matched.length,
       preview: matched.slice(0, 8),
     };
@@ -67,14 +92,15 @@ const groupedByAudience = audiences
 
 <Layout
   title="ちいかわグッズ一覧（楽天・Amazon）｜ちいそく"
-  description="楽天市場やAmazonで買えるちいかわグッズを小学生・キッズ向け、大人向け、キャラクター・カテゴリ別にグルーピングして探せる一覧ページです。"
+  description="楽天市場やAmazonで買えるちいかわグッズを小学生・学校向け、推し活、ジャンル別、人気シリーズ別で細かく探せる一覧ページです。"
+  noindex
 >
   <section class="goods-hero">
     <div class="wrap">
       <p class="eyebrow">CHIIKAWA GOODS CATALOG</p>
       <h1>ちいかわグッズ一覧</h1>
       <p class="goods-lead">
-        楽天市場・Amazonで買えるちいかわのぬいぐるみ、文房具、雑貨、コミックをグループ別にまとめてチェック。小学生向け・キャラ別・カテゴリ別で探せます。
+        楽天市場・Amazonで買えるちいかわグッズを、小学生・学校向けや推し活などの「利用シーン別」、細かな「ジャンル別」、「人気シリーズ別」で探せます。
       </p>
       <p class="goods-pr-notice">
         <span class="pr-pill">PR</span>
@@ -86,11 +112,12 @@ const groupedByAudience = audiences
   <main class="wrap goods-main">
     <section class="goods-controls" aria-label="グッズの絞り込み・表示切替">
       <div class="view-mode-bar" role="group" aria-label="表示グループ切替">
-        <span class="filter-label">表示モード</span>
+        <span class="filter-label">表示グループ</span>
         <div class="filter-chips" id="view-modes">
-          <button type="button" class="chip" data-mode="group-aud" aria-pressed="true">対象別グループ</button>
-          <button type="button" class="chip" data-mode="group-cat" aria-pressed="false">カテゴリ別グループ</button>
-          <button type="button" class="chip" data-mode="group-char" aria-pressed="false">キャラ別グループ</button>
+          <button type="button" class="chip" data-mode="group-scene" aria-pressed="true">利用シーン別（小学生・推し活など）</button>
+          <button type="button" class="chip" data-mode="group-cat" aria-pressed="false">ジャンル別（中分類）</button>
+          <button type="button" class="chip" data-mode="group-theme" aria-pressed="false">シリーズ・テーマ別</button>
+          <button type="button" class="chip" data-mode="group-char" aria-pressed="false">キャラ別</button>
           <button type="button" class="chip" data-mode="list" aria-pressed="false">すべて一覧（並び替え）</button>
         </div>
       </div>
@@ -101,7 +128,7 @@ const groupedByAudience = audiences
           <input
             id="goods-search"
             type="search"
-            placeholder="商品名・キーワードで検索（例: ぬいぐるみ、シール、水筒）"
+            placeholder="商品名・キーワードで検索（例: ぬいぐるみ、シール、水筒、まじかる）"
             autocomplete="off"
           />
         </label>
@@ -117,11 +144,11 @@ const groupedByAudience = audiences
       </div>
 
       <div class="filter-group">
-        <span class="filter-label">対象・用途（小学生向けなど）</span>
-        <div class="filter-chips" id="aud-filters" role="group" aria-label="対象・用途で絞り込む">
-          <button type="button" class="chip" data-aud="" aria-pressed="true">すべて</button>
-          {audiences.map((aud) => (
-            <button type="button" class="chip" data-aud={aud} aria-pressed="false">{aud}</button>
+        <span class="filter-label">利用シーン（小学生向け・推し活など）</span>
+        <div class="filter-chips" id="scene-filters" role="group" aria-label="利用シーンで絞り込む">
+          <button type="button" class="chip" data-scene="" aria-pressed="true">すべて</button>
+          {scenes.map((scene) => (
+            <button type="button" class="chip" data-scene={scene} aria-pressed="false">{scene}</button>
           ))}
         </div>
       </div>
@@ -136,24 +163,51 @@ const groupedByAudience = audiences
         </div>
       </div>
 
-      <div class="filter-group">
-        <span class="filter-label">カテゴリ</span>
-        <div class="filter-chips" id="cat-filters" role="group" aria-label="カテゴリで絞り込む">
-          <button type="button" class="chip" data-cat="" aria-pressed="true">すべて</button>
-          {categories.map((cat) => (
-            <button type="button" class="chip" data-cat={cat} aria-pressed="false">{cat}</button>
-          ))}
+      <details class="more-filters">
+        <summary>ジャンル（中分類）・シリーズテーマでさらに絞り込む</summary>
+        <div class="more-filters-body">
+          <div class="filter-group">
+            <span class="filter-label">ジャンル（中分類）</span>
+            <div class="filter-chips" id="cat-filters" role="group" aria-label="ジャンルで絞り込む">
+              <button type="button" class="chip" data-cat="" aria-pressed="true">すべて</button>
+              {categories.map((cat) => (
+                <button type="button" class="chip" data-cat={cat} aria-pressed="false">{cat}</button>
+              ))}
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">シリーズ・テーマ</span>
+            <div class="filter-chips" id="theme-filters" role="group" aria-label="シリーズ・テーマで絞り込む">
+              <button type="button" class="chip" data-theme="" aria-pressed="true">すべて</button>
+              {themes.map((theme) => (
+                <button type="button" class="chip" data-theme={theme} aria-pressed="false">{theme}</button>
+              ))}
+            </div>
+          </div>
         </div>
+      </details>
+    </section>
+
+    <section id="personal-picks" class="personal-picks" aria-label="あなたへのおすすめグッズ" hidden>
+      <div class="personal-head">
+        <div class="personal-title-wrap">
+          <span class="pr-pill">PR</span>
+          <h2 id="personal-title">あなたへのおすすめ</h2>
+        </div>
+        <a href="/oshi/" class="personal-oshi-link">推しキャラを変更する →</a>
       </div>
+      <p id="personal-desc" class="personal-desc"></p>
+      <div id="personal-grid" class="goods-grid"></div>
     </section>
 
     <div class="goods-status-bar">
-      <p id="goods-count" aria-live="polite">対象別にグルーピング表示中（全{items.length}件）</p>
+      <p id="goods-count" aria-live="polite">利用シーン別にグルーピング表示中（全{items.length}件）</p>
       <button type="button" id="goods-reset" class="reset-btn" hidden>条件をリセット</button>
     </div>
 
     <div id="goods-groups" class="goods-groups">
-      {groupedByAudience.map((group) => (
+      {groupedByScene.map((group) => (
         <section class="goods-group-section">
           <div class="group-head">
             <div>
@@ -161,7 +215,7 @@ const groupedByAudience = audiences
               {group.desc && <p class="group-desc">{group.desc}</p>}
             </div>
             {group.total > 8 && (
-              <button type="button" class="group-more-link" data-expand-aud={group.key}>
+              <button type="button" class="group-more-link" data-expand-scene={group.key}>
                 このグループをすべて見る ({group.total}件) →
               </button>
             )}
@@ -220,7 +274,7 @@ const groupedByAudience = audiences
   <script
     id="goods-catalog-data"
     type="application/json"
-    set:html={JSON.stringify({ items, categories, characters, audiences })}
+    set:html={JSON.stringify({ items, categories, characters, scenes, themes })}
   ></script>
 </Layout>
 
@@ -237,6 +291,8 @@ const groupedByAudience = audiences
     characters: string[];
     category: string;
     audiences?: string[];
+    scenes?: string[];
+    themes?: string[];
     reviewCount: number;
     reviewAverage: number;
   }
@@ -245,21 +301,23 @@ const groupedByAudience = audiences
     items: GoodsItem[];
     categories: string[];
     characters: string[];
-    audiences: string[];
+    scenes: string[];
+    themes: string[];
   }
 
   const dataEl = document.getElementById('goods-catalog-data');
   const payload: CatalogPayload = dataEl
     ? JSON.parse(dataEl.textContent || '{}')
-    : { items: [], categories: [], characters: [], audiences: [] };
+    : { items: [], categories: [], characters: [], scenes: [], themes: [] };
   const allItems = payload.items || [];
 
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#view-modes .chip'));
   const searchInput = document.getElementById('goods-search') as HTMLInputElement | null;
   const sortSelect = document.getElementById('goods-sort') as HTMLSelectElement | null;
-  const audButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#aud-filters .chip'));
+  const sceneButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#scene-filters .chip'));
   const charButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#char-filters .chip'));
   const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#cat-filters .chip'));
+  const themeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#theme-filters .chip'));
   const groupsEl = document.getElementById('goods-groups');
   const gridEl = document.getElementById('goods-grid');
   const countEl = document.getElementById('goods-count');
@@ -270,27 +328,52 @@ const groupedByAudience = audiences
   const PAGE_SIZE = 24;
   const GROUP_PREVIEW_SIZE = 8;
 
-  const AUDIENCE_META: Record<string, { icon: string; desc: string }> = {
-    '小学生・キッズ': {
+  const GROUP_META: Record<string, { icon: string; desc?: string }> = {
+    '学校・通学（小学生向け）': {
       icon: '🎒',
-      desc: '文房具・シール・水筒・ぬいぐるみ・おもちゃなど、お子さまにも選びやすいアイテム',
+      desc: '文房具・筆箱・水筒・お弁当・ハンカチ・タオルなど、学校や習い事で使えるアイテム',
     },
-    'ギフト・プレゼント': {
+    'シール交換・推し活・デコ': {
+      icon: '💖',
+      desc: 'シール・ステッカー・マスコット・キーホルダー・カードなど集めて飾れるアイテム',
+    },
+    'おうち時間・コレクション': {
+      icon: '🏠',
+      desc: 'ぬいぐるみ・パズル・コミック・食器など、おうちで楽しめるアイテム',
+    },
+    'スマホ・おでかけ': {
+      icon: '📱',
+      desc: 'スマホケース・ポーチ・バッグ・エコバッグなど、おでかけに便利なアイテム',
+    },
+    '誕生日・プレゼント': {
       icon: '🎁',
-      desc: 'ぬいぐるみや特装版コミック、セット商品など贈り物に人気のアイテム',
+      desc: 'ぬいぐるみや特装版、セット商品などお祝い・ギフトに人気のアイテム',
     },
-    '大人・普段使い': {
-      icon: '☕',
-      desc: 'マグカップ・タンブラー・ポーチ・エコバッグなど日常で使いやすいアイテム',
-    },
+    'ぬいぐるみ': { icon: '🧸' },
+    'マスコット・キーホルダー': { icon: '🔑' },
+    'シール・ステッカー': { icon: '✨' },
+    '筆記具・ノート・印鑑': { icon: '✏️' },
+    'スマホケース・モバイル': { icon: '📱' },
+    'ポーチ・バッグ・巾着': { icon: '👜' },
+    'タオル・ハンカチ・アパレル': { icon: '🧣' },
+    'お弁当・水筒・食器': { icon: '🍱' },
+    'おもちゃ・パズル・ガチャ・食玩': { icon: '🧩' },
+    'コミック・書籍': { icon: '📚' },
+    'その他グッズ': { icon: '📦' },
+    'ちいかわ寿司・レストラン・グルメ': { icon: '🍣', desc: 'ちいかわ寿司・ちいかわレストラン・もぐもぐ本舗などのグルメ系シリーズ' },
+    'まじかる・天使と悪魔': { icon: '🪄', desc: 'まじかるちいかわ・てんしとあくまの人気変身シリーズ' },
+    'サンリオ・企業コラボ': { icon: '🎀', desc: 'サンリオキャラクターズやブランド・限定コラボアイテム' },
+    'パジャマ・討伐・季節イベント': { icon: '🌙', desc: 'パジャマパーティーズ・討伐・季節イベント関連アイテム' },
+    '原作コミック・アニメ': { icon: '📖', desc: 'ナガノ先生の原作コミック・特装版・図鑑・アニメ関連' },
   };
 
   let state = {
-    mode: 'group-aud',
+    mode: 'group-scene',
     query: '',
+    scene: '',
     char: '',
     cat: '',
-    aud: '',
+    theme: '',
     sort: 'popular',
     limit: PAGE_SIZE,
   };
@@ -298,12 +381,16 @@ const groupedByAudience = audiences
   const params = new URLSearchParams(location.search);
   const urlChar = params.get('char') || '';
   const urlCat = params.get('cat') || '';
+  const urlScene = params.get('scene') || '';
+  const urlTheme = params.get('theme') || '';
   const urlAud = params.get('aud') || '';
   const urlQ = params.get('q') || '';
   const urlMode = params.get('mode') || '';
   if (urlChar) state.char = urlChar;
   if (urlCat) state.cat = urlCat;
-  if (urlAud) state.aud = urlAud;
+  if (urlScene) state.scene = urlScene;
+  else if (urlAud === '小学生・キッズ') state.scene = '学校・通学（小学生向け）';
+  if (urlTheme) state.theme = urlTheme;
   if (urlMode) state.mode = urlMode;
   if (urlQ && searchInput) {
     state.query = urlQ;
@@ -321,20 +408,19 @@ const groupedByAudience = audiences
 
   function syncChipStates() {
     modeButtons.forEach((btn) => {
-      const active = (btn.dataset.mode || '') === state.mode;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', (btn.dataset.mode || '') === state.mode ? 'true' : 'false');
     });
-    audButtons.forEach((btn) => {
-      const active = (btn.dataset.aud || '') === state.aud;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    sceneButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', (btn.dataset.scene || '') === state.scene ? 'true' : 'false');
     });
     charButtons.forEach((btn) => {
-      const active = (btn.dataset.char || '') === state.char;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', (btn.dataset.char || '') === state.char ? 'true' : 'false');
     });
     catButtons.forEach((btn) => {
-      const active = (btn.dataset.cat || '') === state.cat;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', (btn.dataset.cat || '') === state.cat ? 'true' : 'false');
+    });
+    themeButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', (btn.dataset.theme || '') === state.theme ? 'true' : 'false');
     });
   }
 
@@ -399,36 +485,41 @@ const groupedByAudience = audiences
 
     let groupKeys: string[] = [];
     let matcher: (item: GoodsItem, key: string) => boolean;
-    let expandAttr = '';
+    let expandKey: 'scene' | 'cat' | 'theme' | 'char' = 'scene';
     let modeLabel = '';
 
     if (state.mode === 'group-cat') {
       groupKeys = payload.categories || [];
       matcher = (item, key) => item.category === key;
-      expandAttr = 'data-expand-cat';
-      modeLabel = 'カテゴリ別';
+      expandKey = 'cat';
+      modeLabel = 'ジャンル別（中分類）';
+    } else if (state.mode === 'group-theme') {
+      groupKeys = payload.themes || [];
+      matcher = (item, key) => (item.themes || []).includes(key);
+      expandKey = 'theme';
+      modeLabel = 'シリーズ・テーマ別';
     } else if (state.mode === 'group-char') {
       groupKeys = payload.characters || [];
       matcher = (item, key) => item.characters.includes(key);
-      expandAttr = 'data-expand-char';
+      expandKey = 'char';
       modeLabel = 'キャラクター別';
     } else {
-      groupKeys = payload.audiences || ['小学生・キッズ', 'ギフト・プレゼント', '大人・普段使い'];
-      matcher = (item, key) => (item.audiences || []).includes(key);
-      expandAttr = 'data-expand-aud';
-      modeLabel = '対象別';
+      groupKeys = payload.scenes || [];
+      matcher = (item, key) => (item.scenes || []).includes(key);
+      expandKey = 'scene';
+      modeLabel = '利用シーン別';
     }
 
     const sectionsHtml = groupKeys
       .map((key) => {
         const matched = filtered.filter((item) => matcher(item, key));
         if (matched.length === 0) return '';
-        const meta = state.mode === 'group-aud' ? AUDIENCE_META[key] : undefined;
+        const meta = GROUP_META[key];
         const icon = meta?.icon ? `${meta.icon} ` : '';
         const descHtml = meta?.desc ? `<p class="group-desc">${escapeHtml(meta.desc)}</p>` : '';
         const moreLinkHtml =
           matched.length > GROUP_PREVIEW_SIZE
-            ? `<button type="button" class="group-more-link" ${expandAttr}="${escapeHtml(key)}">このグループをすべて見る (${matched.length}件) →</button>`
+            ? `<button type="button" class="group-more-link" data-expand-type="${expandKey}" data-expand-val="${escapeHtml(key)}">このグループをすべて見る (${matched.length}件) →</button>`
             : '';
         const cardsHtml = matched
           .slice(0, GROUP_PREVIEW_SIZE)
@@ -451,34 +542,20 @@ const groupedByAudience = audiences
       .join('');
 
     groupsEl.innerHTML = sectionsHtml;
-    groupsEl.hidden = filtered.length === 0;
+    groupsEl.hidden = sectionsHtml.length === 0;
     gridEl.hidden = true;
     moreBtn.hidden = true;
-    emptyEl.hidden = filtered.length > 0;
-    countEl.textContent = filtered.length === 0 ? '0件' : `${modeLabel}にグルーピング表示中（対象 ${filtered.length}件）`;
+    emptyEl.hidden = sectionsHtml.length > 0;
+    countEl.textContent = sectionsHtml.length === 0 ? '0件' : `${modeLabel}にグルーピング表示中（対象 ${filtered.length}件）`;
 
-    // グループ展開ボタンにイベントを付与
-    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-aud]').forEach((btn) => {
+    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-type]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.aud = btn.dataset.expandAud || '';
-        state.mode = 'list';
-        state.limit = PAGE_SIZE;
-        updateView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.cat = btn.dataset.expandCat || '';
-        state.mode = 'list';
-        state.limit = PAGE_SIZE;
-        updateView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-    groupsEl.querySelectorAll<HTMLButtonElement>('[data-expand-char]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.char = btn.dataset.expandChar || '';
+        const type = btn.dataset.expandType;
+        const val = btn.dataset.expandVal || '';
+        if (type === 'scene') state.scene = val;
+        if (type === 'cat') state.cat = val;
+        if (type === 'theme') state.theme = val;
+        if (type === 'char') state.char = val;
         state.mode = 'list';
         state.limit = PAGE_SIZE;
         updateView();
@@ -491,25 +568,25 @@ const groupedByAudience = audiences
     if (!groupsEl || !gridEl || !countEl || !emptyEl || !moreBtn || !resetBtn) return;
 
     const q = state.query.trim().toLowerCase();
-    const hasFilter = Boolean(q || state.char || state.cat || state.aud);
+    const hasFilter = Boolean(q || state.scene || state.char || state.cat || state.theme);
 
     const filtered = sortItems(
       allItems.filter((item) => {
+        if (state.scene && !(item.scenes || []).includes(state.scene)) return false;
         if (state.char && !item.characters.includes(state.char)) return false;
         if (state.cat && item.category !== state.cat) return false;
-        if (state.aud && !(item.audiences || []).includes(state.aud)) return false;
+        if (state.theme && !(item.themes || []).includes(state.theme)) return false;
         if (q) {
-          const hay = `${item.title} ${item.shopName || ''} ${item.category} ${item.characters.join(' ')} ${(item.audiences || []).join(' ')}`.toLowerCase();
+          const hay = `${item.title} ${item.shopName || ''} ${item.category} ${item.characters.join(' ')} ${(item.scenes || []).join(' ')} ${(item.themes || []).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       })
     );
 
-    resetBtn.hidden = !(hasFilter || state.sort !== 'popular' || state.mode !== 'group-aud');
+    resetBtn.hidden = !(hasFilter || state.sort !== 'popular' || state.mode !== 'group-scene');
     syncChipStates();
 
-    // 絞り込み中または一覧モード時はフラットグリッドで表示
     if (state.mode === 'list' || hasFilter) {
       groupsEl.hidden = true;
       gridEl.hidden = false;
@@ -533,13 +610,13 @@ const groupedByAudience = audiences
 
   modeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.mode = btn.dataset.mode || 'group-aud';
+      state.mode = btn.dataset.mode || 'group-scene';
       state.limit = PAGE_SIZE;
-      // グループモードに戻すときは個別フィルターを解除して全体を見やすくする
       if (state.mode.startsWith('group-')) {
+        state.scene = '';
         state.char = '';
         state.cat = '';
-        state.aud = '';
+        state.theme = '';
         state.query = '';
         if (searchInput) searchInput.value = '';
       }
@@ -559,25 +636,110 @@ const groupedByAudience = audiences
     updateView();
   });
 
-  audButtons.forEach((btn) => {
+  function recordPref(kind: 'scenes' | 'chars' | 'cats', key: string) {
+    if (!key) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem('chiisoku:goods-prefs:v1') || '{}');
+      const prefs = raw && typeof raw === 'object' ? raw : {};
+      prefs[kind] = prefs[kind] || {};
+      prefs[kind][key] = (prefs[kind][key] || 0) + 1;
+      localStorage.setItem('chiisoku:goods-prefs:v1', JSON.stringify(prefs));
+    } catch {}
+  }
+
+  function renderPersonalPicks() {
+    const box = document.getElementById('personal-picks');
+    const titleEl = document.getElementById('personal-title');
+    const descEl = document.getElementById('personal-desc');
+    const pGrid = document.getElementById('personal-grid');
+    if (!box || !titleEl || !descEl || !pGrid || !allItems.length) return;
+
+    let oshiChars: string[] = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]');
+      if (Array.isArray(raw)) oshiChars = raw.filter((v) => typeof v === 'string');
+    } catch {}
+
+    let prefs: { scenes?: Record<string, number>; chars?: Record<string, number>; cats?: Record<string, number> } = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem('chiisoku:goods-prefs:v1') || '{}');
+      if (raw && typeof raw === 'object') prefs = raw;
+    } catch {}
+
+    const topPref = (map?: Record<string, number>) => {
+      if (!map) return '';
+      return Object.entries(map).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    };
+
+    const favScene = topPref(prefs.scenes);
+    const favCat = topPref(prefs.cats);
+    const favChar = topPref(prefs.chars);
+
+    if (!oshiChars.length && !favScene && !favCat && !favChar) {
+      box.hidden = true;
+      return;
+    }
+
+    const scored = allItems.map((item, idx) => {
+      let score = (allItems.length - idx) * 0.05;
+      for (const c of oshiChars) {
+        if (item.characters.includes(c)) score += 50;
+      }
+      if (favScene && (item.scenes || []).includes(favScene)) score += 25;
+      if (favCat && item.category === favCat) score += 20;
+      if (favChar && item.characters.includes(favChar)) score += 15;
+      return { item, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const picks = scored.slice(0, 4).map((s) => s.item);
+
+    const reasons: string[] = [];
+    if (oshiChars.length) reasons.push(`推しキャラ: ${oshiChars.slice(0, 2).join('・')}`);
+    if (favScene) reasons.push(`よく見るシーン: ${favScene}`);
+    if (favCat) reasons.push(`よく見るジャンル: ${favCat}`);
+
+    titleEl.textContent = oshiChars.length
+      ? `✨ ${oshiChars.slice(0, 2).join('・')}推しのあなたへおすすめ`
+      : '✨ あなたの興味に合わせたおすすめ';
+    descEl.textContent = `${reasons.join(' / ')} に基づいてピックアップしています。`;
+    pGrid.innerHTML = picks.map((item) => renderCard(item, 'h3')).join('');
+    box.hidden = false;
+  }
+
+  sceneButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.aud = btn.dataset.aud || '';
+      state.scene = btn.dataset.scene || '';
+      if (state.scene) recordPref('scenes', state.scene);
       state.limit = PAGE_SIZE;
       updateView();
+      renderPersonalPicks();
     });
   });
 
   charButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.char = btn.dataset.char || '';
+      if (state.char) recordPref('chars', state.char);
       state.limit = PAGE_SIZE;
       updateView();
+      renderPersonalPicks();
     });
   });
 
   catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.cat = btn.dataset.cat || '';
+      if (state.cat) recordPref('cats', state.cat);
+      state.limit = PAGE_SIZE;
+      updateView();
+      renderPersonalPicks();
+    });
+  });
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme || '';
       state.limit = PAGE_SIZE;
       updateView();
     });
@@ -589,15 +751,17 @@ const groupedByAudience = audiences
   });
 
   resetBtn?.addEventListener('click', () => {
-    state = { mode: 'group-aud', query: '', char: '', cat: '', aud: '', sort: 'popular', limit: PAGE_SIZE };
+    state = { mode: 'group-scene', query: '', scene: '', char: '', cat: '', theme: '', sort: 'popular', limit: PAGE_SIZE };
     if (searchInput) searchInput.value = '';
     if (sortSelect) sortSelect.value = 'popular';
     updateView();
   });
 
-  if (urlChar || urlCat || urlAud || urlQ || urlMode) {
+  if (urlChar || urlCat || urlScene || urlTheme || urlAud || urlQ || urlMode) {
     updateView();
   }
+  renderPersonalPicks();
+  window.addEventListener('chiisoku:characters', renderPersonalPicks);
 </script>
 
 <style is:global>
@@ -730,6 +894,69 @@ const groupedByAudience = audiences
     border-color: var(--pink);
     color: #fff;
     font-weight: 700;
+  }
+  .more-filters {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .more-filters summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pink);
+    list-style: none;
+  }
+  .more-filters summary::-webkit-details-marker {
+    display: none;
+  }
+  .more-filters summary::before {
+    content: '＋ ';
+  }
+  .more-filters[open] summary::before {
+    content: '− ';
+  }
+  .more-filters-body {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .personal-picks {
+    margin: 24px 0 8px;
+    padding: 18px;
+    background: var(--cream);
+    border: 1px solid var(--pink);
+    border-radius: 14px;
+  }
+  .personal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .personal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .personal-title-wrap h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .personal-oshi-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pink);
+    text-decoration: none;
+  }
+  .personal-oshi-link:hover {
+    text-decoration: underline;
+  }
+  .personal-desc {
+    margin: 6px 0 14px;
+    font-size: 12px;
+    color: var(--muted);
   }
   .goods-status-bar {
     display: flex;

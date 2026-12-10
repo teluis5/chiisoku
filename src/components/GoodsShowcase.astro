@@ -13,6 +13,9 @@ interface GoodsItem {
   amazonPrice?: number | null;
   characters: string[];
   category: string;
+  audiences?: string[];
+  scenes?: string[];
+  themes?: string[];
   reviewCount: number;
   reviewAverage: number;
 }
@@ -22,6 +25,7 @@ interface Props {
   characters?: string[];
   category?: string;
   limit?: number;
+  personalize?: boolean;
 }
 
 const {
@@ -29,6 +33,7 @@ const {
   characters = [],
   category,
   limit = 4,
+  personalize = true,
 } = Astro.props;
 
 const allItems = ((goodsData as { items?: GoodsItem[] })?.items ?? []) as GoodsItem[];
@@ -52,22 +57,52 @@ if (selected.length < limit) {
   }
 }
 
+// パーソナライズ用に軽量な上位プール（最大80件）を埋め込む
+const pool = personalize
+  ? allItems.slice(0, 80).map((item) => ({
+      id: item.id,
+      title: item.title,
+      price: item.price,
+      imageUrl: item.imageUrl,
+      rakutenUrl: item.rakutenUrl,
+      amazonUrl: item.amazonUrl,
+      amazonAsin: item.amazonAsin,
+      characters: item.characters,
+      category: item.category,
+      scenes: item.scenes ?? [],
+      reviewCount: item.reviewCount,
+      reviewAverage: item.reviewAverage,
+    }))
+  : [];
+
 const goodsLink = characters.length === 1
   ? `/items/?char=${encodeURIComponent(characters[0])}`
   : '/items/';
 ---
 
 {selected.length > 0 && (
-  <aside class="goods-showcase" aria-label="ちいかわグッズ紹介（広告）">
+  <aside
+    class="goods-showcase"
+    aria-label="ちいかわグッズ紹介（広告）"
+    data-personalize={personalize ? 'true' : 'false'}
+    data-limit={limit}
+    data-default-title={title}
+    data-page-chars={JSON.stringify(characters)}
+  >
     <div class="goods-showcase-head">
       <div class="goods-showcase-title-wrap">
         <span class="goods-pr-badge">PR</span>
-        <h2>{title}</h2>
+        <h2 data-role="showcase-title">{title}</h2>
       </div>
-      <a class="goods-all-link" href={goodsLink}>すべてのグッズを見る →</a>
+      <div class="goods-head-links">
+        <a class="goods-oshi-link" href="/oshi/" data-role="oshi-hint">推し設定で最適化</a>
+        <a class="goods-all-link" href={goodsLink} data-role="all-link">すべてのグッズを見る →</a>
+      </div>
     </div>
-    <p class="goods-showcase-note">楽天市場・Amazonのショップ情報をもとにしたアフィリエイト広告です。価格・在庫はリンク先でご確認ください。</p>
-    <div class="goods-showcase-grid">
+    <p class="goods-showcase-note" data-role="showcase-note">
+      楽天市場・Amazonのショップ情報をもとにしたアフィリエイト広告です。価格・在庫はリンク先でご確認ください。
+    </p>
+    <div class="goods-showcase-grid" data-role="showcase-grid">
       {selected.map((item) => (
         <article class="goods-mini-card">
           <a href={item.rakutenUrl} target="_blank" rel="sponsored noopener noreferrer" class="goods-mini-thumb">
@@ -106,8 +141,166 @@ const goodsLink = characters.length === 1
         </article>
       ))}
     </div>
+    {personalize && pool.length > 0 && (
+      <script type="application/json" data-role="showcase-pool" set:html={JSON.stringify(pool)}></script>
+    )}
   </aside>
 )}
+
+<script>
+  interface PoolItem {
+    id: string;
+    title: string;
+    price: number;
+    imageUrl: string;
+    rakutenUrl: string;
+    amazonUrl: string;
+    amazonAsin?: string | null;
+    characters: string[];
+    category: string;
+    scenes: string[];
+    reviewCount: number;
+    reviewAverage: number;
+  }
+
+  interface GoodsPrefs {
+    scenes?: Record<string, number>;
+    chars?: Record<string, number>;
+    cats?: Record<string, number>;
+  }
+
+  function esc(str: string): string {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function readOshiChars(): string[] {
+    try {
+      const raw = JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]');
+      return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function readPrefs(): GoodsPrefs {
+    try {
+      const raw = JSON.parse(localStorage.getItem('chiisoku:goods-prefs:v1') || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function topKey(map?: Record<string, number>): string {
+    if (!map) return '';
+    let best = '';
+    let max = 0;
+    for (const [k, v] of Object.entries(map)) {
+      if (v > max) {
+        max = v;
+        best = k;
+      }
+    }
+    return best;
+  }
+
+  function applyPersonalization() {
+    document.querySelectorAll<HTMLElement>('.goods-showcase[data-personalize="true"]').forEach((box) => {
+      const poolEl = box.querySelector<HTMLScriptElement>('script[data-role="showcase-pool"]');
+      const gridEl = box.querySelector<HTMLElement>('[data-role="showcase-grid"]');
+      const titleEl = box.querySelector<HTMLElement>('[data-role="showcase-title"]');
+      const noteEl = box.querySelector<HTMLElement>('[data-role="showcase-note"]');
+      const allLinkEl = box.querySelector<HTMLAnchorElement>('[data-role="all-link"]');
+      if (!poolEl || !gridEl || !titleEl) return;
+
+      const pool: PoolItem[] = JSON.parse(poolEl.textContent || '[]');
+      if (!pool.length) return;
+
+      const limit = Number(box.dataset.limit || '4');
+      const pageChars: string[] = JSON.parse(box.dataset.pageChars || '[]');
+      const oshiChars = readOshiChars();
+      const prefs = readPrefs();
+      const favScene = topKey(prefs.scenes);
+      const favCat = topKey(prefs.cats);
+
+      // 記事固有キャラがある場合はそれを重視しつつ、推しキャラと閲覧傾向でスコアリング
+      const hasPersonalSignal = oshiChars.length > 0 || Boolean(favScene) || Boolean(favCat);
+      if (!hasPersonalSignal) return;
+
+      const scored = pool.map((item, idx) => {
+        let score = (pool.length - idx) * 0.1; // 基本の人気順ベース
+        for (const c of pageChars) {
+          if (item.characters.includes(c)) score += 30;
+        }
+        for (const c of oshiChars) {
+          if (item.characters.includes(c)) score += 45;
+        }
+        if (favScene && item.scenes.includes(favScene)) score += 20;
+        if (favCat && item.category === favCat) score += 15;
+        if (prefs.chars) {
+          for (const c of item.characters) {
+            score += Math.min(prefs.chars[c] || 0, 5) * 4;
+          }
+        }
+        return { item, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const topItems = scored.slice(0, limit).map((s) => s.item);
+
+      if (oshiChars.length > 0 && pageChars.length === 0) {
+        const label = oshiChars.slice(0, 2).join('・');
+        titleEl.textContent = `${label}推しのあなたへおすすめグッズ`;
+        if (allLinkEl) {
+          allLinkEl.href = `/items/?char=${encodeURIComponent(oshiChars[oshiChars.length - 1])}`;
+        }
+      } else if (favScene && pageChars.length === 0) {
+        titleEl.textContent = `あなたへのおすすめ（${favScene}）`;
+        if (allLinkEl) {
+          allLinkEl.href = `/items/?scene=${encodeURIComponent(favScene)}`;
+        }
+      }
+
+      if (noteEl && (oshiChars.length > 0 || favScene)) {
+        noteEl.textContent =
+          '推しキャラや閲覧傾向に合わせてピックアップしたアフィリエイト広告です。価格・在庫はリンク先でご確認ください。';
+      }
+
+      gridEl.innerHTML = topItems
+        .map(
+          (item) => `
+          <article class="goods-mini-card">
+            <a href="${esc(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="goods-mini-thumb">
+              <img src="${esc(item.imageUrl)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />
+            </a>
+            <div class="goods-mini-body">
+              <div class="goods-mini-meta">
+                <span class="goods-mini-cat">${esc(item.category)}</span>
+                ${item.reviewCount > 0 ? `<span class="goods-mini-rate">★${item.reviewAverage.toFixed(1)} (${item.reviewCount})</span>` : ''}
+              </div>
+              <h3 class="goods-mini-name">
+                <a href="${esc(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer">${esc(item.title)}</a>
+              </h3>
+              <p class="goods-mini-price">¥${item.price.toLocaleString()}</p>
+              <div class="goods-mini-actions">
+                <a href="${esc(item.rakutenUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="goods-btn goods-btn-rakuten">楽天で見る</a>
+                <a href="${esc(item.amazonUrl)}" target="_blank" rel="sponsored noopener noreferrer" class="goods-btn goods-btn-amazon">${item.amazonAsin ? 'Amazonで見る' : 'Amazonで探す'}</a>
+              </div>
+            </div>
+          </article>`
+        )
+        .join('');
+    });
+  }
+
+  applyPersonalization();
+  window.addEventListener('chiisoku:characters', applyPersonalization);
+</script>
 
 <style>
   .goods-showcase {
@@ -144,6 +337,17 @@ const goodsLink = characters.length === 1
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
+  }
+  .goods-head-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .goods-oshi-link {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: underline;
   }
   .goods-all-link {
     font-size: 13px;

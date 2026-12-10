@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 
-const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/'];
+const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/'];
 const NOINDEX_NEWS_SLUGS = new Set([
   'taichung-popup-2026',
   'hanyu-popup-2026',
