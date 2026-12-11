@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ChiikawaParkTicketRelease from '../components/ChiikawaParkTicketRelease.astro';
+const official = 'https://chiikawapark-tokyo.jp/';
+const ticket = `${official}ticket/`;
+const faq = `${official}faq/`;
+const asoview = 'https://www.asoview.com/channel/tickets/9u0KJJjNgr/';
+const address = '東京都豊島区東池袋3丁目3-5 サンシャインシティ アネックス B1F・1F';
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+---
+<Layout title="ちいかわパーク来場ガイド｜チケット・アクセス・注意点｜ちいそく" description="ちいかわパークのチケット購入方法、料金、アクセス、入場前に確認したい注意点を公式情報へのリンクとともに案内します。">
+  <main class="wrap park-guide">
+    <p class="eyebrow">VISIT GUIDE</p>
+    <h1>ちいかわパーク 来場ガイド</h1>
+    <p class="lead">チケットの購入方法や来場前に確認したいことをまとめました。営業時間・販売状況は日によって変わるため、お出かけ前に必ず公式サイトで最新情報をご確認ください。</p>
+
+    <section class="quick-facts" aria-label="施設概要">
+      <div><h2>所在地</h2><p>{address}</p><a href={map} target="_blank" rel="noopener noreferrer">Googleマップで開く ↗</a></div>
+      <div><h2>営業時間</h2><p>日付により変動します。通常営業時間や臨時変更は公式案内をご確認ください。</p><a href={`${official}news/`} target="_blank" rel="noopener noreferrer">公式のお知らせ ↗</a></div>
+      <div><h2>入場方法</h2><p>日時指定チケットの事前購入が必要です。当日券の販売がない日もあります。</p><a href={ticket} target="_blank" rel="noopener noreferrer">公式チケット案内 ↗</a></div>
+    </section>
+
+    <section aria-labelledby="ticket-title">
+      <h2 id="ticket-title">チケットの買い方</h2>
+      <ol>
+        <li>公式チケット案内で販売日と利用条件を確認します。</li>
+        <li>チケット販売サイト「アソビュー！」で希望日時を選びます。</li>
+        <li>購入後に発行されるQRコードを、当日スマートフォンで提示します。</li>
+      </ol>
+      <p>公式案内では、毎月15日12時から2か月先の入場分を先着販売（15日が土日祝の場合は直前の平日に繰り上げ）としています。販売ルールは変更される場合があるため、購入前に公式ページで再確認してください。</p>
+      <ChiikawaParkTicketRelease />
+      <a class="primary-link" href={asoview} target="_blank" rel="noopener noreferrer">アソビュー！でチケットを確認する ↗</a>
+    </section>
+
+    <section aria-labelledby="prices-title">
+      <h2 id="prices-title">チケット料金</h2>
+      <div class="table-wrap"><table><thead><tr><th>区分</th><th>一般料金</th><th>障がいのある方向け料金</th></tr></thead><tbody>
+        <tr><th>大人（12歳以上）</th><td>3,500円</td><td>2,500円</td></tr>
+        <tr><th>子ども（4〜11歳）</th><td>1,800円</td><td>1,300円</td></tr>
+        <tr><th>学生</th><td>2,800円</td><td>—</td></tr>
+      </tbody></table></div>
+      <p>4歳未満は無料（大人または学生チケット1枚につき1名まで）。学生・障がい者向け料金は入場時に証明書の提示が必要です。12歳でも小学生は子ども料金です。料金や対象条件は変更される可能性があるため、<a href={ticket} target="_blank" rel="noopener noreferrer">公式の料金案内</a>をご確認ください。</p>
+    </section>
+
+    <section aria-labelledby="before-title">
+      <h2 id="before-title">入場前に知っておきたいこと</h2>
+      <ul>
+        <li>チケット購入後のキャンセル・日時変更は原則できません。</li>
+        <li>購入者本人がチケットを提示し、同行者全員がそろって入場します。</li>
+        <li>入場時刻を過ぎると入場できない場合があります。時間に余裕をもって到着してください。</li>
+        <li>パーク内はキャッシュレス決済のみです。</li>
+        <li>ベビーカーは持ち込めません。折りたたんだ状態で預けられますが、台数に限りがあります。</li>
+        <li>専用駐車場とコインロッカーはありません。大きな荷物は近隣施設の案内をご確認ください。</li>
+        <li>入場しないとパーク内のショップは利用できません。</li>
+      </ul>
+      <p>詳しい条件やバリアフリー情報は、<a href={faq} target="_blank" rel="noopener noreferrer">公式FAQ</a>と<a href={`${official}guide/`} target="_blank" rel="noopener noreferrer">公式ご利用ガイド</a>をご確認ください。</p>
+    </section>
+
+    <aside class="official-note"><strong>情報確認日：2026年12月12日</strong><br />当ページは来場準備の要点をまとめたものです。当日券の有無、営業時間、販売日、料金、利用条件は最新の公式案内が優先されます。<p><a href={official} target="_blank" rel="noopener noreferrer">ちいかわパーク公式サイト ↗</a></p></aside>
+    <p><a href="/news/chiikawa-permanent-shops-guide-2026/">← ちいかわ常設店・カフェまとめ</a></p>
+  </main>
+</Layout>
+<style>
+  .park-guide { max-width: 850px; padding: 32px 0 64px; }
+  .park-guide h1 { margin: 4px 0 12px; font-size: clamp(27px, 5vw, 38px); }
+  .park-guide h2 { margin-top: 0; font-size: 22px; }
+  .park-guide section { margin-top: 44px; }
+  .lead { color: var(--muted); line-height: 1.8; }
+  .quick-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .quick-facts > div { padding: 18px; border-radius: 12px; background: var(--cream); }
+  .quick-facts h2 { margin: 0 0 8px; font-size: 16px; }
+  .quick-facts p { margin: 0 0 8px; }
+  .quick-facts a, .park-guide section a:not(.primary-link), .park-guide > p a { color: var(--pink); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, td { padding: 10px; border: 1px solid var(--line); }
+  thead { background: var(--cream); }
+  .primary-link { display: inline-block; margin-top: 8px; padding: 12px 18px; border-radius: 24px; background: var(--pink); color: #fff; font-weight: 700; text-decoration: none; }
+  .official-note { margin-top: 44px; padding: 18px; border-left: 4px solid var(--pink); background: var(--cream); line-height: 1.7; }
+  .official-note p { margin-bottom: 0; }
+  @media (max-width: 700px) { .quick-facts { grid-template-columns: 1fr; } }
+</style>

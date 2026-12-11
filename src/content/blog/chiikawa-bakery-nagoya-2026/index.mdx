@@ -1,0 +1,65 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+import PopupAction from '../../../components/PopupAction.astro';
+import ArticleNote from '../../../components/ArticleNote.astro';
+import EventVenueList from '../../../components/EventVenueList.astro';
+import { events } from '../../../data/events';
+
+export const articleIntro = 'ちいかわベーカリー NAGOYA POP UP SHOPは、2026年12月11日から2027年1月11日まで名古屋PARCO西館8Fで開催。名古屋限定のちいかわ食パン、年末年始の休館日、デジタル整理券の確認先をまとめます。';
+export const articleMenu = [
+  { href: '#venue', label: '開催日・会場' },
+  { href: '#ticket', label: '整理券・入場方法' },
+  { href: '#goods', label: 'パン・特典' },
+  { href: '#access', label: 'アクセス' },
+];
+export const venueEvent = events.find(event => event.id === 'chiikawa-bakery-nagoya-2026');
+
+<PopupGuide>
+
+<PopupContents items={articleMenu} />
+
+<h2 id="venue">会期・営業時間・会場</h2>
+
+会場は名古屋PARCO西館8Fのイベントスペースです。会期は2026年12月11日（金）から2027年1月11日（月）まで。通常営業時間は10:00〜20:00で、2026年12月31日と2027年1月1日は休館、1月2日は9:00〜20:00に営業します。
+
+{venueEvent && <EventVenueList events={[venueEvent]} showParticipationNote={true} />}
+
+<h2 id="ticket">デジタル整理券の確認方法</h2>
+
+オープン当初は、デジタル整理券で案内すると公式が告知しています。整理券を実施する日は前日までに「ちいかわベーカリー POP UP CARAVAN」公式Xで案内し、受付は当日8:00から始まります。毎日の実施状況や受付ページは変わるため、来店前日に公式Xを確認してください。
+
+<PopupAction href="/tickets/chiikawa-bakery-nagoya-2026/" label="名古屋会場の整理券・公式案内を見る" note="整理券の実施日と受付開始を確かめてから、公式の受付ページへ進めます。" />
+
+<h2 id="goods">名古屋限定のパンと購入特典</h2>
+
+名古屋開催を記念した「ちいかわ食パン（名古屋）」は税込950円です。ちいかわ、ハチワレ、うさぎの各食パンも税込950円で販売されます。ほかにベーカリーのオリジナルグッズや一部の食品を取り扱いますが、商品によっては品切れになる場合があります。
+
+名古屋店舗限定ステッカーは、ちいかわベーカリーのデジタルスタンプカード会員登録画面を提示し、税込1,000円以上購入すると受け取れます。配布は1日1回までです。このPOP UPでは通常のデジタルスタンプ押印と通常特典の配布はありません。特典の在庫状況は公式案内で確認してください。
+
+<h2 id="access">名古屋PARCOへのアクセス</h2>
+
+会場は名古屋PARCO西館8Fです。公式案内では、地下鉄名城線・矢場町駅から名古屋PARCO東館B1Fへ直結すると案内されています。会場は西館のため、到着後は館内案内で8Fイベントスペースを確認してください。
+
+<a href="https://www.google.com/maps/search/?api=1&query=%E5%90%8D%E5%8F%A4%E5%B1%8BPARCO" target="_blank" rel="noopener noreferrer">名古屋PARCOを地図で見る ↗</a>
+
+## よくある質問
+
+### 毎日デジタル整理券が必要ですか？
+
+整理券の実施日は公式Xで前日までに告知されます。案内のない日も含め、来店日の状況は公式Xで確認してください。
+
+### 名古屋限定の食パンはいくらですか？
+
+公式告知では税込950円です。品切れになる場合があるため、販売状況は会場でご確認ください。
+
+### 年末年始も営業していますか？
+
+12月31日と1月1日は休館です。1月2日は9:00〜20:00の営業予定です。施設の営業時間は変更されることがあるため、当日は公式案内をご確認ください。
+
+<ArticleNote title="来店前に確認">
+
+整理券の実施日、受付開始時刻、商品や特典の在庫は変わる場合があります。詳しい入場案内は公式ページと会場案内でご確認ください。
+
+</ArticleNote>
+
+</PopupGuide>

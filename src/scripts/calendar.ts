@@ -1,4 +1,5 @@
-import { events, type CalendarCategory } from '../data/events';
+import { calendarEvents } from '../data/event-catalog';
+import type { CalendarCategory } from '../data/events';
 
 const root = document.querySelector<HTMLElement>('#calendar');
 const monthLabel = document.querySelector<HTMLElement>('#calendar-month');
@@ -24,7 +25,7 @@ function render() {
   const firstDay = new Date(Date.UTC(year, month, 1)).getUTCDay();
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const monthStart = iso(year, month, 1), monthEnd = iso(year, month, lastDay);
-  const filtered = events.filter(event => event.category === category);
+  const filtered = calendarEvents.filter(event => event.category === category);
   filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
   views.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
   if (calendarView) calendarView.hidden = view !== 'calendar';

@@ -1,0 +1,183 @@
+---
+interface Props {
+  listId: string;
+}
+
+const { listId } = Astro.props;
+---
+
+<div class="map-tools" data-odekake-map data-list-id={listId}>
+  <button type="button" class="map-toggle" data-map-toggle aria-expanded="false">地図で見る</button>
+  <p class="map-status" data-map-status role="status" aria-live="polite">座標を照合できたイベント会場・店舗を地図に表示します。</p>
+  <ul class="map-legend" aria-label="地図の凡例"><li><span class="legend-dot event-dot"></span>イベント</li><li><span class="legend-dot shop-dot"></span>常設店・カフェ</li></ul>
+  <div class="map-panel" data-map-panel hidden aria-label="おでかけ先の地図"></div>
+</div>
+
+<script>
+  type LeafletApi = {
+    map: (element: HTMLElement, options?: Record<string, unknown>) => any;
+    tileLayer: (url: string, options?: Record<string, unknown>) => { addTo: (map: any) => unknown };
+    circleMarker: (latlng: [number, number], options?: Record<string, unknown>) => {
+      addTo: (map: any) => any;
+      bindPopup: (content: HTMLElement) => any;
+      remove: () => any;
+    };
+    latLngBounds: (latlngs: [number, number][]) => { isValid: () => boolean };
+  };
+
+  const loadLeaflet = (() => {
+    let pending: Promise<LeafletApi> | undefined;
+    return () => {
+      const existing = (window as Window & { L?: LeafletApi }).L;
+      if (existing) return Promise.resolve(existing);
+      if (pending) return pending;
+
+      pending = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.append(css);
+
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.crossOrigin = 'anonymous';
+        script.onload = () => {
+          const loaded = (window as Window & { L?: LeafletApi }).L;
+          if (loaded) resolve(loaded);
+          else reject(new Error('地図ライブラリを読み込めませんでした。'));
+        };
+        script.onerror = () => reject(new Error('地図ライブラリの読み込みに失敗しました。'));
+        document.head.append(script);
+      });
+      return pending;
+    };
+  })();
+
+  document.querySelectorAll<HTMLElement>('[data-odekake-map]').forEach(root => {
+    const list = document.getElementById(root.dataset.listId ?? '');
+    const button = root.querySelector<HTMLButtonElement>('[data-map-toggle]');
+    const panel = root.querySelector<HTMLElement>('[data-map-panel]');
+    const status = root.querySelector<HTMLElement>('[data-map-status]');
+    if (!list || !button || !panel || !status) return;
+
+    let map: any;
+    let mapMarkers: { cards: HTMLElement[]; marker: ReturnType<LeafletApi['circleMarker']>; coordinates: [number, number] }[] = [];
+
+    const refreshMarkers = () => {
+      if (!map) return;
+      const visible: [number, number][] = [];
+      for (const { cards, marker, coordinates } of mapMarkers) {
+        if (!cards.some(card => !card.hidden)) marker.remove();
+        else {
+          marker.addTo(map);
+          visible.push(coordinates);
+        }
+      }
+      const bounds = (window as Window & { L?: LeafletApi }).L?.latLngBounds(visible);
+      if (bounds?.isValid()) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 7 });
+      const locatedCount = mapMarkers.reduce((sum, group) => sum + group.cards.length, 0);
+      const filteredCount = mapMarkers.reduce((sum, group) => sum + group.cards.filter(card => !card.hidden).length, 0);
+      const placeCount = mapMarkers.filter(group => group.cards.some(card => !card.hidden)).length;
+      status.textContent = `絞り込み中の${filteredCount}件を${placeCount}地点に表示しています（座標確認済み ${locatedCount}件）。地図に出ない会場は一覧から地図を開けます。`;
+    };
+
+    const initializeMap = async () => {
+      const L = await loadLeaflet();
+      map = L.map(panel, { scrollWheelZoom: false }).setView([36.2, 138.2], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
+      }).addTo(map);
+
+      const locatedCards = Array.from(list.querySelectorAll<HTMLElement>('[data-kind]')).filter(card => {
+        const latitude = Number(card.dataset.latitude);
+        const longitude = Number(card.dataset.longitude);
+        return Number.isFinite(latitude) && Number.isFinite(longitude);
+      });
+      const cardsByLocation = new Map<string, HTMLElement[]>();
+      for (const card of locatedCards) {
+        const key = `${Number(card.dataset.latitude).toFixed(5)},${Number(card.dataset.longitude).toFixed(5)}`;
+        cardsByLocation.set(key, [...(cardsByLocation.get(key) ?? []), card]);
+      }
+
+      mapMarkers = [...cardsByLocation.values()].map(cards => {
+        const firstCard = cards[0];
+        const coordinates: [number, number] = [Number(firstCard.dataset.latitude), Number(firstCard.dataset.longitude)];
+        const kinds = new Set(cards.map(card => card.dataset.kind));
+        const popup = document.createElement('div');
+        popup.className = 'map-popup';
+        for (const card of cards) {
+          const item = document.createElement('section');
+          const heading = document.createElement('strong');
+          heading.textContent = card.querySelector('h3')?.textContent?.trim() ?? 'おでかけ先';
+          const place = document.createElement('p');
+          place.textContent = card.querySelector('.place-name')?.textContent?.trim() ?? '';
+          const link = document.createElement('a');
+          const detailLink = card.querySelector<HTMLAnchorElement>('h3 a') ?? card.querySelector<HTMLAnchorElement>('.map-link');
+          link.href = detailLink?.href ?? '#venues';
+          link.textContent = card.dataset.kind === 'shop' ? '店舗の地図を開く' : '参加案内を見る';
+          if (card.dataset.kind === 'shop') { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+          item.append(heading, place, link);
+          popup.append(item);
+        }
+
+        const color = kinds.size > 1 ? '#71519b' : kinds.has('shop') ? '#2677a8' : '#c74472';
+        const marker = L.circleMarker(coordinates, {
+          radius: 8,
+          color,
+          fillColor: color,
+          fillOpacity: 0.9,
+          weight: 2,
+        }).bindPopup(popup);
+        return { cards, marker, coordinates };
+      });
+      refreshMarkers();
+    };
+
+    button.addEventListener('click', async () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      button.setAttribute('aria-expanded', String(opening));
+      button.textContent = opening ? '地図を閉じる' : '地図で見る';
+      if (!opening) return;
+
+      button.disabled = true;
+      status.textContent = '地図を読み込んでいます。';
+      try {
+        if (!map) await initializeMap();
+        requestAnimationFrame(() => {
+          map.invalidateSize();
+          refreshMarkers();
+        });
+      } catch {
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.textContent = '地図で見る';
+        status.textContent = '地図を読み込めませんでした。各会場の「地図」リンクをご利用ください。';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    list.addEventListener('directory:filter', refreshMarkers);
+  });
+</script>
+
+<style>
+  .map-tools { margin: 14px 0; }
+  .map-toggle { min-height: 44px; padding: 8px 16px; border: 1px solid var(--pink); border-radius: 999px; background: #fff; color: var(--pink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .map-toggle:hover, .map-toggle[aria-expanded="true"] { background: var(--pink); color: #fff; }
+  .map-toggle:focus-visible { outline: 3px solid #285c82; outline-offset: 2px; }
+  .map-toggle:disabled { opacity: .65; cursor: wait; }
+  .map-status { margin: 8px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .map-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+  .map-legend li { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .event-dot { background: #c74472; }
+  .shop-dot { background: #2677a8; }
+  .map-panel { min-height: 320px; height: min(58vh, 520px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; z-index: 0; }
+  .map-panel[hidden] { display: none; }
+  :global(.map-popup p) { margin: 6px 0; }
+  :global(.map-popup a) { color: #a82955; font-weight: 700; }
+  @media (max-width: 520px) { .map-panel { min-height: 280px; height: 44vh; } }
+</style>

@@ -1,0 +1,736 @@
+{
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "locations": {
+    "東京都|グランスタ東京 1階 POP UP GRANSTA GREEN": {
+      "latitude": 35.6814648,
+      "longitude": 139.7669515,
+      "osmType": "way",
+      "osmId": 1378302785,
+      "displayName": "グランスタ東京;地下1階, 丸の内一丁目, 丸の内, 千代田区, 東京都, 100-0005, 日本",
+      "query": "グランスタ東京, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "埼玉県|エキュート大宮 中央改札南 臨時販売（コモレビ広場）": {
+      "latitude": 35.905884,
+      "longitude": 139.6241976,
+      "osmType": "way",
+      "osmId": 98964838,
+      "displayName": "エキュート大宮, 大宮駅西口ペデストリアンデッキ, 大門町一丁目, 大宮区, さいたま市, 埼玉県, 330-0853, 日本",
+      "query": "エキュート大宮, 埼玉県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|JR上野駅 中央改札外 グランドコンコース催事": {
+      "latitude": 35.7120375,
+      "longitude": 139.7751639,
+      "osmType": "way",
+      "osmId": 753571441,
+      "displayName": "JR上野駅;不忍口, 上野七丁目, 上野, 台東区, 東京都, 110-0005, 日本",
+      "query": "JR上野駅, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "静岡県|静岡PARCO 1階 ぱるけカフェ・イベントスペース": {
+      "latitude": 34.97275,
+      "longitude": 138.38568,
+      "osmType": "way",
+      "osmId": 128635185,
+      "displayName": "PARCO, Aoi-ku, Shizuoka, Japan",
+      "query": "静岡PARCO, 静岡市葵区紺屋町6-7, 静岡県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W128635185"
+    },
+    "東京都|ZeroBase渋谷": {
+      "query": "ZeroBase Shibuya, 渋谷区道玄坂2-5-8, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "大阪府|心斎橋PARCO 9F": {
+      "latitude": 34.6738654,
+      "longitude": 135.5009718,
+      "osmType": "way",
+      "osmId": 161871808,
+      "displayName": "心斎橋PARCO, 1, 心斎橋筋一丁目, 中央区, 大阪市, 大阪府, 542-8501, 日本",
+      "query": "心斎橋PARCO, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "福岡県|福岡PARCO 2F": {
+      "latitude": 33.58955,
+      "longitude": 130.39919,
+      "osmType": "way",
+      "osmId": 792115913,
+      "displayName": "PARCO",
+      "query": "福岡PARCO, 天神2丁目, 福岡市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W792115913"
+    },
+    "愛知県|名古屋PARCO 西館8F": {
+      "latitude": 35.16368,
+      "longitude": 136.90747,
+      "osmType": "way",
+      "osmId": 200265098,
+      "displayName": "PARCO, Naka Ward, Nagoya, Japan",
+      "query": "名古屋PARCO, 名古屋市中区栄3-29-1, 愛知県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W200265098"
+    },
+    "愛知県|名古屋PARCO 西館8F イベントスペース": {
+      "latitude": 35.16368,
+      "longitude": 136.90747,
+      "osmType": "way",
+      "osmId": 200265098,
+      "displayName": "PARCO, Naka Ward, Nagoya, Japan",
+      "query": "名古屋PARCO, 名古屋市中区栄3-29-1, 愛知県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W200265098"
+    },
+    "東京都|東京駅一番街": {
+      "latitude": 35.6819033,
+      "longitude": 139.7684321,
+      "osmType": "way",
+      "osmId": 624764359,
+      "displayName": "東京駅一番街, 1, 丸の内一丁目, 丸の内, 千代田区, 東京都, 100-0005, 日本",
+      "query": "東京駅一番街, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "千葉県|豊砂公園（イオンモール幕張新都心前）": {
+      "latitude": 35.65345,
+      "longitude": 140.02983,
+      "osmType": "way",
+      "osmId": 255233556,
+      "displayName": "Toyosuna Park, Mihama-ku, Chiba, Japan",
+      "query": "豊砂公園, 千葉市美浜区豊砂, 千葉県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Toyosuna Park",
+      "sourceUrl": "https://mapcarta.com/W255233556"
+    },
+    "東京都|東京駅一番街 東京キャラクターストリート いちばんプラザ": {
+      "latitude": 35.6819033,
+      "longitude": 139.7684321,
+      "osmType": "way",
+      "osmId": 624764359,
+      "displayName": "東京駅一番街, 1, 丸の内一丁目, 丸の内, 千代田区, 東京都, 100-0005, 日本",
+      "query": "東京駅一番街, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|ギンザミライミュージアム": {
+      "query": "ギンザミライミュージアム, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "愛知県|名古屋PARCO 東館B1F PARCO BOX": {
+      "latitude": 35.16355,
+      "longitude": 136.90816,
+      "osmType": "way",
+      "osmId": 200265107,
+      "displayName": "PARCO",
+      "query": "PARCO, 栄三丁目, 中区, 名古屋市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W200265107"
+    },
+    "愛知県|名古屋PARCO 東館3F": {
+      "latitude": 35.16355,
+      "longitude": 136.90816,
+      "osmType": "way",
+      "osmId": 200265107,
+      "displayName": "PARCO, Naka Ward, Nagoya, Japan",
+      "query": "名古屋PARCO 東館3F, 名古屋市中区栄3-29-1, 愛知県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W200265107"
+    },
+    "愛知県|名古屋PARCO 東館B1F": {
+      "latitude": 35.16355,
+      "longitude": 136.90816,
+      "osmType": "way",
+      "osmId": 200265107,
+      "displayName": "PARCO, Naka Ward, Nagoya, Japan",
+      "query": "名古屋PARCO 東館B1F, 名古屋市中区栄3-29-1, 愛知県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W200265107"
+    },
+    "熊本県|アミュプラザくまもと 2階 特設会場": {
+      "query": "アミュプラザくまもと, 熊本市西区春日3-15-26, 熊本県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "宮城県|仙台PARCO1 5F PARCO FACTORY SENDAI": {
+      "latitude": 38.26193,
+      "longitude": 140.88141,
+      "osmType": "node",
+      "osmId": 9312355619,
+      "displayName": "Sendai PARCO",
+      "query": "Sendai PARCO, 中央一丁目, 青葉区, 仙台市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Sendai PARCO",
+      "sourceUrl": "https://mapcarta.com/N9312355619"
+    },
+    "北海道|札幌アピア B1F キデイランド POP UP SHOP": {
+      "query": "札幌アピア, 札幌市中央区北5条西3丁目, 北海道, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "大阪府|キデイランド大阪梅田店 POP UP SHOP 1": {
+      "latitude": 34.70604,
+      "longitude": 135.49823,
+      "osmType": "node",
+      "osmId": 4750296921,
+      "displayName": "KiddyLand Osaka Umeda, Kita-ku, Osaka, Japan",
+      "query": "KIDDY LAND Umeda, 大阪市北区芝田1-1-3, 大阪府, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "KiddyLand Osaka Umeda",
+      "sourceUrl": "https://mapcarta.com/N4750296921"
+    },
+    "広島県|キデイランド広島パルコ店 POP UP SHOP": {
+      "latitude": 34.39214,
+      "longitude": 132.46198,
+      "osmType": "way",
+      "osmId": 93556244,
+      "displayName": "Hiroshima PARCO Main Wing, Naka-ku, Hiroshima, Japan",
+      "query": "広島PARCO本館, 広島市中区本通10-1, 広島県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Hiroshima PARCO Main Wing",
+      "sourceUrl": "https://mapcarta.com/W93556244"
+    },
+    "北海道|新千歳空港": {
+      "latitude": 42.786787,
+      "longitude": 141.6829598,
+      "osmType": "way",
+      "osmId": 57007929,
+      "displayName": "新千歳空港, ひらめきの橋, 千歳市, 石狩振興局, 北海道, 北海道地方, 066-8655, 日本",
+      "query": "新千歳空港, 北海道, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|西武池袋本店": {
+      "latitude": 35.72894,
+      "longitude": 139.7117,
+      "osmType": "way",
+      "osmId": 715271280,
+      "displayName": "Seibu Ikebukuro Main Store, Toshima, Tokyo, Japan",
+      "query": "西武池袋本店, 豊島区南池袋1-28-1, 東京都, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Seibu Ikebukuro Main Store",
+      "sourceUrl": "https://mapcarta.com/W715271280"
+    },
+    "宮城県|仙台PARCO": {
+      "latitude": 38.26193,
+      "longitude": 140.88141,
+      "osmType": "node",
+      "osmId": 9312355619,
+      "displayName": "Sendai PARCO",
+      "query": "Sendai PARCO, 中央一丁目, 青葉区, 仙台市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Sendai PARCO",
+      "sourceUrl": "https://mapcarta.com/N9312355619"
+    },
+    "大阪府|天王寺ミオ": {
+      "latitude": 34.6473085,
+      "longitude": 135.5138966,
+      "osmType": "way",
+      "osmId": 277944772,
+      "displayName": "天王寺MIO プラザ館, 7-eleven, 悲田院町, 天王寺区, 大阪市, 大阪府, 543-0055, 日本",
+      "query": "天王寺ミオ, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "福岡県|博多マルイ": {
+      "latitude": 33.58891,
+      "longitude": 130.41919,
+      "osmType": "node",
+      "osmId": 3751230828,
+      "displayName": "Marui",
+      "query": "Marui, 博多駅中央街, 博多区, 福岡市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Marui",
+      "sourceUrl": "https://mapcarta.com/N3751230828"
+    },
+    "埼玉県|そごう大宮店": {
+      "latitude": 35.90475,
+      "longitude": 139.62209,
+      "osmType": "way",
+      "osmId": 27237609,
+      "displayName": "大宮そごう",
+      "query": "大宮そごう, 桜木町一丁目, 大宮区, さいたま市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "大宮そごう",
+      "sourceUrl": "https://mapcarta.com/W27237609"
+    },
+    "奈良県|近鉄百貨店奈良店": {
+      "latitude": 34.69486,
+      "longitude": 135.78461,
+      "osmType": "node",
+      "osmId": 8554115882,
+      "displayName": "近鉄百貨店",
+      "query": "近鉄百貨店, 西大寺東町, 奈良市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "近鉄百貨店",
+      "sourceUrl": "https://mapcarta.com/N8554115882"
+    },
+    "埼玉県|まるひろ川越店": {
+      "latitude": 35.9127063,
+      "longitude": 139.4835615,
+      "osmType": "way",
+      "osmId": 219977475,
+      "displayName": "丸広百貨店, クレアモール, 新富町二丁目, 脇田町, 川越市, 埼玉県, 350-0043, 日本",
+      "query": "丸広百貨店 川越, 埼玉県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "丸広百貨店"
+    },
+    "京都府|京都髙島屋S.C.": {
+      "latitude": 35.00305,
+      "longitude": 135.7683,
+      "osmType": "way",
+      "osmId": 344481002,
+      "displayName": "Takashimaya",
+      "query": "Takashimaya, 真町, 下京区, 京都市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Takashimaya",
+      "sourceUrl": "https://mapcarta.com/W344481002"
+    },
+    "京都府|イオンモール久御山 1階 憩いの広場": {
+      "latitude": 34.8932881,
+      "longitude": 135.7460884,
+      "osmType": "way",
+      "osmId": 193843663,
+      "displayName": "イオンモール久御山, 国道1号, 森, 久御山町, 久世郡, 京都府, 613-8585, 日本",
+      "query": "イオンモール久御山, 京都府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "大阪府|イオンモール茨木 1階 ジョイプラザ": {
+      "latitude": 34.8105264,
+      "longitude": 135.5586709,
+      "osmType": "way",
+      "osmId": 853545045,
+      "displayName": "イオンモール茨木, 大阪高槻京都線, 下穂積一丁目, 茨木市, 大阪府, 567-0033, 日本",
+      "query": "イオンモール茨木, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "大阪府|イオン藤井寺ショッピングセンター 2階 ニトリエクスプレス前": {
+      "latitude": 34.5739679,
+      "longitude": 135.5932465,
+      "osmType": "way",
+      "osmId": 739741759,
+      "displayName": "イオン藤井寺ショッピングセンター, 藤井寺駅前北商店街, 岡一丁目, 藤井寺市, 大阪府, 583-0026, 日本",
+      "query": "イオン藤井寺ショッピングセンター, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "兵庫県|須磨パティオ 1番館1階 センターコート": {
+      "latitude": 34.6780759,
+      "longitude": 135.0951522,
+      "osmType": "way",
+      "osmId": 196446879,
+      "displayName": "須磨パティオ, 須磨区, 神戸市, 兵庫県, 日本",
+      "query": "須磨パティオ, 兵庫県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "兵庫県|イオンモール神戸北 専門店街1階 さざんかコート": {
+      "latitude": 34.8604869,
+      "longitude": 135.1943573,
+      "osmType": "way",
+      "osmId": 375676919,
+      "displayName": "イオンモール神戸北, 山田三田線, 上津台七丁目, 大沢町上大沢, 北区, 神戸市, 兵庫県, 651-1515, 日本",
+      "query": "イオンモール神戸北, 兵庫県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|イオンモール多摩平の森 1階 センターコート": {
+      "latitude": 35.6622502,
+      "longitude": 139.3808767,
+      "osmType": "way",
+      "osmId": 1415073549,
+      "displayName": "イオンモール多摩平の森, 1, 多摩平二丁目, 多摩平, 日野市, 東京都, 191-0062, 日本",
+      "query": "イオンモール多摩平の森, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "千葉県|イオンモール木更津 1階 サウスアトリウム": {
+      "latitude": 35.3665787,
+      "longitude": 139.9077572,
+      "osmType": "way",
+      "osmId": 437098509,
+      "displayName": "イオンモール木更津, 築地, 木更津市, 千葉県, 292-0835, 日本",
+      "query": "イオンモール木更津, 千葉県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "愛知県|イオンモール東浦 1階 よりどこコート": {
+      "query": "イオンモール東浦, 知多郡東浦町緒川旭13-2, 愛知県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "栃木県|イオンモール佐野新都市 1階 セントラルコート": {
+      "latitude": 36.2991105,
+      "longitude": 139.6063141,
+      "osmType": "way",
+      "osmId": 450034024,
+      "displayName": "イオンモール佐野新都市, 佐野環状線, 鐙塚町, 佐野市, 栃木県, 327-0826, 日本",
+      "query": "イオンモール佐野新都市, 栃木県, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "イオンモール佐野新都市",
+      "sourceUrl": "https://mapcarta.com/W450034024"
+    },
+    "青森県|イオンモール下田 1階 西コート": {
+      "latitude": 40.6022275,
+      "longitude": 141.4180655,
+      "osmType": "way",
+      "osmId": 750975671,
+      "displayName": "イオンモール下田, おいらせ町, 上北郡, 青森県, 039-2115, 日本",
+      "query": "イオンモール下田, 青森県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "福岡県|イオンモール大牟田 1階 ありあけコートステージ": {
+      "latitude": 33.0304584,
+      "longitude": 130.4277965,
+      "osmType": "way",
+      "osmId": 272012415,
+      "displayName": "イオンモール大牟田, 大牟田ＩＣ上り入口, 岬町, 大牟田市, 福岡県, 836-0843, 日本",
+      "query": "イオンモール大牟田, 福岡県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "大阪府|イオンモール鶴見緑地 3階 サンシャインコート": {
+      "latitude": 34.704365,
+      "longitude": 135.5668336,
+      "osmType": "way",
+      "osmId": 333379568,
+      "displayName": "イオンモール鶴見緑地, 1, 鶴見区, 大阪市, 大阪府, 538-0053, 日本",
+      "query": "イオンモール鶴見緑地, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "奈良県|イオンモール大和郡山 1階 北小路コート": {
+      "latitude": 34.6511604,
+      "longitude": 135.8022923,
+      "osmType": "node",
+      "osmId": 710632859,
+      "displayName": "イオンモール大和郡山, 国道24号, 下三橋町, 大和郡山市, 奈良県, 639-1160, 日本",
+      "query": "イオンモール大和郡山, 奈良県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "静岡県|イオンモール浜松志都呂 専門店街1階 セントラルコート": {
+      "latitude": 34.6967583,
+      "longitude": 137.6509722,
+      "osmType": "way",
+      "osmId": 189307792,
+      "displayName": "イオンモール浜松志都呂, 志都呂, 中央区, 浜松市, 静岡県, 日本",
+      "query": "イオンモール浜松志都呂, 静岡県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "愛知県|グリーンシティ": {
+      "query": "グリーンシティ, 愛知県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "東京都|東京駅一番街 東京キャラクターストリート": {
+      "latitude": 35.6819033,
+      "longitude": 139.7684321,
+      "osmType": "way",
+      "osmId": 624764359,
+      "displayName": "東京駅一番街, 1, 丸の内一丁目, 丸の内, 千代田区, 東京都, 100-0005, 日本",
+      "query": "東京駅一番街, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "大阪府|心斎橋PARCO": {
+      "latitude": 34.6738654,
+      "longitude": 135.5009718,
+      "osmType": "way",
+      "osmId": 161871808,
+      "displayName": "心斎橋PARCO, 1, 心斎橋筋一丁目, 中央区, 大阪市, 大阪府, 542-8501, 日本",
+      "query": "心斎橋PARCO, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "北海道|札幌PARCO": {
+      "latitude": 43.0587277,
+      "longitude": 141.3531576,
+      "osmType": "way",
+      "osmId": 193471829,
+      "displayName": "札幌PARCO, 南1条西3, 狸小路, 中央区, 札幌市, 石狩振興局, 北海道, 北海道地方, 060-0061, 日本",
+      "query": "札幌PARCO, 北海道, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "北海道|北海道小樽市": {
+      "latitude": 43.1962697,
+      "longitude": 141.0003253,
+      "osmType": "node",
+      "osmId": 462763241,
+      "displayName": "金融資料館, 日銀通り, 色内一丁目, 港町, 小樽市, 後志総合振興局, 北海道, 北海道地方, 047-8609, 日本",
+      "query": "北海道小樽市, 北海道, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true,
+      "rejectedDisplayName": "金融資料館, 日銀通り, 色内一丁目, 港町, 小樽市, 後志総合振興局, 北海道, 北海道地方, 047-8609, 日本"
+    },
+    "埼玉県|イオンレイクタウン": {
+      "latitude": 35.8803492,
+      "longitude": 139.8252498,
+      "osmType": "relation",
+      "osmId": 2262031,
+      "displayName": "イオンレイクタウン OUTLET, 1, レイクタウン四丁目, レイクタウン, 越谷市, 埼玉県, 343-0828, 日本",
+      "query": "イオンレイクタウン, 埼玉県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "埼玉県|川越 菓子屋横丁": {
+      "latitude": 35.9070821,
+      "longitude": 139.483294,
+      "osmType": "node",
+      "osmId": 7864238141,
+      "displayName": "川越, 9, 脇田町, 志木市, 川越市, 埼玉県, 350-1122, 日本",
+      "query": "川越, 埼玉県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true,
+      "rejectedDisplayName": "川越, 9, 脇田町, 志木市, 川越市, 埼玉県, 350-1122, 日本"
+    },
+    "東京都|キデイランド原宿店": {
+      "query": "KIDDY LAND Harajuku, 渋谷区神宮前6-1-9, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "東京都|新宿オカダヤビル等・新宿エリア": {
+      "query": "新宿オカダヤビル等・新宿エリア, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "東京都|池袋PARCO": {
+      "latitude": 35.7308314,
+      "longitude": 139.7124039,
+      "osmType": "relation",
+      "osmId": 4853210,
+      "displayName": "池袋パルコ, 2, 南池袋一丁目, 南池袋, 豊島区, 東京都, 171-8557, 日本",
+      "query": "池袋PARCO, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "池袋パルコ",
+      "sourceUrl": "https://www.openstreetmap.org/relation/4853210",
+      "unmatched": true,
+      "rejectedDisplayName": "池袋パルコ, 2, 南池袋一丁目, 南池袋, 豊島区, 東京都, 171-8557, 日本"
+    },
+    "東京都|東京ソラマチ": {
+      "latitude": 35.7102358,
+      "longitude": 139.8110652,
+      "osmType": "relation",
+      "osmId": 7967788,
+      "displayName": "東京ソラマチ, 2, 押上一丁目, 押上, 墨田区, 東京都, 131-0045, 日本",
+      "query": "東京ソラマチ, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|新宿マルイ 本館": {
+      "latitude": 35.6909227,
+      "longitude": 139.7040719,
+      "osmType": "way",
+      "osmId": 149586580,
+      "displayName": "新宿マルイ本館, 13, 新宿三丁目, 新宿, 新宿区, 東京都, 160-0022, 日本",
+      "query": "新宿マルイ, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|東急プラザ表参道「オモカド」": {
+      "latitude": 35.6686962,
+      "longitude": 139.7059808,
+      "osmType": "way",
+      "osmId": 139043543,
+      "displayName": "東急プラザ表参道「オモカド」, 3, 神宮前四丁目, 神宮前, 渋谷区, 東京都, 150-0001, 日本",
+      "query": "東急プラザ表参道「オモカド」, 東京都, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "東京都|サンシャインシティ アネックス B1F・1F": {
+      "latitude": 35.73024,
+      "longitude": 139.71731,
+      "osmType": "node",
+      "osmId": 13321786436,
+      "displayName": "Chiikawa Park, Toshima, Tokyo, Japan",
+      "query": "ちいかわパーク, 豊島区東池袋3-3-5, 東京都, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Chiikawa Park",
+      "sourceUrl": "https://mapcarta.com/N13321786436"
+    },
+    "神奈川県|マルイシティ横浜エリア": {
+      "query": "マルイシティ横浜エリア, 神奈川県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "石川県|金沢フォーラス": {
+      "latitude": 36.5792829,
+      "longitude": 136.649751,
+      "osmType": "way",
+      "osmId": 220985532,
+      "displayName": "金沢フォーラス, 金沢駅東通り, 北安江一丁目, 堀川新町, 金沢市, 石川県, 920-0031, 日本",
+      "query": "金沢フォーラス, 石川県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "京都府|京都河原町エリア": {
+      "query": "京都河原町エリア, 京都府, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "京都府|伏見稲荷エリア": {
+      "query": "伏見稲荷エリア, 京都府, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "大阪府|キデイランド大阪梅田店": {
+      "latitude": 34.70604,
+      "longitude": 135.49823,
+      "osmType": "node",
+      "osmId": 4750296921,
+      "displayName": "KiddyLand Osaka Umeda, Kita-ku, Osaka, Japan",
+      "query": "KIDDY LAND Umeda, 大阪市北区芝田1-1-3, 大阪府, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "KiddyLand Osaka Umeda",
+      "sourceUrl": "https://mapcarta.com/N4750296921"
+    },
+    "大阪府|HEP FIVE": {
+      "latitude": 34.7040592,
+      "longitude": 135.500379,
+      "osmType": "way",
+      "osmId": 161451126,
+      "displayName": "HEP FIVE, 15, 角田町, 北区, 大阪市, 大阪府, 530-0017, 日本",
+      "query": "HEP, 大阪府, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "広島県|広島PARCO": {
+      "latitude": 34.3921523,
+      "longitude": 132.4619771,
+      "osmType": "way",
+      "osmId": 93556244,
+      "displayName": "広島PARCO本館, 1, 本通, 中区, 広島市, 広島県, 730-0035, 日本",
+      "query": "広島PARCO, 広島県, Japan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "福岡県|福岡PARCO": {
+      "latitude": 33.58955,
+      "longitude": 130.39919,
+      "osmType": "way",
+      "osmId": 792115913,
+      "displayName": "PARCO",
+      "query": "福岡PARCO, 天神2丁目, 福岡市, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "PARCO",
+      "sourceUrl": "https://mapcarta.com/W792115913"
+    },
+    "沖縄県|サンエー浦添西海岸 PARCO CITY": {
+      "latitude": 26.2625307,
+      "longitude": 127.6986621,
+      "osmType": "relation",
+      "osmId": 21111224,
+      "displayName": "サンエー浦添西海岸 PARCO CITY, 臨港道路浦添線, 西洲三丁目, 屋富祖, 浦添市, 沖縄県, 901-2501, 日本",
+      "query": "サンエー浦添西海岸 PARCO CITY, 浦添市西洲3-1-1, 沖縄県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "サンエー浦添西海岸 PARCO CITY",
+      "sourceUrl": "https://www.openstreetmap.org/relation/21111224"
+    },
+    "沖縄県|サンエー浦添西海岸 PARCO CITY・那覇空港など": {
+      "query": "サンエー浦添西海岸 PARCO CITY, 浦添市西洲3-1-1, 沖縄県, Japan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "東京都|サンシャインシティアネックス B1F・1F（ちいかわパーク）": {
+      "latitude": 35.73024,
+      "longitude": 139.71731,
+      "osmType": "node",
+      "osmId": 13321786436,
+      "displayName": "Chiikawa Park, Toshima, Tokyo, Japan",
+      "query": "ちいかわパーク, 豊島区東池袋3-3-5, 東京都, Japan",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "Chiikawa Park",
+      "sourceUrl": "https://mapcarta.com/N13321786436"
+    },
+    "台湾|臺中驛鐵道文化園區 A2": {
+      "query": "臺中驛鐵道文化園區, 臺灣大道一段1號, 中區, 臺中市, Taiwan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "韓国・京畿道|エバーランド (韓国・京畿道龍仁市)": {
+      "latitude": 37.2919736,
+      "longitude": 127.2026173,
+      "osmType": "way",
+      "osmId": 1583862065,
+      "displayName": "에버랜드, 199, 에버랜드로, 처인구, 용인시, 경기도, 17023, 대한민국",
+      "query": "Everland, 199 Everland-ro, Pogok-eup, Cheoin-gu, Yongin-si, Gyeonggi-do, South Korea",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "에버랜드"
+    },
+    "韓国・京畿道|キャリビアンベイ (韓国・京畿道龍仁市)": {
+      "latitude": 37.2971191,
+      "longitude": 127.2006831,
+      "osmType": "way",
+      "osmId": 583891448,
+      "displayName": "캐리비안 베이, 199, 에버랜드로, 처인구, 용인시, 경기도, 17023, 대한민국",
+      "query": "Caribbean Bay, 199 Everland-ro, Pogok-eup, Cheoin-gu, Yongin-si, Gyeonggi-do, South Korea",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "캐리비안 베이"
+    },
+    "中国・上海|上海黄浦区南京东路139号": {
+      "latitude": 31.23995,
+      "longitude": 121.48245,
+      "osmType": "way",
+      "osmId": 1156620261,
+      "displayName": "美伦大楼",
+      "query": "上海黄浦区南京东路139号, 美伦大楼, 上海市, China",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "美伦大楼"
+    },
+    "中国・杭州|湖滨in77（杭州市上城区东坡路2号）": {
+      "latitude": 30.25564,
+      "longitude": 120.15762,
+      "osmType": "way",
+      "osmId": 109882469,
+      "displayName": "湖滨银泰in77 A区",
+      "query": "湖滨in77, 东坡路2号, 上城区, 杭州市, China",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "湖滨银泰in77"
+    },
+    "中国・広州|天河城购物中心1层108铺（广州市天河区天河路208号）": {
+      "latitude": 23.12453,
+      "longitude": 113.39921,
+      "osmType": "way",
+      "osmId": 941034468,
+      "displayName": "天河城百货",
+      "query": "天河城购物中心, 天河路208号, 天河区, 广州市, China",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "天河城"
+    },
+    "中国・深圳|海岸城购物中心L2 290-291铺（深圳市南山区文心五路33号）": {
+      "latitude": 22.52127,
+      "longitude": 113.93171,
+      "osmType": "way",
+      "osmId": 235151190,
+      "displayName": "海岸城西座",
+      "query": "海岸城购物中心, 文心五路33号, 南山区, 深圳市, China",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "海岸城"
+    },
+    "韓国・ソウル|アイパークモール龍山店 リビングパーク3F ドーパミンステーション": {
+      "latitude": 37.528916,
+      "longitude": 126.964108,
+      "osmType": "node",
+      "osmId": 13947202884,
+      "displayName": "아이파크몰 용산점 리빙파크, 55, 한강대로23길, 한강로2가, 한강로동, 용산구, 서울특별시, 04377, 대한민국",
+      "query": "アイパークモール龍山店, 韓国・ソウル, South Korea",
+      "source": "OpenStreetMap Nominatim",
+      "matchedAlias": "아이파크몰 용산점",
+      "sourceUrl": "https://www.openstreetmap.org/node/13947202884"
+    },
+    "香港・旺角|MOKO 新世紀廣場 MTR階 M10號舖": {
+      "latitude": 22.32318,
+      "longitude": 114.17238,
+      "osmType": "way",
+      "osmId": 37517528,
+      "displayName": "MOKO, Yau Tsim Mong District, Hong Kong",
+      "query": "MOKO, 香港・旺角, Hong Kong",
+      "source": "OpenStreetMap via Mapcarta",
+      "matchedAlias": "MOKO",
+      "sourceUrl": "https://mapcarta.com/W37517528"
+    },
+    "台湾・台北|台北市中山區長安西路19號": {
+      "query": "台北市中山區長安西路19號, 台湾・台北, Taiwan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "台湾・台北|台北市大同區赤峰街41巷9號": {
+      "query": "台北市大同區赤峰街41巷9號, 台湾・台北, Taiwan",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    },
+    "中国・南京|南京新百中心（南京市中山南路1号）": {
+      "query": "南京新百中心（南京市中山南路1号）, 中国・南京, China",
+      "source": "OpenStreetMap Nominatim",
+      "unmatched": true
+    }
+  }
+}

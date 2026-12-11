@@ -14,6 +14,24 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-bakery-nagoya-2026', category: 'ポップアップ', date: '2026-12-12', updatedDate: '2026-12-12',
+    share: true, calendarEventId: 'chiikawa-bakery-nagoya-2026',
+    eventTitle: { eventName: 'ちいかわベーカリー NAGOYA POP UP SHOP', venue: '名古屋PARCO' },
+    summary: '名古屋PARCO西館8Fで12月11日〜1月11日開催。名古屋限定食パン、年末年始の営業、デジタル整理券の公式案内をまとめました。',
+    source: 'https://chiikawabakery.jp/topics/20261124/', sourceLabel: 'ちいかわベーカリー｜NAGOYA POP UP SHOP公式告知',
+    extraSources: [{ label: '会場・入場方法の公式案内', url: 'https://chiikawabakery.jp/information-popup_nagoya/' }],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ'], sections: [],
+  },
+  {
+    slug: 'chiikawa-9090-popup-2027', category: 'ポップアップ', date: '2026-12-12', updatedDate: '2026-12-12',
+    share: true,
+    title: '9090×ちいかわ POPUP TOUR｜国内4会場の日程・LINE抽選と入場方法',
+    summary: 'ZeroBase渋谷、心斎橋PARCO、福岡PARCO、名古屋PARCOの会期と営業時間、LINE「mogily」の申込日程・本人確認を公式情報から整理。',
+    source: 'https://yz-store.com/en/pages/9090-chiikawa', sourceLabel: '9090×ちいかわ｜公式特設ページ',
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ'], sections: [],
+    relatedSlugs: ['chiikawa-pocket-app-guide-2026'],
+  },
+  {
     slug: 'chiikawa-sushi-kyoto-takashimaya-2026', category: 'ポップアップ', date: '2026-12-10',
     share: true, calendarEventId: 'chiikawa-sushi-kyoto-takashimaya-2026',
     relatedSlugs: ['chiikawa-sushi-kawagoe-2026', 'chiikawa-sushi-chitose-2026', 'nara-popup-2026'],

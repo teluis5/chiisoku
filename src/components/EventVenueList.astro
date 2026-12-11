@@ -1,0 +1,40 @@
+---
+import type { CalendarEvent } from '../data/events';
+import EventPlanButton from './EventPlanButton.astro';
+import { formatClosedDates } from '../data/events';
+
+type Props = {
+  events: CalendarEvent[];
+  showParticipationNote?: boolean;
+};
+
+const { events, showParticipationNote = false } = Astro.props;
+const orderedEvents = [...events].sort((a, b) => a.start.localeCompare(b.start) || (a.venueLabel ?? a.title).localeCompare(b.venueLabel ?? b.title, 'ja'));
+const formatDate = (date: string) => `${date.slice(0, 4)}年${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
+---
+
+<div class="event-venue-list">
+  {orderedEvents.map(event => <article class="event-venue-card">
+    <p class="venue-meta"><span>{event.prefecture ?? '地域未設定'}</span>{event.seriesLabel && <span>{event.seriesLabel}</span>}</p>
+    <h3>{event.venueLabel ?? event.title}</h3>
+    <p class="event-title">{event.title}</p>
+    <p class="event-dates"><time datetime={event.start}>{formatDate(event.start)}</time>{event.end !== event.start && <>〜<time datetime={event.end}>{formatDate(event.end)}</time></>}</p>
+    {event.openingHours && <p class="event-hours">営業時間：{event.openingHours}</p>}
+    {event.closedDates?.length && <p class="closed-dates">休館日：{formatClosedDates(event)}</p>}
+    {showParticipationNote && event.participationNote && <p class="participation-note">{event.participationNote}{event.participationCheckedAt && <>（{event.participationCheckedAt}確認）</>}</p>}
+    <div class="venue-actions"><EventPlanButton planId={event.id} /><a href={`/tickets/${event.id}/`}>参加方法・公式案内を見る →</a></div>
+  </article>)}
+</div>
+
+<style>
+  .event-venue-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+  .event-venue-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .event-venue-card p { margin: 6px 0; }
+  .venue-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 12px; }
+  .event-venue-card h3 { margin: 8px 0 2px; font-size: 18px; line-height: 1.45; }
+  .event-title, .event-hours, .closed-dates, .participation-note { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .event-dates { font-size: 14px; font-weight: 700; }
+  .venue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+  .venue-actions > a { color: var(--pink); font-size: 14px; font-weight: 700; }
+  @media (max-width: 640px) { .event-venue-list { grid-template-columns: 1fr; } }
+</style>

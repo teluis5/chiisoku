@@ -1,0 +1,28 @@
+---
+import { getNextChiikawaParkTicketSale } from '../data/chiikawa-park-ticket-sales';
+
+const nextSale = getNextChiikawaParkTicketSale();
+const date = nextSale
+  ? new Date(`${nextSale.saleDate}T00:00:00+09:00`)
+  : undefined;
+const formattedDate = date
+  ? new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(date)
+  : undefined;
+---
+<aside class="next-sale" aria-label="次回のチケット販売予定">
+  <strong>次回のチケット販売予定</strong>
+  {nextSale && formattedDate
+    ? <p><time datetime={`${nextSale.saleDate}T12:00:00+09:00`}>{formattedDate} 12:00</time>（{nextSale.ticketMonth}入場分）</p>
+    : <p>販売日を算出できません。公式案内で最新日程をご確認ください。</p>}
+  {nextSale?.movedEarlier && <p class="note">15日が土日祝のため、直前の平日が予定日です。</p>}
+  <p class="note">公式の月次販売ルールから算出した予定です。変更される場合があるため、発売前に公式案内を再確認してください。</p>
+  <a href="https://chiikawapark-tokyo.jp/ticket/" target="_blank" rel="noopener noreferrer">公式チケット案内 ↗</a>
+</aside>
+
+<style>
+  .next-sale { margin: 20px 0; padding: 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); }
+  .next-sale strong { display: block; }
+  .next-sale p { margin: 8px 0; }
+  .next-sale .note { color: var(--muted); font-size: 14px; }
+  .next-sale a { color: var(--pink); }
+</style>

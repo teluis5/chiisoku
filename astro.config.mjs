@@ -1,18 +1,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
+import { news } from './src/data/news';
 
 const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/'];
-const NOINDEX_NEWS_SLUGS = new Set([
-  'taichung-popup-2026',
-  'hanyu-popup-2026',
-  'narita-popup-2026',
-  'kyoto-popup-2026',
-  'ikebukuro-popup-2026',
-  'asahikawa-popup-2026',
-  'hamamatsu-popup-2026',
-  'ota-popup-2026',
-]);
+const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
 
 export default defineConfig({
   site: 'https://chiisoku.com',

@@ -20,11 +20,21 @@ const labels: Record<string, { title: string; intro: string; schedule: string }>
   games: { title: 'ゲーム', intro: 'ゲームやアプリに関する情報をチェック。', schedule: 'ゲームの予定' },
 };
 const page = labels[category.slug];
+const pageTitle = category.slug === 'popup'
+  ? 'ちいかわポップアップ一覧｜開催中・開催予定｜ちいそく'
+  : `${page.title}の情報｜ちいそく`;
+const pageDescription = category.slug === 'popup'
+  ? '全国のちいかわPOP UP STORE・期間限定ショップを、開催中と開催予定の会場別に掲載。会期・入場整理券・公式案内を確認できます。'
+  : page.intro;
+const pageHeading = category.slug === 'popup' ? 'ちいかわポップアップストア一覧' : page.title;
+const pageIntro = category.slug === 'popup'
+  ? '全国のちいかわPOP UP STORE・期間限定ショップを、開催中とこれからの会場別に掲載。会期・入場整理券・公式案内を確認できます。'
+  : page.intro;
 ---
-<Layout title={`${page.title}の情報｜ちいそく`} description={page.intro}>
+<Layout title={pageTitle} description={pageDescription}>
   <main class="wrap category-page">
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
-    <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{page.title}</h1><p>{page.intro}</p><a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>
+    <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{pageHeading}</h1><p>{pageIntro}</p><a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>
     {category.slug === 'popup' && <div class="feature-links"><a href="/events/chiikawa-pocket-5/">特集：ちいかわぽけっと POP UP STORE＜第5弾＞（全国5会場・グッズ・整理券） →</a><a href="/clinic/">特集：ちいかわクリニック（全国8会場・入店予約・特典） →</a></div>}
     {category.slug === 'popup' && <TicketGantt items={events.filter(event => event.category === 'イベント' && (ids.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)))} title="ポップアップ開催期間と整理券情報" />}
     {schedule.length > 0 && category.slug !== 'popup' && <section class="category-section" id="category-schedule" aria-labelledby="schedule-title"><div class="section-head"><h2 id="schedule-title">{page.schedule}</h2><a href="/calendar/">カレンダー →</a></div><p class="category-description">掲載中の予定を開始日順に表示します。最新情報は各記事の公式案内をご確認ください。</p><div>{schedule.map(event => <article class="category-event" data-category-end={event.end}><p><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <> 〜 <time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p><a href={event.url}>{event.title}</a></article>)}</div><p id="category-schedule-empty" hidden>開催中・これからの登録予定はありません。</p><noscript>終了した予定も含めて表示しています。</noscript></section>}

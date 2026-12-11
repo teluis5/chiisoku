@@ -1,0 +1,39 @@
+---
+import type { CommunityEvent } from '../data/community-events';
+
+interface Props { event: CommunityEvent }
+const { event } = Astro.props;
+
+const feeTerm = event.fee.type === 'conditional' ? '参加条件' : '参加費';
+const feeLabel = event.fee.type === 'free'
+  ? '参加無料'
+  : event.fee.type === 'fixed' && event.fee.amountYen !== undefined
+    ? `参加費 ${event.fee.amountYen.toLocaleString('ja-JP')}円（税込）`
+    : event.fee.type === 'conditional'
+      ? event.fee.condition
+      : event.fee.type === 'varied'
+        ? event.fee.condition ?? '内容により異なります'
+        : '公式案内をご確認ください';
+
+const admissionLabel = event.admission.ticket === 'none'
+  ? '整理券なし'
+  : event.admission.ticket === 'same-day'
+    ? '当日整理券あり'
+    : event.admission.ticket === 'required-entry'
+      ? '施設の入場チケットが必要'
+    : '公式案内をご確認ください';
+---
+
+<dl class="community-participation">
+  <div><dt>{feeTerm}</dt><dd>{feeLabel}</dd></div>
+  <div><dt>受付</dt><dd>{admissionLabel}{event.admission.distributionNote && <>（{event.admission.distributionNote}）</>}</dd></div>
+  {event.admission.capacity && <div><dt>定員</dt><dd>{event.admission.capacity}</dd></div>}
+  {event.additionalNotes?.map(note => <div><dt>補足</dt><dd>{note}</dd></div>)}
+</dl>
+
+<style>
+  .community-participation { display: grid; gap: 4px; margin: 8px 0; font-size: 14px; }
+  .community-participation > div { display: grid; grid-template-columns: 5em 1fr; gap: 8px; }
+  .community-participation dt { color: var(--muted); }
+  .community-participation dd { margin: 0; }
+</style>

@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { events } from '../data/events';
+import { calendarEvents } from '../data/event-catalog';
 ---
 <Layout title="発売・イベントカレンダー｜ちいそく" description="ちいかわのグッズ発売日やイベントの開催予定をカレンダーで確認できます。">
   <main class="wrap calendar-page">
@@ -14,7 +14,7 @@ import { events } from '../data/events';
       <section aria-labelledby="calendar-list-title"><h2 id="calendar-list-title">この月の予定</h2><div id="calendar-list" aria-live="polite"></div></section></div>
       <section id="timeline-view" aria-labelledby="timeline-title" hidden><h2 id="timeline-title">この月のタイムライン</h2><p class="calendar-hint">開始日順に表示します。前月から開催中のイベントは月の先頭に表示します。</p><div id="timeline-list" aria-live="polite"></div></section>
     </div>
-    <noscript>{(['イベント', '発売'] as const).map(category => <section><h2>{category === '発売' ? '発売日の予定' : 'イベントの予定'}</h2>{events.filter(event => event.category === category).length ? <ul>{events.filter(event => event.category === category).map(event => <li><time datetime={event.start}>{event.start}</time>〜<time datetime={event.end}>{event.end}</time> <a href={event.url}>{event.title}</a></li>)}</ul> : <p>掲載中の予定はありません。</p>}</section>)}</noscript>
+    <noscript>{(['イベント', '発売'] as const).map(category => <section><h2>{category === '発売' ? '発売日の予定' : 'イベントの予定'}</h2>{calendarEvents.filter(event => event.category === category).length ? <ul>{calendarEvents.filter(event => event.category === category).map(event => <li><time datetime={event.start}>{event.start}</time>〜<time datetime={event.end}>{event.end}</time> <a href={event.url}>{event.title}</a></li>)}</ul> : <p>掲載中の予定はありません。</p>}</section>)}</noscript>
   </main>
 </Layout>
 <script>import '../scripts/calendar';</script>

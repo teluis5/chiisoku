@@ -6,7 +6,11 @@ const event = events.find(item => item.id === eventId);
 const periods = event?.ticketPeriods?.map(p => p.start === p.end ? formatShortDate(p.start) : `${formatShortDate(p.start)}〜${formatShortDate(p.end)}`).join('、');
 const closedText = formatClosedDates(event);
 ---
-{periods ? (
+{event?.entryRequired ? (
+  <p>
+    施設入場券が必要な会期は<strong>{formatShortDate(event.start)}〜{formatShortDate(event.end)}</strong>です。{closedText && <>（<strong>{closedText}</strong>は休館日のためお休みです）</>}営業時間・料金・入場条件は最新の公式案内をご確認ください。
+  </p>
+) : periods ? (
   <p>
     整理券の対象日は<strong>{periods}</strong>です。{closedText && <>（<strong>{closedText}</strong>は休館日のためお休みです）</>}入場方法は変更される場合がありますので、最新の公式案内をご確認ください。
   </p>

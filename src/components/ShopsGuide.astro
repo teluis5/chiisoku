@@ -1,52 +1,13 @@
 ---
-type ShopItem = {
-  brand: 'ちいかわらんど' | 'カフェ・飲食' | 'もぐもぐ本舗' | 'まじかるちいかわ' | 'その他公式店';
-  area: '北海道・東北' | '関東' | '北陸・東海' | '関西' | '中国・九州・沖縄';
-  prefecture: string;
-  name: string;
-  place: string;
-  note?: string;
-};
+import { shops } from '../data/shops';
+import NearbySort from './NearbySort.astro';
+import StoreCampaignNotice from './StoreCampaignNotice.astro';
+import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
+import { getShopCampaigns } from '../data/shop-campaigns';
+import EventPlanButton from './EventPlanButton.astro';
 
-const shops: ShopItem[] = [
-  // 北海道・東北
-  { brand: 'ちいかわらんど', area: '北海道・東北', prefecture: '北海道', name: 'ちいかわらんど 札幌パルコ店', place: '札幌PARCO' },
-  { brand: 'もぐもぐ本舗', area: '北海道・東北', prefecture: '北海道', name: 'ちいかわもぐもぐ本舗 小樽店', place: '北海道小樽市' },
-  { brand: 'ちいかわらんど', area: '北海道・東北', prefecture: '宮城県', name: 'ちいかわらんど 仙台パルコ店', place: '仙台PARCO' },
-  // 関東
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '埼玉県', name: 'ちいかわらんど 越谷レイクタウン店', place: 'イオンレイクタウン', note: '2026年6月オープン' },
-  { brand: 'もぐもぐ本舗', area: '関東', prefecture: '埼玉県', name: 'ちいかわもぐもぐ本舗 川越店', place: '川越 菓子屋横丁' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 原宿店', place: 'キデイランド原宿店' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 新宿店', place: '新宿オカダヤビル等・新宿エリア' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 池袋パルコ店', place: '池袋PARCO', note: '2026年4月オープン' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど TOKYO Station', place: '東京駅一番街 東京キャラクターストリート' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '東京都', name: 'ちいかわらんど 東京スカイツリータウン・ソラマチ店', place: '東京ソラマチ' },
-  { brand: 'まじかるちいかわ', area: '関東', prefecture: '東京都', name: 'まじかるちいかわストア 新宿マルイ本館店', place: '新宿マルイ 本館' },
-  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわレストラン 池袋パルコ店', place: '池袋PARCO', note: '事前予約制の場合あり' },
-  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわラーメン 豚 池袋パルコ店', place: '池袋PARCO', note: '営業形態は公式要確認' },
-  { brand: 'カフェ・飲食', area: '関東', prefecture: '東京都', name: 'ちいかわベーカリー', place: '東急プラザ表参道「オモカド」', note: '事前予約制の場合あり' },
-  { brand: 'その他公式店', area: '関東', prefecture: '東京都', name: 'ちいかわパーク', place: '池袋 サンシャインシティ', note: '体験型施設・チケット要確認' },
-  { brand: 'ちいかわらんど', area: '関東', prefecture: '神奈川県', name: 'ちいかわらんど 横浜店', place: 'マルイシティ横浜エリア' },
-  // 北陸・東海
-  { brand: 'ちいかわらんど', area: '北陸・東海', prefecture: '石川県', name: 'ちいかわらんど 金沢フォーラス店', place: '金沢フォーラス' },
-  { brand: 'ちいかわらんど', area: '北陸・東海', prefecture: '愛知県', name: 'ちいかわらんど 名古屋パルコ店', place: '名古屋PARCO' },
-  { brand: 'まじかるちいかわ', area: '北陸・東海', prefecture: '愛知県', name: 'まじかるちいかわストア 名古屋パルコ店', place: '名古屋PARCO' },
-  // 関西
-  { brand: 'ちいかわらんど', area: '関西', prefecture: '京都府', name: 'ちいかわらんど 京都四条河原町店', place: '京都河原町エリア' },
-  { brand: 'もぐもぐ本舗', area: '関西', prefecture: '京都府', name: 'ちいかわもぐもぐ本舗 京都伏見店', place: '伏見稲荷エリア' },
-  { brand: 'ちいかわらんど', area: '関西', prefecture: '大阪府', name: 'ちいかわらんど 大阪梅田店', place: 'キデイランド大阪梅田店' },
-  { brand: 'ちいかわらんど', area: '関西', prefecture: '大阪府', name: 'ちいかわらんど 心斎橋パルコ店', place: '心斎橋PARCO' },
-  { brand: 'まじかるちいかわ', area: '関西', prefecture: '大阪府', name: 'まじかるちいかわストア 梅田HEP FIVE店', place: 'HEP FIVE' },
-  { brand: 'カフェ・飲食', area: '関西', prefecture: '大阪府', name: 'ちいかわラーメン 豚 心斎橋パルコ店', place: '心斎橋PARCO', note: '営業形態は公式要確認' },
-  // 中国・九州・沖縄
-  { brand: 'ちいかわらんど', area: '中国・九州・沖縄', prefecture: '広島県', name: 'ちいかわらんど 広島パルコ店', place: '広島PARCO' },
-  { brand: 'ちいかわらんど', area: '中国・九州・沖縄', prefecture: '福岡県', name: 'ちいかわらんど 福岡パルコ店', place: '福岡PARCO' },
-  { brand: 'カフェ・飲食', area: '中国・九州・沖縄', prefecture: '沖縄県', name: 'ちいかわレストラン 沖縄PARCO CITY店', place: 'サンエー浦添西海岸 PARCO CITY' },
-  { brand: 'その他公式店', area: '中国・九州・沖縄', prefecture: '沖縄県', name: 'シーサーのおみやげやさん', place: 'サンエー浦添西海岸 PARCO CITY・那覇空港など' },
-];
-
-const areas = ['すべて', '北海道・東北', '関東', '北陸・東海', '関西', '中国・九州・沖縄'] as const;
-const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'もぐもぐ本舗', 'まじかるちいかわ', 'その他公式店'] as const;
+const areas = ['すべて', '北海道・東北', '関東', '北陸・東海', '関西', '中国・九州・沖縄', '海外'] as const;
+const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'もぐもぐ本舗', 'まじかるちいかわ', 'その他公式店', '海外公式店'] as const;
 ---
 
 <section class="shops-guide" aria-labelledby="shops-directory-title">
@@ -58,6 +19,11 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
   <p class="shops-note">
     新商品発売日や混雑時は<strong>事前予約・LINE整理券・入場抽選</strong>が必要になる場合があります。訪問前に必ず各ブランドの公式案内をご確認ください。
   </p>
+
+  <NearbySort listId="shops-grid" />
+
+  <label class="shops-search-label" for="shops-search">店名・施設名で検索</label>
+  <input id="shops-search" type="search" placeholder="例：池袋、もぐもぐ本舗" autocomplete="off" />
 
   <div class="filter-group" role="group" aria-label="エリアで絞り込む">
     <span class="filter-label">エリア</span>
@@ -78,24 +44,34 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
   </div>
 
   <div class="shops-grid" id="shops-grid">
-    {shops.map(shop => (
-      <article class="shop-card" data-area={shop.area} data-brand={shop.brand}>
+    {shops.map(shop => {
+      const coordinates = getVenueCoordinates(shop.prefecture, shop.place);
+      const campaignSearch = getShopCampaigns(shop.id).map(campaign => campaign.title).join(' ');
+      return <article class="shop-card" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-area={shop.area} data-brand={shop.brand} data-search={`${shop.name} ${shop.place} ${shop.prefecture} ${shop.brand} ${shop.openedOn ?? ''} ${shop.openingHours ?? ''} ${shop.note ?? ''} ${campaignSearch}`.toLocaleLowerCase('ja-JP')}>
         <div class="shop-badges">
           <span class="badge-pref">{shop.prefecture}</span>
           <span class="badge-brand">{shop.brand}</span>
         </div>
         <h3>{shop.name}</h3>
         <p class="shop-place">{shop.place}</p>
+        {coordinates && <p class="shop-distance" data-nearby-distance hidden></p>}
+        {shop.openedOn && <p class="shop-note"><time datetime={shop.openedOn}>開店日：{shop.openedOn.replaceAll('-', '/')}</time></p>}
+        {shop.openingHours && <p class="shop-note">営業時間：{shop.openingHours}</p>}
         {shop.note && <p class="shop-note">{shop.note}</p>}
+        <StoreCampaignNotice shopId={shop.id} />
+        <EventPlanButton planId={shop.id} />
+        {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
         <a
           class="shop-map-link"
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.place}`)}`}
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.place} ${shop.prefecture}`)}`}
           target="_blank"
           rel="noopener noreferrer"
         >Googleマップで見る ↗</a>
-      </article>
-    ))}
+        {shop.officialUrl && <a class="shop-official-link" href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
+      </article>;
+    })}
   </div>
+  <p class="map-attribution">距離計算用の店舗座標：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{venueLocationAttribution}（ODbL）</a></p>
   <p id="shops-empty" class="shops-empty" hidden>条件に一致する店舗・カフェがありません。</p>
 
   <div class="official-links">
@@ -108,11 +84,17 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
   </div>
 </section>
 
+<script>import '../scripts/event-plans';</script>
+
 <script>
   const areaBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-area]');
   const brandBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-brand]');
   const cards = document.querySelectorAll<HTMLElement>('#shops-grid .shop-card');
   const empty = document.getElementById('shops-empty');
+  const searchInput = document.querySelector<HTMLInputElement>('#shops-search');
+  const initialQuery = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+  let activeQuery = initialQuery.toLocaleLowerCase('ja-JP');
+  if (searchInput) searchInput.value = initialQuery;
   let activeArea = 'すべて';
   let activeBrand = 'すべて';
 
@@ -121,7 +103,8 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
     cards.forEach(card => {
       const okArea = activeArea === 'すべて' || card.dataset.area === activeArea;
       const okBrand = activeBrand === 'すべて' || card.dataset.brand === activeBrand;
-      const show = okArea && okBrand;
+      const okQuery = !activeQuery || (card.dataset.search ?? '').includes(activeQuery);
+      const show = okArea && okBrand && okQuery;
       card.hidden = !show;
       if (show) visible++;
     });
@@ -139,11 +122,19 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
     brandBtns.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
     applyFilter();
   }));
+
+  searchInput?.addEventListener('input', () => {
+    activeQuery = searchInput.value.trim().toLocaleLowerCase('ja-JP');
+    applyFilter();
+  });
+  applyFilter();
 </script>
 
 <style>
   .shops-guide { margin: 24px 0 40px; }
   .shops-note { margin: 14px 0 20px; padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 8px; font-size: 14px; line-height: 1.7; }
+  .shops-search-label { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 700; }
+  #shops-search { width: 100%; max-width: 520px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
   .filter-group { display: flex; align-items: flex-start; gap: 12px; margin: 12px 0; }
   .filter-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 48px; padding-top: 7px; }
   .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -157,8 +148,12 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
   .badge-brand { border: 1px solid var(--line); color: var(--pink); }
   .shop-card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.4; }
   .shop-place { margin: 0; font-size: 13px; color: var(--muted); }
+  .shop-distance { margin: 0; color: var(--pink); font-size: 12px; font-weight: 700; }
+  .map-attribution { margin: 12px 0; color: var(--muted); font-size: 12px; }
+  .map-attribution a { color: inherit; }
   .shop-note { margin: 0; font-size: 12px; color: var(--pink); font-weight: 700; }
   .shop-map-link { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--pink); text-decoration: none; }
+  .shop-official-link { padding-top: 2px; font-size: 13px; font-weight: 700; color: var(--pink); }
   .shop-map-link:hover { text-decoration: underline; }
   .shops-empty { padding: 24px 0; color: var(--muted); font-size: 14px; }
   .official-links { margin-top: 28px; padding: 16px 20px; background: var(--cream); border-radius: 10px; }

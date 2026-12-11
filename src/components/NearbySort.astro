@@ -1,0 +1,103 @@
+---
+interface Props {
+  listId: string;
+}
+
+const { listId } = Astro.props;
+---
+
+<div class="nearby-sort" data-nearby-sort data-list-id={listId}>
+  <button type="button" class="nearby-sort-button" data-nearby-toggle aria-pressed="false">現在地から近い順</button>
+  <p class="nearby-sort-status" data-nearby-status role="status" aria-live="polite">座標が確認できた会場を対象に、直線距離で並べ替えます。位置情報は端末内で計算し、サイトには送信しません。</p>
+</div>
+
+<script>
+  const controls = document.querySelectorAll<HTMLElement>('[data-nearby-sort]');
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const distanceKm = (fromLat: number, fromLon: number, toLat: number, toLon: number) => {
+    const deltaLat = radians(toLat - fromLat);
+    const deltaLon = radians(toLon - fromLon);
+    const arc = Math.sin(deltaLat / 2) ** 2
+      + Math.cos(radians(fromLat)) * Math.cos(radians(toLat)) * Math.sin(deltaLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(arc), Math.sqrt(1 - arc));
+  };
+  const formatDistance = (km: number) => km < 1
+    ? `${Math.round(km * 1000)}m`
+    : `${km.toFixed(1)}km`;
+
+  controls.forEach(control => {
+    const list = document.getElementById(control.dataset.listId ?? '');
+    const button = control.querySelector<HTMLButtonElement>('[data-nearby-toggle]');
+    const status = control.querySelector<HTMLElement>('[data-nearby-status]');
+    if (!list || !button || !status) return;
+
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-nearby-card]'));
+    const originalOrder = new Map(cards.map((card, index) => [card, index]));
+    let sorted = false;
+
+    button.addEventListener('click', () => {
+      if (sorted) {
+        cards.sort((a, b) => (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0));
+        cards.forEach(card => list.append(card));
+        cards.forEach(card => {
+          const label = card.querySelector<HTMLElement>('[data-nearby-distance]');
+          if (label) label.hidden = true;
+        });
+        sorted = false;
+        button.textContent = '現在地から近い順';
+        button.setAttribute('aria-pressed', 'false');
+        status.textContent = '開催日順に戻しました。位置情報は端末内で計算し、サイトには送信しません。';
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        status.textContent = 'このブラウザでは位置情報を利用できません。';
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = '現在地を確認しています。';
+      navigator.geolocation.getCurrentPosition(position => {
+        const origin = position.coords;
+        const located = cards.flatMap(card => {
+          const latitude = Number(card.dataset.latitude);
+          const longitude = Number(card.dataset.longitude);
+          if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+          return [{ card, distance: distanceKm(origin.latitude, origin.longitude, latitude, longitude) }];
+        }).sort((a, b) => a.distance - b.distance);
+        const locatedCards = new Set(located.map(item => item.card));
+        const unlocated = cards.filter(card => !locatedCards.has(card));
+
+        for (const { card, distance } of located) {
+          const label = card.querySelector<HTMLElement>('[data-nearby-distance]');
+          if (label) {
+            label.textContent = `現在地から約${formatDistance(distance)}`;
+            label.hidden = false;
+          }
+          list.append(card);
+        }
+        unlocated.forEach(card => list.append(card));
+        sorted = true;
+        button.disabled = false;
+        button.textContent = '開催日順に戻す';
+        button.setAttribute('aria-pressed', 'true');
+        status.textContent = `座標が確認できた${located.length}会場を直線距離順に表示中です。${unlocated.length ? `距離を算出できない${unlocated.length}会場は後に表示しています。` : ''} 距離は目安です。`;
+      }, error => {
+        button.disabled = false;
+        const message = error.code === error.PERMISSION_DENIED
+          ? '位置情報の利用が許可されませんでした。ブラウザの設定をご確認ください。'
+          : '現在地を取得できませんでした。もう一度お試しください。';
+        status.textContent = message;
+      }, { enableHighAccuracy: false, maximumAge: 60_000, timeout: 12_000 });
+    });
+  });
+</script>
+
+<style>
+  .nearby-sort { display: grid; justify-items: start; gap: 8px; margin: 16px 0; }
+  .nearby-sort-button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--pink); border-radius: 999px; background: #fff; color: var(--pink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .nearby-sort-button:hover, .nearby-sort-button[aria-pressed="true"] { background: var(--pink); color: #fff; }
+  .nearby-sort-button:disabled { opacity: .65; cursor: wait; }
+  .nearby-sort-button:focus-visible { outline: 3px solid #285c82; outline-offset: 2px; }
+  .nearby-sort-status { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+</style>

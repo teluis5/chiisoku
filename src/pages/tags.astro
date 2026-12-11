@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { news } from '../data/news';
+
+const tagCounts = new Map<string, number>();
+for (const item of news.filter(item => !item.noindex)) {
+  for (const tag of new Set([item.category, ...item.characters])) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const categoryTags = [...tagCounts]
+  .filter(([tag]) => news.some(item => !item.noindex && item.category === tag))
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+const characterTags = [...tagCounts]
+  .filter(([tag]) => news.some(item => !item.noindex && item.characters.includes(tag)))
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+---
+
+<Layout title="タグから探す｜ちいそく" description="ちいかわニュースをカテゴリやキャラクターのタグから探せます。">
+  <main class="wrap tags-page">
+    <p class="eyebrow">TAGS</p>
+    <h1>タグから探す</h1>
+    <p>カテゴリやキャラクターを選ぶと、関連するニュースやイベントを検索できます。</p>
+
+    <section aria-labelledby="category-tags-title">
+      <h2 id="category-tags-title">カテゴリ</h2>
+      <div class="tag-grid">
+        {categoryTags.map(([tag, count]) => <a class="tag-card" href={`/search/?q=${encodeURIComponent(tag)}`}><strong>{tag}</strong><span>{count}件の記事</span></a>)}
+      </div>
+    </section>
+
+    <section aria-labelledby="character-tags-title">
+      <h2 id="character-tags-title">キャラクター</h2>
+      <div class="tag-grid">
+        {characterTags.map(([tag, count]) => <a class="tag-card" href={`/search/?q=${encodeURIComponent(tag)}`}><strong>{tag}</strong><span>{count}件の記事</span></a>)}
+      </div>
+    </section>
+
+    <p class="tags-back"><a href="/search/">サイト内検索へ →</a>　<a href="/categories/">カテゴリ一覧へ →</a></p>
+  </main>
+</Layout>
+
+<style>
+  .tags-page { max-width: 900px; }
+  .tags-page h1 { margin: 4px 0 12px; font-size: clamp(28px, 4vw, 38px); }
+  .tags-page > p:not(.eyebrow) { color: var(--muted); }
+  .tags-page section { margin-top: 36px; }
+  .tags-page h2 { margin: 0 0 14px; font-size: 21px; }
+  .tag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+  .tag-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); text-decoration: none; }
+  .tag-card:hover { border-color: var(--pink); }
+  .tag-card span { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+  .tags-back { margin-top: 40px; }
+</style>

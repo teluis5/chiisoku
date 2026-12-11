@@ -1,0 +1,27 @@
+---
+import { getShopCampaign } from '../data/shop-campaigns';
+import { shops } from '../data/shops';
+
+interface Props { campaignId: string }
+const campaign = getShopCampaign(Astro.props.campaignId);
+const campaignShops = campaign ? campaign.shopIds.map(id => shops.find(shop => shop.id === id)).filter(shop => shop !== undefined) : [];
+const date = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+---
+{campaign && <section class="campaign-locations" aria-labelledby={`${campaign.id}-stores-title`}>
+  <h2 id={`${campaign.id}-stores-title`}>対象のちいかわらんど11店舗</h2>
+  <p>{campaign.title}は{date(campaign.startsOn)}から対象店舗で販売開始。公式発表に終了日は記載されていません。取扱商品と在庫状況は訪問前に各店舗の公式情報をご確認ください。</p>
+  <ul>{campaignShops.map(shop => <li><span class="prefecture">{shop.prefecture}</span><strong>{shop.name}</strong><span>{shop.place}</span></li>)}</ul>
+  <p class="sources"><a href={campaign.officialUrl} target="_blank" rel="noopener noreferrer">キデイランドの開催・対象店舗発表 ↗</a> ・ <a href="https://chiikawa-info.jp/ck_land.html" target="_blank" rel="noopener noreferrer">ちいかわらんど公式店舗案内 ↗</a></p>
+</section>}
+<style>
+  .campaign-locations { margin: 28px 0; padding: 20px; border-radius: 12px; background: var(--cream); }
+  .campaign-locations h2 { margin: 0 0 8px; font-size: 20px; }
+  .campaign-locations p { line-height: 1.7; }
+  .campaign-locations ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin: 16px 0; padding: 0; list-style: none; }
+  .campaign-locations li { display: grid; grid-template-columns: 4.5em 1fr; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .campaign-locations li span:last-child { grid-column: 2; color: var(--muted); font-size: 12px; }
+  .campaign-locations .prefecture { grid-row: span 2; color: var(--muted); font-size: 12px; }
+  .campaign-locations .sources { font-size: 13px; }
+  .campaign-locations a { color: var(--pink); font-weight: 700; }
+  @media (max-width: 600px) { .campaign-locations { padding: 16px; } .campaign-locations ul { grid-template-columns: 1fr; } }
+</style>

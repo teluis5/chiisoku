@@ -1,0 +1,35 @@
+---
+import type { CommunityEvent } from '../data/community-events';
+import CommunityEventParticipation from './CommunityEventParticipation.astro';
+import EventPlanButton from './EventPlanButton.astro';
+
+type Props = { events: CommunityEvent[] };
+const { events } = Astro.props;
+const formatDate = (date: string) => `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
+---
+
+<div class="community-month-list">
+  {events.map(event => <article class="month-event-card">
+    <p class="event-meta"><span>{event.prefecture}</span><time datetime={event.start}>{formatDate(event.start)}{event.end !== event.start && <>〜{formatDate(event.end)}</>}</time></p>
+    <h2>{event.title}</h2>
+    <p class="event-venue">{event.venueLabel}</p>
+    {event.openingHours && <p class="event-hours">開催時間：{event.openingHours}</p>}
+    <CommunityEventParticipation event={event} />
+    <div class="event-actions">
+      <EventPlanButton planId={event.id} />
+      <a href={`/tickets/${event.id}/`}>開催案内を見る →</a>
+    </div>
+  </article>)}
+</div>
+
+<style>
+  .community-month-list { display: grid; gap: 14px; margin: 22px 0; }
+  .month-event-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .event-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; color: var(--muted); font-size: 13px; }
+  .event-meta time { font-weight: 700; }
+  .month-event-card h2 { margin: 8px 0 4px; font-size: 19px; line-height: 1.5; }
+  .event-venue { margin: 0; font-weight: 700; }
+  .event-hours { margin: 6px 0; color: var(--muted); font-size: 14px; }
+  .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+  .event-actions a { color: var(--pink); font-weight: 700; }
+</style>

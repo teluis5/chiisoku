@@ -1,0 +1,33 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { communityEventMonths } from '../../../data/event-catalog';
+---
+
+<Layout title="地域イベントの月別まとめ｜ちいそく" description="撮影会、ワークショップ、館内イベントなど、地域で開催されるちいかわイベントを月ごとにまとめています。">
+  <main class="wrap monthly-index">
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/events/">イベント</a> / 月別まとめ</p>
+    <p class="eyebrow">LOCAL EVENTS</p>
+    <h1>地域イベントの月別まとめ</h1>
+    <p class="intro">撮影会、ワークショップ、館内イベントなどを開催月ごとにまとめています。開催日や参加方法は変更される場合があるため、参加前に公式案内をご確認ください。</p>
+    <div class="month-grid">
+      {communityEventMonths.map(item => <a class="month-card" href={`/events/monthly/${item.key}/`}>
+        <span class="month-label">{item.year}年{item.month}月</span>
+        <span>{item.events.length}件の開催情報</span>
+      </a>)}
+    </div>
+    <p><a href="/events/">イベント・おでかけ先を探す →</a></p>
+  </main>
+</Layout>
+
+<style>
+  .monthly-index { max-width: 900px; }
+  .breadcrumb { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
+  .monthly-index h1 { margin: 8px 0; font-size: clamp(26px, 4vw, 36px); }
+  .intro { max-width: 46em; line-height: 1.8; }
+  .month-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 24px 0; }
+  .month-card { display: grid; gap: 5px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; }
+  .month-card:hover { background: var(--cream); }
+  .month-label { color: var(--pink); font-size: 18px; font-weight: 700; }
+  .month-card > span:last-child { color: var(--muted); font-size: 14px; }
+  .monthly-index > p:last-child a { color: var(--pink); font-weight: 700; }
+</style>

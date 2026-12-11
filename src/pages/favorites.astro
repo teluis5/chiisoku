@@ -1,6 +1,40 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { news } from '../data/news';
+import EventPlanButton from '../components/EventPlanButton.astro';
+import { plannedOutings } from '../data/event-catalog';
 ---
-<Layout title="お気に入り｜ちいそく" noindex><main class="wrap"><div class="section-head"><h2>お気に入り</h2><p>FAVORITES</p></div><p>保存したニュースをこの端末で確認できます。ブラウザのデータを消去すると保存内容も消えます。</p><p id="empty" hidden>保存したニュースはまだありません。</p>{news.map(item => <article class="news-row" data-saved-row={item.slug} hidden><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>)}<p><a href="/">← ニュース一覧へ</a></p></main></Layout>
-<script>import '../scripts/favorites';</script>
+<Layout title="保存した情報｜ちいそく" noindex>
+  <main class="wrap saved-page">
+    <div class="section-head"><h1>保存した情報</h1><p>SAVED</p></div>
+    <p>ニュースのお気に入りと、行きたいイベント・常設店をこの端末で確認できます。ブラウザのデータを消すと保存内容も消えます。</p>
+    <section aria-labelledby="plans-title" id="plans" class="saved-section">
+      <div class="section-head"><h2 id="plans-title">行きたい予定</h2><p><span data-plan-count>0</span>件</p></div>
+      <p data-plan-empty>保存した予定はまだありません。<a href="/events/#venues">イベントや常設店を探す</a>から追加できます。</p>
+      <div class="planned-list">
+        {plannedOutings.map(outing => <article class="planned-row" data-plan-row={outing.id} hidden>
+          <div><p class="meta"><span>{outing.kindLabel}</span>{outing.start && <><time datetime={outing.start}>{outing.start.replaceAll('-', '.')}</time>{outing.end !== outing.start && <>〜<time datetime={outing.end}>{outing.end?.replaceAll('-', '.')}</time></>}</>}</p><h3><a href={outing.href} target={outing.external ? '_blank' : undefined} rel={outing.external ? 'noopener noreferrer' : undefined}>{outing.title}</a></h3>{outing.place && <p class="place-name">{outing.place}</p>}</div>
+          <EventPlanButton planId={outing.id} />
+        </article>)}
+      </div>
+    </section>
+    <section aria-labelledby="favorites-title" class="saved-section">
+      <div class="section-head"><h2 id="favorites-title">お気に入りニュース</h2></div>
+      <p id="empty" hidden>保存したニュースはまだありません。</p>
+      {news.map(item => <article class="news-row" data-saved-row={item.slug} hidden><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>)}
+    </section>
+    <p><a href="/">← ニュース一覧へ</a></p>
+  </main>
+</Layout>
+<script>import '../scripts/favorites'; import '../scripts/event-plans';</script>
+<style>
+  .saved-page { max-width: 900px; }
+  .saved-page > .section-head h1 { margin: 0; font-size: 28px; }
+  .saved-section { margin-top: 40px; }
+  .saved-section > .section-head { margin-bottom: 16px; }
+  .saved-section > .section-head h2 { margin: 0; font-size: 22px; }
+  .planned-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .planned-row h3 { margin: 4px 0 0; font-size: 17px; }
+  .planned-row .meta { margin: 0; font-size: 13px; }
+  @media(max-width: 600px) { .planned-row { align-items: flex-start; flex-direction: column; } }
+</style>

@@ -1,0 +1,13 @@
+---
+import { getShopCampaigns } from '../data/shop-campaigns';
+
+interface Props { shopId: string }
+const campaigns = getShopCampaigns(Astro.props.shopId);
+const date = (value: string) => `${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+---
+{campaigns.map(campaign => <p class="store-campaign"><a href="/clinic/#stores">店頭販売開始：{campaign.title}（{date(campaign.startsOn)}〜）</a><small>{campaign.stockNote}</small></p>)}
+<style>
+  .store-campaign { margin: 0; padding: 9px 11px; border-left: 3px solid var(--pink); border-radius: 4px; background: var(--cream); font-size: 12px; line-height: 1.6; }
+  .store-campaign a { color: var(--pink); font-weight: 700; }
+  .store-campaign small { display: block; color: var(--muted); }
+</style>

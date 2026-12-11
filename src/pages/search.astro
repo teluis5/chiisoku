@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { news } from '../data/news';
+const tagCounts = new Map<string, number>();
+for (const item of news) for (const tag of [item.category, ...item.characters]) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const tags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).slice(0, 16);
+---
+<Layout title="サイト内検索｜ちいそく" description="ちいかわのニュース、イベント会場、グッズをキーワードで検索できます。">
+  <main class="wrap search-page">
+    <p class="eyebrow">SEARCH</p>
+    <h1>サイト内を検索</h1>
+    <label class="search-label" for="site-search">キーワード</label>
+    <input id="site-search" type="search" placeholder="会場名・グッズ名・キャラクター名" autocomplete="off" />
+    <nav class="search-tags" aria-label="記事タグから探す"><strong>タグから探す</strong>{tags.map(([tag]) => <a href={`/search/?q=${encodeURIComponent(tag)}`}>{tag}</a>)}</nav>
+    <p class="all-tags"><a href="/tags/">タグをすべて見る →</a></p>
+    <p id="search-count" role="status" aria-live="polite">検索キーワードを入力してください。</p>
+    <p id="search-empty" hidden>一致する情報が見つかりませんでした。別のキーワードで探してください。</p>
+    <div id="search-results" class="search-results"></div>
+    <p class="search-back"><a href="/">← ニュース一覧へ</a></p>
+  </main>
+</Layout>
+<script>
+  interface SearchEntry { title: string; summary: string; category: string; date: string; characters: string[]; url: string }
+  const input = document.querySelector<HTMLInputElement>('#site-search');
+  const results = document.querySelector<HTMLElement>('#search-results');
+  const count = document.querySelector<HTMLElement>('#search-count');
+  const empty = document.querySelector<HTMLElement>('#search-empty');
+  let index: SearchEntry[] | null = null;
+  let pending: number | undefined;
+  let renderVersion = 0;
+  const load = async () => {
+    if (index) return index;
+    const response = await fetch('/search-index.json');
+    if (!response.ok) throw new Error('検索データを読み込めませんでした。');
+    index = await response.json() as SearchEntry[];
+    return index;
+  };
+  const render = async () => {
+    if (!input || !results || !count || !empty) return;
+    const version = ++renderVersion;
+    const query = input.value.trim().toLocaleLowerCase('ja-JP');
+    results.replaceChildren();
+    empty.hidden = true;
+    if (!query) { count.textContent = '検索キーワードを入力してください。'; return; }
+    count.textContent = '検索中…';
+    try {
+      const entries = await load();
+      if (version !== renderVersion) return;
+      const matches = entries.filter(entry => `${entry.title} ${entry.summary} ${entry.category} ${entry.characters.join(' ')}`.toLocaleLowerCase('ja-JP').includes(query)).slice(0, 50);
+      count.textContent = `${matches.length}件の情報が見つかりました。`;
+      empty.hidden = matches.length > 0;
+      for (const entry of matches) {
+        const article = document.createElement('article');
+        article.className = 'search-result';
+        const meta = document.createElement('p');
+        meta.className = 'search-meta';
+        meta.textContent = `${entry.date ? `${entry.date.replaceAll('-', '.')}　` : ''}${entry.category}`;
+        const heading = document.createElement('h2');
+        const link = document.createElement('a');
+        link.href = entry.url;
+        link.textContent = entry.title;
+        heading.append(link);
+        const summary = document.createElement('p');
+        summary.textContent = entry.summary;
+        article.append(meta, heading, summary);
+        results.append(article);
+      }
+    } catch {
+      if (version !== renderVersion) return;
+      count.textContent = '検索データを読み込めませんでした。時間をおいて再度お試しください。';
+    }
+  };
+  const params = new URLSearchParams(location.search);
+  if (input && params.has('q')) input.value = params.get('q') || '';
+  input?.addEventListener('input', () => {
+    renderVersion++;
+    if (pending) window.clearTimeout(pending);
+    pending = window.setTimeout(() => {
+      const url = new URL(location.href);
+      if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      render();
+    }, 120);
+  });
+  render();
+</script>
+<style>
+  .search-page { max-width: 820px; padding-top: 32px; }
+  .search-page h1 { margin: 4px 0 24px; font-size: clamp(26px, 4vw, 36px); }
+  .search-label { display: block; margin-bottom: 6px; font-weight: 700; }
+  #site-search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+  .search-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+  .search-tags strong { width: 100%; font-size: 14px; }
+  .search-tags a { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--pink); font-size: 13px; text-decoration: none; }
+  .all-tags { margin: 8px 0 18px; font-size: 14px; }
+  .all-tags a { color: var(--pink); }
+  #search-count { margin: 16px 0; color: var(--muted); font-size: 14px; }
+  .search-result { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .search-result h2 { margin: 4px 0; font-size: 18px; line-height: 1.5; }
+  .search-result h2 a { color: var(--ink); }
+  .search-result p { margin: 6px 0 0; }
+  .search-result .search-meta { color: var(--muted); font-size: 13px; }
+  .search-back { margin-top: 32px; }
+</style>

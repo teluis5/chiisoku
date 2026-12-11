@@ -1,0 +1,48 @@
+---
+import { news } from '../data/news';
+import ranking from '../data/popular-articles.json';
+
+interface Props { excludeSlug?: string }
+const { excludeSlug } = Astro.props;
+const items = ranking.entries
+  .flatMap((entry) => {
+    const article = news.find((item) => item.slug === entry.slug);
+    return article && !article.noindex && article.slug !== excludeSlug ? [{ entry, article }] : [];
+  })
+  .slice(0, 5);
+const formatDate = (value: string) => {
+  const [, month, day] = value.split('-').map(Number);
+  return `${month}/${day}`;
+};
+---
+
+{items.length > 0 && <section class="popular-articles" aria-labelledby="popular-articles-title">
+  <div class="popular-heading">
+    <div><p class="popular-eyebrow">ACCESS RANKING</p><h2 id="popular-articles-title">人気記事</h2></div>
+    <p class="popular-window">直近{ranking.windowDays}日間の閲覧数順</p>
+  </div>
+  <ol>
+    {items.map(({ article }, index) => <li>
+      <span class="popular-rank" aria-label={`${index + 1}位`}>{String(index + 1).padStart(2, '0')}</span>
+      <div><p class="popular-meta">{article.category}</p><a href={`/news/${article.slug}/`}>{article.title}</a></div>
+    </li>)}
+  </ol>
+  <p class="popular-updated">集計期間：〜{formatDate(ranking.through)} ・更新日：{formatDate(ranking.updatedAt)}</p>
+</section>}
+
+<style>
+  .popular-articles { margin: 40px 0 48px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .popular-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .popular-eyebrow { margin: 0 0 2px; color: var(--pink); font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+  .popular-heading h2 { margin: 0; font-size: 22px; line-height: 1.35; }
+  .popular-window { margin: 0; color: var(--muted); font-size: 12px; }
+  .popular-articles ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .popular-articles li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .popular-articles li:last-child { border-bottom: 0; }
+  .popular-rank { color: var(--pink); font-size: 20px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .popular-meta { margin: 0 0 2px; color: var(--muted); font-size: 11px; }
+  .popular-articles li a { font-weight: 700; line-height: 1.55; text-decoration: none; }
+  .popular-articles li a:hover { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  .popular-updated { margin: 12px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
+  @media (max-width: 480px) { .popular-articles { padding: 18px; } .popular-heading { align-items: start; flex-direction: column; gap: 4px; } }
+</style>

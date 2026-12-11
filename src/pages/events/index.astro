@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import OdekakeDirectory from '../../components/OdekakeDirectory.astro';
 
 const specialEvents = [
   {
@@ -16,18 +17,34 @@ const specialEvents = [
     summary: '国内8会場の開催場所・終了日、入店予約、ナース姿グッズと購入特典まとめ。',
     period: '2026年11月27日〜2027年1月11日',
   },
+  {
+    href: '/news/chiikawa-9090-popup-2027/',
+    eyebrow: '9090 × CHIIKAWA POPUP TOUR',
+    title: '9090×ちいかわ POPUP TOUR',
+    summary: '渋谷・心斎橋・福岡・名古屋の国内4会場。開催日程とLINE事前申込の抽選・先着スケジュール、本人確認の条件をまとめました。',
+    period: '2027年1月8日〜2月28日',
+  },
+  {
+    href: '/news/chiikawa-bakery-nagoya-2026/',
+    eyebrow: 'CHIIKAWA BAKERY NAGOYA POP UP SHOP',
+    title: 'ちいかわベーカリー NAGOYA POP UP SHOP',
+    summary: '名古屋PARCOで開催中。名古屋限定食パン、年末年始の休館日、デジタル整理券の案内を確認できます。',
+    period: '2026年12月11日〜2027年1月11日',
+  },
 ];
 ---
+
 <Layout
-  title="イベント特集一覧｜ちいそく"
-  description="ちいかわのポップアップストアや期間限定イベントの特集ページ一覧です。"
+  title="おでかけ先・イベント会場検索｜ちいそく"
+  description="ちいかわのイベント会場、常設店、カフェを地域や開催月から探せます。開催期間や参加方法、公式案内を確認できます。"
 >
   <main class="wrap events-index">
     <p class="breadcrumb"><a href="/">ホーム</a> / イベント</p>
     <header class="events-hero">
       <p class="eyebrow">SPECIAL EVENTS</p>
-      <h1>イベント特集一覧</h1>
-      <p>複数会場で開催されるポップアップストアや期間限定イベントの総合まとめページです。</p>
+      <h1>イベント・おでかけ先を探す</h1>
+      <p>期間限定イベントも、常設店やカフェも、同じ一覧から地域や開催月で探せます。</p>
+      <div class="hero-links"><a href="#venues">おでかけ先を探す</a><a href="/events/monthly/">地域イベントの月別まとめ</a><a href="/search/">サイト内検索</a><a href="/chiikawa-park/">ちいかわパーク来場ガイド</a></div>
     </header>
 
     <section class="events-grid" aria-label="開催中・注目のイベント特集">
@@ -41,32 +58,30 @@ const specialEvents = [
       ))}
     </section>
 
+    <OdekakeDirectory />
+
     <nav class="bottom-links">
+      <a href="/shops/">常設店ガイドを見る →</a>
       <a href="/popup/">ポップアップ記事・一覧を見る →</a>
       <a href="/calendar/">イベントカレンダーを見る →</a>
     </nav>
   </main>
 </Layout>
 
+<script>
+  import '../../scripts/event-plans';
+</script>
+
 <style>
-  .events-index { max-width: 900px; }
+  .events-index { max-width: 1000px; }
   .breadcrumb { font-size: 14px; color: var(--muted); margin: 24px 0 12px; }
   .events-hero { background: var(--cream); padding: 24px; border-radius: 12px; }
   .events-hero h1 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 8px; line-height: 1.35; }
   .events-hero p { margin: 8px 0 0; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .hero-links a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--pink); font-size: 13px; font-weight: 700; text-decoration: none; }
   .events-grid { display: grid; gap: 16px; margin: 28px 0; }
-  .event-card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 20px 24px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: background-color 180ms ease-out;
-  }
+  .event-card { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; background: #fff; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); transition: background-color 180ms ease-out; }
   .event-card:hover { background: var(--cream); }
   .event-card h2 { margin: 0; font-size: 20px; color: var(--pink); }
   .event-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }

@@ -1,0 +1,38 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import CommunityEventMonthList from '../../../components/CommunityEventMonthList.astro';
+import { communityEventMonths } from '../../../data/event-catalog';
+
+export function getStaticPaths() {
+  return communityEventMonths.map(item => ({ params: { month: item.key }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const monthTitle = `${item.year}年${item.month}月`;
+---
+
+<Layout title={`${monthTitle}のちいかわ地域イベント｜ちいそく`} description={`${monthTitle}に開催されるちいかわの撮影会・ワークショップ・地域イベント${item.events.length}件。日程、会場、参加方法を公式案内とあわせて確認できます。`}>
+  <main class="wrap monthly-page">
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/events/">イベント</a> / <a href="/events/monthly/">月別まとめ</a> / {monthTitle}</p>
+    <p class="eyebrow">LOCAL EVENTS</p>
+    <h1>{monthTitle}のちいかわ地域イベント</h1>
+    <p class="intro">撮影会、ワークショップ、館内イベントなど、{monthTitle}に開催される情報をまとめています。日程・会場・参加方法は変更される場合があるため、参加前に各公式案内をご確認ください。</p>
+    <p class="count">掲載中：{item.events.length}件</p>
+    <CommunityEventMonthList events={item.events} />
+    <nav class="month-nav" aria-label="月別イベント案内">
+      <a href="/events/monthly/">月を選び直す</a>
+      <a href="/calendar/">発売・イベントカレンダーを見る</a>
+      <a href="/events/">地域や開催月からイベントを探す</a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .monthly-page { max-width: 900px; }
+  .breadcrumb { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
+  .monthly-page h1 { margin: 8px 0; font-size: clamp(26px, 4vw, 36px); }
+  .intro { max-width: 48em; line-height: 1.8; }
+  .count { color: var(--muted); font-size: 14px; }
+  .month-nav { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 28px 0; }
+  .month-nav a { color: var(--pink); font-weight: 700; }
+</style>

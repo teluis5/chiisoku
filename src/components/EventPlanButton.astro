@@ -1,0 +1,11 @@
+---
+interface Props { planId: string }
+const { planId } = Astro.props;
+---
+<button class="event-plan-button" type="button" data-plan-id={planId} aria-pressed="false">♡ 行きたい</button>
+
+<style>
+  .event-plan-button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 24px; background: #fff; color: var(--pink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .event-plan-button[aria-pressed="true"] { background: #fff0f1; border-color: var(--pink); }
+  .event-plan-button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+</style>

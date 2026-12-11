@@ -1,0 +1,185 @@
+---
+import CommunityEventParticipation from './CommunityEventParticipation.astro';
+import EventPlanButton from './EventPlanButton.astro';
+import NearbySort from './NearbySort.astro';
+import OdekakeMap from './OdekakeMap.astro';
+import StoreCampaignNotice from './StoreCampaignNotice.astro';
+import { venueEvents } from '../data/event-catalog';
+import { shops } from '../data/shops';
+import { getShopCampaigns } from '../data/shop-campaigns';
+import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
+
+const regionByPrefecture: Record<string, string> = {
+  '北海道': '北海道・東北', '青森県': '北海道・東北', '岩手県': '北海道・東北', '宮城県': '北海道・東北', '秋田県': '北海道・東北', '山形県': '北海道・東北', '福島県': '北海道・東北',
+  '茨城県': '関東', '栃木県': '関東', '群馬県': '関東', '埼玉県': '関東', '千葉県': '関東', '東京都': '関東', '神奈川県': '関東',
+  '新潟県': '北陸・甲信越', '富山県': '北陸・甲信越', '石川県': '北陸・甲信越', '福井県': '北陸・甲信越', '山梨県': '北陸・甲信越', '長野県': '北陸・甲信越',
+  '岐阜県': '東海', '静岡県': '東海', '愛知県': '東海', '三重県': '東海',
+  '滋賀県': '近畿', '京都府': '近畿', '大阪府': '近畿', '兵庫県': '近畿', '奈良県': '近畿', '和歌山県': '近畿',
+  '鳥取県': '中国・四国', '島根県': '中国・四国', '岡山県': '中国・四国', '広島県': '中国・四国', '山口県': '中国・四国', '徳島県': '中国・四国', '香川県': '中国・四国', '愛媛県': '中国・四国', '高知県': '中国・四国',
+  '福岡県': '九州・沖縄', '佐賀県': '九州・沖縄', '長崎県': '九州・沖縄', '熊本県': '九州・沖縄', '大分県': '九州・沖縄', '宮崎県': '九州・沖縄', '鹿児島県': '九州・沖縄', '沖縄県': '九州・沖縄', '台湾': '海外', '台湾・台北': '海外', '韓国・ソウル': '海外', '香港・旺角': '海外', '中国・上海': '海外', '中国・杭州': '海外', '中国・南京': '海外', '中国・広州': '海外', '中国・深圳': '海外',
+};
+const regions = ['全国', '北海道・東北', '関東', '北陸・甲信越', '東海', '近畿', '中国・四国', '九州・沖縄', '海外'];
+const monthsBetween = (start: string, end: string) => {
+  const [startYear, startMonth] = start.split('-').map(Number);
+  const [endYear, endMonth] = end.split('-').map(Number);
+  const months: string[] = [];
+  for (let year = startYear, month = startMonth; year < endYear || (year === endYear && month <= endMonth);) {
+    months.push(`${year}-${String(month).padStart(2, '0')}`);
+    if (month === 12) { year++; month = 1; } else month++;
+  }
+  return months;
+};
+const monthOptions = [...new Set(venueEvents.flatMap(event => monthsBetween(event.start, event.end)))].sort();
+const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[shop.prefecture] ?? '地域未設定' }));
+---
+
+<section class="odekake-directory" id="venues" aria-labelledby="directory-title" data-odekake-directory>
+  <div class="directory-heading">
+    <div><p class="eyebrow">FIND A PLACE</p><h2 id="directory-title">イベント・常設店をまとめて探す</h2></div>
+    <a class="saved-link" href="/favorites/#plans">行きたい予定 <span data-plan-count>0</span>件 →</a>
+  </div>
+  <p class="directory-intro">期間限定イベント、撮影会、常設店、カフェを同じ一覧から探せます。気になる行き先は「行きたい」に保存できます。</p>
+  <NearbySort listId="odekake-list" />
+
+  <div class="directory-controls" aria-label="おでかけ先を絞り込む">
+    <label>キーワード<input id="odekake-search" type="search" placeholder="会場・店名・都道府県" autocomplete="off" /></label>
+    <label>種類<select id="odekake-kind"><option value="">イベント・常設店</option><option value="event">期間限定イベント</option><option value="shop">常設店・カフェ</option></select></label>
+    <label>地域<select id="odekake-region"><option value="">すべての地域</option>{regions.map(region => <option value={region}>{region}</option>)}<option value="地域未設定">地域未設定</option></select></label>
+    <label>開催月<select id="odekake-month"><option value="">指定なし</option>{monthOptions.map(month => { const [year, monthNumber] = month.split('-'); return <option value={month}>{year}年{Number(monthNumber)}月</option>; })}</select></label>
+    <label>参加方法<select id="odekake-ticket"><option value="">すべて</option><option value="required">入場券・整理券が必要</option><option value="free">整理券不要を確認</option><option value="unknown">案内を確認</option></select></label>
+    <label class="ended-toggle"><input id="odekake-ended" type="checkbox" />終了したイベントも表示</label>
+  </div>
+  <p class="directory-count" id="odekake-count" aria-live="polite"></p>
+  <OdekakeMap listId="odekake-list" />
+
+  <div class="directory-list" id="odekake-list">
+    {venueEvents.map(event => {
+      const region = event.locationScope === 'national' ? '全国' : event.prefecture ? regionByPrefecture[event.prefecture] ?? '海外' : '地域未設定';
+      const hasTicketPeriod = Boolean(event.ticketPeriods?.some(period => period.end >= event.start && period.start <= event.end));
+      const hasNoTicketPeriod = Boolean(event.ticketNotRequiredPeriods?.some(period => period.end >= event.start && period.start <= event.end));
+      const ticketState = event.ticketState ?? (hasTicketPeriod ? 'required' : hasNoTicketPeriod ? 'free' : 'unknown');
+      const coordinates = event.prefecture && event.venueLabel ? getVenueCoordinates(event.prefecture, event.venueLabel) : undefined;
+      const mapQuery = encodeURIComponent([event.venueLabel || event.title, event.prefecture].filter(Boolean).join(' '));
+      return <article class="directory-card directory-event" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-kind="event" data-start={event.start} data-end={event.end} data-region={region} data-months={`|${monthsBetween(event.start, event.end).join('|')}|`} data-ticket={ticketState} data-search={`${event.title} ${event.prefecture ?? ''} ${event.venueLabel ?? ''} ${event.seriesLabel ?? ''}`.toLocaleLowerCase('ja-JP')}>
+        <div class="card-meta"><span class="kind-badge" data-event-kind>イベント</span><span class="lifecycle" data-lifecycle>開催予定</span><span>{event.locationScope === 'national' ? '全国' : event.prefecture ?? '地域未設定'}</span>{event.seriesLabel && <span>{event.seriesLabel}</span>}</div>
+        <h3><a href={`/tickets/${event.id}/`}>{event.title}</a></h3>
+        {event.venueLabel && <p class="place-name">{event.venueLabel}</p>}
+        <p class="date-line"><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <>〜<time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p>
+        {coordinates && <p class="distance-line" data-nearby-distance hidden></p>}
+        {event.openingHours && <p class="detail-line">営業時間：{event.openingHours}</p>}
+        {event.communityDetails && <CommunityEventParticipation event={event.communityDetails} />}
+        {!event.communityDetails && <p class="detail-line ticket-copy">{event.participationNote ?? (ticketState === 'required' ? '整理券対象期間あり。詳しい案内は会場の公式情報をご確認ください' : ticketState === 'free' ? '整理券不要の期間あり' : '整理券の有無・方法は会場の公式案内をご確認ください')}</p>}
+        <div class="card-actions">
+          <EventPlanButton planId={event.id} />
+          <a href={`/tickets/${event.id}/`}>参加方法・公式案内 →</a>
+          {event.officialUrl && <a href={event.officialUrl} target="_blank" rel="noopener noreferrer">公式告知 ↗</a>}
+          {event.locationScope !== 'national' && <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
+        </div>
+      </article>;
+    })}
+
+    {shopsByRegion.map(shop => {
+      const coordinates = getVenueCoordinates(shop.prefecture, shop.place);
+      const mapQuery = encodeURIComponent(`${shop.name} ${shop.place} ${shop.prefecture}`);
+      const campaignSearch = getShopCampaigns(shop.id).map(campaign => campaign.title).join(' ');
+      return <article class="directory-card directory-shop" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-kind="shop" data-region={shop.region} data-search={`${shop.name} ${shop.place} ${shop.prefecture} ${shop.brand} ${shop.openedOn ?? ''} ${shop.openingHours ?? ''} ${shop.note ?? ''} ${campaignSearch}`.toLocaleLowerCase('ja-JP')}>
+        <div class="card-meta"><span class="kind-badge shop-kind">常設店・カフェ</span><span>{shop.prefecture}</span><span>{shop.brand}</span></div>
+        <h3>{shop.name}</h3>
+        <p class="place-name">{shop.place}</p>
+        {coordinates && <p class="distance-line" data-nearby-distance hidden></p>}
+        {shop.openedOn && <p class="shop-note"><time datetime={shop.openedOn}>開店日：{shop.openedOn.replaceAll('-', '/')}</time></p>}
+        {shop.openingHours && <p class="shop-note">営業時間：{shop.openingHours}</p>}
+        {shop.note && <p class="shop-note">{shop.note}</p>}
+        <StoreCampaignNotice shopId={shop.id} />
+        <EventPlanButton planId={shop.id} />
+        {shop.officialUrl && <a class="map-link" href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
+        {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
+        <a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>
+      </article>;
+    })}
+  </div>
+  <p class="map-attribution">距離計算用の会場・店舗座標：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{venueLocationAttribution}（ODbL）</a></p>
+  <p id="odekake-empty" class="empty-result" hidden>条件に合うおでかけ先はありません。絞り込みを変えてください。</p>
+  <p class="directory-note">「行きたい」予定はこのブラウザに保存され、別の端末とは同期されません。<a href="/favorites/#plans">保存リスト</a>で確認できます。各施設の営業状況は訪問前に公式案内をご確認ください。</p>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-odekake-directory]');
+  const list = root?.querySelector<HTMLElement>('#odekake-list');
+  const cards = Array.from(list?.querySelectorAll<HTMLElement>('[data-kind]') ?? []);
+  const search = root?.querySelector<HTMLInputElement>('#odekake-search');
+  const kind = root?.querySelector<HTMLSelectElement>('#odekake-kind');
+  const region = root?.querySelector<HTMLSelectElement>('#odekake-region');
+  const month = root?.querySelector<HTMLSelectElement>('#odekake-month');
+  const ticket = root?.querySelector<HTMLSelectElement>('#odekake-ticket');
+  const ended = root?.querySelector<HTMLInputElement>('#odekake-ended');
+  const count = root?.querySelector<HTMLElement>('#odekake-count');
+  const empty = root?.querySelector<HTMLElement>('#odekake-empty');
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const initialQuery = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+  if (search && initialQuery) search.value = initialQuery;
+
+  const render = () => {
+    const currentDate = today();
+    let visible = 0;
+    let eventCount = 0;
+    let shopCount = 0;
+    for (const card of cards) {
+      const isShop = card.dataset.kind === 'shop';
+      const start = card.dataset.start ?? '';
+      const endDate = card.dataset.end ?? '';
+      const isEnded = !isShop && endDate < currentDate;
+      const matches = (!kind?.value || card.dataset.kind === kind.value)
+        && (!region?.value || card.dataset.region === region.value)
+        && (!month?.value || (!isShop && (card.dataset.months ?? '').includes(`|${month.value}|`)))
+        && (!ticket?.value || (!isShop && card.dataset.ticket === ticket.value))
+        && (!isEnded || Boolean(ended?.checked))
+        && (!search?.value.trim() || (card.dataset.search ?? '').includes(search.value.trim().toLocaleLowerCase('ja-JP')));
+      card.hidden = !matches;
+      const lifecycle = card.querySelector<HTMLElement>('[data-lifecycle]');
+      if (lifecycle) lifecycle.textContent = isEnded ? '終了' : start <= currentDate ? '開催中' : '開催予定';
+      if (matches) {
+        visible++;
+        if (isShop) shopCount++; else eventCount++;
+      }
+    }
+    if (count) count.textContent = `${visible}件を表示中（イベント ${eventCount}・常設店 ${shopCount}）`;
+    if (empty) empty.hidden = visible > 0;
+    list?.dispatchEvent(new CustomEvent('directory:filter'));
+  };
+  search?.addEventListener('input', render);
+  [kind, region, month, ticket, ended].forEach(control => control?.addEventListener('change', render));
+  render();
+</script>
+
+<style>
+  .odekake-directory { margin: 56px 0 32px; scroll-margin-top: 96px; }
+  .directory-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+  .directory-heading h2 { margin: 4px 0 0; font-size: clamp(22px, 3vw, 30px); }
+  .saved-link { color: var(--pink); font-weight: 700; white-space: nowrap; }
+  .directory-intro { max-width: 62em; color: var(--muted); }
+  .directory-controls { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(135px, 1fr)); gap: 12px; align-items: end; padding: 20px; margin: 18px 0; background: var(--cream); border-radius: 12px; }
+  .directory-controls label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+  .directory-controls input[type="search"], .directory-controls select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+  .directory-controls .ended-toggle { display: flex; grid-column: 1 / -1; align-items: center; gap: 8px; }
+  .ended-toggle input { width: 20px; height: 20px; accent-color: var(--pink); }
+  .directory-count { margin: 16px 0 8px; color: var(--muted); font-size: 14px; }
+  .directory-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .directory-card { display: flex; min-width: 0; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; color: var(--muted); font-size: 12px; }
+  .kind-badge, .lifecycle { padding: 2px 8px; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 700; }
+  .shop-kind { color: var(--pink); }
+  .directory-card h3 { margin: 4px 0 0; font-size: 17px; line-height: 1.45; }
+  .directory-card h3 a { color: var(--ink); text-underline-offset: 3px; }
+  .place-name, .date-line, .detail-line { margin: 0; font-size: 13px; line-height: 1.6; }
+  .place-name, .detail-line { color: var(--muted); }
+  .distance-line, .shop-note { margin: 0; color: var(--pink); font-size: 12px; font-weight: 700; }
+  .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: auto; padding-top: 8px; }
+  .card-actions a, .map-link { color: var(--pink); font-size: 13px; font-weight: 700; }
+  .map-attribution, .directory-note { margin: 14px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .map-attribution a, .directory-note a { color: inherit; }
+  .empty-result { padding: 24px; border-radius: 12px; background: var(--cream); text-align: center; }
+  @media (max-width: 900px) { .directory-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .directory-controls label:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .directory-list { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .directory-heading { align-items: start; flex-direction: column; } .directory-controls { grid-template-columns: 1fr; } .directory-controls label:first-child, .directory-controls .ended-toggle { grid-column: auto; } }
+</style>
