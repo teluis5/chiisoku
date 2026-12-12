@@ -36,7 +36,7 @@ const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[s
 <section class="odekake-directory" id="venues" aria-labelledby="directory-title" data-odekake-directory>
   <div class="directory-heading">
     <div><p class="eyebrow">FIND A PLACE</p><h2 id="directory-title">イベント・常設店をまとめて探す</h2></div>
-    <a class="saved-link" href="/favorites/#plans">行きたい予定 <span data-plan-count>0</span>件 →</a>
+    <div class="directory-plan-links"><a class="saved-link" href="/favorites/#plans">行きたい予定 <span data-plan-count>0</span>件 →</a><a href="/planner/">おでかけ計画を作る →</a></div>
   </div>
   <p class="directory-intro">期間限定イベント、撮影会、常設店、カフェを同じ一覧から探せます。気になる行き先は「行きたい」に保存できます。</p>
   <NearbySort listId="odekake-list" />
@@ -157,6 +157,7 @@ const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[s
   .directory-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
   .directory-heading h2 { margin: 4px 0 0; font-size: clamp(22px, 3vw, 30px); }
   .saved-link { color: var(--pink); font-weight: 700; white-space: nowrap; }
+  .directory-plan-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; font-size: 13px; font-weight: 700; }
   .directory-intro { max-width: 62em; color: var(--muted); }
   .directory-controls { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(135px, 1fr)); gap: 12px; align-items: end; padding: 20px; margin: 18px 0; background: var(--cream); border-radius: 12px; }
   .directory-controls label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }

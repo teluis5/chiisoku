@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import CachedXPost from '../../components/CachedXPost.astro';
 import PopupGuide from '../../components/PopupGuide.astro';
@@ -14,6 +16,9 @@ import { events } from '../../data/events';
 const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: true });
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
+const socialImage = existsSync(resolve(process.cwd(), 'public', 'og', 'news', `${item.slug}.png`))
+  ? `/og/news/${item.slug}.png`
+  : '/og/default.png';
 const category = categories.find(entry => entry.name === item.category);
 const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any; heroPost?: { url: string; label: string }; articleMenu?: { href: string; label: string }[]; articleIntro?: string } | undefined;
 const ArticleContent = mdxArticle?.default;
@@ -45,7 +50,7 @@ const calendarUrl = calendarEvent && endExclusive ? `https://calendar.google.com
 const relatedSlugs = item.relatedSlugs ?? (isPopup ? news.filter(entry => entry.category === item.category && entry.slug !== item.slug).slice(0, 4).map(entry => entry.slug) : []);
 const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)).filter(entry => entry && entry.slug !== item.slug);
 ---
-<Layout title={`${item.title}｜ちいそく`} description={item.summary} noindex={Boolean(item.noindex)}>
+<Layout title={`${item.title}｜ちいそく`} description={item.summary} image={socialImage} imageAlt={item.title} noindex={Boolean(item.noindex)}>
   {articleSchema && <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />}
   <main class:list={["wrap", "article", { "has-hero": Boolean(mdxArticle?.heroPost), "has-popup": isPopup }]}>
     <div class="article-heading">

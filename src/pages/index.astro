@@ -4,8 +4,220 @@ import GoodsShowcase from '../components/GoodsShowcase.astro';
 import PopularArticles from '../components/PopularArticles.astro';
 import { news } from '../data/news';
 import { upcomingEvents } from '../data/event-catalog';
+
+const latestNews = [...news]
+	.filter((item) => !item.noindex)
+	.sort((a, b) => b.date.localeCompare(a.date) || (b.updatedDate ?? '').localeCompare(a.updatedDate ?? ''))
+	.slice(0, 4);
+
+const discoveryLinks = [
+	{ href: '/events/', label: 'イベントを探す', detail: '開催中・これからの催事', icon: 'calendar' },
+	{ href: '/planner/', label: 'おでかけを計画', detail: '行きたい場所を日程にまとめる', icon: 'route' },
+	{ href: '/items/', label: 'グッズを探す', detail: '公式ショップ・通販情報', icon: 'bag' },
+	{ href: '/oshi/', label: '推しから探す', detail: 'キャラクター別の記事', icon: 'star' },
+];
 ---
-<Layout><section class="hero"><div class="wrap"><div class="eyebrow">CHIIKAWA NEWS &amp; MORE</div><h1>ちいかわの「気になる」を、<br/>見逃さない。</h1><p>グッズも、イベントも、コラボも。<br/>知りたいニュースを、さっとお届け。</p><p style="margin-top: 16px;"><a href="/oshi/">推しキャラから探す →</a>　<a href="/items/">グッズ通販を見る →</a></p><div class="hero-links"><a href="/events/chiikawa-pocket-5/">特集：ちいぽけ第5弾 →</a><a href="/clinic/">特集：ちいかわクリニック →</a><a href="/shops/">常設店・カフェ一覧 →</a></div></div></section><main class="wrap" id="news"><section class="upcoming" aria-labelledby="upcoming-title"><div class="section-head"><h2 id="upcoming-title">もうすぐの予定</h2><a href="/calendar/">カレンダーを見る →</a></div><p class="upcoming-intro">登録済みの予定から、開催中とこれから2週間の情報を表示します。</p><div>{upcomingEvents.map(event => <article class="upcoming-row" data-upcoming-start={event.start} data-upcoming-end={event.end}><div><span class="upcoming-badge" data-upcoming-label>{event.category}</span><time datetime={event.start}>{event.start.replaceAll("-", "/")}</time><span> {event.category}</span>{event.venueLabel && <span class="upcoming-venue">・{event.venueLabel}</span>}</div><a href={event.href} target={event.external ? '_blank' : undefined} rel={event.external ? 'noopener noreferrer' : undefined}>{event.title}</a></article>)}</div><p id="upcoming-empty" hidden>直近の登録予定はありません。カレンダーで先の予定をご確認ください。</p></section><GoodsShowcase title="楽天・Amazonで人気のちいかわグッズ" limit={4} /><PopularArticles /><div class="section-head"><h2>最新ニュース</h2><a href="/categories/">カテゴリから探す →</a></div>{news.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>)}</main></Layout>
+
+<Layout>
+	<main class="home-main">
+		<section class="home-hero" aria-labelledby="home-title">
+			<div class="wrap hero-inner">
+				<div class="hero-copy">
+					<p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span>ちいかわのニュース・イベントガイド</p>
+					<h1 id="home-title">ちいかわの「気になる」を、<br /><span>見逃さない。</span></h1>
+					<p class="hero-description">新着ニュースも、お出かけ先も。<br class="desktop-break" />知りたい情報を、見つけやすくまとめています。</p>
+					<div class="hero-actions">
+						<a class="button-primary" href="/events/">イベントを見つける <span aria-hidden="true">→</span></a>
+						<a class="button-secondary" href="/planner/">おでかけを計画する</a>
+					</div>
+				</div>
+				<div class="hero-note" aria-label="ちいそくでできること">
+					<span class="note-mark" aria-hidden="true">ち</span>
+					<p>見つける</p><p>保存する</p><p>予定を立てる</p>
+				</div>
+			</div>
+		</section>
+
+		<div class="wrap home-content">
+			<nav class="discovery-grid" aria-label="目的から探す">
+				{discoveryLinks.map((item) => (
+					<a class="discovery-card" href={item.href}>
+						<span class="discovery-icon" aria-hidden="true">
+							{item.icon === 'calendar' && <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3" /><path d="M8 3v4m8-4v4M4 9.5h16M8 13h2m4 0h2M8 17h2" /></svg>}
+							{item.icon === 'route' && <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18h3a3 3 0 0 0 3-3v-1a3 3 0 0 1 3-3M6 15.5V9a3 3 0 0 1 3-3h6.5" /></svg>}
+							{item.icon === 'bag' && <svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>}
+							{item.icon === 'star' && <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>}
+						</span>
+						<span class="discovery-copy"><strong>{item.label}</strong><small>{item.detail}</small></span>
+						<span class="discovery-arrow" aria-hidden="true">↗</span>
+					</a>
+				))}
+			</nav>
+
+			<section class="upcoming section-block" aria-labelledby="upcoming-title">
+				<div class="section-heading">
+					<div><p class="section-kicker">COMING UP</p><h2 id="upcoming-title">もうすぐの予定</h2></div>
+					<a class="text-link" href="/calendar/">カレンダーを見る <span aria-hidden="true">→</span></a>
+				</div>
+				<p class="section-description">開催中と、これから2週間の予定を表示しています。</p>
+				<div class="upcoming-list">
+					{upcomingEvents.map((event) => (
+						<article class="upcoming-row" data-upcoming-start={event.start} data-upcoming-end={event.end}>
+							<div class="upcoming-date">
+								<span class="upcoming-badge" data-upcoming-label>{event.category}</span>
+								<time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>
+								{event.end !== event.start && <span class="date-end">〜{event.end.replaceAll('-', '/')}</span>}
+							</div>
+							<div class="upcoming-info">
+								<a href={event.href}>{event.title}</a>
+								{event.venueLabel && <span class="upcoming-venue">{event.venueLabel}</span>}
+							</div>
+							<span class="row-arrow" aria-hidden="true">→</span>
+						</article>
+					))}
+				</div>
+				<p id="upcoming-empty" class="upcoming-empty" hidden>直近の予定はありません。カレンダーで先の予定をご確認ください。</p>
+				<div class="all-events"><a href="/events/">イベントを一覧から探す <span aria-hidden="true">→</span></a></div>
+			</section>
+
+			<section class="goods-section section-block" aria-label="おすすめグッズ">
+				<GoodsShowcase title="ちいかわグッズを探す" limit={4} />
+			</section>
+
+			<PopularArticles />
+
+			<section class="latest section-block" id="news" aria-labelledby="latest-title">
+				<div class="section-heading">
+					<div><p class="section-kicker">LATEST UPDATES</p><h2 id="latest-title">最新ニュース</h2></div>
+					<a class="text-link" href="/categories/">カテゴリから探す <span aria-hidden="true">→</span></a>
+				</div>
+				<div class="news-list">
+					{latestNews.map((item) => (
+						<article class="news-row">
+							<div class="news-meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div>
+							<div class="news-copy"><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div>
+							<button class="favorite" data-favorite={item.slug} aria-label={`${item.title}を保存`} aria-pressed="false"><span aria-hidden="true">♡</span> 保存</button>
+						</article>
+					))}
+				</div>
+				<div class="all-news"><a href="/categories/">カテゴリからニュースを探す <span aria-hidden="true">→</span></a></div>
+			</section>
+		</div>
+	</main>
+</Layout>
+
 <script>import '../scripts/favorites'; import '../scripts/upcoming';</script>
 
-<style>.hero-links{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px}.hero-links a{display:inline-block;padding:6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:var(--pink)}.upcoming{margin-bottom:48px}.upcoming .section-head a{font-size:14px;color:var(--pink)}.upcoming-intro{color:var(--muted);font-size:14px}.upcoming-row{padding:16px 0;border-bottom:1px solid var(--line)}.upcoming-row div{color:var(--muted);font-size:14px}.upcoming-row a{display:inline-block;margin-top:4px;font-weight:700}.upcoming-venue{color:var(--muted)}.upcoming-badge{display:inline-block;background:var(--cream);color:var(--ink);padding:2px 8px;margin-right:8px;border-radius:4px}</style>
+<style>
+	.home-main { padding: 0 0 88px; }
+	.home-hero { position: relative; overflow: hidden; background: linear-gradient(115deg, #fbf0e8 0%, #fff8f1 62%, #f9e8e9 100%); }
+	.home-hero::after { position: absolute; right: max(-90px, calc((100vw - 1280px) / 2)); bottom: -160px; width: 430px; height: 430px; border: 1px solid #a5415818; border-radius: 50%; box-shadow: 0 0 0 42px #a5415808, 0 0 0 84px #a5415805; content: ''; pointer-events: none; }
+	.hero-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 390px; padding-top: 58px; padding-bottom: 58px; }
+	.hero-copy { max-width: 720px; }
+	.hero-kicker, .section-kicker { margin: 0 0 10px; color: var(--pink); font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+	.kicker-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--pink); }
+	.home-hero h1 { margin: 0; color: var(--ink); font-size: clamp(36px, 5.3vw, 60px); line-height: 1.28; letter-spacing: -.045em; }
+	.home-hero h1 span { color: var(--pink); }
+	.hero-description { margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+	.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+	.button-primary, .button-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 18px; padding: 0 20px; border: 1px solid var(--pink); border-radius: 8px; font-size: 14px; font-weight: 750; text-decoration: none; transition: transform .18s ease, background .18s ease; }
+	.button-primary { background: var(--pink); color: #fff; box-shadow: 0 5px 14px #a5415824; }
+	.button-secondary { background: #fffaf7; color: var(--pink); }
+	.button-primary:hover, .button-secondary:hover { transform: translateY(-2px); }
+	.button-primary:hover { background: #8e354b; }
+	.hero-note { display: grid; grid-template-columns: 54px auto; align-items: center; column-gap: 12px; min-width: 208px; padding: 22px 24px; border: 1px solid #ffffffb8; border-radius: 18px; background: #ffffffb8; box-shadow: 0 18px 45px #4937370b; backdrop-filter: blur(8px); }
+	.note-mark { grid-row: span 3; display: grid; width: 50px; height: 50px; place-items: center; border-radius: 16px; background: var(--pink); color: #fff; font-size: 24px; font-weight: 800; }
+	.hero-note p { margin: 2px 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+	.hero-note p::before { margin-right: 7px; color: var(--pink); content: '✓'; }
+	.home-content { padding-top: 28px; }
+	.discovery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 52px; }
+	.discovery-card { display: flex; min-height: 90px; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+	.discovery-card:hover { transform: translateY(-3px); border-color: #d7aab2; box-shadow: 0 10px 24px #342d2c0d; }
+	.discovery-icon { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: var(--cream); color: var(--pink); }
+	.discovery-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+	.discovery-copy { display: grid; gap: 2px; min-width: 0; }
+	.discovery-copy strong { font-size: 14px; line-height: 1.45; }
+	.discovery-copy small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+	.discovery-arrow { align-self: flex-start; margin-left: auto; color: var(--pink); font-size: 16px; }
+	.section-block { margin-top: 50px; }
+	.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+	.section-heading h2 { margin: 0; color: var(--ink); font-size: 25px; line-height: 1.35; }
+	.section-kicker { margin-bottom: 3px; font-size: 10px; }
+	.text-link { flex: 0 0 auto; color: var(--pink); font-size: 13px; font-weight: 700; text-decoration: none; }
+	.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+	.section-description { margin: 12px 0 14px; color: var(--muted); font-size: 13px; }
+	.upcoming-list { border-top: 1px solid var(--line); }
+	.upcoming-row { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(0, 2fr) 20px; align-items: center; gap: 20px; min-height: 76px; padding: 12px 8px; border-bottom: 1px solid var(--line); transition: background .16s ease; }
+	.upcoming-row:hover { background: #fff9f7; }
+	.upcoming-date { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+	.upcoming-badge { display: inline-flex; min-width: 62px; justify-content: center; padding: 3px 8px; border-radius: 20px; background: var(--cream); color: var(--pink); font-size: 10px; font-weight: 800; }
+	.date-end { color: #938886; }
+	.upcoming-info { display: grid; gap: 2px; }
+	.upcoming-info a { font-size: 14px; font-weight: 750; line-height: 1.5; text-decoration: none; }
+	.upcoming-info a:hover { color: var(--pink); }
+	.upcoming-venue { color: var(--muted); font-size: 11px; }
+	.row-arrow { color: var(--pink); font-size: 17px; }
+	.upcoming-empty { margin: 0; padding: 22px 16px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 13px; text-align: center; }
+	.all-events, .all-news { display: flex; justify-content: center; margin-top: 18px; }
+	.all-events a, .all-news a { display: inline-flex; align-items: center; gap: 14px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; }
+	.all-events a:hover, .all-news a:hover { border-color: var(--pink); background: #fff8f7; }
+	.goods-section :global(.goods-showcase) { margin-top: 0; }
+	.latest { scroll-margin-top: 100px; }
+	.news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+	.news-row { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 10px; min-height: 190px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; transition: border-color .18s ease, box-shadow .18s ease; }
+	.news-row:hover { border-color: #d7aab2; box-shadow: 0 8px 22px #342d2c0a; }
+	.news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+	.news-meta time { font-variant-numeric: tabular-nums; }
+	.category { padding: 2px 8px; border-radius: 20px; background: var(--cream); color: var(--pink); font-weight: 750; }
+	.news-copy { min-width: 0; }
+	.news-copy h3 { margin: 0; font-size: 16px; line-height: 1.55; }
+	.news-copy h3 a { text-decoration: none; }
+	.news-copy h3 a:hover { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+	.news-copy p { display: -webkit-box; overflow: hidden; margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+	.favorite { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 30px; background: #fff; color: var(--pink); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+	.favorite:hover, .favorite[aria-pressed="true"] { border-color: #d9aab2; background: #fff4f3; }
+	.favorite span { font-size: 15px; }
+	.news-row .favorite { position: absolute; right: 14px; bottom: 14px; min-height: 32px; padding: 4px 10px; background: var(--paper); }
+	.news-copy { padding-bottom: 30px; }
+	.goods-section :global(.goods-showcase-title-wrap h2) { font-size: 25px; }
+	@media (max-width: 800px) {
+		.hero-inner { min-height: 350px; }
+		.hero-note { min-width: 185px; padding: 18px; }
+		.discovery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 42px; }
+	}
+	@media (max-width: 600px) {
+		.home-main { padding-bottom: 58px; }
+		.hero-inner { min-height: 0; padding-top: 46px; padding-bottom: 42px; }
+		.home-hero::after { right: -220px; bottom: -240px; }
+		.home-hero h1 { font-size: clamp(34px, 9.5vw, 46px); }
+		.hero-kicker { font-size: 10px; }
+		.hero-description { margin-top: 14px; font-size: 14px; }
+		.hero-note { display: none; }
+		.hero-actions { gap: 8px; margin-top: 21px; }
+		.button-primary, .button-secondary { min-height: 44px; padding: 0 13px; font-size: 12px; }
+		.home-content { padding-top: 16px; }
+		.discovery-grid { gap: 8px; margin-bottom: 36px; }
+		.discovery-card { min-height: 76px; gap: 9px; padding: 10px; border-radius: 10px; }
+		.discovery-icon { flex-basis: 34px; width: 34px; height: 34px; border-radius: 10px; }
+		.discovery-icon svg { width: 18px; height: 18px; }
+		.discovery-copy strong { font-size: 12px; }
+		.discovery-copy small { font-size: 10px; }
+		.discovery-arrow { font-size: 13px; }
+		.section-block { margin-top: 38px; }
+		.section-heading h2 { font-size: 21px; }
+		.section-kicker { font-size: 9px; }
+		.text-link { font-size: 11px; }
+		.section-description { font-size: 11px; }
+		.upcoming-row { grid-template-columns: 1fr 18px; gap: 5px 10px; padding: 12px 4px; }
+		.upcoming-date { grid-column: 1 / -1; gap: 6px; font-size: 11px; }
+		.upcoming-info { grid-column: 1; }
+		.upcoming-info a { font-size: 13px; }
+		.row-arrow { grid-column: 2; grid-row: 2; }
+		.news-list { grid-template-columns: 1fr; gap: 10px; }
+		.news-row { min-height: 0; padding: 15px; }
+		.news-copy h3 { font-size: 14px; }
+		.news-copy p { font-size: 12px; }
+		.news-row .favorite { right: 10px; bottom: 10px; padding: 4px 9px; font-size: 11px; }
+		.goods-section :global(.goods-showcase-title-wrap h2) { font-size: 21px; }
+	}
+</style>

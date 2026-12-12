@@ -1,0 +1,198 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { plannedOutings } from '../data/event-catalog';
+
+const regions = ['北海道・東北', '関東', '北陸・甲信越', '東海', '近畿', '中国・四国', '九州・沖縄', '海外'];
+const packingItems = [
+  { id: 'phone', label: 'スマートフォン・充電器' },
+  { id: 'battery', label: 'モバイルバッテリー' },
+  { id: 'tickets', label: '入場券・予約画面・整理券' },
+  { id: 'payment', label: '支払い手段・購入条件の確認' },
+  { id: 'bag', label: '購入品を入れる袋' },
+];
+---
+
+<Layout
+  title="ちい活おでかけ計画｜ちいそく"
+  description="気になるイベントと常設店を組み合わせて、日付順の訪問予定、整理券の確認、持ち物チェックをブラウザに保存できます。"
+  noindex
+>
+  <main class="wrap planner-page" data-outing-planner>
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/events/">イベント・おでかけ先</a> / おでかけ計画</p>
+    <header class="planner-hero">
+      <p class="eyebrow">PLAN YOUR CHIIKATSU DAY</p>
+      <h1>ちい活おでかけ計画</h1>
+      <p>イベントと近くの常設店を一日の予定にまとめます。訪問順、整理券の確認、持ち物をこのブラウザに保存できます。</p>
+      <p class="privacy-note">ログイン不要です。予定はこの端末のブラウザ内に保存され、別の端末とは同期されません。</p>
+    </header>
+
+    <section class="plan-settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">日付と地域</h2>
+      <div class="settings-grid">
+        <label for="outing-date">おでかけする日<input id="outing-date" type="date" /></label>
+        <label for="outing-region">地域<select id="outing-region"><option value="">指定なし</option>{regions.map(region => <option value={region}>{region}</option>)}</select></label>
+      </div>
+      <p class="settings-hint">イベントは選んだ日に開催中のものを表示します。開催時間や休業日、整理券の条件は、訪問前に公式案内でも確認してください。</p>
+    </section>
+
+    <div class="planner-layout">
+      <section class="itinerary-panel" aria-labelledby="itinerary-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">YOUR DAY</p><h2 id="itinerary-title">訪問予定 <span data-itinerary-count>0</span></h2><p class="plan-date-label" data-plan-date-label></p></div>
+          <div class="toolbar"><button type="button" class="secondary-button" data-print>印刷・PDF保存</button><button type="button" class="text-button" data-reset>計画をリセット</button></div>
+        </div>
+        <p class="empty-message" data-itinerary-empty>まだ行き先がありません。下の候補からイベントや常設店を追加してください。</p>
+        <ol class="itinerary-list" data-itinerary-list>
+          {plannedOutings.map((outing, index) => <li class="itinerary-item" data-itinerary-row={outing.id} data-closed-dates={outing.closedDates?.join(',')} hidden>
+            <div class="stop-number" data-stop-number>{index + 1}</div>
+            <div class="stop-content">
+              <p class="item-meta"><span>{outing.kindLabel}</span>{outing.prefecture && <span>{outing.prefecture}</span>}{outing.start && <time datetime={outing.start}>{outing.start.replaceAll('-', '/')}</time>}</p>
+              <h3><a href={outing.href}>{outing.title}</a></h3>
+              {outing.place && <p class="place-name">{outing.place}</p>}
+              {outing.openingHours && <p class="detail-line">営業時間：{outing.openingHours}</p>}
+              {outing.participationNote && <p class="detail-line">参加方法：{outing.participationNote}</p>}
+              {outing.kindLabel === 'イベント' && <p class="closed-warning" data-closed-warning hidden>選択日は休業日です。開催日を変更するか公式案内をご確認ください。</p>}
+              {outing.kindLabel === 'イベント' && <>
+                <p class="detail-line ticket-state">{outing.ticketState === 'required' ? '入場券・整理券の案内あり' : outing.ticketState === 'free' ? '整理券不要の案内あり' : '参加方法は公式案内で要確認'}</p>
+                <label class="ticket-check"><input type="checkbox" data-ticket-check={outing.id} />参加方法・整理券を確認した</label>
+              </>}
+              <div class="stop-links">
+                {outing.kindLabel === 'イベント' && <a href={outing.href}>参加案内・公式情報を見る →</a>}
+                {outing.ticketApplicationUrl && <a href={outing.ticketApplicationUrl} target="_blank" rel="noopener noreferrer">申込ページ ↗</a>}
+                {outing.officialUrl && <a href={outing.officialUrl} target="_blank" rel="noopener noreferrer">公式案内 ↗</a>}
+                {outing.mapUrl && <a href={outing.mapUrl} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
+              </div>
+            </div>
+            <div class="stop-controls" aria-label={`${outing.title}の順番を変更`}>
+              <button type="button" data-move-up={outing.id} aria-label="順番を上げる">↑</button>
+              <button type="button" data-move-down={outing.id} aria-label="順番を下げる">↓</button>
+              <button type="button" data-remove={outing.id} aria-label="予定から外す">外す</button>
+            </div>
+          </li>)}
+        </ol>
+        <p class="plan-status" data-plan-status role="status" aria-live="polite"></p>
+
+        <section class="packing-panel" aria-labelledby="packing-title">
+          <div class="section-heading"><div><p class="eyebrow">BEFORE YOU GO</p><h2 id="packing-title">持ち物・確認リスト</h2></div><span data-packing-count>0 / {packingItems.length} 完了</span></div>
+          <ul class="packing-list">
+            {packingItems.map(item => <li><label><input type="checkbox" data-packing-check={item.id} />{item.label}</label></li>)}
+          </ul>
+          <label class="notes-label" for="outing-notes">メモ<textarea id="outing-notes" rows="3" placeholder="集合時間、移動メモ、買いたいものなど"></textarea></label>
+        </section>
+      </section>
+
+      <aside class="candidate-panel" aria-labelledby="candidate-title">
+        <div class="panel-heading"><div><p class="eyebrow">ADD A STOP</p><h2 id="candidate-title">行き先候補</h2></div></div>
+        <p class="candidate-intro">「行きたい」に保存した予定も、保存していないイベントや常設店も追加できます。選択したイベントと同じ地域の店舗を先に表示します。</p>
+        <button type="button" class="add-saved-button" data-add-saved>保存した行き先から、この日の予定に追加</button>
+        <div class="candidate-filters">
+          <label for="outing-search">行き先を検索<input id="outing-search" type="search" placeholder="イベント名・店名・会場" autocomplete="off" /></label>
+          <label for="outing-kind">種類<select id="outing-kind"><option value="">イベント・常設店</option><option value="event">イベント</option><option value="shop">常設店・カフェ</option></select></label>
+        </div>
+        <p class="candidate-count" data-candidate-count aria-live="polite"></p>
+        <p class="empty-message" data-candidate-empty hidden>条件に合う候補がありません。日付や地域を変えてください。</p>
+        <div class="candidate-list" data-candidate-list>
+          {plannedOutings.map(outing => <article
+            class="candidate-card"
+            data-outing-record={outing.id}
+            data-kind={outing.kindLabel === 'イベント' ? 'event' : 'shop'}
+            data-title={outing.title.toLocaleLowerCase('ja-JP')}
+            data-search={`${outing.title} ${outing.place ?? ''} ${outing.prefecture ?? ''}`.toLocaleLowerCase('ja-JP')}
+            data-region={outing.region ?? ''}
+            data-prefecture={outing.prefecture ?? ''}
+            data-start={outing.start ?? ''}
+            data-end={outing.end ?? ''}
+            data-closed-dates={outing.closedDates?.join(',')}
+            data-latitude={outing.latitude}
+            data-longitude={outing.longitude}
+          >
+            <div class="item-meta"><span>{outing.kindLabel}</span>{outing.prefecture && <span>{outing.prefecture}</span>}</div>
+            <h3><a href={outing.href}>{outing.title}</a></h3>
+            {outing.place && <p class="place-name">{outing.place}</p>}
+            {outing.start && <p class="candidate-date"><time datetime={outing.start}>{outing.start.replaceAll('-', '/')}</time>{outing.end !== outing.start && <>〜<time datetime={outing.end}>{outing.end?.replaceAll('-', '/')}</time></>}</p>}
+            {outing.kindLabel === 'イベント' && <p class="closed-warning" data-closed-warning hidden>選択日は休業日です。</p>}
+            <p class="nearby-distance" data-distance hidden></p>
+            {outing.mapUrl && <p class="candidate-map"><a href={outing.mapUrl} target="_blank" rel="noopener noreferrer">地図 ↗</a></p>}
+            <button type="button" class="add-stop-button" data-add-outing={outing.id}>今回の予定に追加</button>
+          </article>)}
+        </div>
+      </aside>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import '../scripts/outing-planner';
+</script>
+
+<style>
+  .planner-page { max-width: 1160px; padding-bottom: 64px; }
+  .breadcrumb { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
+  .planner-hero { padding: 24px; border-radius: 14px; background: var(--cream); }
+  .eyebrow { margin: 0; color: var(--pink); font-size: 11px; font-weight: 800; letter-spacing: .09em; }
+  .planner-hero h1 { margin: 4px 0 8px; font-size: clamp(26px, 4vw, 36px); }
+  .planner-hero p:not(.eyebrow) { max-width: 66em; margin: 8px 0; line-height: 1.8; }
+  .planner-hero .privacy-note { color: var(--muted); font-size: 13px; }
+  .plan-settings, .itinerary-panel, .candidate-panel, .packing-panel { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .plan-settings { margin: 20px 0; }
+  .plan-settings h2, .panel-heading h2, .section-heading h2 { margin: 2px 0 0; font-size: 21px; }
+  .plan-date-label { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 620px; margin-top: 14px; }
+  .settings-grid label, .candidate-filters label, .notes-label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+  input, select, textarea { font: inherit; }
+  .settings-grid input, .settings-grid select, .candidate-filters input, .candidate-filters select, .notes-label textarea { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  .notes-label textarea { resize: vertical; }
+  .settings-hint, .candidate-intro { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .planner-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
+  .panel-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .secondary-button, .add-saved-button, .add-stop-button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--pink); border-radius: 8px; background: #fff; color: var(--pink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .add-saved-button, .add-stop-button { background: var(--pink); color: #fff; }
+  .add-saved-button:disabled, .add-stop-button:disabled { opacity: .45; cursor: not-allowed; }
+  .text-button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .empty-message { padding: 14px; border-radius: 8px; background: #fff8ed; color: #6a5336; font-size: 14px; line-height: 1.7; }
+  .itinerary-list { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .itinerary-item { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .stop-number { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff0f1; color: var(--pink); font-weight: 800; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; color: var(--muted); font-size: 12px; }
+  .stop-content h3, .candidate-card h3 { margin: 4px 0; font-size: 17px; line-height: 1.5; }
+  .place-name { margin: 3px 0; font-size: 13px; font-weight: 700; }
+  .detail-line { margin: 5px 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .closed-warning { margin: 5px 0; color: #a33b28; font-size: 12px; font-weight: 700; }
+  .ticket-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .ticket-check input, .packing-list input { width: 18px; height: 18px; margin: 0; accent-color: var(--pink); }
+  .stop-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; font-size: 12px; }
+  .stop-controls { display: flex; flex-direction: column; gap: 4px; }
+  .stop-controls button { min-width: 42px; min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+  .stop-controls button:disabled { opacity: .4; cursor: default; }
+  .plan-status { min-height: 1.4em; color: var(--muted); font-size: 12px; }
+  .packing-panel { margin-top: 20px; padding: 18px; background: #fffdf9; }
+  .section-heading > span { color: var(--muted); font-size: 12px; }
+  .packing-list { display: grid; gap: 10px; margin: 14px 0 18px; padding: 0; list-style: none; }
+  .packing-list label { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+  .candidate-panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+  .candidate-panel .panel-heading { align-items: end; }
+  .candidate-intro { margin: 8px 0 12px; }
+  .add-saved-button { width: 100%; }
+  .candidate-filters { display: grid; gap: 10px; margin: 14px 0; }
+  .candidate-count { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  .candidate-list { display: grid; gap: 10px; }
+  .candidate-card { padding: 13px; border: 1px solid var(--line); border-radius: 10px; }
+  .candidate-date { margin: 3px 0 8px; color: var(--muted); font-size: 12px; }
+  .nearby-distance { margin: 4px 0; color: var(--pink); font-size: 12px; font-weight: 700; }
+  .candidate-map { margin: 4px 0; font-size: 12px; }
+  .add-stop-button { width: 100%; margin-top: 8px; }
+  [hidden] { display: none !important; }
+  @media(max-width: 850px) { .planner-layout { grid-template-columns: 1fr; } .candidate-panel { position: static; max-height: none; } }
+  @media(max-width: 560px) { .plan-settings, .itinerary-panel, .candidate-panel { padding: 15px; } .settings-grid { grid-template-columns: 1fr; } .panel-heading { align-items: flex-start; flex-direction: column; } .toolbar { justify-content: flex-start; } .itinerary-item { grid-template-columns: 28px minmax(0, 1fr); } .stop-controls { grid-column: 2; flex-direction: row; } }
+  @media print {
+    :global(.site-header), :global(footer), :global(.mobile-bar), .breadcrumb, .planner-hero, .plan-settings, .candidate-panel, .toolbar, .stop-controls { display: none !important; }
+    .planner-page { max-width: none; padding: 0; }
+    .planner-layout { display: block; }
+    .itinerary-panel, .packing-panel { padding: 0; border: 0; }
+    .itinerary-panel { break-inside: avoid; }
+    .itinerary-item { break-inside: avoid; }
+    .packing-panel { margin-top: 12px; }
+    .stop-links a { color: #000; }
+  }
+</style>

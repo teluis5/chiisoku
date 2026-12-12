@@ -16,7 +16,7 @@ const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(
 let [year, month] = jstToday().split('-').map(Number); month--;
 let category: CalendarCategory = 'イベント';
 let selected: string | null = null;
-let view: 'calendar' | 'timeline' = 'calendar';
+let view: 'calendar' | 'timeline' = 'timeline';
 function render() {
   if (!root || !monthLabel || !days || !list || !listTitle) return;
   root.hidden = false;
