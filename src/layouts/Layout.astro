@@ -30,7 +30,11 @@ const mobileLinks = [
     try { admin ||= localStorage.getItem('teluis_admin') === 'true'; } catch {}
     document.documentElement.dataset.admin = admin ? 'true' : 'false';
     window.__teluis_admin = admin;
-    if (!admin) {
+    // Operation screens and navigation lists do not carry Auto ads.
+    const utilityPage = /^\/(search|tags|categories|contact|privacy|about)(\/|$)/.test(url.pathname)
+      || /^\/(games|anime-movie|collaboration|goods)\/?$/.test(url.pathname);
+    const noindexPage = document.querySelector('meta[name="robots"][content*="noindex"]');
+    if (!admin && !utilityPage && !noindexPage) {
       const ads = document.createElement('script');
       ads.async = true;
       ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8011635154814608';

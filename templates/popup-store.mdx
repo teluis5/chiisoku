@@ -1,4 +1,8 @@
-{/* src/content/blog/<slug>/index.mdx にコピー。［ ］を会場の公式情報で置換し、不要な欄は削除。
+{/* 単独記事にする前に、読者がこの会場を選ぶために必要な判断を一つ決める。
+公式告知を言い換えただけの新着や単発の品切れは、該当する既存記事・店舗情報を更新する。
+共通のグッズや特典は特集にまとめ、ここでは他会場と異なる点や、現地で迷う点に答える。
+会場名を置き換えても成立する段落や、本文と同じことを繰り返すFAQは省く。無い体験談は作らない。
+src/content/blog/<slug>/index.mdx にコピー。［ ］を会場の公式情報で置換し、不要な欄は削除。
 news.ts に同じ slug、日付、summary、source、sections: [] を登録。events.ts に開催日程を登録。
 タイトルは news.ts に eventTitle: { eventName: 'イベント名', venue: '会場名', topics: ['整理券', 'グッズ', '購入特典'] } と calendarEventId を登録。
 開催前【開始日から】・開催中【終了日まで】・終了後【終了】に切り替わる。静的サイトのため再ビルド・公開が必要。
@@ -18,10 +22,9 @@ import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
-import TicketSchedule from '../../../components/TicketSchedule.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
-export const articleIntro = '［開催場所・開催期間・記事で分かることを簡潔に記載］';
+export const articleIntro = '［この会場で迷いやすい点への答えと、その条件が当てはまる日時を先に書く］';
 export const articleMenu = [
   { href: '#ticket', label: '整理券' },
   { href: '#goods', label: 'グッズ' },
@@ -48,9 +51,7 @@ export const articleMenu = [
 
 </EventInfo>
 
-<TicketSchedule period="［会期］" schedules={[{ dates: '［対象日］', status: 'unknown', note: '［整理券の案内を確認中］' }]} note="［混雑時の変更など、確認できた注意事項］" />
-
-{/* status は required（必要）・not-required（不要）・unknown（確認中）。日程別に行を追加。 */}
+{/* 会期と整理券の日程表は記事テンプレートが events.ts から自動表示する。休館日は closedDates に登録し、整理券が不要と明記された日だけ ticketNotRequiredPeriods に入れる。 */}
 
 <h2 id="ticket">入場整理券の取り方と受付開始時刻</h2>
 
@@ -80,14 +81,6 @@ export const articleMenu = [
 
 ［施設公式情報をもとに最寄り駅・バス・駐車場などを記載。住所はGoogleマップ検索にリンク。］
 
-## よくある質問
-
-### 整理券なしでも入れますか？
-
-［公式に確認できた条件、未確認の場合はその旨を記載。］
-
-### 開催はいつまで？
-
-［終了日と最終日の営業時間を記載。］
+{/* 必要に応じて、例外日の来場例、最寄り駅の出口から会場までの経路、近隣店や別会場との比較などを追加。確認した公式ページ、変更内容と確認日は news.ts に記録。 */}
 
 </PopupGuide>

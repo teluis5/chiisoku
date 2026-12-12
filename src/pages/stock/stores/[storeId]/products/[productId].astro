@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../../../layouts/Layout.astro';
-import { getStockProductsForStore, getStockStatusLabel, stockProducts, stockStores } from '../../../../../data/stock-reports';
+import { getStockProductPath, getStockProductsForStore, getStockStatusLabel, hasStockHistory, stockProducts, stockStores } from '../../../../../data/stock-reports';
 
 export function getStaticPaths() {
   return stockProducts.map((product) => {
@@ -11,6 +11,8 @@ export function getStaticPaths() {
 }
 
 const { product, store } = Astro.props;
+// Preserve bookmarked product URLs while the store comparison covers the whole record.
+if (!hasStockHistory(product)) return Astro.redirect(getStockProductPath(store.id, product.name), 302);
 const relatedProducts = getStockProductsForStore(store.id).filter((candidate) => candidate.id !== product.id).slice(0, 4);
 const plannedRestocks = product.events.filter((event) => event.status === 'restock-announced').length;
 const confirmedRestocks = product.events.filter((event) => event.status === 'restock-confirmed').length;
@@ -46,7 +48,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
     <section class="product-availability" aria-labelledby="availability-title">
       <div class="section-heading">
         <p class="eyebrow">RECORDED PERIOD</p>
-        <h2 id="availability-title">店頭にあった期間の記録</h2>
+        <h2 id="availability-title">再入荷の確認から品切れ報告まで</h2>
       </div>
       {product.availabilityRecords.length > 0 ? (
         <div class="availability-records">
@@ -94,7 +96,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 
     {relatedProducts.length > 0 && <section class="related-products" aria-labelledby="related-products-title">
       <div class="section-heading"><p class="eyebrow">MORE FROM THIS STORE</p><h2 id="related-products-title">{store.name}のほかの商品</h2></div>
-      <ul>{relatedProducts.map((item) => <li><a href={`/stock/stores/${item.storeId}/products/${item.id}/`}>{item.name} →</a></li>)}</ul>
+      <ul>{relatedProducts.map((item) => <li><a href={getStockProductPath(item.storeId, item.name)}>{item.name} →</a></li>)}</ul>
     </section>}
 
     <nav class="product-page-links" aria-label="在庫情報のページ移動">

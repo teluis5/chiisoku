@@ -1,31 +1,57 @@
 ---
-import { events } from '../data/events';
+import { events, getTicketStatusPeriods } from '../data/events';
+import { japanDate } from '../data/event-title';
+import EventPlanButton from './EventPlanButton.astro';
 import reminders from '../data/ticket-reminders.json';
 const items = events.filter(event => event.category === 'イベント' && /POP\s*UP/i.test(event.title)).sort((a, b) => a.start.localeCompare(b.start));
 const announcedDaily = new Set(['mizonokuchi-popup-2026', 'sano-popup-2026', 'shimoda-popup-2026', 'takasaki-popup-2026', 'kisarazu-popup-2026', 'shinrifu-popup-2026']);
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const today = japanDate();
 const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 ---
 <section class="popup-upcoming" aria-labelledby="popup-upcoming-title" data-popup-upcoming>
-  <h2 id="popup-upcoming-title">開催中・まもなく始まる会場</h2>
-  <p>開催中と7日以内に始まる会場を掲載。入場方法は変更される場合があります。</p>
+  <h2 id="popup-upcoming-title">行きたい日の会場と入場方法を比べる</h2>
+  <p>日付を選ぶと、会期中の会場を休館日も含めて表示します。「要確認」の日は、整理券の要否が分かっていません。</p>
+  <div class="visit-controls" data-visit-controls hidden>
+    <label>来場日 <input type="date" data-visit-date /></label>
+    <button type="button" data-visit-reset>直近の一覧に戻す</button>
+    <a href="/planner/" data-visit-plan>おでかけ計画を開く →</a>
+  </div>
+  <p data-visit-count role="status"></p>
   <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
   <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
-  <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end}>
+  <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end} data-periods={JSON.stringify(getTicketStatusPeriods(event))}>
     <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
-    <h3><a href={event.url}>{event.title}</a></h3>
-    {event.ticketPeriods?.length ? <p>整理券対象日：{event.ticketPeriods.map(period => `${dateLabel(period.start)}〜${dateLabel(period.end)}`).join('、')}。対象日以外は公式案内をご確認ください。</p> : <p>入場方法は公式案内をご確認ください。</p>}
-    <a href={`/tickets/${event.id}/`}>会場の参加案内 →</a>
+    <h3><a href={event.url.startsWith('/') ? event.url : `/tickets/${event.id}/`}>{event.title}</a></h3>
+    {event.venueLabel && !event.title.includes(event.venueLabel) && <p>{event.venueLabel}</p>}
+    {event.openingHours && <p>{event.openingHours}</p>}
+    <p data-visit-summary>{event.ticketPeriods?.length ? <>整理券対象日　{event.ticketPeriods.map(period => `${dateLabel(period.start)}〜${dateLabel(period.end)}`).join('、')}</> : '参加方法は会場ごとの案内をご確認ください。'}</p>
+    <div class="visit-actions">
+      <a href={`/tickets/${event.id}/`}>会場の参加案内 →</a>
+      <EventPlanButton planId={event.id} />
+    </div>
   </article>)}</div>
   <p data-popup-empty hidden>開催中・7日以内に開始する掲載会場はありません。</p>
   <p class="popup-upcoming-note">掲載データの生成日：<time datetime={today}>{today}</time>。休館日と最新の整理券情報は会場案内をご確認ください。</p>
-  <p><a href="/stock/">再入荷・品切れ情報を見る →</a></p>
+  <p><a href="/stock/">常設店の再入荷・品切れ情報を見る →</a></p>
 </section>
 <script>
+  import '../scripts/event-plans';
+  import { japanDate } from '../data/event-title';
+  import type { TicketStatus } from '../data/events';
   const root = document.querySelector<HTMLElement>('[data-popup-upcoming]');
+  const visit = root?.querySelector<HTMLInputElement>('[data-visit-date]');
+  const reset = root?.querySelector<HTMLButtonElement>('[data-visit-reset]');
+  const planLink = root?.querySelector<HTMLAnchorElement>('[data-visit-plan]');
+  const labels: Record<TicketStatus, string> = {
+    required: '整理券・チケット対象日', 'entry-required': '施設入場券が必要',
+    free: '整理券不要', closed: '休館・休業日', unknown: '入場方法は要確認',
+  };
   const update = () => {
     if (!root) return;
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const today = japanDate();
+    const selected = visit?.value;
+    if (planLink) planLink.href = selected ? `/planner/?date=${encodeURIComponent(selected)}` : '/planner/';
+    if (reset) reset.disabled = !selected;
     const limit = new Date(`${today}T00:00:00Z`); limit.setUTCDate(limit.getUTCDate() + 7);
     const until = limit.toISOString().slice(0, 10);
     let reminderCount = 0;
@@ -34,7 +60,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
       row.hidden = !show;
       if (show) reminderCount++;
     });
-    const reminders = root.querySelector<HTMLElement>('[data-reminder-list]'); if (reminders) reminders.hidden = reminderCount === 0;
+    const reminders = root.querySelector<HTMLElement>('[data-reminder-list]'); if (reminders) reminders.hidden = !!selected || reminderCount === 0;
     const tomorrowDate = new Date(`${today}T00:00:00Z`); tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
     const tomorrow = tomorrowDate.toISOString().slice(0, 10);
     let announcedCount = 0;
@@ -44,21 +70,50 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
       row.hidden = !show;
       if (show) announcedCount++;
     });
-    const announced = root.querySelector<HTMLElement>('[data-announced-list]'); if (announced) announced.hidden = announcedCount === 0;
+    const announced = root.querySelector<HTMLElement>('[data-announced-list]'); if (announced) announced.hidden = !!selected || announcedCount === 0;
     let visible = 0;
+    let closed = 0;
     root.querySelectorAll<HTMLElement>('[data-start][data-end]').forEach(card => {
       const start = card.dataset.start || '', end = card.dataset.end || '';
-      const show = end >= today && start <= until;
+      const show = selected ? start <= selected && selected <= end : end >= today && start <= until;
       card.hidden = !show;
-      if (show) visible++;
+      if (!show) return;
+      visible++;
+      const periods: { start: string; end: string; status: TicketStatus }[] = JSON.parse(card.dataset.periods || '[]');
+      const day = selected || today;
+      const state = periods.find(period => period.start <= day && day <= period.end)?.status;
+      if (state === 'closed') closed++;
       const label = card.querySelector('[data-popup-state]');
-      if (label) label.textContent = start <= today ? '開催中' : '開催予定';
+      if (label) {
+        label.textContent = state ? (selected ? '' : '本日　') + labels[state] : '開催予定';
+        label.classList.toggle('is-closed', state === 'closed');
+      }
+      const summary = card.querySelector<HTMLElement>('[data-visit-summary]');
+      if (summary) summary.hidden = !!selected;
     });
-    const empty = root.querySelector<HTMLElement>('[data-popup-empty]'); if (empty) empty.hidden = visible > 0;
+    const count = root.querySelector<HTMLElement>('[data-visit-count]');
+    if (count) count.textContent = selected
+      ? `${selected.replaceAll('-', '/')} が会期に含まれる会場は${visible}件（うち休館・休業${closed}件）`
+      : `開催中と7日以内に始まる会場　${visible}件`;
+    const empty = root.querySelector<HTMLElement>('[data-popup-empty]');
+    if (empty) {
+      empty.hidden = visible > 0;
+      empty.textContent = selected ? 'この日の登録はありません。別の日を選んでください。' : '開催中・7日以内に開始する掲載会場はありません。';
+    }
   };
+  root?.querySelector('[data-visit-controls]')?.removeAttribute('hidden');
+  visit?.addEventListener('change', update);
+  reset?.addEventListener('click', () => { if (visit) visit.value = ''; update(); });
   update();
   window.setInterval(update, 60_000);
 </script>
 <style>
+  .visit-controls:not([hidden]), .visit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; font-size: 14px; }
+  .visit-controls { padding: 14px; border-radius: 12px; background: var(--cream); }
+  .visit-controls input, .visit-controls button { min-height: 44px; padding: 6px 10px; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .visit-controls button:disabled { opacity: .55; }
+  .visit-actions { margin-top: 10px; justify-content: space-between; }
+  .visit-actions a, .visit-controls a, [data-popup-state] { color: var(--pink); font-weight: 700; }
+  [data-popup-state].is-closed { color: #93351c; }
   .popup-upcoming{margin:24px 0 32px}.popup-upcoming h2{font-size:21px}.popup-upcoming>p{font-size:14px}.popup-upcoming-list{display:grid;gap:10px}.popup-upcoming-card{padding:14px 16px;border:1px solid var(--line);border-radius:10px}.popup-upcoming-card[hidden]{display:none}.popup-upcoming-card h3{margin:4px 0;font-size:16px}.popup-upcoming-card p{margin:4px 0;color:var(--muted);font-size:13px}.popup-upcoming-card>a{font-size:14px;color:var(--pink);font-weight:700}.popup-upcoming-note{color:var(--muted)}
 </style>

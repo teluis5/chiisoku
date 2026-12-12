@@ -1,3 +1,6 @@
+import type { TicketStatus } from '../data/events';
+import { japanDate as today } from '../data/event-title';
+
 const planKey = 'chiisoku:outing-plan:v1';
 const savedOutingsKey = 'chiisoku:event-plans:v1';
 
@@ -14,14 +17,26 @@ const root = document.querySelector<HTMLElement>('[data-outing-planner]');
 if (root) {
   const knownIds = new Set(Array.from(root.querySelectorAll<HTMLElement>('[data-outing-record]'), record => record.dataset.outingRecord || ''));
   const itinerary = root.querySelector<HTMLOListElement>('[data-itinerary-list]');
+  // Keep detached stops available after replaceChildren(), including after an empty first visit.
+  const stops = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-itinerary-row]'),
+    row => [row.dataset.itineraryRow!, row] as const));
+  const admission = new Map<string, { start: string; end: string; status: TicketStatus }[]>();
+  root.querySelectorAll<HTMLElement>('[data-admission-periods]').forEach(card => {
+    admission.set(card.dataset.outingRecord!, JSON.parse(card.dataset.admissionPeriods!));
+  });
   const candidateList = root.querySelector<HTMLElement>('[data-candidate-list]');
   const dateInput = root.querySelector<HTMLInputElement>('#outing-date');
+  const visitOption = root.querySelector<HTMLElement>('[data-visit-option]');
+  const useVisitDate = root.querySelector<HTMLButtonElement>('[data-use-visit-date]');
+  const requestedDate = new URLSearchParams(location.search).get('date') || '';
+  const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date)
+    && date.slice(0, 4) !== '0000' && !isNaN(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
+  const visitDate = validDate(requestedDate) ? requestedDate : '';
   const regionInput = root.querySelector<HTMLSelectElement>('#outing-region');
   const searchInput = root.querySelector<HTMLInputElement>('#outing-search');
   const kindInput = root.querySelector<HTMLSelectElement>('#outing-kind');
   const notesInput = root.querySelector<HTMLTextAreaElement>('#outing-notes');
   const status = root.querySelector<HTMLElement>('[data-plan-status]');
-  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const emptyPlan = (): PlanState => ({ date: today(), region: '', itemIds: [], checkedTicketIds: [], checkedPackingIds: [], notes: '' });
 
   function readStringArray(key: string): string[] {
@@ -39,7 +54,7 @@ if (root) {
       if (!value || typeof value !== 'object') return emptyPlan();
       const saved = value as Partial<PlanState>;
       return {
-        date: typeof saved.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) ? saved.date : today(),
+        date: typeof saved.date === 'string' && validDate(saved.date) ? saved.date : today(),
         region: typeof saved.region === 'string' ? saved.region : '',
         itemIds: Array.isArray(saved.itemIds) ? [...new Set(saved.itemIds.filter((id): id is string => typeof id === 'string' && knownIds.has(id)))] : [],
         checkedTicketIds: Array.isArray(saved.checkedTicketIds) ? saved.checkedTicketIds.filter((id): id is string => typeof id === 'string' && knownIds.has(id)) : [],
@@ -53,7 +68,9 @@ if (root) {
 
   let plan = readPlan();
   try {
-    if (!localStorage.getItem(planKey)) {
+    if (!localStorage.getItem(planKey) && visitDate) {
+      plan.date = visitDate;
+    } else if (!localStorage.getItem(planKey)) {
       const earliestSavedEvent = readStringArray(savedOutingsKey)
         .map(id => root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
         .filter((record): record is HTMLElement => Boolean(record && record.dataset.kind === 'event' && record.dataset.end && record.dataset.end >= plan.date))
@@ -63,7 +80,7 @@ if (root) {
         if (earliestSavedEvent.dataset.region && earliestSavedEvent.dataset.region !== '全国') plan.region = earliestSavedEvent.dataset.region;
       }
     }
-  } catch { /* Use today's date when browser storage is unavailable. */ }
+  } catch { if (visitDate) plan.date = visitDate; }
 
   function save(message = 'この端末に保存しました。') {
     try {
@@ -81,9 +98,31 @@ if (root) {
     }
   }
 
-  function eventDateIsOpen(record: HTMLElement) {
-    const closedDates = (record.dataset.closedDates || '').split(',').filter(Boolean);
-    return !closedDates.includes(plan.date);
+  function admissionFor(id: string) {
+    return admission.get(id)?.find(period => period.start <= plan.date && plan.date <= period.end)?.status;
+  }
+
+  function showAdmission(row: HTMLElement, id: string) {
+    const label = row.querySelector<HTMLElement>('[data-admission]');
+    if (!label) return;
+    const labels: Record<TicketStatus, string> = {
+      required: '整理券・チケットの対象日です。受付方法をご確認ください。',
+      'entry-required': '施設の入場券が必要です。',
+      free: '整理券は不要です。参加条件や料金は別途ご確認ください。',
+      unknown: 'この日の入場方法は未確認です。会場の案内をご確認ください。',
+      closed: '選んだ日は休館・休業日です。',
+    };
+    const status = admissionFor(id);
+    const unavailable = !status || status === 'closed';
+    label.textContent = status ? labels[status] : '選んだ日は開催期間外です。';
+    label.classList.toggle('closed-warning', unavailable);
+    const note = row.querySelector<HTMLElement>('[data-participation]');
+    if (note) note.hidden = unavailable;
+    const check = row.querySelector<HTMLInputElement>('[data-ticket-check]');
+    if (check) {
+      check.disabled = unavailable;
+      check.checked = !unavailable && plan.checkedTicketIds.includes(id);
+    }
   }
 
   function coordinate(record: HTMLElement, key: 'latitude' | 'longitude') {
@@ -94,11 +133,7 @@ if (root) {
   }
 
   function savedIdsThatFit() {
-    const candidates = readStringArray(savedOutingsKey).filter(id => knownIds.has(id) && !plan.itemIds.includes(id));
-    const defaultRegion = plan.region || candidates
-      .map(id => root?.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
-      .find(record => Boolean(record?.dataset.region && record.dataset.region !== '全国'))?.dataset.region || '';
-    return candidates.filter(id => {
+    return [...new Set(readStringArray(savedOutingsKey))].filter(id => {
       if (!knownIds.has(id) || plan.itemIds.includes(id)) return false;
       const record = root?.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`);
       if (!record) return false;
@@ -106,8 +141,8 @@ if (root) {
       const start = record.dataset.start || '';
       const end = record.dataset.end || '';
       const happensOnDate = !isEvent || (start <= plan.date && plan.date <= end);
-      const inRegion = !defaultRegion || record.dataset.region === defaultRegion || record.dataset.region === '全国';
-      return happensOnDate && inRegion && (!isEvent || eventDateIsOpen(record));
+      const inRegion = !plan.region || record.dataset.region === plan.region || record.dataset.region === '全国';
+      return happensOnDate && inRegion && (!isEvent || admissionFor(id) !== 'closed');
     });
   }
 
@@ -123,6 +158,7 @@ if (root) {
 
   function selectedEventRecords() {
     return plan.itemIds
+      .filter(id => admissionFor(id) && admissionFor(id) !== 'closed')
       .map(id => root?.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
       .filter((record): record is HTMLElement => Boolean(record && record.dataset.kind === 'event'));
   }
@@ -130,7 +166,7 @@ if (root) {
   function renderItinerary() {
     if (!itinerary) return;
     const rows = plan.itemIds
-      .map(id => root?.querySelector<HTMLElement>(`[data-itinerary-row="${CSS.escape(id)}"]`))
+      .map(id => stops.get(id))
       .filter((row): row is HTMLElement => Boolean(row));
     itinerary.replaceChildren(...rows);
     rows.forEach((row, index) => {
@@ -141,13 +177,7 @@ if (root) {
       const down = row.querySelector<HTMLButtonElement>(`[data-move-down="${CSS.escape(row.dataset.itineraryRow || '')}"]`);
       if (up) up.disabled = index === 0;
       if (down) down.disabled = index === rows.length - 1;
-      const ticketCheck = row.querySelector<HTMLInputElement>('[data-ticket-check]');
-      if (ticketCheck) {
-        ticketCheck.checked = plan.checkedTicketIds.includes(ticketCheck.dataset.ticketCheck || '');
-        const record = root?.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(ticketCheck.dataset.ticketCheck || '')}"]`);
-        const warning = row.querySelector<HTMLElement>('[data-closed-warning]');
-        if (warning) warning.hidden = !record || eventDateIsOpen(record);
-      }
+      showAdmission(row, row.dataset.itineraryRow!);
     });
     const count = root.querySelector<HTMLElement>('[data-itinerary-count]');
     const empty = root.querySelector<HTMLElement>('[data-itinerary-empty]');
@@ -186,10 +216,9 @@ if (root) {
         && (!kind || row.dataset.kind === kind)
         && (!search || (row.dataset.search || '').includes(search));
       row.hidden = !matches;
-      const warning = row.querySelector<HTMLElement>('[data-closed-warning]');
-      if (warning) warning.hidden = eventDateIsOpen(row);
+      if (matches && isEvent) showAdmission(row, id);
       const addButton = row.querySelector<HTMLButtonElement>('[data-add-outing]');
-      if (addButton) addButton.disabled = isEvent && !eventDateIsOpen(row);
+      if (addButton) addButton.disabled = isEvent && (!happensOnDate || admissionFor(id) === 'closed');
       const distanceLabel = row.querySelector<HTMLElement>('[data-distance]');
       const lat = coordinate(row, 'latitude');
       const lon = coordinate(row, 'longitude');
@@ -197,7 +226,7 @@ if (root) {
       const distance = canMeasure ? distanceBetween(originLat, originLon, lat, lon) : undefined;
       if (distanceLabel) {
         distanceLabel.hidden = distance === undefined || row.dataset.kind !== 'shop';
-        if (distance !== undefined && row.dataset.kind === 'shop') distanceLabel.textContent = `イベント会場から約${distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`}`;
+        if (distance !== undefined && row.dataset.kind === 'shop') distanceLabel.textContent = distance === 0 ? '会場と同じ地図上の地点' : `会場から直線で約${distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`}`;
       }
       if (matches) visible.push({ row, saved: savedIds.includes(id), nearby: Boolean(region && row.dataset.region === region), distance });
     }
@@ -219,6 +248,7 @@ if (root) {
 
   function render() {
     if (dateInput) dateInput.value = plan.date;
+    if (visitOption) visitOption.hidden = !visitDate || visitDate === plan.date;
     if (regionInput) regionInput.value = plan.region;
     if (notesInput && notesInput.value !== plan.notes) notesInput.value = plan.notes;
     root?.querySelectorAll<HTMLInputElement>('[data-packing-check]').forEach(input => {
@@ -230,13 +260,17 @@ if (root) {
     renderCandidates();
   }
 
-  dateInput?.addEventListener('change', () => {
-    const nextDate = dateInput.value || today();
+  function changeDate(nextDate: string) {
     if (nextDate !== plan.date) plan.checkedTicketIds = [];
     plan.date = nextDate;
     save();
     render();
-  });
+  }
+  dateInput?.addEventListener('change', () => changeDate(dateInput.value || today()));
+  if (visitDate && useVisitDate) {
+    useVisitDate.textContent = `一覧で選んだ${visitDate.replaceAll('-', '/')}に変更`;
+    useVisitDate.addEventListener('click', () => changeDate(visitDate));
+  }
   regionInput?.addEventListener('change', () => {
     plan.region = regionInput.value;
     save();
@@ -285,12 +319,6 @@ if (root) {
       const saved = savedIdsThatFit();
       if (saved.length) {
         plan.itemIds.push(...saved);
-        if (!plan.region) {
-          const firstRegional = saved
-            .map(id => root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
-            .find(record => Boolean(record?.dataset.region && record.dataset.region !== '全国'));
-          if (firstRegional?.dataset.region && firstRegional.dataset.region !== '全国') plan.region = firstRegional.dataset.region;
-        }
         save(`${saved.length}件をこの日の予定に追加しました。`);
         render();
       } else if (status) status.textContent = 'この日・地域に合う保存済みの行き先はありません。日付や地域を変更してください。';
@@ -299,6 +327,7 @@ if (root) {
     const remove = target.closest<HTMLButtonElement>('[data-remove]');
     if (remove) {
       plan.itemIds = plan.itemIds.filter(id => id !== remove.dataset.remove);
+      plan.checkedTicketIds = plan.checkedTicketIds.filter(id => id !== remove.dataset.remove);
       save('予定から外しました。「行きたい」の保存は残っています。');
       render();
       return;

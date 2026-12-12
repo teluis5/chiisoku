@@ -1,4 +1,4 @@
-import { events, type CalendarEvent } from './events';
+import { events, getTicketStatusPeriods, type CalendarEvent } from './events';
 import { communityEvents, describeParticipation, type CommunityEvent } from './community-events';
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
@@ -26,9 +26,7 @@ export type PlannedOuting = {
   participationNote?: string;
   officialUrl?: string;
   mapUrl?: string;
-  ticketApplicationUrl?: string;
-  ticketState?: 'required' | 'free' | 'unknown';
-  closedDates?: string[];
+  admissionPeriods?: ReturnType<typeof getTicketStatusPeriods>;
   latitude?: number;
   longitude?: number;
 };
@@ -223,8 +221,6 @@ export const plannedEvents = [
 export const plannedOutings: PlannedOuting[] = [
   ...venueEvents.map(event => {
     const coordinates = event.prefecture && event.venueLabel ? getVenueCoordinates(event.prefecture, event.venueLabel) : undefined;
-    const hasTicketPeriod = Boolean(event.ticketPeriods?.some(period => period.end >= event.start && period.start <= event.end));
-    const hasNoTicketPeriod = Boolean(event.ticketNotRequiredPeriods?.some(period => period.end >= event.start && period.start <= event.end));
     return {
       id: event.id,
       title: event.title,
@@ -242,9 +238,7 @@ export const plannedOutings: PlannedOuting[] = [
       mapUrl: event.locationScope !== 'national' && event.venueLabel
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venueLabel, event.prefecture].filter(Boolean).join(' '))}`
         : undefined,
-      ticketApplicationUrl: event.ticketApplicationUrl,
-      ticketState: event.ticketState ?? (event.entryRequired || hasTicketPeriod ? 'required' : hasNoTicketPeriod ? 'free' : 'unknown'),
-      closedDates: event.closedDates,
+      admissionPeriods: getTicketStatusPeriods(event),
       latitude: coordinates?.latitude,
       longitude: coordinates?.longitude,
     };

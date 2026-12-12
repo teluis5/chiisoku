@@ -2,8 +2,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { news } from './src/data/news';
+import { stockHistoryPaths } from './src/data/stock-reports';
 
-const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/'];
+const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/'];
 const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
 
 export default defineConfig({
@@ -14,6 +15,7 @@ export default defineConfig({
       filter: (page) => {
         const pathname = new URL(page).pathname;
         if (NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+        if (pathname.startsWith('/stock/stores/') && pathname.includes('/products/')) return stockHistoryPaths.has(pathname);
         const newsMatch = pathname.match(/^\/news\/([^/]+)\/$/);
         if (newsMatch && NOINDEX_NEWS_SLUGS.has(newsMatch[1])) return false;
         return true;

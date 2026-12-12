@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { plannedOutings } from '../data/event-catalog';
+import { venueLocationAttribution } from '../data/venue-locations';
 
 const regions = ['北海道・東北', '関東', '北陸・甲信越', '東海', '近畿', '中国・四国', '九州・沖縄', '海外'];
 const packingItems = [
@@ -32,7 +33,11 @@ const packingItems = [
         <label for="outing-date">おでかけする日<input id="outing-date" type="date" /></label>
         <label for="outing-region">地域<select id="outing-region"><option value="">指定なし</option>{regions.map(region => <option value={region}>{region}</option>)}</select></label>
       </div>
-      <p class="settings-hint">イベントは選んだ日に開催中のものを表示します。開催時間や休業日、整理券の条件は、訪問前に公式案内でも確認してください。</p>
+      <div class="settings-hint" data-visit-option hidden>
+        <button type="button" class="secondary-button" data-use-visit-date></button>
+        <p>日付を変更すると、行き先とメモは残り、整理券のチェックは外れます。</p>
+      </div>
+      <p class="settings-hint">選んだ日が会期に含まれるイベントを表示します。休館・休業日の会場は予定に追加できません。最新の営業時間や入場条件は公式案内をご確認ください。</p>
     </section>
 
     <div class="planner-layout">
@@ -43,22 +48,20 @@ const packingItems = [
         </div>
         <p class="empty-message" data-itinerary-empty>まだ行き先がありません。下の候補からイベントや常設店を追加してください。</p>
         <ol class="itinerary-list" data-itinerary-list>
-          {plannedOutings.map((outing, index) => <li class="itinerary-item" data-itinerary-row={outing.id} data-closed-dates={outing.closedDates?.join(',')} hidden>
+          {plannedOutings.map((outing, index) => <li class="itinerary-item" data-itinerary-row={outing.id} hidden>
             <div class="stop-number" data-stop-number>{index + 1}</div>
             <div class="stop-content">
-              <p class="item-meta"><span>{outing.kindLabel}</span>{outing.prefecture && <span>{outing.prefecture}</span>}{outing.start && <time datetime={outing.start}>{outing.start.replaceAll('-', '/')}</time>}</p>
+              <p class="item-meta"><span>{outing.kindLabel}</span>{outing.prefecture && <span>{outing.prefecture}</span>}{outing.start && <span>会期 {outing.start.replaceAll('-', '/')}{outing.end !== outing.start && <>〜{outing.end?.replaceAll('-', '/')}</>}</span>}</p>
               <h3><a href={outing.href}>{outing.title}</a></h3>
               {outing.place && <p class="place-name">{outing.place}</p>}
               {outing.openingHours && <p class="detail-line">営業時間：{outing.openingHours}</p>}
-              {outing.participationNote && <p class="detail-line">参加方法：{outing.participationNote}</p>}
-              {outing.kindLabel === 'イベント' && <p class="closed-warning" data-closed-warning hidden>選択日は休業日です。開催日を変更するか公式案内をご確認ください。</p>}
               {outing.kindLabel === 'イベント' && <>
-                <p class="detail-line ticket-state">{outing.ticketState === 'required' ? '入場券・整理券の案内あり' : outing.ticketState === 'free' ? '整理券不要の案内あり' : '参加方法は公式案内で要確認'}</p>
+                <p class="detail-line ticket-state" data-admission></p>
+                {outing.participationNote && <p class="detail-line" data-participation>会場の案内　{outing.participationNote}</p>}
                 <label class="ticket-check"><input type="checkbox" data-ticket-check={outing.id} />参加方法・整理券を確認した</label>
               </>}
               <div class="stop-links">
-                {outing.kindLabel === 'イベント' && <a href={outing.href}>参加案内・公式情報を見る →</a>}
-                {outing.ticketApplicationUrl && <a href={outing.ticketApplicationUrl} target="_blank" rel="noopener noreferrer">申込ページ ↗</a>}
+                {outing.kindLabel === 'イベント' && <a href={outing.href}>参加方法・申込先を確認 →</a>}
                 {outing.officialUrl && <a href={outing.officialUrl} target="_blank" rel="noopener noreferrer">公式案内 ↗</a>}
                 {outing.mapUrl && <a href={outing.mapUrl} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
               </div>
@@ -83,7 +86,8 @@ const packingItems = [
 
       <aside class="candidate-panel" aria-labelledby="candidate-title">
         <div class="panel-heading"><div><p class="eyebrow">ADD A STOP</p><h2 id="candidate-title">行き先候補</h2></div></div>
-        <p class="candidate-intro">「行きたい」に保存した予定も、保存していないイベントや常設店も追加できます。選択したイベントと同じ地域の店舗を先に表示します。</p>
+        <p class="candidate-intro">予定に入れた会場のうち、位置が分かる最初の会場から近い順に常設店を表示します。距離は直線距離です。位置が分からない店舗には距離を表示しません。</p>
+        <p class="candidate-intro">地図データ　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{venueLocationAttribution}（ODbL）</a></p>
         <button type="button" class="add-saved-button" data-add-saved>保存した行き先から、この日の予定に追加</button>
         <div class="candidate-filters">
           <label for="outing-search">行き先を検索<input id="outing-search" type="search" placeholder="イベント名・店名・会場" autocomplete="off" /></label>
@@ -102,7 +106,7 @@ const packingItems = [
             data-prefecture={outing.prefecture ?? ''}
             data-start={outing.start ?? ''}
             data-end={outing.end ?? ''}
-            data-closed-dates={outing.closedDates?.join(',')}
+            data-admission-periods={outing.admissionPeriods && JSON.stringify(outing.admissionPeriods)}
             data-latitude={outing.latitude}
             data-longitude={outing.longitude}
           >
@@ -110,7 +114,7 @@ const packingItems = [
             <h3><a href={outing.href}>{outing.title}</a></h3>
             {outing.place && <p class="place-name">{outing.place}</p>}
             {outing.start && <p class="candidate-date"><time datetime={outing.start}>{outing.start.replaceAll('-', '/')}</time>{outing.end !== outing.start && <>〜<time datetime={outing.end}>{outing.end?.replaceAll('-', '/')}</time></>}</p>}
-            {outing.kindLabel === 'イベント' && <p class="closed-warning" data-closed-warning hidden>選択日は休業日です。</p>}
+            {outing.kindLabel === 'イベント' && <p class="detail-line ticket-state" data-admission></p>}
             <p class="nearby-distance" data-distance hidden></p>
             {outing.mapUrl && <p class="candidate-map"><a href={outing.mapUrl} target="_blank" rel="noopener noreferrer">地図 ↗</a></p>}
             <button type="button" class="add-stop-button" data-add-outing={outing.id}>今回の予定に追加</button>
@@ -158,7 +162,8 @@ const packingItems = [
   .stop-content h3, .candidate-card h3 { margin: 4px 0; font-size: 17px; line-height: 1.5; }
   .place-name { margin: 3px 0; font-size: 13px; font-weight: 700; }
   .detail-line { margin: 5px 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
-  .closed-warning { margin: 5px 0; color: #a33b28; font-size: 12px; font-weight: 700; }
+  .ticket-state { color: var(--ink); font-size: 13px; font-weight: 700; }
+  .ticket-state.closed-warning { color: #a33b28; }
   .ticket-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; }
   .ticket-check input, .packing-list input { width: 18px; height: 18px; margin: 0; accent-color: var(--pink); }
   .stop-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; font-size: 12px; }

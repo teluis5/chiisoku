@@ -7,22 +7,19 @@ import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
-import CachedXPost from '../../../components/CachedXPost.astro';
 
 export const articleIntro = '名古屋PARCO 西館8F イベントスペースで2027年1月16日（土）〜1月31日（日）に開催される「ちいかわぽけっと POP UP STORE＜第5弾＞」の開催情報・整理券・グッズ・購入特典をまとめました。';
 export const articleMenu = [
   { href: '#section-1', label: '開催期間と会場' },
   { href: '#ticket', label: '入場整理券' },
-  { href: '#goods', label: 'グッズ' },
-  { href: '#novelty', label: '購入特典' },
+  { href: '#access', label: '会場への行き方' },
+  { href: '#goods', label: 'グッズ・特典' },
 ];
 
 <PopupGuide>
 
 <PopupContents items={articleMenu} />
 
-
-<Ad />
 
 <h2 id="section-1">名古屋PARCOの開催期間と会場</h2>
 
@@ -38,6 +35,12 @@ export const articleMenu = [
 </dl>
 
 </EventInfo>
+
+<ArticleNote title="この会場で日程を選ぶとき">
+
+1月24日までが整理券の対象期間です。1月25日以降に訪問する場合は、その日の入場方法を公式案内で確認してください。
+
+</ArticleNote>
 
 <ArticleNote title="入場・営業時間について">
 
@@ -72,19 +75,14 @@ export const articleMenu = [
 
 <Ad />
 
-<h2 id="goods">どんなグッズが買える？</h2>
+<h2 id="access">会場までの行き方</h2>
 
-<CachedXPost url="https://x.com/chiikawa_pt_jp/status/2129773010378952962" label="ちいかわぽけっと公式Xの公式グッズ第5弾のお知らせ" mediaLayout="stack" />
+会場は名古屋PARCOの西館8階です。施設案内では西館7階にベビー休憩室、西館8階に多目的トイレが案内されています。 [施設のアクセス・施設案内](https://nagoya.parco.jp/info/)もご確認ください。
 
-『ちいかわぽけっと』公式グッズ第5弾では、「白雪姫衣装」や「サーカス衣装」をモチーフにしたマスコット、ティーポット、りんごのマグカップ、アクリルスタンドなどが登場します。名古屋PARCO会場の具体的な入荷状況や在庫、購入制限の詳細は公式案内をご確認ください。
+<h2 id="goods">グッズと購入特典</h2>
 
+白雪姫・サーカス衣装のグッズにはマスコットやアクリルスタンドなどがあります。価格と種類、購入特典の条件は[第5弾のグッズ・特典まとめ](/events/chiikawa-pocket-5/#goods)で確認できます。名古屋PARCOでの入荷状況や在庫、購入制限は会場の公式案内をご確認ください。
 
-<h2 id="novelty">購入特典は？</h2>
-
-公式案内では、以下の購入特典が用意されています。配布条件や対象金額の詳細は会場・公式ページでご確認ください（なくなり次第終了となる場合があります）。
-
-- **ちいぽけ オリジナルスタンプ Vol.5**：商品購入でプレゼント
-- **ちいぽけ POP UP STORE専用ショッパー**：税込2,200円以上の購入でプレゼント
-- **ちいぽけ ホームアイテムステッカー（ヤカンとストーブ）**：税込2,200円以上の購入でプレゼント（裏面のシリアルコードからアプリ内ホームアイテムを入手可能）
+<span id="novelty"></span>
 
 </PopupGuide>
