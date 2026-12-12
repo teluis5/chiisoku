@@ -1,0 +1,57 @@
+---
+import { stockStores } from '../data/stock-reports';
+
+const totalReports = stockStores.reduce((total, store) => total + store.reportCount, 0);
+const totalProducts = stockStores.reduce((total, store) => total + store.productCount, 0);
+const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric' });
+---
+
+<section class="stock-store-overview" id="stock-stores" aria-labelledby="stock-stores-title">
+  <header class="overview-heading">
+    <div>
+      <p class="stock-kicker">BROWSE BY STORE</p>
+      <h2 id="stock-stores-title">店舗ごとに見る</h2>
+      <p>掲載中の{stockStores.length}店舗・{totalReports}件の公式投稿・{totalProducts}種類の商品</p>
+    </div>
+    <a href="#stock-reports">投稿一覧へ ↓</a>
+  </header>
+
+  <div class="store-overview-grid">
+    {stockStores.map((store) => (
+      <a class="store-overview-card" href={`/stock/stores/${store.id}/`}>
+        <div class="store-overview-meta"><span>{store.region}</span><span>{store.reportCount}件の投稿</span></div>
+        <h3>{store.name}</h3>
+        <div class="store-overview-stats" aria-label="投稿の内訳">
+          <span><strong>{store.productCount}</strong>商品</span>
+          <span><strong>{store.restockCount}</strong>再入荷案内</span>
+          <span><strong>{store.soldOutCount}</strong>品切れ報告</span>
+        </div>
+        <p class="store-overview-date">最新投稿：{dateFormat.format(new Date(store.latestReportedAt))}</p>
+        <span class="store-overview-link">店舗ページを見る <span aria-hidden="true">→</span></span>
+      </a>
+    ))}
+  </div>
+  <p class="overview-note">状態の件数は投稿に記載された内容です。再入荷予定日を過ぎた情報も含みます。</p>
+</section>
+
+<style>
+  .stock-store-overview { margin: 34px 0 46px; scroll-margin-top: 96px; }
+  .overview-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+  .overview-heading h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); }
+  .overview-heading p:not(.stock-kicker) { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .overview-heading > a { color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+  .store-overview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .store-overview-card { display: flex; min-width: 0; flex-direction: column; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+  .store-overview-card:hover, .store-overview-card:focus-visible { border-color: var(--pink); transform: translateY(-2px); }
+  .store-overview-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+  .store-overview-card h3 { margin: 10px 0 14px; font-size: 17px; line-height: 1.45; }
+  .store-overview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .store-overview-stats span { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+  .store-overview-stats strong { color: var(--ink); font-size: 18px; line-height: 1.2; }
+  .store-overview-date { margin: 10px 0; color: var(--muted); font-size: 11px; }
+  .store-overview-link { margin-top: auto; color: var(--pink); font-size: 13px; font-weight: 750; }
+  .overview-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  @media (max-width: 760px) { .store-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .overview-heading { align-items: start; } .store-overview-grid { grid-template-columns: 1fr; } .store-overview-card { padding: 15px; } }
+</style>

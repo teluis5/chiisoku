@@ -8,7 +8,7 @@ import { venueEvents } from '../data/event-catalog';
 import { shops } from '../data/shops';
 import { getShopCampaigns } from '../data/shop-campaigns';
 import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
-import stockData from '../data/stock-reports.json';
+import { stockReports } from '../data/stock-reports';
 
 const regionByPrefecture: Record<string, string> = {
   '北海道': '北海道・東北', '青森県': '北海道・東北', '岩手県': '北海道・東北', '宮城県': '北海道・東北', '秋田県': '北海道・東北', '山形県': '北海道・東北', '福島県': '北海道・東北',
@@ -32,7 +32,7 @@ const monthsBetween = (start: string, end: string) => {
 };
 const monthOptions = [...new Set(venueEvents.flatMap(event => monthsBetween(event.start, event.end)))].sort();
 const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[shop.prefecture] ?? '地域未設定' }));
-const stockStoreIds = new Set(stockData.reports.map(report => report.storeId));
+const stockStoreIds = new Set(stockReports.map(report => report.storeId));
 ---
 
 <section class="odekake-directory" id="venues" aria-labelledby="directory-title" data-odekake-directory>
@@ -94,7 +94,7 @@ const stockStoreIds = new Set(stockData.reports.map(report => report.storeId));
         {shop.note && <p class="shop-note">{shop.note}</p>}
         <StoreCampaignNotice shopId={shop.id} />
         <EventPlanButton planId={shop.id} />
-        {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/?store=${encodeURIComponent(shop.id)}`}>再入荷・品切れ情報を見る →</a>}
+        {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/stores/${shop.id}/`}>再入荷・品切れ情報を見る →</a>}
         {shop.officialUrl && <a class="map-link" href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
         {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
         <a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>

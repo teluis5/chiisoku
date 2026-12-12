@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import StockReports from '../components/StockReports.astro';
+import StockStoreOverview from '../components/StockStoreOverview.astro';
 ---
 
 <Layout
@@ -15,6 +16,11 @@ import StockReports from '../components/StockReports.astro';
       <p>公式アカウントの案内から、どの店舗で何が再入荷予定か、どの商品が品切れと報告されたかを整理しています。</p>
       <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷予定日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
     </header>
+    <nav class="stock-jump-links" aria-label="ページ内リンク">
+      <a href="#stock-stores">店舗から選ぶ</a>
+      <a href="#stock-reports">投稿から探す</a>
+    </nav>
+    <StockStoreOverview />
     <StockReports />
     <p class="stock-back-link"><a href="/items/">グッズ一覧を見る →</a></p>
   </main>
@@ -29,6 +35,8 @@ import StockReports from '../components/StockReports.astro';
   .stock-page-heading h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.3; }
   .stock-page-heading > p:not(.eyebrow) { max-width: 60em; margin: 12px 0 0; color: var(--muted); line-height: 1.75; }
   .stock-page-heading .stock-disclaimer { padding-top: 10px; border-top: 1px solid #342d2c18; font-size: 12px; }
+  .stock-jump-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+  .stock-jump-links a { padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; }
   .stock-back-link { text-align: center; }
   .stock-back-link a { color: var(--pink); font-weight: 700; }
 </style>

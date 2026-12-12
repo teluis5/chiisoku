@@ -1,0 +1,59 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import StockReports from '../../../components/StockReports.astro';
+import { getStockReportsForStore, stockStores } from '../../../data/stock-reports';
+
+export function getStaticPaths() {
+  return stockStores.map((store) => ({ params: { storeId: store.id }, props: { store } }));
+}
+
+const { store } = Astro.props;
+const reports = getStockReportsForStore(store.id);
+const productCount = new Set(reports.flatMap((report) => report.products)).size;
+---
+
+<Layout
+  title={`${store.name}の再入荷・品切れ情報｜ちいそく`}
+  description={`${store.name}の公式X投稿から、ちいかわグッズの再入荷案内・品切れ報告をまとめています。掲載情報は投稿時点のものです。`}
+>
+  <main class="wrap store-stock-page">
+    <p class="stock-breadcrumb"><a href="/">ホーム</a> / <a href="/stock/">再入荷・品切れ情報</a> / {store.name}</p>
+    <header class="store-stock-heading">
+      <p class="eyebrow">{store.region} · STOCK UPDATES</p>
+      <h1>{store.name}</h1>
+      <p>公式アカウントの投稿をもとに、この店舗で案内された再入荷・品切れ情報を時系列で掲載しています。</p>
+      <p class="store-stock-disclaimer">掲載内容は投稿時点の記録です。現在の販売状況は店舗・公式案内でご確認ください。</p>
+    </header>
+
+    <section class="store-stock-summary" aria-label="掲載情報の概要">
+      <div><strong>{reports.length}</strong><span>公式投稿</span></div>
+      <div><strong>{productCount}</strong><span>商品</span></div>
+      <div><strong>{reports.filter((report) => report.status === 'restock-announced').length}</strong><span>再入荷案内</span></div>
+      <div><strong>{reports.filter((report) => report.status === 'sold-out-reported').length}</strong><span>品切れ報告</span></div>
+    </section>
+
+    <StockReports storeId={store.id} />
+    <nav class="store-stock-footer" aria-label="在庫情報のページ移動">
+      <a href="/stock/">← 全店舗の一覧へ</a>
+      <a href="/shops/">店舗・おでかけ先一覧へ →</a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .store-stock-page { max-width: 1080px; padding-bottom: 72px; }
+  .stock-breadcrumb { margin: 16px 0 24px; color: var(--muted); font-size: 12px; }
+  .stock-breadcrumb a { color: inherit; }
+  .store-stock-heading { padding: 26px clamp(20px, 5vw, 52px); border-radius: 16px; background: var(--cream); }
+  .store-stock-heading .eyebrow { margin: 0 0 8px; }
+  .store-stock-heading h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.3; }
+  .store-stock-heading > p:not(.eyebrow) { max-width: 60em; margin: 12px 0 0; color: var(--muted); line-height: 1.75; }
+  .store-stock-heading .store-stock-disclaimer { padding-top: 10px; border-top: 1px solid #342d2c18; font-size: 12px; }
+  .store-stock-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 24px 0; }
+  .store-stock-summary > div { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 14px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .store-stock-summary strong { color: var(--pink); font-size: 23px; line-height: 1; }
+  .store-stock-summary span { color: var(--muted); font-size: 12px; }
+  .store-stock-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; }
+  .store-stock-footer a { color: var(--pink); font-weight: 700; }
+  @media (max-width: 520px) { .store-stock-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

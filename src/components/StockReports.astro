@@ -1,51 +1,38 @@
 ---
-import stockData from '../data/stock-reports.json';
+import { getStockReportsForStore, stockReports, stockStores, stockUpdatedAt } from '../data/stock-reports';
 
-interface StockReport {
-  id: string;
-  status: 'restock-announced' | 'sold-out-reported';
-  reportedAt: string;
-  restockDate?: string;
-  storeId: string;
-  storeName: string;
-  region: string;
-  products: string[];
-  note: string;
-  sourceLabel: string;
-  sourceUrl: string;
-}
-
-interface Props { mode?: 'compact' | 'full' }
-const { mode = 'full' } = Astro.props;
+interface Props { mode?: 'compact' | 'full'; storeId?: string }
+const { mode = 'full', storeId } = Astro.props;
 const compact = mode === 'compact';
-const reports = [...stockData.reports as StockReport[]].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
+const reports = compact ? stockReports : storeId ? getStockReportsForStore(storeId) : stockReports;
+const selectedStore = storeId ? stockStores.find((store) => store.id === storeId) : undefined;
 const visibleReports = compact ? reports.slice(0, 3) : reports;
 const productCount = reports.reduce((total, report) => total + report.products.length, 0);
-const stores = [...new Map<string, string>(reports.map(report => [report.storeId, report.storeName] as const)).entries()];
+const storeOptions = stockStores.map((store) => [store.id, store.name] as const);
 const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
 }).format(new Date(value));
 ---
 
-<section class:list={['stock-reports', compact ? 'stock-reports-compact' : 'stock-reports-full']} aria-labelledby={compact ? 'stock-preview-title' : 'stock-page-title'} data-stock-reports data-filterable={!compact}>
+<section id={!compact ? (storeId ? `stock-reports-${storeId}` : 'stock-reports') : undefined} class:list={['stock-reports', compact ? 'stock-reports-compact' : 'stock-reports-full']} aria-labelledby={compact ? 'stock-preview-title' : storeId ? 'store-stock-reports-title' : 'stock-reports-title'} data-stock-reports data-filterable={!compact}>
   <header class="stock-heading">
     <div>
       <p class="stock-kicker">RESTOCK &amp; SOLD OUT</p>
-      <h2 id={compact ? 'stock-preview-title' : 'stock-page-title'}>{compact ? '再入荷・品切れ情報' : '商品・店舗ごとの報告'}</h2>
+      <h2 id={compact ? 'stock-preview-title' : storeId ? 'store-stock-reports-title' : 'stock-reports-title'}>{compact ? '再入荷・品切れ情報' : storeId ? '投稿別の情報' : '最新の投稿別情報'}</h2>
     </div>
     {compact && <a class="stock-all-link" href="/stock/">すべて見る →</a>}
   </header>
-  <p class="stock-intro">公式アカウントの投稿を商品・店舗別に整理しています。店頭・通販の現在の在庫を保証する情報ではありません。</p>
+  <p class="stock-intro">公式アカウントの投稿を新しい順に掲載しています。店頭・通販の現在の在庫を保証する情報ではありません。</p>
 
   {!compact && <div class="stock-filters" aria-label="在庫情報を絞り込む">
-    <label class="stock-search-label">商品・店舗名<input type="search" data-stock-search placeholder="例：小樽店、ポーチ" autocomplete="off" /></label>
-    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷予定</option><option value="sold-out-reported">品切れ報告</option></select></label>
-    <label>店舗<select data-stock-store-filter><option value="">すべての店舗</option>{stores.map(([id, name]) => <option value={id}>{name}</option>)}</select></label>
+    <label class="stock-search-label">{storeId ? '商品名' : '商品・店舗名'}<input type="search" data-stock-search placeholder={storeId ? '例：ポーチ' : '例：小樽店、ポーチ'} autocomplete="off" /></label>
+    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷案内</option><option value="sold-out-reported">品切れ報告</option></select></label>
+    {!storeId && <label>店舗<select data-stock-store-filter><option value="">すべての店舗</option>{storeOptions.map(([id, name]) => <option value={id}>{name}</option>)}</select></label>}
   </div>}
 
   <div class="stock-meta-row">
-    <p class="stock-count" data-stock-count>{compact ? `新着 ${visibleReports.length}件` : `${reports.length}件の報告・${productCount}商品`}</p>
-    <p class="stock-snapshot">収集確認：<time datetime={stockData.updatedAt}>{formatDate(stockData.updatedAt)}</time></p>
+    <p class="stock-count" data-stock-count>{compact ? `新着 ${visibleReports.length}件` : `${reports.length}件の投稿・${productCount}商品`}</p>
+    <p class="stock-snapshot">データ更新：<time datetime={stockUpdatedAt}>{formatDate(stockUpdatedAt)}</time></p>
   </div>
 
   <div class="stock-grid" data-stock-list>
@@ -64,15 +51,16 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
         </span>
         <span class="stock-freshness" data-stock-freshness>報告時点</span>
       </div>
-      <p class="stock-region">{report.region}</p>
-      <h3>{report.storeName}</h3>
-      <p class="stock-reported-at">投稿：<time datetime={report.reportedAt}>{formatDate(report.reportedAt)}</time></p>
+      {!storeId && <p class="stock-region">{report.region}</p>}
+      <h3>{storeId ? `投稿：${formatDate(report.reportedAt)}` : report.storeName}</h3>
+      {!storeId && <p class="stock-reported-at">投稿：<time datetime={report.reportedAt}>{formatDate(report.reportedAt)}</time></p>}
       <ul class="stock-product-list">
         {(compact ? report.products.slice(0, 2) : report.products).map(product => <li>{product}</li>)}
       </ul>
       {compact && report.products.length > 2 && <p class="stock-more-products">ほか{report.products.length - 2}商品</p>}
       <p class="stock-note">{report.note}</p>
       <a class="stock-source" href={report.sourceUrl} target="_blank" rel="noopener noreferrer">{report.sourceLabel}で確認 ↗</a>
+      {!storeId && <a class="stock-store-link" href={`/stock/stores/${report.storeId}/`}>この店舗の一覧 →</a>}
     </article>)}
   </div>
 
@@ -136,7 +124,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
           products += card.querySelectorAll('.stock-product-list li').length;
         }
       }
-      if (count && root.dataset.filterable === 'true') count.textContent = `${visible}件の報告・${products}商品`;
+      if (count && root.dataset.filterable === 'true') count.textContent = `${visible}件の投稿・${products}商品`;
       if (empty) empty.hidden = visible > 0;
     };
 
@@ -152,7 +140,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
   .stock-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
   .stock-heading h2 { margin: 0; color: var(--ink); font-size: clamp(22px, 3vw, 28px); line-height: 1.3; }
-  .stock-all-link, .stock-source { color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; }
+  .stock-all-link, .stock-source, .stock-store-link { color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; }
   .stock-intro { margin: 14px 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
   .stock-filters { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr)); gap: 12px; padding: 16px; margin: 20px 0 14px; border-radius: 12px; background: var(--cream); }
   .stock-filters label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
@@ -176,6 +164,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
   .stock-more-products { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
   .stock-note { margin: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
   .stock-source { margin-top: auto; padding-top: 8px; }
+  .stock-store-link { padding-top: 8px; }
   .stock-footnote { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
   .stock-empty { padding: 22px; border-radius: 10px; background: var(--cream); color: var(--muted); text-align: center; }
   @media (max-width: 700px) {
