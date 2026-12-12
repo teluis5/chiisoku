@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-12T16:13:42+09:00",
+  "updatedAt": "2026-12-12T23:00:03+09:00",
   "reports": [
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2131734580688474360",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-12T21:55:04+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "鯛だらけなパタパタメモ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131734580688474360"
+    },
     {
       "id": "mogumogu-otaru-restock-2026-12-12",
       "status": "restock-announced",
@@ -40,18 +54,6 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131362923528516057"
     },
     {
-      "id": "mogumogu-kawagoe-sold-out-2026-12-11",
-      "status": "sold-out-reported",
-      "reportedAt": "2026-12-11T21:17:07+09:00",
-      "storeId": "mogumogu-kawagoe",
-      "storeName": "もぐもぐ本舗 川越店",
-      "region": "関東",
-      "products": ["Tシャツ さつまいもホワイト（M）"],
-      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
-      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
-      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362642459762837"
-    },
-    {
       "id": "mogumogu-otaru-sold-out-2026-12-11",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-11T21:17:53+09:00",
@@ -68,6 +70,36 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131362835154276768"
     },
     {
+      "id": "mogumogu-kawagoe-restock-2026-12-12",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T21:17:28+09:00",
+      "restockDate": "2026-12-12",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "おいもクッキー",
+        "きゅーぶかすてら（プレーン）"
+      ],
+      "note": "12月12日の再入荷予定として告知。再度品切れになる場合があります。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362731442028613"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-2026-12-11",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T21:17:07+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "Tシャツ さつまいもホワイト（M）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362642459762837"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-2026-12-11",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-11T21:16:45+09:00",
@@ -81,19 +113,6 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131362552273936543"
-    },
-    {
-      "id": "mogumogu-kawagoe-restock-2026-12-12",
-      "status": "restock-announced",
-      "reportedAt": "2026-12-11T21:17:28+09:00",
-      "restockDate": "2026-12-12",
-      "storeId": "mogumogu-kawagoe",
-      "storeName": "もぐもぐ本舗 川越店",
-      "region": "関東",
-      "products": ["おいもクッキー", "きゅーぶかすてら（プレーン）"],
-      "note": "12月12日の再入荷予定として告知。再度品切れになる場合があります。",
-      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
-      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362731442028613"
     }
   ]
 }
