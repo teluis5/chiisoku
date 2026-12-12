@@ -64,6 +64,7 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
       <div class="article-main-body">
     <div id="admin-source" data-slug={item.slug} hidden></div>
     <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
+    {isPopup && <p><a href="/stock/">ちいかわグッズの再入荷・品切れ情報を見る →</a></p>}
     <div class="article-tools" aria-label="記事の保存と共有">
     <div class="article-actions">
       <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>

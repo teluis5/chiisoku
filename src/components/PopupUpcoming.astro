@@ -1,0 +1,52 @@
+---
+import { events } from '../data/events';
+import reminders from '../data/ticket-reminders.json';
+const items = events.filter(event => event.category === 'イベント' && /POP\s*UP/i.test(event.title)).sort((a, b) => a.start.localeCompare(b.start));
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+---
+<section class="popup-upcoming" aria-labelledby="popup-upcoming-title" data-popup-upcoming>
+  <h2 id="popup-upcoming-title">開催中・まもなく始まる会場</h2>
+  <p>開催中と7日以内に始まる会場を掲載。入場方法は変更される場合があります。</p>
+  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
+  <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end}>
+    <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
+    <h3><a href={event.url}>{event.title}</a></h3>
+    {event.ticketPeriods?.length ? <p>整理券対象日：{event.ticketPeriods.map(period => `${dateLabel(period.start)}〜${dateLabel(period.end)}`).join('、')}。対象日以外は公式案内をご確認ください。</p> : <p>入場方法は公式案内をご確認ください。</p>}
+    <a href={`/tickets/${event.id}/`}>会場の参加案内 →</a>
+  </article>)}</div>
+  <p data-popup-empty hidden>開催中・7日以内に開始する掲載会場はありません。</p>
+  <p class="popup-upcoming-note">掲載データの生成日：<time datetime={today}>{today}</time>。休館日と最新の整理券情報は会場案内をご確認ください。</p>
+  <p><a href="/stock/">再入荷・品切れ情報を見る →</a></p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-popup-upcoming]');
+  const update = () => {
+    if (!root) return;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const limit = new Date(`${today}T00:00:00Z`); limit.setUTCDate(limit.getUTCDate() + 7);
+    const until = limit.toISOString().slice(0, 10);
+    let reminderCount = 0;
+    root.querySelectorAll<HTMLElement>('[data-reminder-start][data-reminder-end]').forEach(row => {
+      const show = (row.dataset.reminderStart || '') <= today && today <= (row.dataset.reminderEnd || '');
+      row.hidden = !show;
+      if (show) reminderCount++;
+    });
+    const reminders = root.querySelector<HTMLElement>('[data-reminder-list]'); if (reminders) reminders.hidden = reminderCount === 0;
+    let visible = 0;
+    root.querySelectorAll<HTMLElement>('[data-start][data-end]').forEach(card => {
+      const start = card.dataset.start || '', end = card.dataset.end || '';
+      const show = end >= today && start <= until;
+      card.hidden = !show;
+      if (show) visible++;
+      const label = card.querySelector('[data-popup-state]');
+      if (label) label.textContent = start <= today ? '開催中' : '開催予定';
+    });
+    const empty = root.querySelector<HTMLElement>('[data-popup-empty]'); if (empty) empty.hidden = visible > 0;
+  };
+  update();
+  window.setInterval(update, 60_000);
+</script>
+<style>
+  .popup-upcoming{margin:24px 0 32px}.popup-upcoming h2{font-size:21px}.popup-upcoming>p{font-size:14px}.popup-upcoming-list{display:grid;gap:10px}.popup-upcoming-card{padding:14px 16px;border:1px solid var(--line);border-radius:10px}.popup-upcoming-card[hidden]{display:none}.popup-upcoming-card h3{margin:4px 0;font-size:16px}.popup-upcoming-card p{margin:4px 0;color:var(--muted);font-size:13px}.popup-upcoming-card>a{font-size:14px;color:var(--pink);font-weight:700}.popup-upcoming-note{color:var(--muted)}
+</style>

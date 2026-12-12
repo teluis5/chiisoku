@@ -162,21 +162,21 @@ const newsItems: NewsInput[] = [
   { slug: "ota-popup-2026", category: 'ポップアップ', date: '2026-12-03', noindex: true, title: "ちいかわポップアップ イオンモール太田｜開催期間・整理券情報", summary: "群馬県太田市のイオンモール太田で2026年11月20日〜2026年12月7日に開催。会場と整理券の案内を確認。", source: "https://chiikawa-info.jp/p26/pus_amot/index.html", sourceLabel: "ちいかわインフォ｜イオンモール太田会場", characters: [], sections: [] },
   { slug: "naha-popup-2026", category: 'ポップアップ', date: '2026-12-03', title: "ちいかわポップアップ 0%NAHA｜開催期間・整理券情報", summary: "沖縄・那覇市の「0%NAHA（0パーセント那覇）」で2027年2月14日までロングラン開催中。入場整理券・会場案内をまとめました。", source: "https://chiikawa-info.jp/p26/pus_naha/index.html", sourceLabel: "ちいかわインフォ｜0%NAHA会場", characters: [], sections: [] },
   {
-    slug: 'shinrifu-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    slug: 'shinrifu-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
     title: 'ちいかわポップアップが新利府に登場｜12月18日から・整理券情報',
     summary: 'イオンモール新利府で12月18日から開催。開始日が変更され、12月18日〜20日は整理券が案内されています。',
     source: 'https://chiikawa-info.jp/p26/pus_amsr/', sourceLabel: 'ちいかわインフォ｜新利府会場', characters: [], sections: [],
     extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催期間変更', url: 'https://x.com/chiikawa_popup/status/2128106441043231224' }],
   },
   {
-    slug: 'takasaki-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    slug: 'takasaki-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
     title: 'ちいかわポップアップが高崎髙島屋に登場｜12月16日から・整理券情報',
     summary: '高崎髙島屋6階で12月16日から開催。12月16日〜20日の入場整理券と購入特典を確認。',
     source: 'https://chiikawa-info.jp/p26/pus_tsts/', sourceLabel: 'ちいかわインフォ｜高崎髙島屋会場', characters: [], sections: [],
     extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061590385877447' }],
   },
   {
-    slug: 'kisarazu-popup-2026', category: 'ポップアップ', date: '2026-12-03',
+    slug: 'kisarazu-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
     title: 'ちいかわポップアップが木更津に登場｜12月16日から・整理券情報',
     summary: 'イオンモール木更津で12月16日から27日まで。12月16日〜20日の入場整理券と購入特典を確認。',
     source: 'https://chiikawa-info.jp/p26/pus_aksr/', sourceLabel: 'ちいかわインフォ｜木更津会場', characters: [], sections: [],
@@ -225,7 +225,7 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-08',
+    slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
     title: 'ちいかわPOP UP STOREが下田に登場｜12月11日から',
     summary: 'イオンモール下田の1階で12月11日から27日まで開催。整理券対象日や車・バスのアクセスをまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_amsd/index.html', sourceLabel: 'ちいかわインフォ｜下田会場', characters: [],
@@ -233,8 +233,8 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
-    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-10',
-    updateLog: [{ date: '2026-12-10', text: '公式LINEミニアプリの整理券申込リンクと営業時間（10:30〜19:00）・休館日（12/31〜1/3）を反映' }],
+    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
+    updateLog: [{ date: '2026-12-13', text: '公式Xの整理券対象日の延長と受付時刻を反映' }, { date: '2026-12-10', text: '公式LINEミニアプリの整理券申込リンクと営業時間（10:30〜19:00）・休館日（12/31〜1/3）を反映' }],
     title: 'ちいかわPOP UP STOREが溝口に登場｜12月11日から',
     summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。整理券対象日や駅からのアクセス、年末年始の注意点をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_mfmg/index.html', sourceLabel: 'ちいかわインフォ｜溝口会場', characters: [],
@@ -244,7 +244,7 @@ const newsItems: NewsInput[] = [
   {
     slug: 'sano-popup-2026', category: 'ポップアップ', date: '2026-12-03',
     title: 'ちいかわPOP UP STOREが佐野に登場｜12月11日から',
-    updatedDate: '2026-12-12', updateLog: [{ date: '2026-12-12', text: '公式Xの案内に基づき、「Kiramekko Teddy Bear Christmas」3種の完売・再入荷未定情報を追記' }, { date: '2026-12-12', text: '公式Xの案内に基づき、12月12日16:30からのフリー入場を追記' }, { date: '2026-12-03', text: '整理券とアクセス情報を追記' }],
+    updatedDate: '2026-12-13', updateLog: [{ date: '2026-12-13', text: '公式Xの整理券受付時刻・申込方法を追記' }, { date: '2026-12-12', text: '公式Xの案内に基づき、「Kiramekko Teddy Bear Christmas」3種の完売・再入荷未定情報を追記' }, { date: '2026-12-12', text: '公式Xの案内に基づき、12月12日16:30からのフリー入場を追記' }, { date: '2026-12-03', text: '整理券とアクセス情報を追記' }],
     share: true, calendarEventId: 'sano-popup-2026', relatedSlugs: ['mizonokuchi-popup-2026', 'shimoda-popup-2026', 'mito-popup-2026', 'takasaki-popup-2026'],
     summary: 'イオンモール佐野新都市1階で12月11日〜27日開催。12/11〜13の入場整理券、ステッカー・ショッパー購入特典、アクセスを解説。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
@@ -297,7 +297,7 @@ export const news: NewsItem[] = newsItems.map(item => {
     const event = events.find(entry => entry.id === item.slug);
     if (event) {
       const venue = event.venueLabel || event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
-      const topics = item.slug === 'mito-popup-2026' ? ['開催情報'] : ['shimoda-popup-2026', 'mizonokuchi-popup-2026'].includes(item.slug) ? ['グッズ', '購入特典'] : ['整理券', 'グッズ', '購入特典'];
+      const topics = item.slug === 'mito-popup-2026' ? ['開催情報'] : ['整理券', 'グッズ', '購入特典'];
       return { ...item, calendarEventId: item.slug, share: true, title: formatEventArticleTitle({ eventName: 'ちいかわPOP UP STORE', venue, topics }, event) };
     }
   }

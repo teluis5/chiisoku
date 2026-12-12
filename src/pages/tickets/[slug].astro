@@ -26,7 +26,7 @@ export function getStaticPaths() {
           ? `${calendarEvent.start}${calendarEvent.end !== calendarEvent.start ? `〜${calendarEvent.end}` : ''}開催。参加方法や最新の案内は公式情報をご確認ください。`
           : reminderDescription(page.id),
       applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl,
-      isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/')),
+      isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,
       hasReminder: Boolean(reminder),
