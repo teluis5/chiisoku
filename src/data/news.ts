@@ -244,12 +244,12 @@ const newsItems: NewsInput[] = [
   {
     slug: 'sano-popup-2026', category: 'ポップアップ', date: '2026-12-03',
     title: 'ちいかわPOP UP STOREが佐野に登場｜12月11日から',
-    updatedDate: '2026-12-03', updateLog: [{ date: '2026-12-03', text: '整理券とアクセス情報を追記' }],
+    updatedDate: '2026-12-12', updateLog: [{ date: '2026-12-12', text: '公式Xの案内に基づき、12月12日16:30からのフリー入場を追記' }, { date: '2026-12-03', text: '整理券とアクセス情報を追記' }],
     share: true, calendarEventId: 'sano-popup-2026', relatedSlugs: ['mizonokuchi-popup-2026', 'shimoda-popup-2026', 'mito-popup-2026', 'takasaki-popup-2026'],
     summary: 'イオンモール佐野新都市1階で12月11日〜27日開催。12/11〜13の入場整理券、ステッカー・ショッパー購入特典、アクセスを解説。',
     source: 'https://chiikawa-info.jp/p26/pus_asmn/index.html', sourceLabel: 'ちいかわインフォ｜佐野新都市の開催案内', characters: [],
     sections: [], // 本文は src/content/blog/sano-popup-2026/index.mdx
-    extraSources: [{ label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }, { label: '佐野市｜路線バス時刻表', url: 'https://www.city.sano.lg.jp/material/files/group/107/20260401_01ueshimotakahagi.pdf' }, { label: 'イオン銀行｜佐野新都市店アクセス', url: 'https://map.aeonbank.co.jp/aeonbank/spot/detail?code=0000000831' }],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜12月12日16:30からフリー入場', url: 'https://x.com/chiikawa_popup/status/2131641641144651924' }, { label: 'ちいかわPOP UP STORE 開催会場一覧', url: 'https://chiikawa-info.jp/pus.html' }, { label: 'イオンモール佐野新都市｜開催・購入特典の案内', url: 'https://aeon.jp/sc/sanoshintoshi/event/event_e95397_as.html' }, { label: 'イオンモール佐野新都市 施設情報', url: 'https://www.aeonmall.com/facility/detail/1385/' }, { label: '佐野市｜路線バス時刻表', url: 'https://www.city.sano.lg.jp/material/files/group/107/20260401_01ueshimotakahagi.pdf' }, { label: 'イオン銀行｜佐野新都市店アクセス', url: 'https://map.aeonbank.co.jp/aeonbank/spot/detail?code=0000000831' }],
   },
   {
     slug: 'anime-chiikawa-carddass-2026', category: 'グッズ', date: '2026-12-03', updatedDate: '2026-12-06', updateLog: [{ date: '2026-12-06', text: '通販での取扱例と在庫確認時点を追記' }],
