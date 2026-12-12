@@ -255,12 +255,12 @@ const newsItems: NewsInput[] = [
   },
   {
     slug: 'shimoda-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
-    updateLog: [{ date: '2026-12-13', text: '公式Xの案内に基づき、12月11日17:00からのフリー入場を追記' }],
+    updateLog: [{ date: '2026-12-13', text: '公式Xの12月11日欠品案内（Kiramekko Teddy Bear Christmas うさぎ）を追記。12月11日17:00からのフリー入場案内も掲載' }],
     title: 'ちいかわPOP UP STOREが下田に登場｜12月11日から',
     summary: 'イオンモール下田の1階で12月11日から27日まで開催。整理券対象日や車・バスのアクセスをまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_amsd/index.html', sourceLabel: 'ちいかわインフォ｜下田会場', characters: [],
     sections: [], // 本文は src/content/blog/shimoda-popup-2026/index.mdx
-    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜12月11日17:00からフリー入場', url: 'https://x.com/chiikawa_popup/status/2131276122239455352' }, { label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜12月11日欠品のお知らせ', url: 'https://x.com/chiikawa_popup/status/2131256864658845718' }, { label: 'ちいかわPOP UP STORE公式X｜12月11日17:00からフリー入場', url: 'https://x.com/chiikawa_popup/status/2131276122239455352' }, { label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
     slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
