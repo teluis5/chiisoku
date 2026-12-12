@@ -8,6 +8,7 @@ import { venueEvents } from '../data/event-catalog';
 import { shops } from '../data/shops';
 import { getShopCampaigns } from '../data/shop-campaigns';
 import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
+import stockData from '../data/stock-reports.json';
 
 const regionByPrefecture: Record<string, string> = {
   '北海道': '北海道・東北', '青森県': '北海道・東北', '岩手県': '北海道・東北', '宮城県': '北海道・東北', '秋田県': '北海道・東北', '山形県': '北海道・東北', '福島県': '北海道・東北',
@@ -31,6 +32,7 @@ const monthsBetween = (start: string, end: string) => {
 };
 const monthOptions = [...new Set(venueEvents.flatMap(event => monthsBetween(event.start, event.end)))].sort();
 const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[shop.prefecture] ?? '地域未設定' }));
+const stockStoreIds = new Set(stockData.reports.map(report => report.storeId));
 ---
 
 <section class="odekake-directory" id="venues" aria-labelledby="directory-title" data-odekake-directory>
@@ -92,6 +94,7 @@ const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[s
         {shop.note && <p class="shop-note">{shop.note}</p>}
         <StoreCampaignNotice shopId={shop.id} />
         <EventPlanButton planId={shop.id} />
+        {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/?store=${encodeURIComponent(shop.id)}`}>再入荷・品切れ情報を見る →</a>}
         {shop.officialUrl && <a class="map-link" href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
         {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
         <a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>
@@ -177,6 +180,7 @@ const shopsByRegion = shops.map(shop => ({ ...shop, region: regionByPrefecture[s
   .distance-line, .shop-note { margin: 0; color: var(--pink); font-size: 12px; font-weight: 700; }
   .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: auto; padding-top: 8px; }
   .card-actions a, .map-link { color: var(--pink); font-size: 13px; font-weight: 700; }
+  .stock-info-link { color: var(--pink); font-size: 13px; font-weight: 700; }
   .map-attribution, .directory-note { margin: 14px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
   .map-attribution a, .directory-note a { color: inherit; }
   .empty-result { padding: 24px; border-radius: 12px; background: var(--cream); text-align: center; }

@@ -1,0 +1,99 @@
+{
+  "updatedAt": "2026-12-12T16:13:42+09:00",
+  "reports": [
+    {
+      "id": "mogumogu-otaru-restock-2026-12-12",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T21:18:38+09:00",
+      "restockDate": "2026-12-12",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 コレクションピンバッジ 牛さんなうさぎ",
+        "シマエナガなOTARUのおみやげキーホルダー（ちいかわ・ハチワレ・うさぎ・モモンガ）",
+        "小樽限定 ランチサイズトートバッグ（シマエナガ）",
+        "小樽限定 レトロ看板なスマホに貼れるステッカー（ちいかわ・うさぎ・シーサー・くりまんじゅう）"
+      ],
+      "note": "12月12日の再入荷予定として告知。再度品切れになる場合があります。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131363022870618301"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-2026-12-12",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T21:18:14+09:00",
+      "restockDate": "2026-12-12",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）",
+        "刺繍入り 今治産ハンカチタオル 和装なうさぎ",
+        "伏見店限定 ミニフレームマグネット 伏見稲荷な3人",
+        "ちいかわミニ缶マグネット",
+        "和装な みんなのパタパタメモ",
+        "不織布バッグ もぐもぐ"
+      ],
+      "note": "12月12日の再入荷予定として告知。再度品切れになる場合があります。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362923528516057"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-2026-12-11",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T21:17:07+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": ["Tシャツ さつまいもホワイト（M）"],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362642459762837"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-2026-12-11",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T21:17:53+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 ステンドグラスなガラス箸置き（モモンガ）",
+        "ミニ絵馬根付け 縁結び（古本屋）",
+        "トレーディング 風鈴になっちゃったアクリルチャーム"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362835154276768"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-2026-12-11",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T21:16:45+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ミニ絵馬根付け 開運招福（ラッコ）",
+        "ふくれジャガード 舟形ポーチ（ハチワレ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362552273936543"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-2026-12-12",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T21:17:28+09:00",
+      "restockDate": "2026-12-12",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": ["おいもクッキー", "きゅーぶかすてら（プレーン）"],
+      "note": "12月12日の再入荷予定として告知。再度品切れになる場合があります。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131362731442028613"
+    }
+  ]
+}

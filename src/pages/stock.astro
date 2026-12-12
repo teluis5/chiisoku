@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StockReports from '../components/StockReports.astro';
+---
+
+<Layout
+  title="ちいかわグッズの再入荷・品切れ情報｜ちいそく"
+  description="公式Xで案内されたちいかわグッズの再入荷予定や品切れ情報を、店舗・商品別にまとめています。"
+>
+  <main class="wrap stock-page">
+    <p class="stock-breadcrumb"><a href="/">ホーム</a> / グッズの再入荷・品切れ情報</p>
+    <header class="stock-page-heading">
+      <p class="eyebrow">RESTOCK &amp; STOCK UPDATES</p>
+      <h1>再入荷・品切れ情報</h1>
+      <p>公式アカウントの案内から、どの店舗で何が再入荷予定か、どの商品が品切れと報告されたかを整理しています。</p>
+      <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷予定日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
+    </header>
+    <StockReports />
+    <p class="stock-back-link"><a href="/items/">グッズ一覧を見る →</a></p>
+  </main>
+</Layout>
+
+<style>
+  .stock-page { max-width: 1080px; padding-bottom: 72px; }
+  .stock-breadcrumb { margin: 16px 0 24px; color: var(--muted); font-size: 12px; }
+  .stock-breadcrumb a { color: inherit; }
+  .stock-page-heading { padding: 26px clamp(20px, 5vw, 52px); border-radius: 16px; background: var(--cream); }
+  .stock-page-heading .eyebrow { margin: 0 0 8px; }
+  .stock-page-heading h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.3; }
+  .stock-page-heading > p:not(.eyebrow) { max-width: 60em; margin: 12px 0 0; color: var(--muted); line-height: 1.75; }
+  .stock-page-heading .stock-disclaimer { padding-top: 10px; border-top: 1px solid #342d2c18; font-size: 12px; }
+  .stock-back-link { text-align: center; }
+  .stock-back-link a { color: var(--pink); font-weight: 700; }
+</style>

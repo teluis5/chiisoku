@@ -1,0 +1,196 @@
+---
+import stockData from '../data/stock-reports.json';
+
+interface StockReport {
+  id: string;
+  status: 'restock-announced' | 'sold-out-reported';
+  reportedAt: string;
+  restockDate?: string;
+  storeId: string;
+  storeName: string;
+  region: string;
+  products: string[];
+  note: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+interface Props { mode?: 'compact' | 'full' }
+const { mode = 'full' } = Astro.props;
+const compact = mode === 'compact';
+const reports = [...stockData.reports as StockReport[]].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
+const visibleReports = compact ? reports.slice(0, 3) : reports;
+const productCount = reports.reduce((total, report) => total + report.products.length, 0);
+const stores = [...new Map<string, string>(reports.map(report => [report.storeId, report.storeName] as const)).entries()];
+const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+}).format(new Date(value));
+---
+
+<section class:list={['stock-reports', compact ? 'stock-reports-compact' : 'stock-reports-full']} aria-labelledby={compact ? 'stock-preview-title' : 'stock-page-title'} data-stock-reports data-filterable={!compact}>
+  <header class="stock-heading">
+    <div>
+      <p class="stock-kicker">RESTOCK &amp; SOLD OUT</p>
+      <h2 id={compact ? 'stock-preview-title' : 'stock-page-title'}>{compact ? '再入荷・品切れ情報' : '商品・店舗ごとの報告'}</h2>
+    </div>
+    {compact && <a class="stock-all-link" href="/stock/">すべて見る →</a>}
+  </header>
+  <p class="stock-intro">公式アカウントの投稿を商品・店舗別に整理しています。店頭・通販の現在の在庫を保証する情報ではありません。</p>
+
+  {!compact && <div class="stock-filters" aria-label="在庫情報を絞り込む">
+    <label class="stock-search-label">商品・店舗名<input type="search" data-stock-search placeholder="例：小樽店、ポーチ" autocomplete="off" /></label>
+    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷予定</option><option value="sold-out-reported">品切れ報告</option></select></label>
+    <label>店舗<select data-stock-store-filter><option value="">すべての店舗</option>{stores.map(([id, name]) => <option value={id}>{name}</option>)}</select></label>
+  </div>}
+
+  <div class="stock-meta-row">
+    <p class="stock-count" data-stock-count>{compact ? `新着 ${visibleReports.length}件` : `${reports.length}件の報告・${productCount}商品`}</p>
+    <p class="stock-snapshot">収集確認：<time datetime={stockData.updatedAt}>{formatDate(stockData.updatedAt)}</time></p>
+  </div>
+
+  <div class="stock-grid" data-stock-list>
+    {visibleReports.map(report => <article
+      class="stock-card"
+      data-stock-card
+      data-status={report.status}
+      data-store={report.storeId}
+      data-reported-at={report.reportedAt}
+      data-restock-date={report.restockDate}
+      data-search={`${report.storeName} ${report.region} ${report.products.join(' ')}`.toLocaleLowerCase('ja-JP')}
+    >
+      <div class="stock-card-top">
+        <span class:list={['stock-status', report.status === 'restock-announced' ? 'status-restock' : 'status-sold-out']} data-stock-label>
+          {report.status === 'restock-announced' ? '再入荷予定' : '品切れ報告'}
+        </span>
+        <span class="stock-freshness" data-stock-freshness>報告時点</span>
+      </div>
+      <p class="stock-region">{report.region}</p>
+      <h3>{report.storeName}</h3>
+      <p class="stock-reported-at">投稿：<time datetime={report.reportedAt}>{formatDate(report.reportedAt)}</time></p>
+      <ul class="stock-product-list">
+        {(compact ? report.products.slice(0, 2) : report.products).map(product => <li>{product}</li>)}
+      </ul>
+      {compact && report.products.length > 2 && <p class="stock-more-products">ほか{report.products.length - 2}商品</p>}
+      <p class="stock-note">{report.note}</p>
+      <a class="stock-source" href={report.sourceUrl} target="_blank" rel="noopener noreferrer">{report.sourceLabel}で確認 ↗</a>
+    </article>)}
+  </div>
+
+  {!compact && <p class="stock-empty" data-stock-empty hidden>条件に合う報告はありません。検索語や絞り込みを変えてください。</p>}
+  {compact && <p class="stock-footnote">品切れ情報は投稿時点の報告です。再入荷予定日を過ぎた商品も、販売状況は未確認です。</p>}
+</section>
+
+<script>
+  const tokyoDate = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date);
+
+  document.querySelectorAll<HTMLElement>('[data-stock-reports]').forEach(root => {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-stock-card]')];
+    const search = root.querySelector<HTMLInputElement>('[data-stock-search]');
+    const status = root.querySelector<HTMLSelectElement>('[data-stock-status-filter]');
+    const store = root.querySelector<HTMLSelectElement>('[data-stock-store-filter]');
+    const count = root.querySelector<HTMLElement>('[data-stock-count]');
+    const empty = root.querySelector<HTMLElement>('[data-stock-empty]');
+    const params = new URLSearchParams(location.search);
+    if (search && params.has('q')) search.value = params.get('q') || '';
+    if (status && params.has('status')) status.value = params.get('status') || '';
+    if (store && params.has('store')) store.value = params.get('store') || '';
+
+    for (const card of cards) {
+      const ageHours = Math.max(0, (Date.now() - Date.parse(card.dataset.reportedAt || '')) / 3_600_000);
+      const freshness = card.querySelector<HTMLElement>('[data-stock-freshness]');
+      const label = card.querySelector<HTMLElement>('[data-stock-label]');
+      if (ageHours < 24) {
+        if (freshness) freshness.textContent = '24時間以内の投稿';
+      } else if (ageHours < 72) {
+        if (freshness) freshness.textContent = `${Math.floor(ageHours / 24)}日前の投稿`;
+      } else {
+        if (freshness) freshness.textContent = '古い情報';
+        if (label?.dataset && card.dataset.status === 'sold-out-reported') label.textContent = '過去の品切れ報告';
+      }
+
+      if (card.dataset.status === 'restock-announced' && card.dataset.restockDate) {
+        const today = tokyoDate();
+        const planned = card.dataset.restockDate;
+        if (planned < today) {
+          if (label) label.textContent = '再入荷予定日を経過';
+          if (freshness) freshness.textContent = '販売状況は未確認';
+        } else if (planned === today && label) {
+          label.textContent = '本日再入荷予定';
+        }
+      }
+    }
+
+    const render = () => {
+      const query = search?.value.trim().toLocaleLowerCase('ja-JP') || '';
+      let visible = 0;
+      let products = 0;
+      for (const card of cards) {
+        const matches = (!query || (card.dataset.search || '').includes(query))
+          && (!status?.value || card.dataset.status === status.value)
+          && (!store?.value || card.dataset.store === store.value);
+        card.hidden = !matches;
+        if (matches) {
+          visible++;
+          products += card.querySelectorAll('.stock-product-list li').length;
+        }
+      }
+      if (count && root.dataset.filterable === 'true') count.textContent = `${visible}件の報告・${products}商品`;
+      if (empty) empty.hidden = visible > 0;
+    };
+
+    search?.addEventListener('input', render);
+    status?.addEventListener('change', render);
+    store?.addEventListener('change', render);
+    render();
+  });
+</script>
+
+<style>
+  .stock-reports { margin: 48px 0; }
+  .stock-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+  .stock-heading h2 { margin: 0; color: var(--ink); font-size: clamp(22px, 3vw, 28px); line-height: 1.3; }
+  .stock-all-link, .stock-source { color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; }
+  .stock-intro { margin: 14px 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .stock-filters { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr)); gap: 12px; padding: 16px; margin: 20px 0 14px; border-radius: 12px; background: var(--cream); }
+  .stock-filters label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+  .stock-filters input, .stock-filters select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }
+  .stock-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
+  .stock-count, .stock-snapshot { margin: 0; color: var(--muted); font-size: 12px; }
+  .stock-count { color: var(--ink); font-weight: 750; }
+  .stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .stock-card { display: flex; min-width: 0; flex-direction: column; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .stock-card[hidden] { display: none; }
+  .stock-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .stock-status { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .status-restock { background: #e8f4eb; color: #28643a; }
+  .status-sold-out { background: #fff0ee; color: #a43b32; }
+  .stock-freshness { color: var(--muted); font-size: 11px; }
+  .stock-region { margin: 14px 0 2px; color: var(--muted); font-size: 12px; }
+  .stock-card h3 { margin: 0; font-size: 18px; line-height: 1.45; }
+  .stock-reported-at { margin: 4px 0 12px; color: var(--muted); font-size: 12px; }
+  .stock-product-list { display: grid; gap: 7px; margin: 0; padding: 13px 14px 13px 30px; border-radius: 9px; background: #faf7f2; font-size: 14px; line-height: 1.55; }
+  .stock-product-list li::marker { color: var(--pink); }
+  .stock-more-products { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+  .stock-note { margin: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .stock-source { margin-top: auto; padding-top: 8px; }
+  .stock-footnote { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .stock-empty { padding: 22px; border-radius: 10px; background: var(--cream); color: var(--muted); text-align: center; }
+  @media (max-width: 700px) {
+    .stock-reports { margin: 38px 0; }
+    .stock-grid { grid-template-columns: 1fr; gap: 10px; }
+    .stock-card { padding: 15px; }
+    .stock-filters { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+    .stock-search-label { grid-column: 1 / -1; }
+  }
+  @media (max-width: 420px) {
+    .stock-heading { align-items: start; }
+    .stock-heading h2 { font-size: 21px; }
+    .stock-all-link { white-space: nowrap; font-size: 12px; }
+    .stock-meta-row { align-items: start; flex-direction: column; gap: 3px; }
+    .stock-filters { grid-template-columns: 1fr; }
+    .stock-search-label { grid-column: auto; }
+  }
+</style>

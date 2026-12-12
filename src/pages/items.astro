@@ -106,6 +106,7 @@ const groupedByScene = scenes
         <span class="pr-pill">PR</span>
         当ページはアフィリエイト広告を利用しています。価格・在庫・送料はリンク先のショップでご確認ください。{updatedLabel && `（データ更新: ${updatedLabel}）`}
       </p>
+      <p class="stock-feature-link"><a href="/stock/">公式Xで確認した再入荷・品切れ情報を見る →</a></p>
     </div>
   </section>
 
@@ -799,6 +800,8 @@ const groupedByScene = scenes
     align-items: center;
     gap: 8px;
   }
+  .stock-feature-link { margin: 10px 0 0; font-size: 13px; font-weight: 700; }
+  .stock-feature-link a { color: var(--pink); }
   .pr-pill {
     display: inline-block;
     padding: 1px 7px;

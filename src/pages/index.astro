@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import GoodsShowcase from '../components/GoodsShowcase.astro';
 import PopularArticles from '../components/PopularArticles.astro';
+import StockReports from '../components/StockReports.astro';
 import { news } from '../data/news';
 import { upcomingEvents } from '../data/event-catalog';
 
@@ -79,6 +80,8 @@ const discoveryLinks = [
 				<p id="upcoming-empty" class="upcoming-empty" hidden>直近の予定はありません。カレンダーで先の予定をご確認ください。</p>
 				<div class="all-events"><a href="/events/">イベントを一覧から探す <span aria-hidden="true">→</span></a></div>
 			</section>
+
+			<StockReports mode="compact" />
 
 			<section class="goods-section section-block" aria-label="おすすめグッズ">
 				<GoodsShowcase title="ちいかわグッズを探す" limit={4} />
