@@ -2,6 +2,7 @@
 import { events } from '../data/events';
 import reminders from '../data/ticket-reminders.json';
 const items = events.filter(event => event.category === 'イベント' && /POP\s*UP/i.test(event.title)).sort((a, b) => a.start.localeCompare(b.start));
+const announcedDaily = new Set(['mizonokuchi-popup-2026', 'sano-popup-2026', 'shimoda-popup-2026', 'takasaki-popup-2026', 'kisarazu-popup-2026', 'shinrifu-popup-2026']);
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 ---
@@ -9,6 +10,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
   <h2 id="popup-upcoming-title">開催中・まもなく始まる会場</h2>
   <p>開催中と7日以内に始まる会場を掲載。入場方法は変更される場合があります。</p>
   <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
+  <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
   <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end}>
     <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
     <h3><a href={event.url}>{event.title}</a></h3>
@@ -33,6 +35,16 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
       if (show) reminderCount++;
     });
     const reminders = root.querySelector<HTMLElement>('[data-reminder-list]'); if (reminders) reminders.hidden = reminderCount === 0;
+    const tomorrowDate = new Date(`${today}T00:00:00Z`); tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
+    const tomorrow = tomorrowDate.toISOString().slice(0, 10);
+    let announcedCount = 0;
+    root.querySelectorAll<HTMLElement>('[data-announced-periods]').forEach(row => {
+      const periods: {start: string; end: string}[] = JSON.parse(row.dataset.announcedPeriods || '[]');
+      const show = periods.some(period => period.start <= tomorrow && tomorrow <= period.end);
+      row.hidden = !show;
+      if (show) announcedCount++;
+    });
+    const announced = root.querySelector<HTMLElement>('[data-announced-list]'); if (announced) announced.hidden = announcedCount === 0;
     let visible = 0;
     root.querySelectorAll<HTMLElement>('[data-start][data-end]').forEach(card => {
       const start = card.dataset.start || '', end = card.dataset.end || '';
