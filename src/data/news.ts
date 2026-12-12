@@ -190,9 +190,13 @@ const newsItems: NewsInput[] = [
   {
     slug: 'kisarazu-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
     title: 'ちいかわポップアップが木更津に登場｜12月16日から・整理券情報',
-    summary: 'イオンモール木更津で12月16日から27日まで。12月16日〜20日の入場整理券と購入特典を確認。',
+    summary: 'イオンモール木更津で12月16日〜27日開催。12月16日〜20日は2期間ごとに各1回のLINE整理券で入場できます。',
     source: 'https://chiikawa-info.jp/p26/pus_aksr/', sourceLabel: 'ちいかわインフォ｜木更津会場', characters: [], sections: [],
-    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061041452241257' }],
+    extraSources: [
+      { label: 'ちいかわPOP UP STORE公式X｜整理券案内（12月11日）', url: 'https://x.com/chiikawa_popup/status/2131314643062956268' },
+      { label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061041452241257' },
+    ],
+    updateLog: [{ date: '2026-12-13', text: '12月11日の公式X告知を出典に追加し、LINE整理券の申込先を案内' }],
   },
   {
     slug: 'tsukuccho-2026', category: 'グッズ', date: '2026-12-03', updatedDate: '2026-12-13',
