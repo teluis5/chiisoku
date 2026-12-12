@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import StockReports from '../../../components/StockReports.astro';
+import StockProductIndex from '../../../components/StockProductIndex.astro';
 import { getStockReportsForStore, stockStores } from '../../../data/stock-reports';
 
 export function getStaticPaths() {
@@ -28,10 +29,11 @@ const productCount = new Set(reports.flatMap((report) => report.products)).size;
     <section class="store-stock-summary" aria-label="掲載情報の概要">
       <div><strong>{reports.length}</strong><span>公式投稿</span></div>
       <div><strong>{productCount}</strong><span>商品</span></div>
-      <div><strong>{reports.filter((report) => report.status === 'restock-announced').length}</strong><span>再入荷案内</span></div>
+      <div><strong>{reports.filter((report) => report.status !== 'sold-out-reported').length}</strong><span>再入荷案内</span></div>
       <div><strong>{reports.filter((report) => report.status === 'sold-out-reported').length}</strong><span>品切れ報告</span></div>
     </section>
 
+    <StockProductIndex storeId={store.id} />
     <StockReports storeId={store.id} />
     <nav class="store-stock-footer" aria-label="在庫情報のページ移動">
       <a href="/stock/">← 全店舗の一覧へ</a>

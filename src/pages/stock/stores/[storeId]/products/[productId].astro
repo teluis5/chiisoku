@@ -1,0 +1,151 @@
+---
+import Layout from '../../../../../layouts/Layout.astro';
+import { getStockProductsForStore, getStockStatusLabel, stockProducts, stockStores } from '../../../../../data/stock-reports';
+
+export function getStaticPaths() {
+  return stockProducts.map((product) => {
+    const store = stockStores.find((candidate) => candidate.id === product.storeId);
+    if (!store) throw new Error(`Stock product has no store: ${product.id}`);
+    return { params: { storeId: product.storeId, productId: product.id }, props: { product, store } };
+  });
+}
+
+const { product, store } = Astro.props;
+const relatedProducts = getStockProductsForStore(store.id).filter((candidate) => candidate.id !== product.id).slice(0, 4);
+const plannedRestocks = product.events.filter((event) => event.status === 'restock-announced').length;
+const confirmedRestocks = product.events.filter((event) => event.status === 'restock-confirmed').length;
+const soldOutReports = product.events.filter((event) => event.status === 'sold-out-reported').length;
+const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+}).format(new Date(value));
+const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric',
+}).format(new Date(`${value}T12:00:00+09:00`));
+---
+
+<Layout
+  title={`${product.name}の再入荷・品切れ履歴｜${store.name}｜ちいそく`}
+  description={`${store.name}での「${product.name}」の再入荷予定・品切れ報告を公式投稿の日時と出典付きで時系列にまとめています。店頭の実際の販売期間は投稿だけでは特定できません。`}
+>
+  <main class="wrap stock-product-page">
+    <p class="product-breadcrumb"><a href="/">ホーム</a> / <a href="/stock/">再入荷・品切れ情報</a> / <a href={`/stock/stores/${store.id}/`}>{store.name}</a> / {product.name}</p>
+    <header class="product-page-heading">
+      <p class="eyebrow">{store.region} · PRODUCT HISTORY</p>
+      <h1>{product.name}</h1>
+      <p class="product-store-name"><a href={`/stock/stores/${store.id}/`}>{store.name}の店舗別情報を見る →</a></p>
+      <p>この店舗で公式アカウントから案内された、商品の再入荷・品切れ記録です。</p>
+    </header>
+
+    <section class="product-stock-summary" aria-label="報告の集計">
+      <div><strong>{product.events.length}</strong><span>公式投稿</span></div>
+      <div><strong>{plannedRestocks}</strong><span>再入荷予定の告知</span></div>
+      <div><strong>{confirmedRestocks}</strong><span>再入荷確認</span></div>
+      <div><strong>{soldOutReports}</strong><span>品切れ報告</span></div>
+    </section>
+
+    <section class="product-availability" aria-labelledby="availability-title">
+      <div class="section-heading">
+        <p class="eyebrow">RECORDED PERIOD</p>
+        <h2 id="availability-title">店頭にあった期間の記録</h2>
+      </div>
+      {product.availabilityRecords.length > 0 ? (
+        <div class="availability-records">
+          {product.availabilityRecords.map((record) => (
+            <p>
+              再入荷確認の投稿：<time datetime={record.from.reportedAt}>{formatDate(record.from.reportedAt)}</time>
+              {record.to ? <> — 品切れ報告の投稿：<time datetime={record.to.reportedAt}>{formatDate(record.to.reportedAt)}</time></> : <> — その後の品切れ報告は未確認</>}
+            </p>
+          ))}
+          <p class="availability-note">この範囲は公式投稿の日時を結んだ記録です。実際に店頭で販売されていた正確な開始・終了時刻を示すものではありません。</p>
+        </div>
+      ) : (
+        <div class="availability-unknown">
+          <strong>店頭での販売期間は、今ある投稿からは特定できません。</strong>
+          <p>再入荷予定の告知は実際の入荷確認とは異なります。公式投稿にある品切れ報告や予定日を、そのまま販売開始日・終了日として扱わずに掲載しています。</p>
+        </div>
+      )}
+    </section>
+
+    <section class="product-timeline" aria-labelledby="timeline-title">
+      <div class="section-heading">
+        <p class="eyebrow">OFFICIAL POST HISTORY</p>
+        <h2 id="timeline-title">再入荷・品切れの投稿履歴</h2>
+        <p>{formatDate(product.firstReportedAt)}{product.firstReportedAt !== product.latestReportedAt && <> 〜 {formatDate(product.latestReportedAt)}</>} · 古い順</p>
+      </div>
+      <ol class="timeline-list">
+        {product.events.map((event) => (
+          <li class="timeline-item">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <article class="timeline-card">
+              <div class="timeline-top">
+                <span class:list={['timeline-status', event.status === 'sold-out-reported' ? 'status-sold-out' : 'status-restock']}>
+                  {getStockStatusLabel(event.status)}
+                </span>
+                <time datetime={event.reportedAt}>{formatDate(event.reportedAt)}</time>
+              </div>
+              {event.restockDate && <p class="timeline-restock-date">告知された再入荷予定日：<time datetime={event.restockDate}>{formatDay(event.restockDate)}</time>（入荷実績は別途未確認）</p>}
+              <p class="timeline-note">{event.note}</p>
+              <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{event.sourceLabel}の投稿を確認 ↗</a>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {relatedProducts.length > 0 && <section class="related-products" aria-labelledby="related-products-title">
+      <div class="section-heading"><p class="eyebrow">MORE FROM THIS STORE</p><h2 id="related-products-title">{store.name}のほかの商品</h2></div>
+      <ul>{relatedProducts.map((item) => <li><a href={`/stock/stores/${item.storeId}/products/${item.id}/`}>{item.name} →</a></li>)}</ul>
+    </section>}
+
+    <nav class="product-page-links" aria-label="在庫情報のページ移動">
+      <a href={`/stock/stores/${store.id}/`}>← {store.name}の商品一覧</a>
+      <a href="/stock/">全店舗の一覧へ →</a>
+    </nav>
+  </main>
+</Layout>
+
+<style>
+  .stock-product-page { max-width: 980px; padding-bottom: 72px; }
+  .product-breadcrumb { margin: 16px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .product-breadcrumb a { color: inherit; }
+  .product-page-heading { padding: 26px clamp(20px, 5vw, 52px); border-radius: 16px; background: var(--cream); }
+  .product-page-heading .eyebrow { margin: 0 0 8px; }
+  .product-page-heading h1 { margin: 0; font-size: clamp(25px, 4vw, 38px); line-height: 1.45; }
+  .product-page-heading > p:not(.eyebrow) { max-width: 62em; margin: 10px 0 0; color: var(--muted); line-height: 1.7; }
+  .product-page-heading .product-store-name a { color: var(--pink); font-weight: 750; text-decoration: none; }
+  .product-stock-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 22px 0 36px; }
+  .product-stock-summary > div { display: flex; align-items: baseline; justify-content: center; gap: 7px; padding: 13px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .product-stock-summary strong { color: var(--pink); font-size: 22px; line-height: 1; }
+  .product-stock-summary span { color: var(--muted); font-size: 11px; }
+  .section-heading { margin-bottom: 16px; }
+  .section-heading .eyebrow { margin: 0 0 4px; }
+  .section-heading h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); }
+  .section-heading > p:last-child:not(.eyebrow) { color: var(--muted); font-size: 12px; }
+  .product-availability { margin: 32px 0 42px; }
+  .availability-records, .availability-unknown { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; line-height: 1.75; }
+  .availability-records > p:first-child { margin-top: 0; }
+  .availability-records time { font-weight: 700; }
+  .availability-note, .availability-unknown p { margin-bottom: 0; color: var(--muted); font-size: 12px; }
+  .availability-unknown { background: var(--cream); }
+  .availability-unknown strong { color: var(--ink); }
+  .product-timeline { margin: 42px 0; }
+  .timeline-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .timeline-item { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
+  .timeline-item:not(:last-child)::before { position: absolute; top: 14px; bottom: 0; left: 8px; width: 2px; background: var(--line); content: ''; }
+  .timeline-marker { z-index: 1; width: 16px; height: 16px; margin-top: 6px; border: 3px solid var(--pink); border-radius: 50%; background: #fff; }
+  .timeline-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+  .timeline-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 12px; }
+  .timeline-top time { color: var(--muted); font-size: 12px; }
+  .timeline-status { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+  .status-restock { background: #e8f4eb; color: #28643a; }
+  .status-sold-out { background: #fff0ee; color: #a43b32; }
+  .timeline-restock-date { margin: 11px 0 0; color: #28643a; font-size: 13px; font-weight: 700; }
+  .timeline-note { margin: 10px 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .timeline-card > a { color: var(--pink); font-size: 12px; font-weight: 750; }
+  .related-products { margin: 42px 0; }
+  .related-products ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+  .related-products li a { color: var(--pink); line-height: 1.65; }
+  .product-page-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 28px; }
+  .product-page-links a { color: var(--pink); font-weight: 700; }
+  @media (max-width: 620px) { .product-stock-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .related-products ul { grid-template-columns: 1fr; } }
+</style>

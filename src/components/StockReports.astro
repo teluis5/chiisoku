@@ -1,11 +1,10 @@
 ---
-import { getStockReportsForStore, stockReports, stockStores, stockUpdatedAt } from '../data/stock-reports';
+import { getStockProductPath, getStockReportsForStore, getStockStatusLabel, stockReports, stockStores, stockUpdatedAt } from '../data/stock-reports';
 
 interface Props { mode?: 'compact' | 'full'; storeId?: string }
 const { mode = 'full', storeId } = Astro.props;
 const compact = mode === 'compact';
 const reports = compact ? stockReports : storeId ? getStockReportsForStore(storeId) : stockReports;
-const selectedStore = storeId ? stockStores.find((store) => store.id === storeId) : undefined;
 const visibleReports = compact ? reports.slice(0, 3) : reports;
 const productCount = reports.reduce((total, report) => total + report.products.length, 0);
 const storeOptions = stockStores.map((store) => [store.id, store.name] as const);
@@ -26,7 +25,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 
   {!compact && <div class="stock-filters" aria-label="在庫情報を絞り込む">
     <label class="stock-search-label">{storeId ? '商品名' : '商品・店舗名'}<input type="search" data-stock-search placeholder={storeId ? '例：ポーチ' : '例：小樽店、ポーチ'} autocomplete="off" /></label>
-    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷案内</option><option value="sold-out-reported">品切れ報告</option></select></label>
+    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷予定</option><option value="restock-confirmed">再入荷確認</option><option value="sold-out-reported">品切れ報告</option></select></label>
     {!storeId && <label>店舗<select data-stock-store-filter><option value="">すべての店舗</option>{storeOptions.map(([id, name]) => <option value={id}>{name}</option>)}</select></label>}
   </div>}
 
@@ -46,8 +45,8 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
       data-search={`${report.storeName} ${report.region} ${report.products.join(' ')}`.toLocaleLowerCase('ja-JP')}
     >
       <div class="stock-card-top">
-        <span class:list={['stock-status', report.status === 'restock-announced' ? 'status-restock' : 'status-sold-out']} data-stock-label>
-          {report.status === 'restock-announced' ? '再入荷予定' : '品切れ報告'}
+        <span class:list={['stock-status', report.status !== 'sold-out-reported' ? 'status-restock' : 'status-sold-out']} data-stock-label>
+          {getStockStatusLabel(report.status)}
         </span>
         <span class="stock-freshness" data-stock-freshness>報告時点</span>
       </div>
@@ -55,7 +54,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
       <h3>{storeId ? `投稿：${formatDate(report.reportedAt)}` : report.storeName}</h3>
       {!storeId && <p class="stock-reported-at">投稿：<time datetime={report.reportedAt}>{formatDate(report.reportedAt)}</time></p>}
       <ul class="stock-product-list">
-        {(compact ? report.products.slice(0, 2) : report.products).map(product => <li>{product}</li>)}
+        {(compact ? report.products.slice(0, 2) : report.products).map(product => <li><a href={getStockProductPath(report.storeId, product)}>{product}</a></li>)}
       </ul>
       {compact && report.products.length > 2 && <p class="stock-more-products">ほか{report.products.length - 2}商品</p>}
       <p class="stock-note">{report.note}</p>
@@ -161,6 +160,8 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
   .stock-reported-at { margin: 4px 0 12px; color: var(--muted); font-size: 12px; }
   .stock-product-list { display: grid; gap: 7px; margin: 0; padding: 13px 14px 13px 30px; border-radius: 9px; background: #faf7f2; font-size: 14px; line-height: 1.55; }
   .stock-product-list li::marker { color: var(--pink); }
+  .stock-product-list a { color: inherit; text-decoration-color: #df9bad; text-underline-offset: 3px; }
+  .stock-product-list a:hover { color: var(--pink); }
   .stock-more-products { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
   .stock-note { margin: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
   .stock-source { margin-top: auto; padding-top: 8px; }

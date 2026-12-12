@@ -1,6 +1,6 @@
 import stockData from './stock-reports.json';
 
-export type StockStatus = 'restock-announced' | 'sold-out-reported';
+export type StockStatus = 'restock-announced' | 'restock-confirmed' | 'sold-out-reported';
 
 export interface StockReport {
   id: string;
@@ -27,6 +27,33 @@ export interface StockStoreSummary {
   latestReportedAt: string;
 }
 
+export interface StockProductEvent {
+  reportId: string;
+  status: StockStatus;
+  reportedAt: string;
+  restockDate?: string;
+  note: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+export interface StockAvailabilityRecord {
+  from: StockProductEvent;
+  to?: StockProductEvent;
+}
+
+export interface StockProductHistory {
+  id: string;
+  storeId: string;
+  storeName: string;
+  region: string;
+  name: string;
+  events: StockProductEvent[];
+  availabilityRecords: StockAvailabilityRecord[];
+  firstReportedAt: string;
+  latestReportedAt: string;
+}
+
 const source = stockData as { updatedAt: string; reports: StockReport[] };
 
 export const stockUpdatedAt = source.updatedAt;
@@ -50,11 +77,92 @@ export const stockStores: StockStoreSummary[] = Array.from(
   region: store.region,
   reportCount: store.reports.length,
   productCount: new Set(store.reports.flatMap((report) => report.products)).size,
-  restockCount: store.reports.filter((report) => report.status === 'restock-announced').length,
+  restockCount: store.reports.filter((report) => report.status !== 'sold-out-reported').length,
   soldOutCount: store.reports.filter((report) => report.status === 'sold-out-reported').length,
   latestReportedAt: store.reports.reduce((latest, report) => report.reportedAt > latest ? report.reportedAt : latest, ''),
 })).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
 
 export function getStockReportsForStore(storeId: string): StockReport[] {
   return stockReports.filter((report) => report.storeId === storeId);
+}
+
+function normalizeProductName(name: string): string {
+  return name.normalize('NFKC').replace(/\s+/gu, ' ').trim();
+}
+
+function productRouteId(storeId: string, productName: string): string {
+  const value = `${storeId}\u0000${normalizeProductName(productName)}`;
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `p-${(hash >>> 0).toString(36)}`;
+}
+
+function buildAvailabilityRecords(events: StockProductEvent[]): StockAvailabilityRecord[] {
+  const records: StockAvailabilityRecord[] = [];
+  let open: StockProductEvent | undefined;
+  for (const event of events) {
+    if (event.status === 'restock-confirmed') open = event;
+    if (event.status === 'sold-out-reported' && open) {
+      records.push({ from: open, to: event });
+      open = undefined;
+    }
+  }
+  if (open) records.push({ from: open });
+  return records;
+}
+
+const productGroups = stockReports.reduce((groups, report) => {
+  for (const name of report.products) {
+    const normalizedName = normalizeProductName(name);
+    const key = `${report.storeId}\u0000${normalizedName}`;
+    const group = groups.get(key) ?? {
+      id: productRouteId(report.storeId, normalizedName),
+      storeId: report.storeId,
+      storeName: report.storeName,
+      region: report.region,
+      name,
+      events: [] as StockProductEvent[],
+    };
+    group.events.push({
+      reportId: report.id,
+      status: report.status,
+      reportedAt: report.reportedAt,
+      restockDate: report.restockDate,
+      note: report.note,
+      sourceLabel: report.sourceLabel,
+      sourceUrl: report.sourceUrl,
+    });
+    groups.set(key, group);
+  }
+  return groups;
+}, new Map<string, { id: string; storeId: string; storeName: string; region: string; name: string; events: StockProductEvent[] }>());
+
+export const stockProducts: StockProductHistory[] = Array.from(productGroups.values())
+  .map((product) => {
+    const events = product.events.sort((a, b) => a.reportedAt.localeCompare(b.reportedAt));
+    return {
+      ...product,
+      events,
+      availabilityRecords: buildAvailabilityRecords(events),
+      firstReportedAt: events[0].reportedAt,
+      latestReportedAt: events[events.length - 1].reportedAt,
+    };
+  })
+  .sort((a, b) => b.latestReportedAt.localeCompare(a.latestReportedAt) || a.name.localeCompare(b.name, 'ja'));
+
+export function getStockProductsForStore(storeId: string): StockProductHistory[] {
+  return stockProducts.filter((product) => product.storeId === storeId);
+}
+
+export function getStockProductPath(storeId: string, productName: string): string {
+  return `/stock/stores/${storeId}/products/${productRouteId(storeId, productName)}/`;
+}
+
+export function getStockStatusLabel(status: StockStatus): string {
+  if (status === 'restock-announced') return '再入荷予定の告知';
+  if (status === 'restock-confirmed') return '再入荷を確認';
+  return '品切れ報告';
 }

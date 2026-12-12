@@ -1,0 +1,59 @@
+---
+import { getStockProductsForStore, getStockStatusLabel } from '../data/stock-reports';
+
+interface Props { storeId: string }
+const { storeId } = Astro.props;
+const products = getStockProductsForStore(storeId);
+const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
+const formatRange = (first: string, latest: string) => first === latest
+  ? `投稿日：${dateFormat.format(new Date(first))}`
+  : `投稿記録：${dateFormat.format(new Date(first))}〜${dateFormat.format(new Date(latest))}`;
+---
+
+<section class="stock-product-index" id="store-stock-products" aria-labelledby="stock-product-index-title">
+  <header class="product-index-heading">
+    <div>
+      <p class="stock-kicker">PRODUCT HISTORY</p>
+      <h2 id="stock-product-index-title">商品ごとの報告履歴</h2>
+      <p>{products.length}商品を投稿記録の新しい順に表示しています。</p>
+    </div>
+    <a href={`#stock-reports-${storeId}`}>店舗の投稿一覧へ ↓</a>
+  </header>
+
+  <div class="product-index-grid">
+    {products.map((product) => {
+      const latest = product.events[product.events.length - 1];
+      return (
+        <a class="product-index-card" href={`/stock/stores/${product.storeId}/products/${product.id}/`}>
+          <span class:list={['product-index-status', latest.status === 'sold-out-reported' ? 'status-sold-out' : 'status-restock']}>
+            {getStockStatusLabel(latest.status)}
+          </span>
+          <h3>{product.name}</h3>
+          <p class="product-index-meta">{product.events.length}件の投稿 · {formatRange(product.firstReportedAt, product.latestReportedAt)}</p>
+          <span class="product-index-link">履歴を見る →</span>
+        </a>
+      );
+    })}
+  </div>
+  <p class="product-index-note">投稿記録の期間は、店頭で実際に販売されていた期間と異なる場合があります。</p>
+</section>
+
+<style>
+  .stock-product-index { margin: 36px 0 42px; scroll-margin-top: 96px; }
+  .product-index-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+  .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }
+  .product-index-heading h2 { margin: 0; font-size: clamp(21px, 3vw, 28px); }
+  .product-index-heading p:not(.stock-kicker) { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .product-index-heading > a { color: var(--pink); font-size: 13px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+  .product-index-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .product-index-card { display: flex; min-width: 0; flex-direction: column; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease; }
+  .product-index-card:hover, .product-index-card:focus-visible { border-color: var(--pink); }
+  .product-index-status { align-self: flex-start; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+  .status-restock { background: #e8f4eb; color: #28643a; }
+  .status-sold-out { background: #fff0ee; color: #a43b32; }
+  .product-index-card h3 { margin: 10px 0 5px; font-size: 15px; line-height: 1.55; }
+  .product-index-meta { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .product-index-link { margin-top: 10px; color: var(--pink); font-size: 12px; font-weight: 750; }
+  .product-index-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+  @media (max-width: 520px) { .product-index-heading { align-items: start; } .product-index-grid { grid-template-columns: 1fr; } }
+</style>
