@@ -15,6 +15,16 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-seven-cafe-cups-2026', category: 'コラボ', date: '2026-12-14',
+    share: true,
+    title: 'セブンカフェ×ちいかわカップは全2種｜ホットカフェラテR・Lのデザイン・価格',
+    summary: '12月4日から順次登場したセブンカフェのちいかわカップ。ホットカフェラテR・Lの価格、全2種のデザイン、店舗ごとの切替時期をまとめました。',
+    source: 'https://www.sej.co.jp/cmp/ck2612/collabo.html', sourceLabel: 'セブン‐イレブン｜ちいかわコラボ商品（セブンカフェ）',
+    extraSources: [{ label: 'セブン‐イレブン・ジャパン｜コラボフェア公式ニュースリリース', url: 'https://www.sej.co.jp/company/news_release/news/2026/20261124.html' }],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ'], sections: [],
+    relatedSlugs: ['chiikawa-seven-eleven-winter-2026'],
+  },
+  {
     slug: 'chiikawa-bakery-nagoya-2026', category: 'ポップアップ', date: '2026-12-12', updatedDate: '2026-12-12',
     share: true, calendarEventId: 'chiikawa-bakery-nagoya-2026',
     eventTitle: { eventName: 'ちいかわベーカリー NAGOYA POP UP SHOP', venue: '名古屋PARCO' },
