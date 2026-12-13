@@ -2,12 +2,12 @@
 import { news } from '../data/news';
 import ranking from '../data/popular-articles.json';
 
-interface Props { excludeSlug?: string }
-const { excludeSlug } = Astro.props;
+interface Props { excludeSlug?: string; excludeSlugs?: string[] }
+const { excludeSlug, excludeSlugs = [] } = Astro.props;
 const items = ranking.entries
   .flatMap((entry) => {
     const article = news.find((item) => item.slug === entry.slug);
-    return article && !article.noindex && article.slug !== excludeSlug ? [{ entry, article }] : [];
+    return article && !article.noindex && article.slug !== excludeSlug && !excludeSlugs.includes(article.slug) ? [{ entry, article }] : [];
   })
   .slice(0, 5);
 const formatDate = (value: string) => {

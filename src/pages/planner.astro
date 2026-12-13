@@ -38,6 +38,11 @@ const packingItems = [
         <p>日付を変更すると、行き先とメモは残り、整理券のチェックは外れます。</p>
       </div>
       <p class="settings-hint">選んだ日が会期に含まれるイベントを表示します。休館・休業日の会場は予定に追加できません。最新の営業時間や入場条件は公式案内をご確認ください。</p>
+      <div class="requested-outing" data-requested-outing hidden>
+        <p data-requested-title></p>
+        <button type="button" class="secondary-button" data-requested-add>この行き先を予定に追加</button>
+        <p data-requested-status role="status"></p>
+      </div>
     </section>
 
     <div class="planner-layout">
@@ -147,6 +152,10 @@ const packingItems = [
   .settings-grid input, .settings-grid select, .candidate-filters input, .candidate-filters select, .notes-label textarea { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
   .notes-label textarea { resize: vertical; }
   .settings-hint, .candidate-intro { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .requested-outing { margin-top: 16px; padding: 12px; border-radius: 8px; background: var(--cream); }
+  .requested-outing p { margin: 0 0 8px; }
+  .requested-outing p:last-child { margin: 6px 0 0; font-size: 13px; }
+  .requested-outing .secondary-button:disabled { opacity: .5; cursor: default; }
   .planner-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
   .panel-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
   .toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

@@ -14,12 +14,12 @@ const labels: Record<TicketStatus, string> = {
 const short = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
 const here = Astro.url.pathname;
 ---
-<section class="venues" data-guide-venues>
+<section class="venues" data-guide-venues data-outing-date-scope>
   <h2>{title}</h2>
   <p>入場方法は来場日ごとに変わります。「要確認」の日は整理券の要否が分かっていません。最新の案内は各会場のページでご確認ください。</p>
   <div class="picker" hidden data-picker>
-    <label>来場日 <input type="date" data-date /></label>
-    <button type="button" data-reset>全日程を見る</button>
+    <label>来場日 <input type="date" data-date data-outing-date /></label>
+    <button type="button" data-reset data-outing-date-reset>全日程を見る</button>
     <span role="status"></span>
   </div>
   <div class="venue-cards">

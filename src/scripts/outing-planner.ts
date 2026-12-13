@@ -1,6 +1,7 @@
 import { track } from './analytics';
 import type { TicketStatus } from '../data/events';
 import { japanDate as today } from '../data/event-title';
+import { straightLineDistanceKm } from '../data/distance';
 
 const planKey = 'chiisoku:outing-plan:v1';
 const savedOutingsKey = 'chiisoku:event-plans:v1';
@@ -30,10 +31,26 @@ if (root) {
   const dateInput = root.querySelector<HTMLInputElement>('#outing-date');
   const visitOption = root.querySelector<HTMLElement>('[data-visit-option]');
   const useVisitDate = root.querySelector<HTMLButtonElement>('[data-use-visit-date]');
-  const requestedDate = new URLSearchParams(location.search).get('date') || '';
+  const selectedOuting = root.querySelector<HTMLElement>('[data-requested-outing]');
+  const selectedOutingTitle = root.querySelector<HTMLElement>('[data-requested-title]');
+  const selectedOutingStatus = root.querySelector<HTMLElement>('[data-requested-status]');
+  const selectedOutingButton = root.querySelector<HTMLButtonElement>('[data-requested-add]');
   const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date)
     && date.slice(0, 4) !== '0000' && !isNaN(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
-  const visitDate = validDate(requestedDate) ? requestedDate : '';
+  function readSelection() {
+    // Keep the saved place and visit date in the fragment of new links.
+    const selection = new URLSearchParams(location.hash.slice(1));
+    const date = selection.get('date') || new URLSearchParams(location.search).get('date') || '';
+    const id = selection.get('outing') || '';
+    const record = knownIds.has(id)
+      ? root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`)
+      : null;
+    const todayInJapan = today();
+    const nextOpen = admission.get(id)?.find(period => period.end >= todayInJapan && period.status !== 'closed');
+    const nextDate = nextOpen ? (nextOpen.start > todayInJapan ? nextOpen.start : todayInJapan) : '';
+    return { id, record, date: validDate(date) ? date : nextDate };
+  }
+  let request = readSelection();
   const regionInput = root.querySelector<HTMLSelectElement>('#outing-region');
   const searchInput = root.querySelector<HTMLInputElement>('#outing-search');
   const kindInput = root.querySelector<HTMLSelectElement>('#outing-kind');
@@ -70,8 +87,10 @@ if (root) {
 
   let plan = readPlan();
   try {
-    if (!localStorage.getItem(planKey) && visitDate) {
-      plan.date = visitDate;
+    if (!localStorage.getItem(planKey) && (request.date || request.record)) {
+      if (request.date) plan.date = request.date;
+      const region = request.record?.dataset.region;
+      if (region && region !== '全国') plan.region = region;
     } else if (!localStorage.getItem(planKey)) {
       const earliestSavedEvent = readStringArray(savedOutingsKey)
         .map(id => root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
@@ -82,7 +101,7 @@ if (root) {
         if (earliestSavedEvent.dataset.region && earliestSavedEvent.dataset.region !== '全国') plan.region = earliestSavedEvent.dataset.region;
       }
     }
-  } catch { if (visitDate) plan.date = visitDate; }
+  } catch { if (request.date) plan.date = request.date; }
 
   function save(message = 'この端末に保存しました。', action?: 'planner_add' | 'planner_remove' | 'planner_reorder', count = 1) {
     try {
@@ -147,16 +166,6 @@ if (root) {
       const inRegion = !plan.region || record.dataset.region === plan.region || record.dataset.region === '全国';
       return happensOnDate && inRegion && (!isEvent || admissionFor(id) !== 'closed');
     });
-  }
-
-  function distanceBetween(firstLat: number, firstLon: number, secondLat: number, secondLon: number) {
-    const radians = (degrees: number) => degrees * Math.PI / 180;
-    const earthRadiusKm = 6371;
-    const latDelta = radians(secondLat - firstLat);
-    const lonDelta = radians(secondLon - firstLon);
-    const value = Math.sin(latDelta / 2) ** 2
-      + Math.cos(radians(firstLat)) * Math.cos(radians(secondLat)) * Math.sin(lonDelta / 2) ** 2;
-    return earthRadiusKm * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
   }
 
   function selectedEventRecords() {
@@ -226,7 +235,7 @@ if (root) {
       const lat = coordinate(row, 'latitude');
       const lon = coordinate(row, 'longitude');
       const canMeasure = originLat !== undefined && originLon !== undefined && lat !== undefined && lon !== undefined;
-      const distance = canMeasure ? distanceBetween(originLat, originLon, lat, lon) : undefined;
+      const distance = canMeasure ? straightLineDistanceKm(originLat, originLon, lat, lon) : undefined;
       if (distanceLabel) {
         distanceLabel.hidden = distance === undefined || row.dataset.kind !== 'shop';
         if (distance !== undefined && row.dataset.kind === 'shop') distanceLabel.textContent = distance === 0 ? '会場と同じ地図上の地点' : `会場から直線で約${distance < 1 ? `${Math.round(distance * 1000)}m` : `${distance.toFixed(1)}km`}`;
@@ -251,7 +260,8 @@ if (root) {
 
   function render() {
     if (dateInput) dateInput.value = plan.date;
-    if (visitOption) visitOption.hidden = !visitDate || visitDate === plan.date;
+    if (visitOption) visitOption.hidden = !request.date || request.date === plan.date;
+    if (useVisitDate) useVisitDate.textContent = request.date ? `${request.date.replaceAll('-', '/')}に変更` : '';
     if (regionInput) regionInput.value = plan.region;
     if (notesInput && notesInput.value !== plan.notes) notesInput.value = plan.notes;
     root?.querySelectorAll<HTMLInputElement>('[data-packing-check]').forEach(input => {
@@ -261,6 +271,17 @@ if (root) {
     if (packingCount) packingCount.textContent = `${plan.checkedPackingIds.length} / ${root?.querySelectorAll('[data-packing-check]').length || 0} 完了`;
     renderItinerary();
     renderCandidates();
+    if (selectedOuting) selectedOuting.hidden = !request.record;
+    if (request.record && selectedOutingTitle && selectedOutingStatus && selectedOutingButton) {
+      const state = admissionFor(request.id);
+      const dated = request.record.dataset.kind === 'event';
+      const added = plan.itemIds.includes(request.id);
+      selectedOutingTitle.textContent = request.record.querySelector('h3')?.textContent?.trim() ?? '';
+      selectedOutingButton.disabled = added || (dated && (!state || state === 'closed'));
+      selectedOutingStatus.textContent = added ? '訪問予定に追加済みです。'
+        : !dated ? '' : state === 'closed' ? '選んだ日は休館・休業日です。'
+        : !state ? 'この日は会期外です。日付を変更すると追加できます。' : '';
+    }
   }
 
   function changeDate(nextDate: string) {
@@ -270,10 +291,9 @@ if (root) {
     render();
   }
   dateInput?.addEventListener('change', () => changeDate(dateInput.value || today()));
-  if (visitDate && useVisitDate) {
-    useVisitDate.textContent = `一覧で選んだ${visitDate.replaceAll('-', '/')}に変更`;
-    useVisitDate.addEventListener('click', () => changeDate(visitDate));
-  }
+  useVisitDate?.addEventListener('click', () => {
+    if (request.date) changeDate(request.date);
+  });
   regionInput?.addEventListener('change', () => {
     plan.region = regionInput.value;
     save();
@@ -305,13 +325,14 @@ if (root) {
   root.addEventListener('click', event => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const addOne = target.closest<HTMLButtonElement>('[data-add-outing]');
+    const addOne = target.closest<HTMLButtonElement>('[data-add-outing], [data-requested-add]');
     if (addOne) {
-      const id = addOne.dataset.addOuting || '';
-      if (knownIds.has(id) && !plan.itemIds.includes(id)) {
+      const id = addOne.dataset.addOuting || request.id;
+      const record = knownIds.has(id) ? root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`) : null;
+      const state = admissionFor(id);
+      if (record && !plan.itemIds.includes(id) && (record.dataset.kind !== 'event' || (state && state !== 'closed'))) {
         plan.itemIds.push(id);
         saveAsFavorite(id);
-        const record = root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`);
         if (!plan.region && record?.dataset.region && record.dataset.region !== '全国') plan.region = record.dataset.region;
         save('予定に追加し、この端末に保存しました。', 'planner_add');
         render();
@@ -364,6 +385,10 @@ if (root) {
   window.addEventListener('storage', event => {
     if (event.key === planKey) plan = readPlan();
     if (event.key === planKey || event.key === savedOutingsKey) render();
+  });
+  window.addEventListener('hashchange', () => {
+    request = readSelection();
+    render();
   });
 
   render();

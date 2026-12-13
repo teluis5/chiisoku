@@ -8,12 +8,12 @@ const announcedDaily = new Set(['mizonokuchi-popup-2026', 'sano-popup-2026', 'sh
 const today = japanDate();
 const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 ---
-<section class="popup-upcoming" aria-labelledby="popup-upcoming-title" data-popup-upcoming>
+<section class="popup-upcoming" aria-labelledby="popup-upcoming-title" data-popup-upcoming data-outing-date-scope>
   <h2 id="popup-upcoming-title">行きたい日の会場と入場方法を比べる</h2>
   <p>日付を選ぶと、会期中の会場を休館日も含めて表示します。「要確認」の日は、整理券の要否が分かっていません。</p>
   <div class="visit-controls" data-visit-controls hidden>
-    <label>来場日 <input type="date" data-visit-date /></label>
-    <button type="button" data-visit-reset>直近の一覧に戻す</button>
+    <label>来場日 <input type="date" data-visit-date data-outing-date /></label>
+    <button type="button" data-visit-reset data-outing-date-reset>直近の一覧に戻す</button>
     <a href="/planner/" data-visit-plan>おでかけ計画を開く →</a>
   </div>
   <p data-visit-count role="status"></p>

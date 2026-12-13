@@ -15,7 +15,7 @@ import { plannedOutings } from '../data/event-catalog';
       <div class="planned-list">
         {plannedOutings.map(outing => <article class="planned-row" data-plan-row={outing.id} hidden>
           <div><p class="meta"><span>{outing.kindLabel}</span>{outing.start && <><time datetime={outing.start}>{outing.start.replaceAll('-', '.')}</time>{outing.end !== outing.start && <>〜<time datetime={outing.end}>{outing.end?.replaceAll('-', '.')}</time></>}</>}</p><h3><a href={outing.href} target={outing.external ? '_blank' : undefined} rel={outing.external ? 'noopener noreferrer' : undefined}>{outing.title}</a></h3>{outing.place && <p class="place-name">{outing.place}</p>}</div>
-          <EventPlanButton planId={outing.id} />
+          <EventPlanButton planId={outing.id} showPlannerLink={false} />
         </article>)}
       </div>
     </section>

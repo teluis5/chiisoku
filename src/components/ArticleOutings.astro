@@ -1,0 +1,38 @@
+---
+import { formatShortDate, type CalendarEvent } from '../data/events';
+import { areas } from '../data/guides';
+import type { nearbyOutings } from '../data/article-recommendations';
+import { venueLocationAttribution } from '../data/venue-locations';
+
+interface Props { event: CalendarEvent; today: string; items: ReturnType<typeof nearbyOutings> }
+const { event, today, items } = Astro.props;
+const area = areas.find(entry => entry.prefecture === event.prefecture);
+const areaUrl = area?.url ?? (event.prefecture ? `/events/?${new URLSearchParams({ q: event.prefecture })}#venues` : '/events/#venues');
+const ended = event.end < today;
+const distanceLabel = (distance: number) => distance < 0.05 ? '直線で50m未満' : `直線で約${distance.toFixed(1)}km`;
+---
+<section id="nearby-outings" class="article-outings" aria-labelledby="nearby-outings-title">
+  <h2 id="nearby-outings-title">{ended
+    ? (items.length ? '次のおでかけに。会場周辺のスポット' : '次のおでかけ先を探す')
+    : (items.length ? '会場周辺のちいかわスポット' : 'この地域のおでかけ先を探す')}</h2>
+  {items.length > 0 && <ul>
+    {items.map(item => <li>
+      <span class="outing-meta">{item.kindLabel} · {distanceLabel(item.distance)}</span>
+      <a href={item.href} data-navigation-type="article_to_nearby" data-link-position="article_nearby">{item.title}</a>
+      {item.start && item.end && <span class="outing-meta">会期 {formatShortDate(item.start)}{item.start !== item.end && `〜${formatShortDate(item.end)}`}</span>}
+    </li>)}
+  </ul>}
+  {items.length > 0 && <p>来場日の営業時間・休業日・入場条件は各スポットの案内をご確認ください。</p>}
+  {items.length > 0 && <p class="outing-meta">位置情報：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{venueLocationAttribution}</a></p>}
+  <p><a href={areaUrl} data-navigation-type="article_to_area" data-link-position="article_nearby">{event.prefecture ? `${event.prefecture}のイベント・常設店を見る` : 'イベント・常設店を探す'} →</a></p>
+</section>
+<style>
+  .article-outings { scroll-margin-top: 24px; margin: 24px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--cream); }
+  .article-outings h2 { margin: 0 0 8px; font-size: 19px; }
+  .article-outings ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .article-outings li { display: grid; padding: 8px 12px; background: white; border-radius: 8px; font-size: 14px; overflow-wrap: anywhere; }
+  .article-outings a { display: inline-block; align-content: center; min-height: 44px; font-weight: 700; }
+  .article-outings p { margin: 8px 0 0; font-size: 13px; }
+  .outing-meta { font-size: 12px; color: var(--muted); }
+  p.outing-meta a { min-height: 0; }
+</style>

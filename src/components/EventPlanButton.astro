@@ -1,11 +1,24 @@
 ---
-interface Props { planId: string }
-const { planId } = Astro.props;
+interface Props { planId: string; nearbyHref?: string; showPlannerLink?: boolean }
+const { planId, nearbyHref, showPlannerLink = true } = Astro.props;
+const plannerHref = `/planner/#${new URLSearchParams({ outing: planId })}`;
 ---
-<button class="event-plan-button" type="button" data-plan-id={planId} aria-pressed="false">♡ 行きたい</button>
+<span class="event-plan" data-event-plan-control>
+  <button class="event-plan-button" type="button" data-plan-id={planId} aria-pressed="false">♡ 行きたい</button>
+  <span class="save-message" data-plan-message role="status"></span>
+  {showPlannerLink && <span class="save-actions" data-plan-actions hidden>
+    <a href={plannerHref} data-plan-next data-navigation-type="saved_to_planner" data-link-position="after_save">おでかけ計画を開く →</a>
+    {nearbyHref && <a href={nearbyHref} data-navigation-type="saved_to_nearby" data-link-position="after_save">周辺スポットを探す</a>}
+  </span>}
+</span>
 
 <style>
+  .event-plan { display: inline-block; max-width: 100%; }
   .event-plan-button { min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 24px; background: #fff; color: var(--pink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .event-plan-button[aria-pressed="true"] { background: #fff0f1; border-color: var(--pink); }
   .event-plan-button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+  .save-message { display: block; color: var(--muted); font-size: 12px; }
+  .save-actions { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; }
+  .save-actions[hidden] { display: none; }
+  .save-actions a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 </style>

@@ -3,7 +3,7 @@ const measurementId = 'G-60QR8DNX5H';
 type EventName = 'chiisoku_navigation' | 'ticket_apply_click' | 'official_site_click'
   | 'favorite_add' | 'favorite_remove' | 'outing_save' | 'outing_remove'
   | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder';
-type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; item_count?: number };
+type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; link_position?: string; item_count?: number };
 
 export function track(name: EventName, fields: Fields = {}) {
   if (location.hostname !== 'chiisoku.com' || document.documentElement.dataset.admin !== 'false') return;
@@ -30,10 +30,10 @@ export function trackLink(event: MouseEvent) {
     return;
   }
   const destination = link.pathname;
-  const action = source === '/popup/' && destination.startsWith('/news/') ? 'popup_to_article'
+  const action = link.dataset.navigationType || (source === '/popup/' && destination.startsWith('/news/') ? 'popup_to_article'
     : source.startsWith('/news/') && destination.startsWith('/tickets/') ? 'article_to_ticket'
     : destination === '/stock/' && source !== destination ? 'to_stock'
     : destination.startsWith('/events/area/') && source !== destination ? 'to_area'
-    : destination.startsWith('/guides/') && source !== destination ? 'to_guide' : '';
-  if (action) track('chiisoku_navigation', { navigation_type: action, destination_path: destination });
+    : destination.startsWith('/guides/') && source !== destination ? 'to_guide' : '');
+  if (action) track('chiisoku_navigation', { navigation_type: action, destination_path: destination, link_position: link.dataset.linkPosition });
 }

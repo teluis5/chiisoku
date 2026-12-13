@@ -1,0 +1,15 @@
+---
+import { events } from '../data/events';
+import { japanDate } from '../data/event-title';
+import reminders from '../data/ticket-reminders.json';
+
+interface Props { eventId: string }
+const event = events.find(entry => entry.id === Astro.props.eventId && entry.category === 'イベント');
+const hasDetails = event && (event.participationNote || event.ticketApplicationUrl || reminders.some(reminder => reminder.id === event.id));
+---
+{event && event.end >= japanDate() && hasDetails && <p class="participation">
+  <a href={`/tickets/${event.id}/`} data-link-position="article_admission">整理券・当日の入場案内を確認する →</a>
+</p>}
+<style>
+  .participation a { display: inline-block; align-content: center; min-height: 44px; font-weight: 700; }
+</style>
