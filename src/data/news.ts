@@ -32,13 +32,14 @@ const newsItems: NewsInput[] = [
     relatedSlugs: ['chiikawa-pocket-app-guide-2026'],
   },
   {
-    slug: 'chiikawa-sushi-kyoto-takashimaya-2026', category: 'ポップアップ', date: '2026-12-10',
+    slug: 'chiikawa-sushi-kyoto-takashimaya-2026', category: 'ポップアップ', date: '2026-12-10', updatedDate: '2026-12-13',
+    updateLog: [{ date: '2026-12-13', text: '京都髙島屋S.C.で同期間に開催される「ちいかわ POP UP STORE」の公式X告知を追記。寿司企画とは別企画として案内。' }],
     share: true, calendarEventId: 'chiikawa-sushi-kyoto-takashimaya-2026',
     relatedSlugs: ['chiikawa-sushi-kawagoe-2026', 'chiikawa-sushi-chitose-2026', 'nara-popup-2026'],
     eventTitle: { eventName: 'むちゃうま!!ちいかわ寿司', venue: '京都髙島屋S.C.' },
     summary: '京都髙島屋S.C.（百貨店）7階催会場で12月23日〜1月6日開催。年末年始の営業時間・休館日（1/1・1/2）や同時開催情報をまとめました。',
     source: 'https://chiikawa-info.jp/', sourceLabel: 'ちいかわインフォ｜公式サイト',
-    extraSources: [{ label: '京都髙島屋S.C.｜公式サイト', url: 'https://www.takashimaya.co.jp/kyoto/' }],
+    extraSources: [{ label: '京都髙島屋S.C.｜公式サイト', url: 'https://www.takashimaya.co.jp/kyoto/' }, { label: 'ちいかわPOP UP STORE公式X｜京都開催のお知らせ', url: 'https://x.com/chiikawa_popup/status/2130592121719783611' }],
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'], sections: [],
   },
   {
