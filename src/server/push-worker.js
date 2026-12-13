@@ -1,4 +1,5 @@
 import ticketEvents from '../data/ticket-reminders.json' with { type: 'json' };
+import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
@@ -78,7 +79,7 @@ async function ticketReminders(env, scheduledTime) {
   const minute = date.getUTCHours() * 60 + date.getUTCMinutes();
   if (Date.now() >= scheduledTime + 60000) return;
   for (const event of ticketEvents) {
-    if (day < event.firstReminderDate || day > event.lastReminderDate) continue;
+    if (!isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)) continue;
     const remaining = event.hour * 60 + event.minute - minute;
     if (![10, 5].includes(remaining)) continue;
     let cursor = '';
