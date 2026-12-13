@@ -17,7 +17,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     <a href="/planner/" data-visit-plan>おでかけ計画を開く →</a>
   </div>
   <p data-visit-count role="status"></p>
-  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
+  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-id={reminder.id} data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
   <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
   <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end} data-periods={JSON.stringify(getTicketStatusPeriods(event))}>
     <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
@@ -37,6 +37,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
 <script>
   import '../scripts/event-plans';
   import { japanDate } from '../data/event-title';
+  import { isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
   import type { TicketStatus } from '../data/events';
   const root = document.querySelector<HTMLElement>('[data-popup-upcoming]');
   const visit = root?.querySelector<HTMLInputElement>('[data-visit-date]');
@@ -55,14 +56,13 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     const limit = new Date(`${today}T00:00:00Z`); limit.setUTCDate(limit.getUTCDate() + 7);
     const until = limit.toISOString().slice(0, 10);
     let reminderCount = 0;
-    root.querySelectorAll<HTMLElement>('[data-reminder-start][data-reminder-end]').forEach(row => {
-      const show = (row.dataset.reminderStart || '') <= today && today <= (row.dataset.reminderEnd || '');
+    root.querySelectorAll<HTMLElement>('[data-reminder-id][data-reminder-start][data-reminder-end]').forEach(row => {
+      const show = isTicketReminderDay(row.dataset.reminderId || '', today, row.dataset.reminderStart || '', row.dataset.reminderEnd || '');
       row.hidden = !show;
       if (show) reminderCount++;
     });
     const reminders = root.querySelector<HTMLElement>('[data-reminder-list]'); if (reminders) reminders.hidden = !!selected || reminderCount === 0;
-    const tomorrowDate = new Date(`${today}T00:00:00Z`); tomorrowDate.setUTCDate(tomorrowDate.getUTCDate() + 1);
-    const tomorrow = tomorrowDate.toISOString().slice(0, 10);
+    const tomorrow = nextCalendarDate(today);
     let announcedCount = 0;
     root.querySelectorAll<HTMLElement>('[data-announced-periods]').forEach(row => {
       const periods: {start: string; end: string}[] = JSON.parse(row.dataset.announcedPeriods || '[]');
