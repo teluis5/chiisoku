@@ -9,6 +9,7 @@ import PopupContents from '../../components/PopupContents.astro';
 import GoodsShowcase from '../../components/GoodsShowcase.astro';
 import EventPlanButton from '../../components/EventPlanButton.astro';
 import PopularArticles from '../../components/PopularArticles.astro';
+import { areas, featureForSeries } from '../../data/guides';
 import { news } from '../../data/news';
 import { categories } from '../../data/categories';
 import { events } from '../../data/events';
@@ -43,6 +44,9 @@ const articleSchema = !item.noindex ? {
 const shareX = `https://twitter.com/intent/tweet?${new URLSearchParams({ text: item.title, url: articleUrl })}`;
 const shareLine = `https://social-plugins.line.me/lineit/share?${new URLSearchParams({ url: articleUrl })}`;
 const calendarEvent = events.find(event => event.id === (item.calendarEventId ?? item.slug));
+const area = areas.find(entry => entry.prefecture === calendarEvent?.prefecture);
+const feature = featureForSeries(calendarEvent?.seriesLabel);
+const showStock = ['店舗・カフェ', 'グッズ', 'ポップアップ'].includes(item.category) || item.slug === 'chiikawa-permanent-shops-guide-2026';
 const endExclusive = calendarEvent ? new Date(`${calendarEvent.end}T00:00:00Z`) : undefined;
 if (endExclusive) endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
 const calendarUrl = calendarEvent && endExclusive ? `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: calendarEvent.title, dates: `${calendarEvent.start.replaceAll('-', '')}/${endExclusive.toISOString().slice(0, 10).replaceAll('-', '')}`, details: articleUrl })}` : undefined;
@@ -88,8 +92,14 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
     </section>)}
     {item.characters.length > 0 && <p>登場キャラクター：{item.characters.join('、')}</p>}
     <h2>出典・参考情報</h2>
-    <ul><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
+    <ul data-official><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
     <p>掲載内容は公式情報の確認時点のものです。最新の状況は公式案内をご確認ください。</p>
+    {(area || feature || showStock) && <nav class="guide-links" aria-label="関連ガイド">
+      {isPopup && <a href="/popup/">ちいかわポップアップストア一覧</a>}
+      {feature && <a href={feature.url}>{feature.label}特集</a>}
+      {area && <a href={area.url}>{area.label}のイベント・常設店</a>}
+      {showStock && <a href="/stock/">常設店の再入荷・品切れ報告</a>}
+    </nav>}
     {related.length > 0 && <section aria-labelledby="related-heading"><h2 id="related-heading">関連記事</h2><ul>{related.map(entry => entry && <li><a href={`/news/${entry.slug}/`}>{entry.title}</a></li>)}</ul></section>}
     {ArticleContent && !item.noindex && item.characters.length > 0 && <GoodsShowcase
       characters={item.characters}
@@ -103,6 +113,8 @@ const related = relatedSlugs.map(slug => news.find(entry => entry.slug === slug)
   </main>
 </Layout>
 <style>
+  .guide-links { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 16px; border-radius: 12px; background: var(--cream); }
+  .guide-links a { color: var(--pink); font-size: 14px; font-weight: 700; }
   .article-heading { display: grid; grid-template-areas: 'breadcrumb' 'meta' 'title' 'hero'; }
   .article-breadcrumb { grid-area: breadcrumb; margin: 0 0 8px; font-size: 13px; }
   .article-heading > .meta { grid-area: meta; margin: 0 0 8px; }

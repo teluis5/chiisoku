@@ -1,0 +1,21 @@
+---
+import { areas, features } from '../data/guides';
+const here = Astro.url.pathname;
+---
+<nav class="guide-nav" aria-label="地域別ガイドと特集">
+  <div><strong>地域から探す</strong>
+    {areas.map(item => <a href={item.url} aria-current={here === item.url ? 'page' : undefined}>{item.label}</a>)}
+  </div>
+  <div><strong>特集から探す</strong>
+    {features.map(item => <a href={item.url} aria-current={here === item.url ? 'page' : undefined}>{item.label}</a>)}
+  </div>
+</nav>
+<style>
+  .guide-nav { display: block; margin: 22px 0; border-block: 1px solid var(--line); padding: 10px 0; }
+  .guide-nav div { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 0; }
+  .guide-nav strong { font-size: 14px; margin-right: 6px; }
+  .guide-nav a { color: var(--pink); background: var(--cream); font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 24px; text-decoration: none; }
+  .guide-nav a:hover, .guide-nav a:focus-visible { text-decoration: underline; }
+  .guide-nav a[aria-current] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--pink); }
+  @media(max-width: 640px) { .guide-nav strong { width: 100%; } }
+</style>

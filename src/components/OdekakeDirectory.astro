@@ -74,7 +74,7 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
         <div class="card-actions">
           <EventPlanButton planId={event.id} />
           <a href={`/tickets/${event.id}/`}>参加方法・公式案内 →</a>
-          {event.officialUrl && <a href={event.officialUrl} target="_blank" rel="noopener noreferrer">公式告知 ↗</a>}
+          {event.officialUrl && <a data-official href={event.officialUrl} target="_blank" rel="noopener noreferrer">公式告知 ↗</a>}
           {event.locationScope !== 'national' && <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
         </div>
       </article>;
@@ -95,7 +95,7 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
         <StoreCampaignNotice shopId={shop.id} />
         <EventPlanButton planId={shop.id} />
         {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/stores/${shop.id}/`}>再入荷・品切れ情報を見る →</a>}
-        {shop.officialUrl && <a class="map-link" href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
+        {shop.officialUrl && <a class="map-link" data-official href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
         {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
         <a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>
       </article>;

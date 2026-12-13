@@ -1,0 +1,32 @@
+---
+import Layout from './Layout.astro';
+import GuideNav from '../components/GuideNav.astro';
+interface Props { title: string; intro: string; kind: string }
+const { title, intro, kind } = Astro.props;
+---
+<Layout title={title} description={intro}>
+  <main class="wrap guide">
+    <p class="crumb"><a href="/">ホーム</a> / <a href="/events/">おでかけ先</a> / {kind}</p>
+    <header>
+      <p class="eyebrow">{kind}</p>
+      <h1>{title.split('｜')[0]}</h1>
+      <p>{intro}</p>
+    </header>
+    <slot />
+    <GuideNav />
+    <nav class="related" aria-label="ほかの探し方">
+      <a href="/popup/">全国のポップアップストア一覧 →</a>
+      <a href="/planner/">おでかけ計画を作る →</a>
+      <a href="/stock/">店舗別の再入荷・品切れ報告 →</a>
+    </nav>
+  </main>
+</Layout>
+<style>
+  .guide { max-width: 940px; padding-bottom: 48px; }
+  .crumb { font-size: 13px; color: var(--muted); }
+  header { padding: clamp(17px, 4vw, 32px); border-radius: 16px; background: var(--cream); }
+  header p { margin: 0; }
+  h1 { font-size: clamp(23px, 4vw, 33px); line-height: 1.45; margin: 6px 0 10px; }
+  .related { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .related a { font-size: 14px; font-weight: 700; color: var(--pink); }
+</style>

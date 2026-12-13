@@ -1,4 +1,5 @@
 ---
+import GuideNav from '../components/GuideNav.astro';
 import Layout from '../layouts/Layout.astro';
 import GoodsShowcase from '../components/GoodsShowcase.astro';
 import PopularArticles from '../components/PopularArticles.astro';
@@ -28,7 +29,7 @@ const discoveryLinks = [
 					<h1 id="home-title">ちいかわの「気になる」を、<br /><span>見逃さない。</span></h1>
 					<p class="hero-description">新着ニュースも、お出かけ先も。<br class="desktop-break" />知りたい情報を、見つけやすくまとめています。</p>
 					<div class="hero-actions">
-						<a class="button-primary" href="/events/">イベントを見つける <span aria-hidden="true">→</span></a>
+						<a class="button-primary" href="/popup/">ポップアップストア一覧 <span aria-hidden="true">→</span></a>
 						<a class="button-secondary" href="/planner/">おでかけを計画する</a>
 					</div>
 				</div>
@@ -55,6 +56,7 @@ const discoveryLinks = [
 				))}
 			</nav>
 
+			<GuideNav />
 			<section class="upcoming section-block" aria-labelledby="upcoming-title">
 				<div class="section-heading">
 					<div><p class="section-kicker">COMING UP</p><h2 id="upcoming-title">もうすぐの予定</h2></div>

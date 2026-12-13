@@ -1,0 +1,39 @@
+// The existing GTM container loads this Google tag. Do not issue a second config/page_view.
+const measurementId = 'G-60QR8DNX5H';
+type EventName = 'chiisoku_navigation' | 'ticket_apply_click' | 'official_site_click'
+  | 'favorite_add' | 'favorite_remove' | 'outing_save' | 'outing_remove'
+  | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder';
+type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; item_count?: number };
+
+export function track(name: EventName, fields: Fields = {}) {
+  if (location.hostname !== 'chiisoku.com' || document.documentElement.dataset.admin !== 'false') return;
+  const { gtag } = window as Window & { gtag?: (...args: unknown[]) => void };
+  // No form values, calendar dates, planner notes, query strings or external URLs.
+  try {
+    gtag?.('event', name, { send_to: measurementId, source_path: location.pathname, ...fields });
+  } catch { /* Measurement must never interrupt navigation or saving. */ }
+}
+
+export function trackLink(event: MouseEvent) {
+  if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+  if (!link || !/^https?:$/.test(link.protocol)) return;
+  const source = location.pathname;
+  if (link.origin !== location.origin) {
+    if (source.startsWith('/tickets/') && link.matches('.ticket-link')) {
+      track('ticket_apply_click', { link_domain: link.hostname });
+    } else if (link.matches('[data-official], [data-official] a, .shop-official-link, .stock-source, .source-link')
+        || (source.startsWith('/tickets/') && link.closest('main'))
+        || (link.closest('main') && /^(chiikawa-info\.jp|chiikawamarket\.jp|chiikawabakery\.jp|jp\.chiikawa-pocket\.com|chiikawa-pocket-goods-store\.com|chiikawapark-tokyo\.jp)$/.test(link.hostname))) {
+      track('official_site_click', { link_domain: link.hostname });
+    }
+    return;
+  }
+  const destination = link.pathname;
+  const action = source === '/popup/' && destination.startsWith('/news/') ? 'popup_to_article'
+    : source.startsWith('/news/') && destination.startsWith('/tickets/') ? 'article_to_ticket'
+    : destination === '/stock/' && source !== destination ? 'to_stock'
+    : destination.startsWith('/events/area/') && source !== destination ? 'to_area'
+    : destination.startsWith('/guides/') && source !== destination ? 'to_guide' : '';
+  if (action) track('chiisoku_navigation', { navigation_type: action, destination_path: destination });
+}

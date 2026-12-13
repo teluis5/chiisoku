@@ -1,0 +1,37 @@
+---
+import type { ShopItem } from '../data/shops';
+import { stockStores } from '../data/stock-reports';
+import { areas } from '../data/guides';
+import { getShopCampaigns } from '../data/shop-campaigns';
+import EventPlanButton from './EventPlanButton.astro';
+
+interface Props { items: ShopItem[] }
+const { items } = Astro.props;
+---
+<div class="shops">
+  {items.map(shop => {
+    const area = areas.find(a => a.prefecture === shop.prefecture);
+    const stock = stockStores.find(store => store.id === shop.id);
+    return <article>
+      <div>
+        {area && area.url !== Astro.url.pathname && <a href={area.url}>{area.prefecture}のイベント →</a>}
+        <h3>{shop.name}</h3>
+        <p>{shop.place}</p>
+        {getShopCampaigns(shop.id).map(campaign => <p>{campaign.title}　<a data-official href={campaign.officialUrl} target="_blank" rel="noopener noreferrer">{campaign.startsOn}開始の告知 ↗</a></p>)}
+        {stock && <a href={`/stock/stores/${stock.id}/`}>この店舗の再入荷・品切れ報告 →</a>}
+      </div>
+      <div class="actions">
+        <a href={`/shops/?q=${encodeURIComponent(shop.name)}`}>地図・店舗情報</a>
+        <EventPlanButton planId={shop.id} />
+      </div>
+    </article>;
+  })}
+</div>
+<script>import '../scripts/event-plans';</script>
+<style>
+  .shops article { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .shops h3 { margin: 2px 0; font-size: 17px; }
+  .shops p { font-size: 14px; margin: 2px 0; color: var(--muted); }
+  .actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .shops a { font-size: 14px; color: var(--pink); font-weight: 700; }
+</style>

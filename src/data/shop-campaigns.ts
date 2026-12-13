@@ -34,6 +34,15 @@ export const shopCampaigns: ShopCampaign[] = [
     checkedAt: '2026-12-12',
     stockNote: '公式発表に終了日は記載されていません。商品は在庫状況により品切れの場合があります。',
   },
+  {
+    id: 'chiikawa-clinic-umeda-2026',
+    title: 'ちいかわクリニック 12月11日発売商品',
+    startsOn: '2026-12-11',
+    shopIds: ['chiikawa-land-umeda'],
+    officialUrl: 'https://chiikawa-info.jp/p26/chiikawaclinic/',
+    checkedAt: '2026-12-13',
+    stockNote: '大阪梅田の期間限定会場は12月9日に終了。12月11日発売商品の取扱店です。現在の在庫は店舗の案内をご確認ください。',
+  },
 ];
 
 const shopIds = new Set(shops.map(shop => shop.id));

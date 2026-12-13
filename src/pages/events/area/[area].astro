@@ -1,0 +1,36 @@
+---
+import GuideLayout from '../../../layouts/GuideLayout.astro';
+import GuideVenues from '../../../components/GuideVenues.astro';
+import GuideShops from '../../../components/GuideShops.astro';
+import { areas } from '../../../data/guides';
+import { venueEvents } from '../../../data/event-catalog';
+import { shops } from '../../../data/shops';
+
+export function getStaticPaths() {
+  return areas.map(area => ({ params: { area: area.slug }, props: { area } }));
+}
+const { area } = Astro.props;
+const localEvents = venueEvents.filter(event => event.prefecture === area.prefecture);
+const localShops = shops.filter(shop => shop.prefecture === area.prefecture);
+---
+<GuideLayout kind="地域別ガイド" title={area.title} intro={area.intro}>
+  <nav aria-label="ページ内リンク">
+    <a href="#events">イベント・整理券</a>
+    <a href="#shops">常設店など {localShops.length}か所</a>
+  </nav>
+  <div id="events">
+    <GuideVenues items={localEvents} title={`${area.prefecture}のイベント・ポップアップ開催日程`} />
+  </div>
+  <section id="shops">
+    <h2>{area.label}の常設店・カフェ・施設</h2>
+    <p>常設店の営業日や予約の要否は、期間限定イベントとは別にご確認ください。掲載した販売開始の告知は現在の在庫を示すものではありません。</p>
+    <GuideShops items={localShops} />
+    <p><a href="/news/chiikawa-permanent-shops-guide-2026/">常設店の選び方を読む →</a></p>
+  </section>
+</GuideLayout>
+<style>
+  nav { display: flex; gap: 10px 20px; flex-wrap: wrap; margin-top: 18px; }
+  a { font-size: 14px; font-weight: 700; color: var(--pink); }
+  h2 { font-size: clamp(20px, 3vw, 24px); }
+  p { font-size: 14px; }
+</style>

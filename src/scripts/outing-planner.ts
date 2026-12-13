@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import type { TicketStatus } from '../data/events';
 import { japanDate as today } from '../data/event-title';
 
@@ -15,6 +16,7 @@ type PlanState = {
 
 const root = document.querySelector<HTMLElement>('[data-outing-planner]');
 if (root) {
+  track('planner_open');
   const knownIds = new Set(Array.from(root.querySelectorAll<HTMLElement>('[data-outing-record]'), record => record.dataset.outingRecord || ''));
   const itinerary = root.querySelector<HTMLOListElement>('[data-itinerary-list]');
   // Keep detached stops available after replaceChildren(), including after an empty first visit.
@@ -82,9 +84,10 @@ if (root) {
     }
   } catch { if (visitDate) plan.date = visitDate; }
 
-  function save(message = 'この端末に保存しました。') {
+  function save(message = 'この端末に保存しました。', action?: 'planner_add' | 'planner_remove' | 'planner_reorder', count = 1) {
     try {
       localStorage.setItem(planKey, JSON.stringify(plan));
+      if (action) track(action, { item_count: count });
       if (status) status.textContent = message;
     } catch {
       if (status) status.textContent = '保存できませんでした。ブラウザの保存設定をご確認ください。';
@@ -310,7 +313,7 @@ if (root) {
         saveAsFavorite(id);
         const record = root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`);
         if (!plan.region && record?.dataset.region && record.dataset.region !== '全国') plan.region = record.dataset.region;
-        save('予定に追加し、この端末に保存しました。');
+        save('予定に追加し、この端末に保存しました。', 'planner_add');
         render();
       }
       return;
@@ -319,7 +322,7 @@ if (root) {
       const saved = savedIdsThatFit();
       if (saved.length) {
         plan.itemIds.push(...saved);
-        save(`${saved.length}件をこの日の予定に追加しました。`);
+        save(`${saved.length}件をこの日の予定に追加しました。`, 'planner_add', saved.length);
         render();
       } else if (status) status.textContent = 'この日・地域に合う保存済みの行き先はありません。日付や地域を変更してください。';
       return;
@@ -328,7 +331,7 @@ if (root) {
     if (remove) {
       plan.itemIds = plan.itemIds.filter(id => id !== remove.dataset.remove);
       plan.checkedTicketIds = plan.checkedTicketIds.filter(id => id !== remove.dataset.remove);
-      save('予定から外しました。「行きたい」の保存は残っています。');
+      save('予定から外しました。「行きたい」の保存は残っています。', 'planner_remove');
       render();
       return;
     }
@@ -340,7 +343,7 @@ if (root) {
       const nextIndex = index + (moveUp ? -1 : 1);
       if (index >= 0 && nextIndex >= 0 && nextIndex < plan.itemIds.length) {
         [plan.itemIds[index], plan.itemIds[nextIndex]] = [plan.itemIds[nextIndex], plan.itemIds[index]];
-        save('訪問順を保存しました。');
+        save('訪問順を保存しました。', 'planner_reorder');
         render();
       }
       return;

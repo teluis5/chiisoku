@@ -1,4 +1,5 @@
 ---
+import GuideNav from '../../components/GuideNav.astro';
 import Layout from '../../layouts/Layout.astro';
 import OdekakeDirectory from '../../components/OdekakeDirectory.astro';
 
@@ -28,7 +29,7 @@ const specialEvents = [
     href: '/news/chiikawa-bakery-nagoya-2026/',
     eyebrow: 'CHIIKAWA BAKERY NAGOYA POP UP SHOP',
     title: 'ちいかわベーカリー NAGOYA POP UP SHOP',
-    summary: '名古屋PARCOで開催中。名古屋限定食パン、年末年始の休館日、デジタル整理券の案内を確認できます。',
+    summary: '名古屋PARCOでの開催情報。名古屋限定食パン、年末年始の休館日、デジタル整理券の案内を確認できます。',
     period: '2026年12月11日〜2027年1月11日',
   },
 ];
@@ -47,6 +48,7 @@ const specialEvents = [
       <div class="hero-links"><a href="/planner/">ちい活おでかけ計画を作る →</a><a href="#venues">おでかけ先を探す</a><a href="/events/monthly/">地域イベントの月別まとめ</a><a href="/search/">サイト内検索</a><a href="/chiikawa-park/">ちいかわパーク来場ガイド</a></div>
     </header>
 
+    <GuideNav />
     <section class="events-grid" aria-label="開催中・注目のイベント特集">
       {specialEvents.map(item => (
         <a class="event-card" href={item.href}>

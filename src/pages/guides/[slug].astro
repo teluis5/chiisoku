@@ -1,0 +1,95 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import GuideVenues from '../../components/GuideVenues.astro';
+import GuideShops from '../../components/GuideShops.astro';
+import { guides } from '../../data/guides';
+import { venueEvents } from '../../data/event-catalog';
+import { shops } from '../../data/shops';
+
+export function getStaticPaths() {
+  return guides.map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+const { guide } = Astro.props;
+const venues = venueEvents.filter(e => e.seriesLabel === guide.label);
+const land = shops.filter(shop => shop.brand === 'ちいかわらんど');
+const regions = [...new Set(land.map(shop => shop.area))];
+const bakery = [
+  { name: '東京・表参道', place: '東急プラザ表参道「オモカド」3階', tip: '焼きたてのパンを目当てに行くなら、まずこちらの入店案内を確認。', path: 'information' },
+  { name: '東京・原宿 ポップアップショップ', place: 'ラフォーレ原宿 地下1階', tip: 'フォトブースやグッズを楽しみたい人向け。表参道のパン売り場とは建物が異なります。', path: 'information-popup_01' },
+  { name: '東京駅・mini', place: '大丸東京店 地階', tip: '2026年12月18日開店の公式案内があります。東京駅でお土産を探すときの候補です。', path: 'information-mini' },
+  { name: '大阪・梅田', place: 'JPタワー大阪', tip: 'JR大阪駅から直結。入店の前に大阪店の案内で予約方法を確認してください。', path: 'information-osaka' },
+];
+const market = [
+  { name: '発売商品', date: '2026-12-18', path: '20261218', text: '「優しくなったうさぎとお守りセット」やラバーストラップキーホルダーを掲載。一部は先行予約商品です。' },
+  { name: '予約商品', date: '2026-12-11', path: 'pre20261211', text: 'ちいかわクリニック「歯なみんなのマスコット」など。注文できる期間と発送予定を商品ごとに確認しましょう。' },
+  { name: '再入荷商品', date: '2026-12-10', path: 're20261210', text: 'ちいかわレストランのランチョンマット、映画ちいかわのメモなど。再入荷後に売り切れる場合があります。' },
+];
+---
+<GuideLayout kind="特集" title={guide.title} intro={guide.intro}>
+  {guide.slug === 'sushi' && <>
+    <GuideVenues items={venues} title="ちいかわ寿司はどこで開催？ 会場別の入場方法" />
+    <section>
+      <h2>年末年始に行くときの注意点</h2>
+      <p>同じ日でも川越と京都では休業日が異なります。来場日を選び、会場の欄に「休館」と表示されていないか確認してください。整理券が必要な日は、各会場の案内から受付方法を確認できます。</p>
+      <h2>会場に行けないときは？</h2>
+      <p><a href="https://chiikawamarket.jp/collections/chiikawa-sushi" data-official>公式通販のちいかわ寿司グッズ ↗</a>も探せます。会場限定品や購入特典、品切れの状況は販売先ごとに異なります。</p>
+    </section>
+  </>}
+  {guide.slug === 'bakery' && <>
+    <section>
+      <h2>パン・グッズを探すならどのお店？</h2>
+      <p>店舗名を押すと公式の店舗案内が開きます。入店方法は店舗と来店日ごとに確認してください。</p>
+      <div class="cards">{bakery.map(shop => <article>
+        <h3><a href={`https://chiikawabakery.jp/${shop.path}/`} data-official>{shop.name} ↗</a></h3>
+        <b>{shop.place}</b><p>{shop.tip}</p>
+      </article>)}</div>
+      <p><a href="https://chiikawabakery.jp/menu/" data-official>公式メニュー ↗</a>　<a href="https://chiikawamarket.jp/collections/chiikawabakery" data-official>公式通販のグッズ ↗</a></p>
+    </section>
+    <GuideVenues items={venues} title="期間限定ショップの会場と整理券" />
+    <p>名古屋の整理券は実施日が変わります。前日までに公式の告知を確認し、実施日の受付は会場別の整理券案内から進んでください。</p>
+  </>}
+  {guide.slug === 'land' && <>
+    <section>
+      <h2>全国のちいかわらんど {land.length}店舗</h2>
+      <nav aria-label="地域を選択">{regions.map((name, i) => <a href={`#region-${i}`}>{name}</a>)}</nav>
+      <p>特定の商品を探すときは、告知の対象店舗に店名があるかを確認してください。同じ「ちいかわらんど」でも取り扱う企画が異なります。</p>
+      <p><a href="https://chiikawa-info.jp/ck_land.html" data-official>ちいかわらんど公式店舗案内 ↗</a>　<a href="/clinic/#stores">クリニック記念商品の対象店舗を見る →</a></p>
+    </section>
+    {regions.map((region, i) => <section id={`region-${i}`}>
+      <h2>{region}</h2>
+      <GuideShops items={land.filter(shop => shop.area === region)} />
+    </section>)}
+    <p>各店の告知は発表当時の内容です。販売の継続や在庫は各店舗でご確認ください。</p>
+  </>}
+  {guide.slug === 'market' && <>
+    <section>
+      <h2>いま探したい商品を公式通販で確認</h2>
+      <nav aria-label="公式通販の一覧">
+        <a href="https://chiikawamarket.jp/collections/newitems" data-official>新着商品一覧 ↗</a>
+        <a href="https://chiikawamarket.jp/collections/restock" data-official>再入荷商品一覧 ↗</a>
+      </nav>
+      <h2>発売・予約・再入荷の記録</h2>
+      {market.map(entry => <article>
+        <h3><a href={`https://chiikawamarket.jp/collections/${entry.path}`} data-official><time datetime={entry.date}>{entry.date.replaceAll('-', '/')}</time>　{entry.name} ↗</a></h3>
+        <p>{entry.text}</p>
+      </article>)}
+      <h2>再販を待っているときの探し方</h2>
+      <p>以前に発売された商品を探すときは再入荷一覧で商品名を確認してください。新しい予約枠が設けられた商品は、公式トップの「新着商品」から日付別の予約商品も確認できます。</p>
+      <p>上の記録は<a href="https://chiikawamarket.jp/" data-official>ちいかわマーケット ↗</a>のものです。店頭は<a href="/stock/">店舗別の公式投稿</a>で確認できます。楽天市場やAmazonを含め、販売先ごとに品ぞろえや在庫が異なります。</p>
+    </section>
+  </>}
+  <p class="checked">掲載情報の確認日　<time datetime="2026-12-13">2026年12月13日</time></p>
+</GuideLayout>
+<style>
+  section { margin: 30px 0; }
+  h2 { font-size: clamp(19px,3vw,24px); line-height: 1.5; }
+  h3 { margin: 0 0 6px; font-size: 17px; }
+  a { color: var(--pink); font-weight: 700; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; }
+  nav a { padding: 10px 14px; background: var(--cream); border-radius: 24px; font-size: 14px; }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+  article { border: 1px solid var(--line); padding: 18px; border-radius: 12px; background: white; margin: 10px 0; }
+  article b, article p { font-size: 14px; }
+  article p { margin: 6px 0 0; }
+  .checked { color: var(--muted); font-size: 13px; }
+</style>

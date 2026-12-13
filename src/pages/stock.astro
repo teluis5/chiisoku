@@ -1,18 +1,21 @@
 ---
+import { stockUpdatedAt } from '../data/stock-reports';
 import Layout from '../layouts/Layout.astro';
 import StockReports from '../components/StockReports.astro';
 import StockStoreOverview from '../components/StockStoreOverview.astro';
+const updated = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(stockUpdatedAt));
 ---
 
 <Layout
-  title="ちいかわグッズの再入荷・品切れ情報｜ちいそく"
-  description="公式Xで案内されたちいかわグッズの再入荷予定や品切れ情報を、店舗・商品別にまとめています。"
+  title="ちいかわグッズの再入荷・品切れ情報｜店舗別の在庫報告と更新日時"
+  description="ちいかわグッズの再入荷予定・入荷確認・品切れ報告を公式Xの投稿から店舗別に掲載。商品名や店舗名で絞り込み、報告日時と出典を確認できます。"
 >
   <main class="wrap stock-page">
     <p class="stock-breadcrumb"><a href="/">ホーム</a> / グッズの再入荷・品切れ情報</p>
     <header class="stock-page-heading">
       <p class="eyebrow">RESTOCK &amp; STOCK UPDATES</p>
-      <h1>再入荷・品切れ情報</h1>
+      <h1>ちいかわグッズの再入荷・品切れ情報</h1>
+      <p class="stock-updated">掲載データの更新（日本時間）<br /><time datetime={stockUpdatedAt}>{updated}</time></p>
       <p>公式アカウントの案内から、どの店舗で何が再入荷予定か、どの商品が品切れと報告されたかを整理しています。</p>
       <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷予定日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
     </header>
@@ -22,7 +25,7 @@ import StockStoreOverview from '../components/StockStoreOverview.astro';
     </nav>
     <StockStoreOverview />
     <StockReports />
-    <p class="stock-back-link"><a href="/items/">グッズ一覧を見る →</a></p>
+    <p class="stock-back-link"><a href="/guides/market/">公式通販の再入荷情報を見る →</a>　<a href="/items/">グッズ一覧を見る →</a></p>
   </main>
 </Layout>
 

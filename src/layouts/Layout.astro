@@ -99,19 +99,9 @@ const mobileLinks = [
   }
 </style>
 <script>
-  document.addEventListener('click', event => {
-    if (document.documentElement.dataset.admin === 'true') return;
-    const target = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-    if (!target || target.origin !== location.origin) return;
-    const source = location.pathname;
-    const destination = target.pathname;
-    const action = source === '/popup/' && destination.startsWith('/news/') ? 'popup_to_article'
-      : source.startsWith('/news/') && destination.startsWith('/tickets/') ? 'article_to_ticket' : '';
-    if (!action) return;
-    const analyticsWindow = window as Window & { dataLayer?: Record<string, unknown>[] };
-    analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-    analyticsWindow.dataLayer.push({ event: 'chiisoku_navigation', navigation_type: action, source_path: source, destination_path: destination });
-  });
+  import { trackLink } from '../scripts/analytics';
+  document.addEventListener('click', trackLink);
+  document.addEventListener('auxclick', trackLink);
   if (document.documentElement.dataset.admin === 'true') {
     const badge = document.createElement('button');
     badge.type = 'button';

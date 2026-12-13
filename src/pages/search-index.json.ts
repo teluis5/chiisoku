@@ -1,3 +1,4 @@
+import { areas, features } from '../data/guides';
 import { news } from '../data/news';
 import { venueEvents } from '../data/event-catalog';
 import { shops } from '../data/shops';
@@ -38,7 +39,12 @@ export async function GET() {
     characters: [],
     url: shop.name === 'ちいかわパーク' ? '/chiikawa-park/' : `/shops/?q=${encodeURIComponent(shop.name)}`,
   }));
-  const entries = [...articleEntries, ...eventEntries, ...goodsEntries, ...shopEntries];
+  const guideEntries = [
+    ...areas, ...features,
+    { title: 'ちいかわポップアップストア一覧', intro: '開催予定と整理券を日付で比較', url: '/popup/' },
+    { title: '店舗別の再入荷・品切れ報告', intro: '在庫に関する公式投稿の記録', url: '/stock/' },
+  ].map(({ title, intro, url }) => ({ title, summary: intro, category: '特集・ガイド', date: '', characters: [], url }));
+  const entries = [...guideEntries, ...articleEntries, ...eventEntries, ...goodsEntries, ...shopEntries];
   return new Response(JSON.stringify(entries), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });

@@ -1,3 +1,4 @@
+import { track } from './analytics';
 const key = 'chiisoku:event-plans:v1';
 
 function read(): string[] {
@@ -32,6 +33,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-plan-id], [data-event-plan]'
     const next = saved.includes(id) ? saved.filter(value => value !== id) : [...saved, id];
     try {
       localStorage.setItem(key, JSON.stringify(next));
+      track(saved.includes(id) ? 'outing_remove' : 'outing_save');
       render();
     } catch {
       alert('予定を保存できませんでした。ブラウザの保存設定をご確認ください。');

@@ -1,0 +1,111 @@
+---
+import { getTicketStatusPeriods, type CalendarEvent, type TicketStatus } from '../data/events';
+import { japanDate } from '../data/event-title';
+import { areas, featureForSeries } from '../data/guides';
+import EventPlanButton from './EventPlanButton.astro';
+
+interface Props { items: CalendarEvent[]; title: string }
+const { items, title } = Astro.props;
+const today = japanDate();
+const labels: Record<TicketStatus, string> = {
+  required: '整理券・事前申込の対象', 'entry-required': '施設入場券が必要',
+  closed: '休館', unknown: '入場方法は要確認', free: '整理券不要',
+};
+const short = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+const here = Astro.url.pathname;
+---
+<section class="venues" data-guide-venues>
+  <h2>{title}</h2>
+  <p>入場方法は来場日ごとに変わります。「要確認」の日は整理券の要否が分かっていません。最新の案内は各会場のページでご確認ください。</p>
+  <div class="picker" hidden data-picker>
+    <label>来場日 <input type="date" data-date /></label>
+    <button type="button" data-reset>全日程を見る</button>
+    <span role="status"></span>
+  </div>
+  <div class="venue-cards">
+    {items.map(item => {
+      const periods = getTicketStatusPeriods(item);
+      const area = areas.find(a => a.prefecture === item.prefecture);
+      const feature = featureForSeries(item.seriesLabel);
+      const status = item.end < today ? '終了' : today < item.start ? '開催予定' : item.closedDates?.includes(today) ? '本日休館' : '開催期間中';
+      return <article data-guide-event data-start={item.start} data-end={item.end}>
+        <div class="meta"><strong data-state>{status}</strong>
+          {area && area.url !== here ? <a href={area.url}>{area.prefecture}</a> : item.prefecture}
+        </div>
+        <h3>{item.title}</h3>
+        {item.venueLabel && !item.title.includes(item.venueLabel) && <p>{item.venueLabel}</p>}
+        <p><b><time datetime={item.start}>{item.start.replaceAll('-', '/')}</time>{item.start !== item.end && <> 〜 <time datetime={item.end}>{item.end.replaceAll('-', '/')}</time></>}</b></p>
+        {item.openingHours && <p>{item.openingHours}</p>}
+        <ul>{periods.map(period => <li data-from={period.start} data-to={period.end} data-kind={period.status}>
+          {short(period.start)}{period.end !== period.start && `〜${short(period.end)}`}　{labels[period.status]}
+        </li>)}</ul>
+        {item.participationNote && <p>{item.participationNote}{item.participationCheckedAt && `（${item.participationCheckedAt}確認）`}</p>}
+        <div class="actions">
+          <a href={`/tickets/${item.id}/`}>参加方法・整理券案内 →</a>
+          {item.url.startsWith('/news/') && <a href={item.url}>会場記事</a>}
+          {feature && feature.url !== here && <a href={feature.url}>{feature.label}特集</a>}
+          <EventPlanButton planId={item.id} />
+        </div>
+      </article>;
+    })}
+  </div>
+  {!items.length && <p>現在、掲載している会場はありません。</p>}
+  <p class="foot">「行きたい」に保存した場所を<a href="/planner/">おでかけ計画</a>に追加できます。</p>
+</section>
+<script>
+  import '../scripts/event-plans';
+  import { japanDate } from '../data/event-title';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-guide-venues]')) {
+    const picker = root.querySelector<HTMLElement>('[data-picker]')!;
+    const date = picker.querySelector<HTMLInputElement>('[data-date]')!;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-guide-event]'));
+    if (!cards.length) continue;
+    picker.hidden = false;
+    function render() {
+      const today = japanDate();
+      const selected = date.value;
+      let count = 0;
+      for (const card of cards) {
+        const { start = '', end = '' } = card.dataset;
+        const day = selected || today;
+        const inPeriod = start <= day && day <= end;
+        card.hidden = Boolean(selected && !inPeriod);
+        if (!card.hidden) count++;
+        let closed = false;
+        for (const row of card.querySelectorAll<HTMLElement>('[data-kind]')) {
+          const applies = row.dataset.from! <= day && day <= row.dataset.to!;
+          row.hidden = Boolean(selected && !applies);
+          if (applies && row.dataset.kind === 'closed') closed = true;
+        }
+        const ended = end < day;
+        card.dataset.ended = String(ended);
+        card.querySelector<HTMLElement>('[data-state]')!.textContent = ended ? '終了' : start > day ? '開催予定'
+          : closed ? (selected ? '休館' : '本日休館') : '開催期間中';
+      }
+      picker.querySelector('[role=status]')!.textContent = selected ? `会期に該当する会場は${count}件です（休館日を含む）` : '';
+    }
+    date.addEventListener('change', render);
+    picker.querySelector('[data-reset]')!.addEventListener('click', () => { date.value = ''; render(); });
+    window.addEventListener('pageshow', render);
+    render();
+  }
+</script>
+<style>
+  .venues { margin: 28px 0; }
+  .venues h2 { font-size: clamp(19px,3vw,24px); line-height: 1.5; margin-bottom: 6px; }
+  .venues p, .venues li { font-size: 14px; line-height: 1.75; margin: 4px 0; }
+  .picker, .meta, .actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; }
+  .picker { margin: 16px 0; }
+  .picker input, .picker button { border: 1px solid var(--line); background: white; color: var(--ink); font: inherit; border-radius: 8px; padding: 9px; min-height: 44px; }
+  .picker button { cursor: pointer; }
+  .venue-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  article { padding: 18px; border-radius: 15px; border: 1px solid var(--line); background: white; overflow-wrap: anywhere; }
+  article[data-ended=true] { order: 1; background: var(--cream); }
+  .meta strong { background: #fff0f1; border-radius: 6px; padding: 4px 10px; }
+  .venues h3 { font-size: 17px; line-height: 1.5; margin: 12px 0 8px; }
+  ul { list-style: none; margin: 12px 0; padding: 8px 12px; background: var(--cream); border-radius: 8px; }
+  li[data-kind=closed] { color: #a92b44; font-weight: 700; }
+  .actions { margin-top: 12px; }
+  .venues a { font-weight: 700; color: var(--pink); }
+  .venues .foot { margin-top: 14px; }
+</style>

@@ -87,7 +87,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
               </div>
               {event.restockDate && <p class="timeline-restock-date">告知された再入荷予定日：<time datetime={event.restockDate}>{formatDay(event.restockDate)}</time>（入荷実績は別途未確認）</p>}
               <p class="timeline-note">{event.note}</p>
-              <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{event.sourceLabel}の投稿を確認 ↗</a>
+              <a data-official href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{event.sourceLabel}の投稿を確認 ↗</a>
             </article>
           </li>
         ))}

@@ -3,54 +3,20 @@ import Layout from '../../layouts/Layout.astro';
 import TicketGantt from '../../components/TicketGantt.astro';
 import CachedXPost from '../../components/CachedXPost.astro';
 import CharacterIcon, { CHARACTERS, type CharacterId } from '../../components/CharacterIcon.astro';
-import { events, formatClosedDates } from '../../data/events';
+import GuideVenues from '../../components/GuideVenues.astro';
+import { events } from '../../data/events';
 import { news } from '../../data/news';
 
 const pocketEvents = events.filter(event => event.seriesLabel === 'ちいぽけ第5弾');
 const pocketNews = news.filter(item => item.slug.startsWith('chiikawa-pocket5-'));
 
-const venues = [
-  {
-    slug: 'chiikawa-pocket5-ikebukuro-2026',
-    prefecture: '東京都',
-    name: '西武池袋本店 1階 特設会場（明治通り側）',
-    period: '2026年12月19日（土）〜2027年1月17日（日）',
-    ticket: '12月19日〜1月11日（1月1日休館除く）',
-    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/tokyo.html',
-  },
-  {
-    slug: 'chiikawa-pocket5-sendai-2026',
-    prefecture: '宮城県',
-    name: '仙台PARCO1/5F PARCO FACTORY SENDAI',
-    period: '2026年12月25日（金）〜2027年1月11日（月・祝）',
-    ticket: '12月25日〜1月3日（1月1日休館除く）',
-    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/sendai.html',
-  },
-  {
-    slug: 'chiikawa-pocket5-tennoji-2026',
-    prefecture: '大阪府',
-    name: '天王寺ミオ 本館6F ミオラボ',
-    period: '2026年12月26日（土）〜2027年1月12日（火）',
-    ticket: '12月26日〜1月5日（12月31日・1月1日休館除く）',
-    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/osaka.html',
-  },
-  {
-    slug: 'chiikawa-pocket5-nagoya-2027',
-    prefecture: '愛知県',
-    name: '名古屋PARCO 西館8F イベントスペース',
-    period: '2027年1月16日（土）〜1月31日（日）',
-    ticket: '1月16日〜1月24日',
-    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/nagoya.html',
-  },
-  {
-    slug: 'chiikawa-pocket5-hakata-2027',
-    prefecture: '福岡県',
-    name: '博多マルイ 7F イベントスペース',
-    period: '2027年1月29日（金）〜2月14日（日）',
-    ticket: '1月29日〜2月7日',
-    officialUrl: 'https://chiikawa-info.jp/p26/chiikawa_pocket052612/fukuoka.html',
-  },
-];
+const venueFloors: Record<string, string> = {
+  'chiikawa-pocket5-ikebukuro-2026': '西武池袋本店 1階 特設会場（明治通り側）',
+  'chiikawa-pocket5-sendai-2026': '仙台PARCO1 5F PARCO FACTORY SENDAI',
+  'chiikawa-pocket5-tennoji-2026': '天王寺ミオ 本館6F ミオラボ',
+  'chiikawa-pocket5-hakata-2027': '博多マルイ 7F イベントスペース',
+};
+const venues = pocketEvents.map(event => ({ ...event, venueLabel: venueFloors[event.id] ?? event.venueLabel }));
 
 const charOrder: CharacterId[] = [
   'chiikawa',
@@ -279,31 +245,8 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
     <TicketGantt items={pocketEvents} title="全国5会場の開催期間と整理券対象日" id="pocket-schedule" />
 
     <section id="venues">
-      <div class="section-head"><h2>全国5会場の開催期間・詳細</h2></div>
-      <p>2026年12月19日（土）の西武池袋本店を皮切りに、2027年2月14日（日）の博多マルイまで順次開催されます。年末年始の営業日・時間は各施設の営業に準じ、混雑状況により営業終了時刻の30分前をもって最終入場となる場合があります。</p>
-      <div class="venue-list">
-        {venues.map(venue => {
-          const eventData = pocketEvents.find(e => e.id === venue.slug);
-          const closedText = formatClosedDates(eventData);
-          return (
-            <article class="venue-card">
-              <div class="venue-main">
-                <span class="prefecture">{venue.prefecture}</span>
-                <div>
-                  <h3><a href={`/news/${venue.slug}/`}>{venue.name}</a></h3>
-                  <p class="venue-meta">会期：{venue.period}</p>
-                  <p class="venue-meta">整理券対象：{venue.ticket}</p>
-                  {closedText && <p class="venue-meta venue-closed">休館日（お休み）：{closedText}</p>}
-                </div>
-              </div>
-              <div class="venue-actions">
-                <a class="btn-outline" href={`/news/${venue.slug}/`}>会場記事</a>
-                <a class="btn-primary" href={`/tickets/${venue.slug}/`}>整理券案内</a>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <GuideVenues items={venues} title="全国5会場の開催期間・整理券を日付で比較" />
+      <p class="note">会期・整理券対象日の確認日　2026年12月13日。年末年始の営業時間は施設ごとに異なります。混雑状況により営業終了の30分前に最終入場となる場合があります。</p>
       <p class="note"><a class="source-link" href="https://chiikawa-info.jp/p26/chiikawa_pocket052612/" target="_blank" rel="noopener noreferrer">ちいかわインフォ｜第5弾特設ページを見る ↗</a></p>
     </section>
 
@@ -468,19 +411,6 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
   .pocket-event section { margin: 36px 0; }
   .pocket-event section p { line-height: 1.8; }
   .pocket-event .section-head h2 { font-size: 22px; }
-  .venue-list { border-top: 1px solid var(--line); margin-top: 16px; }
-  .venue-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .venue-main { display: flex; align-items: flex-start; gap: 12px; }
-  .prefecture { display: inline-block; background: var(--cream); color: var(--ink); font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
-  .venue-main h3 { margin: 0 0 4px; font-size: 17px; }
-  .venue-main h3 a { text-decoration: none; }
-  .venue-main h3 a:hover { text-decoration: underline; }
-  .venue-meta { margin: 2px 0; font-size: 14px; color: var(--muted); }
-  .venue-closed { color: var(--pink); font-weight: 700; }
-  .venue-actions { display: flex; gap: 8px; flex-shrink: 0; }
-  .btn-outline, .btn-primary { display: inline-block; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-  .btn-outline { border: 1px solid var(--line); color: var(--ink); background: #fff; }
-  .btn-primary { background: var(--pink); color: #fff; }
   .alert-box { margin: 16px 0; padding: 14px 18px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 8px; }
   .alert-box strong { display: block; color: var(--pink); margin-bottom: 4px; font-size: 15px; }
   .alert-box p { margin: 0; font-size: 14px; line-height: 1.7; }
@@ -635,7 +565,6 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
   .article-card small { font-size: 13px; color: var(--muted); }
   .source-link, .bottom-links a { color: var(--pink); font-weight: 700; }
   @media (max-width: 720px) {
-    .venue-card { flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 600px) {
     .event-hero { padding: 16px; }

@@ -62,7 +62,7 @@ const packingItems = [
               </>}
               <div class="stop-links">
                 {outing.kindLabel === 'イベント' && <a href={outing.href}>参加方法・申込先を確認 →</a>}
-                {outing.officialUrl && <a href={outing.officialUrl} target="_blank" rel="noopener noreferrer">公式案内 ↗</a>}
+                {outing.officialUrl && <a data-official href={outing.officialUrl} target="_blank" rel="noopener noreferrer">公式案内 ↗</a>}
                 {outing.mapUrl && <a href={outing.mapUrl} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
               </div>
             </div>
