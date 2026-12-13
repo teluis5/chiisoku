@@ -1,4 +1,5 @@
 import { events } from './events';
+import automatedNews from './automated-news.json';
 import { formatEventArticleTitle, type EventTitleTemplate } from './event-title';
 import type { NewsCategory } from './categories';
 export type NewsItem = {
@@ -320,7 +321,9 @@ const newsItems: NewsInput[] = [
   },
 ];
 
-export const news: NewsItem[] = newsItems.map(item => {
+const allNewsItems: NewsInput[] = [...newsItems, ...(automatedNews as NewsInput[])];
+
+export const news: NewsItem[] = allNewsItems.map(item => {
   if (item.eventTitle) {
     const event = events.find(entry => entry.id === item.calendarEventId);
     if (!event) throw new Error(`タイトルの日程が見つかりません: ${item.slug}`);
