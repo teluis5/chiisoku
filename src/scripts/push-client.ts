@@ -1,5 +1,6 @@
 const API = 'https://notify.chiisoku.com';
 const tokenKey = 'chiisoku:push-token:v1';
+const marketTokenKey = 'chiisoku:market-token:v1';
 const status = document.querySelector<HTMLElement>('#push-status');
 const enable = document.querySelector<HTMLButtonElement>('#push-enable');
 const disable = document.querySelector<HTMLButtonElement>('#push-disable');
@@ -36,7 +37,10 @@ disable?.addEventListener('click', async () => {
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription();
     const token = localStorage.getItem(tokenKey);
-    if (subscription && token) { const response = await fetch(`${API}/unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token }) }); if (!response.ok) throw new Error('unsubscribe'); if (!Object.keys(localStorage).some(key => key.startsWith('chiisoku:ticket-reminder-enabled:v2:') && localStorage.getItem(key) === '1')) await subscription.unsubscribe(); }
+    if (subscription && token) { const response = await fetch(`${API}/unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token }) }); if (!response.ok) throw new Error('unsubscribe'); }
+    const marketToken = localStorage.getItem(marketTokenKey);
+    if (subscription && marketToken) { const response = await fetch(`${API}/market-unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token: marketToken }) }); if (!response.ok) throw new Error('market unsubscribe'); localStorage.removeItem(marketTokenKey); }
+    if (subscription && !Object.keys(localStorage).some(key => key.startsWith('chiisoku:ticket-reminder-enabled:v2:') && localStorage.getItem(key) === '1') && !localStorage.getItem(marketTokenKey)) await subscription.unsubscribe();
     localStorage.removeItem(tokenKey); await refresh();
   } catch { say('通知を停止できませんでした。通信環境を確認して、もう一度お試しください。'); }
   finally { disable.disabled = false; }

@@ -1,0 +1,30 @@
+name = "chiisoku-push"
+main = "../../src/server/push-worker.js"
+compatibility_date = "2026-12-02"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+
+[vars]
+VAPID_PUBLIC = "BIKEjmoLxcW1EJsYyTC1-vCtP7jItq7eTKqy73LUZNeV-fTmfUlx3jPzlT_NaGWD-30TvYAxYU0ZGxWHZ4KiR2U"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chiisoku-push"
+database_id = "e39e6ca9-7b40-4ac2-a200-0af69cde6113"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *", "*/15 * * * *"]

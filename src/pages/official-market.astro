@@ -1,0 +1,105 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="ちいかわマーケット公式通販の再入荷・予約情報｜ちいそく" description="ちいかわマーケット公式通販の商品ページを定期確認し、販売再開・予約受付の変化を記録します。">
+  <main class="wrap market-watch">
+    <p class="breadcrumb"><a href="/">ホーム</a> / 公式通販の再入荷・予約情報</p>
+    <header>
+      <p class="eyebrow">OFFICIAL ONLINE STORE</p>
+      <h1>ちいかわマーケット公式通販<br />再入荷・予約情報</h1>
+      <p>公式通販の再入荷商品一覧・予約商品一覧を定期確認し、販売状況の変化を記録します。</p>
+      <p id="market-check-status" role="status" aria-live="polite">監視状態を確認しています。</p>
+      <p class="notice">表示・通知は確認時点の情報です。カートに入れても在庫は確保されず、売り切れや表示変更が起こることがあります。購入前に公式商品ページをご確認ください。</p>
+    </header>
+    <section class="subscribe" aria-labelledby="subscribe-title">
+      <h2 id="subscribe-title">販売再開・予約受付の通知</h2>
+      <p>通知を許可した端末に、確認できた変化をお知らせします。</p>
+      <button id="market-enable" type="button" hidden>公式通販の通知を受け取る</button>
+      <button id="market-disable" type="button" hidden>公式通販の通知を停止する</button>
+      <p id="market-status" role="status" aria-live="polite">通知設定を確認しています。</p>
+    </section>
+    <section aria-labelledby="events-title">
+      <h2 id="events-title">最近確認した変化</h2>
+      <p id="market-empty">記録を読み込んでいます。</p>
+      <ol id="market-events" class="events"></ol>
+    </section>
+    <p class="official-links">公式ページ：<a href="https://chiikawamarket.jp/collections/restock" rel="nofollow">再入荷商品一覧</a>・<a href="https://chiikawamarket.jp/collections/preorder" rel="nofollow">予約商品一覧</a>・<a href="https://chiikawamarket.jp/pages/faq" rel="nofollow">公式FAQ</a></p>
+  </main>
+</Layout>
+<script>
+  const API = 'https://notify.chiisoku.com';
+  const key = 'chiisoku:market-token:v1';
+  const generalKey = 'chiisoku:push-token:v1';
+  const status = document.querySelector<HTMLElement>('#market-status');
+  const enable = document.querySelector<HTMLButtonElement>('#market-enable');
+  const disable = document.querySelector<HTMLButtonElement>('#market-disable');
+  const say = (message: string) => { if (status) status.textContent = message; };
+  const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+  async function refresh() {
+    if (!supported) { if (enable) enable.hidden = true; if (disable) disable.hidden = true; say('このブラウザでは通知を利用できません。'); return; }
+    if (Notification.permission === 'denied') { if (enable) enable.hidden = true; if (disable) disable.hidden = !localStorage.getItem(key); say('通知がブロックされています。通知を再開するにはブラウザまたは端末の設定を変更してください。'); return; }
+    const subscription = await (await navigator.serviceWorker.register('/sw.js')).pushManager.getSubscription();
+    const enabled = Boolean(subscription && localStorage.getItem(key));
+    if (enable) enable.hidden = enabled;
+    if (disable) disable.hidden = !enabled;
+    say(enabled ? '公式通販の通知を受け取る設定です。' : '通知はオフです。');
+  }
+  enable?.addEventListener('click', async () => {
+    enable.disabled = true;
+    try {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('permission');
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      const keyResponse = await fetch(`${API}/key`); if (!keyResponse.ok) throw new Error('key');
+      const { key: publicKey } = await keyResponse.json();
+      const bytes = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publicKey.length % 4) % 4)), c => c.charCodeAt(0));
+      const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+      const token = localStorage.getItem(key) || crypto.randomUUID();
+      const response = await fetch(`${API}/market-subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token }) });
+      if (!response.ok) throw new Error('subscribe');
+      localStorage.setItem(key, token); await refresh();
+    } catch { say('通知を設定できませんでした。通信環境を確認して、もう一度お試しください。'); }
+    finally { enable.disabled = false; }
+  });
+  disable?.addEventListener('click', async () => {
+    disable.disabled = true;
+    try {
+      const subscription = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      const token = localStorage.getItem(key);
+      if (subscription && token) {
+        const response = await fetch(`${API}/market-unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token }) });
+        if (!response.ok) throw new Error('unsubscribe');
+      }
+      localStorage.removeItem(key);
+      const hasTicketReminder = Object.keys(localStorage).some(name => name.startsWith('chiisoku:ticket-reminder-enabled:v2:') && localStorage.getItem(name) === '1');
+      if (subscription && !localStorage.getItem(generalKey) && !hasTicketReminder) await subscription.unsubscribe();
+      await refresh();
+    } catch { say('通知を停止できませんでした。時間をおいてお試しください。'); }
+    finally { disable.disabled = false; }
+  });
+  refresh().catch(() => say('通知設定を確認できませんでした。'));
+  const list = document.querySelector<HTMLOListElement>('#market-events');
+  const empty = document.querySelector<HTMLElement>('#market-empty');
+  const checkStatus = document.querySelector<HTMLElement>('#market-check-status');
+  fetch(`${API}/market-events`).then(response => { if (!response.ok) throw new Error('events'); return response.json(); }).then(data => {
+    if (!Array.isArray(data.events)) throw new Error('events');
+    if (checkStatus) {
+      const checkedAt = Number(data.lastCheckedAt);
+      if (checkedAt > 0) {
+        const checked = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(checkedAt));
+        checkStatus.textContent = Date.now() - checkedAt > 90 * 60 * 1000 ? `最終確認：${checked}（更新が遅れています）` : `最終確認：${checked}`;
+      } else checkStatus.textContent = '監視の初回確認を待っています。';
+    }
+    if (empty) empty.hidden = data.events.length > 0;
+    if (empty && !data.events.length) empty.textContent = 'まだ変化の記録はありません。初回確認では通知を送らず、基準となる状態を記録します。';
+    for (const event of data.events) {
+      const item = document.createElement('li');
+      const time = document.createElement('time'); time.dateTime = new Date(event.checked_at).toISOString(); time.textContent = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(event.checked_at));
+      const link = document.createElement('a'); link.href = event.product_url; link.textContent = event.title; link.rel = 'nofollow';
+      const label = document.createElement('strong'); label.textContent = event.event_type === 'made_to_order' ? '受注商品表示を確認' : event.event_type === 'preorder' ? '予約受付を確認' : event.event_type === 'unlisted' ? '在庫あり一覧から非表示' : event.event_type === 'listed' ? '監視対象に追加' : event.event_type === 'available' ? '販売中を確認' : '販売再開を確認';
+      item.append(label, document.createTextNode(' · '), time, document.createElement('br'), link); list?.append(item);
+    }
+  }).catch(() => { if (empty) empty.textContent = '記録を取得できませんでした。公式ページでも最新状況をご確認ください。'; if (checkStatus) checkStatus.textContent = '監視状況を取得できません。'; });
+</script>
+<style>
+  .market-watch{max-width:850px;padding:24px 0 72px}.breadcrumb{color:var(--muted);font-size:14px}.breadcrumb a{color:inherit}.market-watch header,.subscribe{padding:clamp(22px,5vw,40px);background:var(--cream);border-radius:16px;margin:24px 0 38px}.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}h1{font-size:clamp(28px,5vw,40px);line-height:1.3}.market-watch p{line-height:1.75}.notice{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}.subscribe button{min-height:46px;padding:10px 18px;border:0;border-radius:24px;background:var(--pink);color:#fff;font:inherit;font-weight:700;cursor:pointer}.subscribe button[hidden]{display:none}.events{padding:0;list-style:none}.events li{padding:18px 0;border-bottom:1px solid var(--line);line-height:1.8}.events strong{margin-right:8px}.events a,.official-links a{color:var(--pink)}.official-links{margin-top:32px;font-size:14px}
+</style>
