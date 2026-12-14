@@ -96,12 +96,13 @@ const newsItems: NewsInput[] = [
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー'], sections: [],
   },
   {
-    slug: 'omiya-popup-2026', category: 'ポップアップ', date: '2026-12-08',
+    slug: 'omiya-popup-2026', category: 'ポップアップ', date: '2026-12-08', updatedDate: '2026-12-14',
     share: true, calendarEventId: 'omiya-popup-2026',
     relatedSlugs: ['nara-popup-2026', 'sano-popup-2026', 'ikebukuro-popup-2026'],
-    summary: 'そごう大宮店7階催事場で12月18日〜1月12日開催。12/18〜20の入場整理券、年末年始の営業時間、ステッカー・ショッパー特典を案内。',
+    updateLog: [{ date: '2026-12-14', text: '公式Xの案内をもとに12/18〜20の整理券受付時刻・有効期限・申込先を追記。' }],
+    summary: 'そごう大宮店7階催事場で12月18日〜1月12日開催。12/18〜20のLINE整理券の受付時刻・有効期限、年末年始の営業時間、ステッカー・ショッパー特典を案内。',
     source: 'https://chiikawa-info.jp/p26/pus_sgom/', sourceLabel: 'ちいかわインフォ｜そごう大宮店会場',
-    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜大宮開催告知', url: 'https://x.com/chiikawa_popup/status/2128821170996941153' }],
+    extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜大宮開催告知', url: 'https://x.com/chiikawa_popup/status/2128821170996941153' }, { label: 'ちいかわPOP UP STORE公式X｜12/18〜20の整理券案内', url: 'https://x.com/chiikawa_popup/status/2132376852174143696' }],
     characters: [], sections: [],
   },
   {
