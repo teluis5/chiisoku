@@ -1,5 +1,6 @@
 import { Image } from 'astro:assets';
 import cupPhoto from './chiikawa-seven-cafe-cups.jpg';
+import cupPairPhoto from './chiikawa-seven-cafe-cups-pair.jpg';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
 export const articleIntro = 'セブンカフェのホットカフェラテに、ちいかわデザインのカップが登場。公式告知では全2種類で、対象サイズや価格、店舗による切り替え時期を確認できます。';
@@ -9,6 +10,11 @@ export const articleIntro = 'セブンカフェのホットカフェラテに、
 <figure>
   <Image src={cupPhoto} alt="セブン‐イレブン店頭に並ぶ、ちいかわデザインのセブンカフェカップ" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
   <figcaption>店頭に並ぶちいかわデザインのセブンカフェカップ（写真提供）</figcaption>
+</figure>
+
+<figure>
+  <Image src={cupPairPhoto} alt="ちいかわデザインのセブンカフェカップ2種類を並べた写真。左は淡い色、右は赤色の斜めストライプ" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>斜めストライプの色が異なる2種類のカップを並べて撮影（写真提供）</figcaption>
 </figure>
 
 公式のイメージ画像では、カップ上部にちいかわたちが並び、斜めストライプの色が異なる2つのデザインを確認できます。店舗で撮影された写真からも、実際に店頭に並ぶ様子が伝わります。
