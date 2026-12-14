@@ -295,15 +295,15 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜12月11日欠品のお知らせ', url: 'https://x.com/chiikawa_popup/status/2131256864658845718' }, { label: 'ちいかわPOP UP STORE公式X｜12月11日17:00からフリー入場', url: 'https://x.com/chiikawa_popup/status/2131276122239455352' }, { label: 'ちいかわPOP UP STORE公式X｜12月13日15:30からフリー入場', url: 'https://x.com/chiikawa_popup/status/2131980903077617720' }, { label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }],
   },
   {
-    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
+    slug: 'mizonokuchi-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-14',
     calendarEventId: 'mizonokuchi-popup-2026', share: true,
     eventTitle: { eventName: 'ちいかわPOP UP STORE', venue: 'マルイファミリー溝口', topics: ['整理券', '休館日', '駅からの行き方'] },
-    updateLog: [{ date: '2026-12-13', text: '公式X（12/11）の開催開始告知を開催情報の出典に追加' }, { date: '2026-12-13', text: '公式Xの整理券対象日の延長と受付時刻を反映。マルイの案内からJR・東急の出口と徒歩時間を追記' }, { date: '2026-12-10', text: '公式LINEミニアプリの整理券申込リンクと営業時間（10:30〜19:00）・休館日（12/31〜1/3）を反映' }],
+    updateLog: [{ date: '2026-12-14', text: '公式Xの当日案内を反映。12月14日は13:00からフリー入場' }, { date: '2026-12-13', text: '公式X（12/11）の開催開始告知を開催情報の出典に追加' }, { date: '2026-12-13', text: '公式Xの整理券対象日の延長と受付時刻を反映。マルイの案内からJR・東急の出口と徒歩時間を追記' }, { date: '2026-12-10', text: '公式LINEミニアプリの整理券申込リンクと営業時間（10:30〜19:00）・休館日（12/31〜1/3）を反映' }],
     title: 'ちいかわPOP UP STOREが溝口に登場｜12月11日から',
     summary: 'マルイファミリー溝口の4階で2027年1月10日まで開催。整理券対象日や駅からのアクセス、年末年始の注意点をまとめました。',
     source: 'https://chiikawa-info.jp/p26/pus_mfmg/index.html', sourceLabel: 'ちいかわインフォ｜溝口会場', characters: [],
     sections: [], // 本文は src/content/blog/mizonokuchi-popup-2026/index.mdx
-    extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }, { label: 'マルイファミリー溝口｜アクセス情報', url: 'https://www.0101.co.jp/078/access/' }, { label: 'ちいかわPOP UP STORE公式X｜溝口会場の開催開始告知', url: 'https://x.com/chiikawa_popup/status/2131200393501884696' }],
+    extraSources: [{ label: 'ちいかわインフォ｜POP UP STORE開催一覧', url: 'https://chiikawa-info.jp/pus' }, { label: 'マルイファミリー溝口｜アクセス情報', url: 'https://www.0101.co.jp/078/access/' }, { label: 'ちいかわPOP UP STORE公式X｜溝口会場の開催開始告知', url: 'https://x.com/chiikawa_popup/status/2131200393501884696' }, { label: 'ちいかわPOP UP STORE公式X｜12月14日13:00からフリー入場', url: 'https://x.com/chiikawa_popup/status/2132307992016277843' }],
   },
   {
     slug: 'sano-popup-2026', category: 'ポップアップ', date: '2026-12-03',
