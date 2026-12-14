@@ -1,6 +1,52 @@
 {
-  "updatedAt": "2026-12-13T10:32:51+09:00",
+  "updatedAt": "2026-12-14T09:00:05+09:00",
   "reports": [
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2132249605387817306",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-14T08:01:35+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "ミニ提灯マグネット 和装なみんな"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132249605387817306"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2132249503151665432",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-14T08:01:11+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ちいかわミルクチョコクランチ",
+        "ふくれジャガードワイヤーポーチ(うさぎ)",
+        "ふくれジャガード舟形ポーチ(うさぎ)"
+      ],
+      "note": "公式Xで2026-12-14の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132249503151665432",
+      "restockDate": "2026-12-14"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2132249399095185785",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-14T08:00:46+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "Tシャツ キャラクターズ(XL)",
+        "総柄 文様 お箸(藍)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132249399095185785"
+    },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2131734675664298340",
       "status": "sold-out-reported",
