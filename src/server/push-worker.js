@@ -122,13 +122,15 @@ async function ticketReminders(env, scheduledTime) {
 async function scheduledHandler(env) {
   try { await monitorOfficialMarket(env); }
   catch (error) {
-    console.error('Official market monitor failed', error instanceof Error ? error.message : 'unknown error');
+    const reason = error instanceof Error ? error.message.slice(0, 300) : 'unknown error';
+    console.error('Official market monitor failed', reason);
     const previous = await env.DB.prepare("SELECT value FROM state WHERE key = 'official-market-failures'").first();
     const failures = Math.min((Number(previous?.value) || 0) + 1, 16);
     const retryAfter = Date.now() + Math.min(900000 * (2 ** (failures - 1)), 21600000);
     await env.DB.batch([
       env.DB.prepare("INSERT INTO state (key, value) VALUES ('official-market-failures', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(failures)),
       env.DB.prepare("INSERT INTO state (key, value) VALUES ('official-market-retry-after', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(retryAfter)),
+      env.DB.prepare("INSERT INTO state (key, value) VALUES ('official-market-last-error', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(reason),
     ]);
   }
   const response = await fetch(`${ORIGIN}/feed.json`, { headers: { 'Accept': 'application/json' } });
@@ -332,7 +334,7 @@ async function monitorOfficialMarket(env) {
   if (!initialized) await env.DB.prepare("INSERT OR IGNORE INTO state (key, value) VALUES ('official-market-initialized', '1')").run();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO state (key, value) VALUES ('official-market-last-success', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(now)),
-    env.DB.prepare("DELETE FROM state WHERE key IN ('official-market-failures', 'official-market-retry-after')"),
+    env.DB.prepare("DELETE FROM state WHERE key IN ('official-market-failures', 'official-market-retry-after', 'official-market-last-error')"),
   ]);
   await deliverOfficialMarketEvents(env, now);
   await env.DB.prepare('DELETE FROM official_market_events WHERE checked_at < ?').bind(now - 7776000000).run();
