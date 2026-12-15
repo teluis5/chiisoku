@@ -36,6 +36,7 @@ import { marketAnnouncements } from '../data/market-announcements';
 <script>
   const API = 'https://notify.chiisoku.com';
   const key = 'chiisoku:market-token:v1';
+  const pendingKey = 'chiisoku:market-pending-token:v1';
   const generalKey = 'chiisoku:push-token:v1';
   const status = document.querySelector<HTMLElement>('#market-status');
   const enable = document.querySelector<HTMLButtonElement>('#market-enable');
@@ -62,10 +63,12 @@ import { marketAnnouncements } from '../data/market-announcements';
       const { key: publicKey } = await keyResponse.json();
       const bytes = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - publicKey.length % 4) % 4)), c => c.charCodeAt(0));
       const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
-      const token = localStorage.getItem(key) || crypto.randomUUID();
+      const token = localStorage.getItem(key) || localStorage.getItem(pendingKey) || crypto.randomUUID();
+      localStorage.setItem(pendingKey, token);
       const response = await fetch(`${API}/market-subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token }) });
+      if (response.status === 409) { say('保存済みの通知情報と一致しません。ブラウザのサイト設定で通知許可をリセットしてから、再登録してください。他のちいそく通知も再設定が必要になる場合があります。'); return; }
       if (!response.ok) throw new Error('subscribe');
-      localStorage.setItem(key, token); await refresh();
+      localStorage.setItem(key, token); localStorage.removeItem(pendingKey); await refresh();
     } catch { say('通知を設定できませんでした。通信環境を確認して、もう一度お試しください。'); }
     finally { enable.disabled = false; }
   });
@@ -92,7 +95,7 @@ import { marketAnnouncements } from '../data/market-announcements';
   fetch(`${API}/market-events`).then(response => { if (!response.ok) throw new Error('events'); return response.json(); }).then(data => {
     if (!Array.isArray(data.events)) throw new Error('events');
     const checkedAt = Number(data.lastCheckedAt);
-    const fresh = checkedAt > 0 && Date.now() - checkedAt <= 90 * 60_000;
+    const fresh = checkedAt > 0 && Date.now() - checkedAt <= 15 * 60 * 60_000;
     monitorReady = fresh && (data.status === 'ready' || data.status === undefined);
     if (checkStatus) {
       if (checkedAt > 0) {
