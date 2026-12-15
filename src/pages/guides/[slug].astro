@@ -72,6 +72,13 @@ const market = [
       {market.map(entry => <article>
         <h3><a href={`https://chiikawamarket.jp/collections/${entry.path}`} data-official><time datetime={entry.date}>{entry.date.replaceAll('-', '/')}</time>　{entry.name} ↗</a></h3>
         <p>{entry.text}</p>
+        {entry.date === '2026-12-18' && <>
+          <ul>
+            <li>優しくなったうさぎとお守りセット：<a href="https://chiikawamarket.jp/products/4571609413790" data-official>通常版</a>／<a href="https://chiikawamarket.jp/products/4571609413790-01" data-official>数量限定の予約版</a></li>
+            <li>福の神なくりまんじゅう・おかめ：<a href="https://chiikawamarket.jp/products/4571609413806" data-official>通常版</a>／<a href="https://chiikawamarket.jp/products/4571609413806-01" data-official>数量限定の予約版</a></li>
+          </ul>
+          <p><strong>予約版は2027年4月下旬以降、入荷次第発送予定です。</strong> 同じ注文のほかの商品もその時期まで待つため、早く受け取りたい商品は注文を分けてください。食品は同時購入できず、注文確定後の分割発送もできません。</p>
+        </>}
       </article>)}
       <h2>再販を待っているときの探し方</h2>
       <p>以前に発売された商品を探すときは再入荷一覧で商品名を確認してください。新しい予約枠が設けられた商品は、公式トップの「新着商品」から日付別の予約商品も確認できます。</p>
