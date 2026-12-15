@@ -1,0 +1,98 @@
+import { communityApi, communitySiteKey } from '../../data/community-config';
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="投稿審査｜ちいそく" description="読者投稿の運営審査画面です。" noindex>
+  <main class="wrap article review-page" data-review data-api={communityApi}>
+    <h1>読者投稿の審査</h1>
+    <p>管理用トークンを入力すると、審査待ち投稿の確認や掲載済み投稿の削除ができます。トークンはこの画面を閉じると破棄されます。</p>
+    <form data-auth-form><label>管理用トークン<input type="password" autocomplete="off" required /></label><label>表示<select><option value="pending">審査待ち</option><option value="published">掲載中</option></select></label><button>投稿を表示</button></form>
+    <p role="status" aria-live="polite" data-review-status></p>
+    <div class="review-list" data-review-list></div>
+    <div class="review-pages"><button type="button" data-prev disabled>前へ</button><button type="button" data-next disabled>次へ</button></div>
+  </main>
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-review]');
+  const api = root?.dataset.api;
+  const list = root?.querySelector<HTMLElement>('[data-review-list]');
+  const status = root?.querySelector<HTMLElement>('[data-review-status]');
+  const form = root?.querySelector<HTMLFormElement>('[data-auth-form]');
+  const filter = form?.querySelector<HTMLSelectElement>('select');
+  const prev = root?.querySelector<HTMLButtonElement>('[data-prev]');
+  const next = root?.querySelector<HTMLButtonElement>('[data-next]');
+  const urls: string[] = [];
+  let token = '', offset = 0, nextOffset: number | null = null, loading = false;
+  const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' }).format(new Date(value));
+  function clearImages() { for (const url of urls.splice(0)) URL.revokeObjectURL(url); }
+  async function loadPosts(target: number) {
+    if (!api || !token || !list || !status || !prev || !next || loading) return;
+    loading = true; prev.disabled = true; next.disabled = true;
+    const selected = filter?.value || 'pending';
+    status.textContent = '読み込み中…'; clearImages(); list.replaceChildren();
+    try {
+      const response = await fetch(api.replace(/\/$/, '') + '/admin/posts?status=' + selected + '&offset=' + target, { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' });
+      if (!response.ok) throw new Error('投稿を取得できませんでした。トークンを確認してください。');
+      const result = await response.json() as { posts: Array<{ id: string; createdAt: string; nickname: string; message: string; productId?: string; stockStatus?: string; stockLocation?: string }>; nextOffset: number | null };
+      offset = target; nextOffset = result.nextOffset;
+      status.textContent = (selected === 'published' ? '掲載中' : '審査待ち') + ' ' + result.posts.length + '件';
+      const fragment = document.createDocumentFragment();
+      for (const post of result.posts) {
+        const card = document.createElement('article'); card.className = 'review-card';
+        const image = document.createElement('img'); image.alt = '投稿された写真'; image.loading = 'lazy';
+        try {
+          const photo = await fetch(api.replace(/\/$/, '') + '/admin/photos/' + post.id, { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' });
+          if (photo.ok) { const url = URL.createObjectURL(await photo.blob()); urls.push(url); image.src = url; }
+          else image.alt = '写真を取得できませんでした';
+        } catch { image.alt = '写真を取得できませんでした'; }
+        const meta = document.createElement('p'); meta.textContent = post.nickname + ' ・ ' + formatDate(post.createdAt) + ' ・ 商品ID: ' + (post.productId || 'なし');
+        const message = document.createElement('p'); message.textContent = post.message; message.style.whiteSpace = 'pre-wrap';
+        card.append(image, meta);
+        if (post.stockStatus) { const stock = document.createElement('p'); stock.textContent = '在庫: ' + post.stockStatus + ' / ' + (post.stockLocation || ''); card.append(stock); }
+        card.append(message);
+        const actions = document.createElement('div'); actions.className = 'review-actions';
+        const choices = selected === 'published' ? [['掲載を取り下げる', 'deleted']] : [['公開する', 'published'], ['却下する', 'rejected']];
+        for (const [label, state] of choices) {
+          const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            try {
+              const changed = await fetch(api.replace(/\/$/, '') + '/admin/posts/' + post.id, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ status: state }), credentials: 'omit' });
+              if (!changed.ok) throw new Error();
+              card.remove(); void loadPosts(offset);
+            } catch { button.disabled = false; status.textContent = '処理できませんでした。もう一度お試しください。'; }
+          });
+          actions.append(button);
+        }
+        card.append(actions); fragment.append(card);
+      }
+      list.append(fragment);
+    } catch (error) { status.textContent = error instanceof Error ? error.message : '読み込みに失敗しました。'; }
+    finally { loading = false; prev.disabled = offset === 0; next.disabled = nextOffset === null; }
+  }
+  form?.addEventListener('submit', event => {
+    event.preventDefault(); token = form.querySelector<HTMLInputElement>('input')?.value || '';
+    nextOffset = null; void loadPosts(0);
+  });
+  prev?.addEventListener('click', () => void loadPosts(Math.max(0, offset - 20)));
+  next?.addEventListener('click', () => { if (nextOffset !== null) void loadPosts(nextOffset); });
+  window.addEventListener('pagehide', () => { token = ''; clearImages(); const input = form?.querySelector<HTMLInputElement>('input'); if (input) input.value = ''; });
+</script>
+
+<style>
+  .review-page form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  .review-page form label { display: grid; flex: 1 1 260px; gap: 5px; }
+  .review-page input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .review-page button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  .review-list { display: grid; gap: 14px; }
+  .review-page :global(.review-card) { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; gap: 8px 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+  .review-page :global(.review-card img) { grid-row: span 3; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--cream); }
+  .review-page :global(.review-card p) { margin: 0; overflow-wrap: anywhere; }
+  .review-page :global(.review-actions) { display: flex; gap: 10px; align-self: end; }
+  .review-page :global(.review-actions button:last-child) { background: #6d6260; }
+  .review-page :global(.review-actions button) { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  .review-page :global(.review-actions button:last-child) { background: #6d6260; }
+  .review-pages { display: flex; gap: 10px; margin-top: 16px; }
+  .review-pages button:disabled { opacity: .5; cursor: default; }
+  @media(max-width: 600px) { .review-page :global(.review-card) { grid-template-columns: 1fr; } .review-page :global(.review-card img) { grid-row: auto; max-height: 360px; } }
+</style>

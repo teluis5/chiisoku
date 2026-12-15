@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import { news } from './src/data/news';
 import { stockHistoryPaths } from './src/data/stock-reports';
 
-const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/'];
+const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/', '/community/submit/', '/community/review/'];
 const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
 
 export default defineConfig({

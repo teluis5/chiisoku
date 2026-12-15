@@ -1,0 +1,93 @@
+import { communityApi, communitySiteKey } from '../../data/community-config';
+import Layout from '../../layouts/Layout.astro';
+import goodsData from '../../data/goods.json';
+
+const products = (goodsData as { items?: { id: string; title: string; shopName?: string }[] }).items ?? [];
+const apiBase = communityApi;
+const productMap = Object.fromEntries(products.map(item => [item.id, { title: item.title, shopName: item.shopName ?? '' }]));
+---
+<Layout title="みんなのグッズ投稿｜ちいそく" description="買ったちいかわグッズの写真や感想、お店で見た在庫状況を共有できます。">
+  <main class="wrap article community-page" data-community-list data-api={apiBase} data-products={JSON.stringify(productMap)}>
+    <p class="eyebrow">COMMUNITY</p>
+    <h1>みんなのグッズ投稿</h1>
+    <p>買ったグッズの写真や感想、お店で見かけた在庫状況を共有できます。投稿は運営が確認してから掲載します。</p>
+    <p class="notice">在庫情報は投稿者が見た時点の報告です。店舗や販売先ごとに状況は異なります。来店・購入前に販売元の最新情報をご確認ください。</p>
+    <a class="primary-link" href="/community/submit/">写真・感想を投稿する</a>
+    <p class="community-status" data-status role="status">投稿を読み込んでいます…</p>
+    <div class="post-grid" data-posts></div>
+    <button type="button" class="more-posts" data-more hidden>さらに表示</button>
+    <p class="empty" data-empty hidden>公開中の投稿はまだありません。最初の投稿をお待ちしています。</p>
+  </main>
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-community-list]');
+  const list = root?.querySelector<HTMLElement>('[data-posts]');
+  const status = root?.querySelector<HTMLElement>('[data-status]');
+  const empty = root?.querySelector<HTMLElement>('[data-empty]');
+  const more = root?.querySelector<HTMLButtonElement>('[data-more]');
+  const api = root?.dataset.api;
+  const products = JSON.parse(root?.dataset.products || '{}') as Record<string, { title: string }>;
+  const stockLabels: Record<string, string> = { available: '在庫あり', low: '残りわずか', 'sold-out': '売り切れ' };
+  const dateLabel = (value: string) => new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeZone: 'Asia/Tokyo' }).format(new Date(value));
+  let offset = 0;
+  async function loadPosts() {
+    if (!list || !status || !more || !api) return;
+    more.disabled = true;
+    try {
+      const response = await fetch(api.replace(/\/$/, '') + '/posts?offset=' + offset, { signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error('load_failed');
+      const { posts, nextOffset } = await response.json() as {
+        posts: Array<{ id: string; createdAt: string; nickname: string; message: string; productId?: string | null; stockStatus?: string | null; stockLocation?: string | null }>;
+        nextOffset: number | null;
+      };
+      for (const post of posts) {
+        const card = document.createElement('article'); card.className = 'post-card';
+        const image = document.createElement('img');
+        image.src = api.replace(/\/$/, '') + '/photos/' + encodeURIComponent(post.id);
+        image.alt = '読者が投稿したグッズの写真'; image.loading = 'lazy'; image.decoding = 'async';
+        const meta = document.createElement('p'); meta.className = 'post-meta';
+        meta.textContent = post.nickname + ' ・ ' + dateLabel(post.createdAt);
+        const message = document.createElement('p'); message.className = 'post-message'; message.textContent = post.message;
+        card.append(image, meta);
+        if (post.productId && products[post.productId]) {
+          const product = document.createElement('p'); product.className = 'post-product';
+          product.textContent = 'グッズ：' + products[post.productId].title; card.append(product);
+        }
+        if (post.stockStatus && stockLabels[post.stockStatus]) {
+          const stock = document.createElement('p'); stock.className = 'post-stock';
+          stock.textContent = '在庫の報告：' + stockLabels[post.stockStatus] + '（' + (post.stockLocation || '購入場所未記載') + '）'; card.append(stock);
+        }
+        card.append(message); list.append(card);
+      }
+      status.textContent = list.children.length + '件の投稿を表示中';
+      if (empty) empty.hidden = list.children.length > 0;
+      more.hidden = nextOffset === null;
+      if (nextOffset !== null) offset = nextOffset;
+    } catch {
+      status.textContent = '投稿を読み込めませんでした。時間をおいて再読み込みしてください。';
+      if (offset > 0) more.hidden = false;
+    } finally { more.disabled = false; }
+  }
+  more?.addEventListener('click', () => void loadPosts());
+  if (api) void loadPosts();
+  else if (status) status.textContent = '投稿機能の接続準備中です。';
+</script>
+
+<style>
+  .community-page { max-width: 920px; }
+  .community-page h1 { margin: 0 0 12px; }
+  .community-page > p { line-height: 1.8; }
+  .notice { padding: 12px 16px; border-radius: 10px; background: var(--cream); color: var(--muted); font-size: 13px; }
+  .primary-link { display: inline-flex; min-height: 46px; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--pink); color: white !important; font-weight: 750; text-decoration: none; }
+  .community-status, .empty { color: var(--muted); font-size: 13px; }
+  .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .community-page :global(.post-card) { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: white; }
+  .community-page :global(.post-card img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--cream); }
+  .community-page :global(.post-card p) { margin: 10px 14px; overflow-wrap: anywhere; }
+  .community-page :global(.post-meta) { color: var(--muted); font-size: 12px; }
+  .community-page :global(.post-product), .community-page :global(.post-stock) { color: var(--pink); font-size: 13px; font-weight: 700; }
+  .community-page :global(.post-message) { white-space: pre-wrap; line-height: 1.7; }
+  .more-posts { margin-top: 16px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--pink); font: inherit; cursor: pointer; }
+  @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,15 @@
+name = "chiisoku-community"
+main = "worker.js"
+compatibility_date = "2026-12-14"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chiisoku-community"
+database_id = "112c12a4-39e0-4f83-ac8e-3fc97ff0d434"
+migrations_dir = "migrations"
+
+[vars]
+SITE_ORIGIN = "https://chiisoku.com"
+
+[triggers]
+crons = ["17 3 * * *"]
