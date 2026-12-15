@@ -8,7 +8,7 @@ import { calendarEvents } from '../data/event-catalog';
     <p>ちいかわの発売日やイベント開催予定をチェック。日程は変更される場合があるため、お出かけ前に公式案内をご確認ください。</p>
     <div id="calendar" hidden>
       <div class="view-switch" role="group" aria-label="表示方法"><button type="button" data-view="calendar" aria-pressed="false">カレンダー</button><button type="button" data-view="timeline" aria-pressed="true">タイムライン</button></div>
-      <div class="calendar-filters" role="group" aria-label="予定の種類"><button type="button" data-category="イベント" aria-pressed="true">イベント</button><button type="button" data-category="発売" aria-pressed="false">発売日</button></div>
+      <div class="calendar-filters" role="group" aria-label="予定の種類"><button type="button" data-category="イベント" aria-pressed="true">イベント</button><button type="button" data-category="発売" aria-pressed="false">発売・予約</button></div>
       <div class="calendar-toolbar"><button type="button" id="calendar-prev" aria-label="前の月へ">←</button><h2 id="calendar-month" aria-live="polite"></h2><button type="button" id="calendar-next" aria-label="次の月へ">→</button><button type="button" id="calendar-today">今月</button></div>
       <div id="calendar-view" hidden><p class="calendar-hint">日付を押すと、その日の予定を表示します。もう一度押すと月の一覧に戻ります。</p><div class="calendar-scroll"><table class="calendar-grid"><thead><tr><th scope="col">日</th><th scope="col">月</th><th scope="col">火</th><th scope="col">水</th><th scope="col">木</th><th scope="col">金</th><th scope="col">土</th></tr></thead><tbody id="calendar-days"></tbody></table></div>
       <section aria-labelledby="calendar-list-title"><h2 id="calendar-list-title">この月の予定</h2><div id="calendar-list" aria-live="polite"></div></section></div>

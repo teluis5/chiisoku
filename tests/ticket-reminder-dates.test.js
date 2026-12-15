@@ -5,6 +5,7 @@ import reminders from '../src/data/ticket-reminders.json' with { type: 'json' };
 import { isTicketReminderDay } from '../src/data/ticket-reminder-dates.js';
 
 const pocket = (venue) => `chiikawa-pocket5-${venue}-2026`;
+const addedVenues = ['mizonokuchi-popup-2026', 'omiya-popup-2026'];
 const active = (day) => reminders.filter((event) =>
   isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)
 ).map(({ id }) => id);
@@ -17,8 +18,10 @@ test('reminder dates follow the next JST admission day, even at year end', () =>
 });
 
 test('existing start and end boundaries are inclusive; other venues are unchanged', () => {
-  assert.deepEqual(active('2026-12-17'), ['chiikawa-sushi-chitose-2026']);
-  assert.deepEqual(active('2026-12-18'), ['chiikawa-sushi-chitose-2026', pocket('ikebukuro')]);
+  assert.deepEqual(active('2026-12-17'), ['chiikawa-sushi-chitose-2026', ...addedVenues]);
+  assert.deepEqual(active('2026-12-18'), ['chiikawa-sushi-chitose-2026', pocket('ikebukuro'), ...addedVenues]);
+  assert.deepEqual(active('2026-12-19'), ['chiikawa-sushi-chitose-2026', pocket('ikebukuro'), ...addedVenues]);
+  assert.deepEqual(active('2026-12-20'), [pocket('ikebukuro')]);
   assert.ok(active('2027-01-10').includes(pocket('ikebukuro')));
   assert.ok(!active('2027-01-11').includes(pocket('ikebukuro')));
   assert.deepEqual(active('2027-01-15'), ['chiikawa-pocket5-nagoya-2027']);
@@ -27,6 +30,7 @@ test('existing start and end boundaries are inclusive; other venues are unchange
 
 test('the Worker only looks up subscriptions for eligible venues at 18:50 and 18:55 JST', async (t) => {
   const checks = [
+    ['2026-12-17T18:50:00+09:00', ['chiikawa-sushi-chitose-2026', ...addedVenues]],
     ['2026-12-30T18:50:00+09:00', [pocket('ikebukuro'), pocket('sendai')]],
     ['2026-12-31T18:55:00+09:00', []],
     ['2027-01-01T18:50:00+09:00', [pocket('ikebukuro'), pocket('sendai'), pocket('tennoji')]],

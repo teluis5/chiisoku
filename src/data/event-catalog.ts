@@ -1,5 +1,6 @@
 import { events, getTicketStatusPeriods, type CalendarEvent } from './events';
 import { communityEvents, describeParticipation, type CommunityEvent } from './community-events';
+import { marketAnnouncements } from './market-announcements';
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 
@@ -147,6 +148,12 @@ validateEventCatalog([
 export const calendarEvents: CalendarEvent[] = [
   ...events.map(event => event.officialUrl ? { ...event, url: `/tickets/${event.id}/` } : event),
   ...communityEventRecords,
+  ...marketAnnouncements.filter(item => item.kind !== '再入荷告知').map(item => ({
+    id: `market-${item.officialUrl.split('/').at(-1)}`,
+    title: item.title, category: '発売' as const, dateLabel: item.kind === '予約開始' ? '予約開始' as const : undefined,
+    start: item.date, end: item.date,
+    url: item.officialUrl,
+  })),
 ];
 
 /** All venue events in the normalized shape consumed by discovery and search pages. */

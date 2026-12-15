@@ -8,16 +8,28 @@ const headers = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-M
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
 const digest = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), x => x.toString(16).padStart(2, '0')).join('');
 
+async function marketHealth(env) {
+  const { results } = await env.DB.prepare("SELECT key, value FROM state WHERE key IN ('official-market-last-success', 'official-market-last-error')").all();
+  const byKey = new Map(results.map(({ key, value }) => [key, value]));
+  const lastCheckedAt = Number(byKey.get('official-market-last-success')) || null;
+  const status = byKey.has('official-market-last-error') ? 'unavailable'
+    : !lastCheckedAt ? 'pending' : Date.now() - lastCheckedAt > 90 * 60_000 ? 'stale' : 'ready';
+  return { lastCheckedAt, status };
+}
+
 async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+  if (url.pathname === '/ticket-capabilities' && request.method === 'GET') {
+    return json({ events: ticketEvents.map(event => event.id) });
+  }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
   if (url.pathname === '/market-events' && request.method === 'GET') {
-    const [{ results }, lastChecked] = await Promise.all([
+    const [{ results }, health] = await Promise.all([
       env.DB.prepare('SELECT id, title, event_type, checked_at, product_url FROM official_market_events ORDER BY checked_at DESC LIMIT 100').all(),
-      env.DB.prepare("SELECT value FROM state WHERE key = 'official-market-last-success'").first(),
+      marketHealth(env),
     ]);
-    return json({ events: results, lastCheckedAt: Number(lastChecked?.value) || null });
+    return json({ events: results, ...health });
   }
   if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/test', '/market-subscribe', '/market-unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'Forbidden' }, 403);
@@ -76,6 +88,7 @@ async function fetchHandler(request, env) {
     return json({ ok: true });
   }
   if (url.pathname === '/market-subscribe') {
+    if ((await marketHealth(env)).status !== 'ready') return json({ error: 'Monitoring unavailable' }, 503);
     if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
     await env.DB.prepare('INSERT INTO official_market_subscriptions (id, endpoint, p256dh, auth, token_hash, created) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, token_hash=excluded.token_hash').bind(id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash, Date.now()).run();
     return json({ ok: true });
@@ -119,7 +132,7 @@ async function ticketReminders(env, scheduledTime) {
   }
 }
 
-async function scheduledHandler(env) {
+async function scheduledMarket(env) {
   try { await monitorOfficialMarket(env); }
   catch (error) {
     const reason = error instanceof Error ? error.message.slice(0, 300) : 'unknown error';
@@ -133,6 +146,9 @@ async function scheduledHandler(env) {
       env.DB.prepare("INSERT INTO state (key, value) VALUES ('official-market-last-error', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(reason),
     ]);
   }
+}
+
+async function scheduledNews(env) {
   const response = await fetch(`${ORIGIN}/feed.json`, { headers: { 'Accept': 'application/json' } });
   if (!response.ok) throw new Error('News feed unavailable');
   const feed = await response.json();
@@ -295,20 +311,26 @@ async function monitorOfficialMarket(env) {
     product.orderCheckedAt = state?.orderCheckedAt || null;
     product.orderRetryAfter = state?.orderRetryAfter || null;
     product.orderFailures = state?.orderFailures || 0;
-    if (product.available && product.preorder && (!state?.orderCheckedAt || now - state.orderCheckedAt >= 86400000) && (!product.orderRetryAfter || now >= product.orderRetryAfter)) {
+    if (product.available && product.preorder && (!state?.available || !state.preorder || !state.orderCheckedAt || now - state.orderCheckedAt >= 86400000) && (!product.orderRetryAfter || now >= product.orderRetryAfter)) {
       try {
         product.madeToOrder = await marketProductIsMadeToOrder(product);
         product.orderCheckedAt = now;
         product.orderRetryAfter = null;
         product.orderFailures = 0;
       } catch (error) {
-        product.madeToOrder = state?.madeToOrder || false;
+        product.madeToOrder = Boolean(state?.available && state.preorder && state.madeToOrder);
         product.orderFailures += 1;
         const retryMs = Number(error?.retryAfterMs) || Math.min(900000 * (2 ** (product.orderFailures - 1)), 21600000);
         product.orderRetryAfter = now + retryMs;
         console.error('Official market product check failed', error instanceof Error ? error.message : 'unknown error');
       }
-    } else if (state) product.madeToOrder = state.madeToOrder;
+    } else if (product.available && product.preorder && state?.available && state.preorder) {
+      product.madeToOrder = state.madeToOrder;
+    } else if (!product.available || !product.preorder) {
+      product.orderCheckedAt = null;
+      product.orderRetryAfter = null;
+      product.orderFailures = 0;
+    }
     if (!initialized) continue;
     let type = '';
     if (!state && product.available) type = product.madeToOrder ? 'made_to_order' : product.preorder ? 'preorder' : 'available';
@@ -377,4 +399,4 @@ async function recordMarketDeliveryFailure(env, eventId, subscriptionId, now, re
   console.error('Official market push delivery failed', reason, `attempt ${attempts}/5`);
 }
 
-export default { fetch: fetchHandler, scheduled(event, env, ctx) { if (event.cron === '* * * * *') ctx.waitUntil(ticketReminders(env, event.scheduledTime)); else ctx.waitUntil(scheduledHandler(env)); } };
+export default { fetch: fetchHandler, scheduled(event, env, ctx) { if (event.cron === '* * * * *') ctx.waitUntil(ticketReminders(env, event.scheduledTime)); else { ctx.waitUntil(scheduledNews(env)); ctx.waitUntil(scheduledMarket(env)); } } };

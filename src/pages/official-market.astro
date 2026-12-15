@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { marketAnnouncements } from '../data/market-announcements';
 ---
 <Layout title="ちいかわマーケット公式通販の再入荷・予約情報｜ちいそく" description="ちいかわマーケット公式通販の商品ページを定期確認し、販売再開・予約受付の変化を記録します。">
   <main class="wrap market-watch">
@@ -11,6 +12,12 @@ import Layout from '../layouts/Layout.astro';
       <p id="market-check-status" role="status" aria-live="polite">監視状態を確認しています。</p>
       <p class="notice">表示・通知は確認時点の情報です。カートに入れても在庫は確保されず、売り切れや表示変更が起こることがあります。購入前に公式商品ページをご確認ください。</p>
     </header>
+    <section aria-labelledby="market-announcements-title">
+      <h2 id="market-announcements-title">公式が発表した発売・予約日</h2>
+      <p>公式通販の告知を掲載しています。受付期間や現在の在庫、発送時期はリンク先でご確認ください。</p>
+      <ul>{marketAnnouncements.map(item => <li><time datetime={item.date}>{item.date.replaceAll('-', '/')}</time> <a href={item.officialUrl} data-official>{item.title} ↗</a></li>)}</ul>
+      <p>商品ページの「入荷お知らせ」が使える場合は、公式のメールで再入荷を確認できます。<a href="https://chiikawamarket.jp/pages/faq" data-official>公式FAQを見る ↗</a></p>
+    </section>
     <section class="subscribe" aria-labelledby="subscribe-title">
       <h2 id="subscribe-title">販売再開・予約受付の通知</h2>
       <p>通知を許可した端末に、確認できた変化をお知らせします。</p>
@@ -35,16 +42,18 @@ import Layout from '../layouts/Layout.astro';
   const disable = document.querySelector<HTMLButtonElement>('#market-disable');
   const say = (message: string) => { if (status) status.textContent = message; };
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+  let monitorReady = false;
   async function refresh() {
     if (!supported) { if (enable) enable.hidden = true; if (disable) disable.hidden = true; say('このブラウザでは通知を利用できません。'); return; }
     if (Notification.permission === 'denied') { if (enable) enable.hidden = true; if (disable) disable.hidden = !localStorage.getItem(key); say('通知がブロックされています。通知を再開するにはブラウザまたは端末の設定を変更してください。'); return; }
     const subscription = await (await navigator.serviceWorker.register('/sw.js')).pushManager.getSubscription();
     const enabled = Boolean(subscription && localStorage.getItem(key));
-    if (enable) enable.hidden = enabled;
+    if (enable) enable.hidden = enabled || !monitorReady;
     if (disable) disable.hidden = !enabled;
-    say(enabled ? '公式通販の通知を受け取る設定です。' : '通知はオフです。');
+    say(enabled ? '公式通販の通知を受け取る設定です。' : monitorReady ? '通知はオフです。' : '監視が確認できるまで新規登録を休止しています。');
   }
   enable?.addEventListener('click', async () => {
+    if (!monitorReady) return;
     enable.disabled = true;
     try {
       if (await Notification.requestPermission() !== 'granted') throw new Error('permission');
@@ -82,15 +91,18 @@ import Layout from '../layouts/Layout.astro';
   const checkStatus = document.querySelector<HTMLElement>('#market-check-status');
   fetch(`${API}/market-events`).then(response => { if (!response.ok) throw new Error('events'); return response.json(); }).then(data => {
     if (!Array.isArray(data.events)) throw new Error('events');
+    const checkedAt = Number(data.lastCheckedAt);
+    const fresh = checkedAt > 0 && Date.now() - checkedAt <= 90 * 60_000;
+    monitorReady = fresh && (data.status === 'ready' || data.status === undefined);
     if (checkStatus) {
-      const checkedAt = Number(data.lastCheckedAt);
       if (checkedAt > 0) {
         const checked = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(checkedAt));
-        checkStatus.textContent = Date.now() - checkedAt > 90 * 60 * 1000 ? `最終確認：${checked}（更新が遅れています）` : `最終確認：${checked}`;
-      } else checkStatus.textContent = '監視の初回確認を待っています。';
+        checkStatus.textContent = monitorReady ? `最終確認：${checked}` : `自動監視の更新が止まっています。最終確認：${checked}`;
+      } else checkStatus.textContent = '自動監視は現在利用できません。公式通販の一覧をご確認ください。';
     }
     if (empty) empty.hidden = data.events.length > 0;
-    if (empty && !data.events.length) empty.textContent = 'まだ変化の記録はありません。初回確認では通知を送らず、基準となる状態を記録します。';
+    if (empty && !data.events.length) empty.textContent = monitorReady ? 'まだ変化の記録はありません。' : '自動確認の記録はありません。';
+    void refresh().catch(() => say('通知の設定を確認できませんでした。'));
     for (const event of data.events) {
       const item = document.createElement('li');
       const time = document.createElement('time'); time.dateTime = new Date(event.checked_at).toISOString(); time.textContent = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(event.checked_at));

@@ -2,8 +2,10 @@
 const measurementId = 'G-60QR8DNX5H';
 type EventName = 'chiisoku_navigation' | 'ticket_apply_click' | 'official_site_click'
   | 'favorite_add' | 'favorite_remove' | 'outing_save' | 'outing_remove'
-  | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder';
-type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; link_position?: string; item_count?: number };
+  | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder'
+  | 'ticket_notification_impression' | 'ticket_notification_click' | 'ticket_notification_result'
+  | 'ticket_calendar_add' | 'affiliate_impression' | 'affiliate_click';
+type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; link_position?: string; item_count?: number; event_id?: string; outcome?: string; sales_channel?: string };
 
 export function track(name: EventName, fields: Fields = {}) {
   if (location.hostname !== 'chiisoku.com' || document.documentElement.dataset.admin !== 'false') return;
@@ -20,6 +22,10 @@ export function trackLink(event: MouseEvent) {
   if (!link || !/^https?:$/.test(link.protocol)) return;
   const source = location.pathname;
   if (link.origin !== location.origin) {
+    const salesChannel = link.dataset.salesChannel;
+    if (salesChannel === 'rakuten' || salesChannel === 'amazon') {
+      track('affiliate_click', { sales_channel: salesChannel, link_position: link.dataset.linkPosition });
+    }
     if (source.startsWith('/tickets/') && link.matches('.ticket-link')) {
       track('ticket_apply_click', { link_domain: link.hostname });
     } else if (link.matches('[data-official], [data-official] a, .shop-official-link, .stock-source, .source-link')

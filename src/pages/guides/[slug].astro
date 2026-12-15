@@ -1,4 +1,6 @@
 ---
+import GoodsShowcase from '../../components/GoodsShowcase.astro';
+import { marketAnnouncements } from '../../data/market-announcements';
 import GuideLayout from '../../layouts/GuideLayout.astro';
 import GuideVenues from '../../components/GuideVenues.astro';
 import GuideShops from '../../components/GuideShops.astro';
@@ -86,6 +88,24 @@ const market = [
     </section>
   </>}
   <p class="checked">掲載情報の確認日　<time datetime="2026-12-13">2026年12月13日</time></p>
+  {guide.slug === 'restaurant' && <>
+    <section><h2>池袋PARCOで食事をする</h2><p>本館7階の「ちいかわレストラン」は予約整理券の案内があります。希望する日と人数を決めたら、電子チケットの集合時刻と券種を確認しましょう。</p><a href="https://cafe.parco.jp/event/reservation/chiikawarestaurant_tokyo?area=029439" data-official>パルコの予約・入店案内 ↗</a></section>
+    <section><h2>グッズショップに行く</h2><p>併設ショップは食事用の予約整理券がなくても利用できます。混雑時にショップ専用の整理券が出る場合があるので、来店日の公式案内も確認してください。</p><a href="/guides/trip/">池袋の別会場と回る順番を見る →</a></section>
+  </>}
+  {guide.slug === 'releases' && <>
+    <section><h2>公式通販の発売・予約告知</h2><ul>{marketAnnouncements.map(item => <li><time datetime={item.date}>{item.date}</time>　<a href={item.officialUrl} data-official>{item.title} ↗</a></li>)}</ul><p>予約受付と発送時期は異なります。同じ商品の通常版と予約版は、商品ページを開いて確認してください。</p><a href="/calendar/?view=releases">発売日カレンダー →</a></section>
+    <section><h2>コンビニのコラボ</h2><p>セブン‐イレブンのコラボでは、対象商品を買う企画と、店舗を巡るLINEスタンプラリーで参加条件が異なります。対象店舗と実施期間は企画ごとに確認してください。</p><a href="/news/chiikawa-seven-eleven-winter-2026/">セブン‐イレブンの企画まとめ →</a> <a href="https://www.sej.co.jp/cmp/ck2612/" data-official>セブン‐イレブン公式 ↗</a></section>
+    <section><h2>ガシャポンと一番くじ</h2><p>ガシャポンの発売時期は週単位で案内されることがあります。商品詳細の取扱店舗と更新日時を確認してください。一番くじは店頭とオンラインの発売日・取扱をそれぞれ確認します。</p><ul><li><a href="https://gashapon.jp/products/result.php?free=%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F" data-official>ガシャポン公式の商品検索 ↗</a></li><li><a href="https://on-line.1kuji.com/Form/Product/ProductList.aspx" data-official>一番くじONLINEの商品一覧 ↗</a></li></ul></section>
+  </>}
+  {guide.slug === 'gifts' && <>
+    <section><h2>相手の推しと使い方を決める</h2><p>1,000円前後なら持ち歩ける文具やステッカー、3,000円前後ならポーチやタオルが候補です。予算は送料も含めて決めましょう。ランダム封入や他作品との選択式の商品は、キャラクター名と選択肢を購入前に確かめてください。</p><p><a href="/oshi/">推しキャラ別の記事 →</a>　<a href="/items/">楽天市場・Amazonの一覧 →</a>　<a href="/guides/market/">公式通販の選び方 →</a></p></section>
+    <section><h2>飾る場所とサイズから選ぶ</h2><p>アクリルスタンドや立体グッズは、台座を含む奥行きと高さを測ってケースを選びます。ぬいぐるみは直射日光を避け、入れ替えやすい棚を。小物は仕切り付きのケースにまとめると、同じシリーズを並べ替えやすくなります。</p></section>
+    <div data-affiliate-experiment><GoodsShowcase title="通販で探せるちいかわグッズ" limit={4} personalize={false} /></div>
+  </>}
+  {guide.slug === 'trip' && <>
+    <section><h2>池袋の予約に合わせて回る順番を決める</h2><ol><li>日付を決めて、最初に時間指定がある会場を予約。</li><li>西武池袋本店の催事と池袋PARCOのレストランは別会場。それぞれの集合場所と入口を確認。</li><li>整理券を取れた時間を軸に、買い物と食事を組み合わせて計画に保存。</li></ol><p><a href="/events/area/tokyo/">東京で開催中の催事 →</a>　<a href="/planner/">おでかけ計画を作る →</a></p></section>
+    <section><h2>宿泊・交通・荷物</h2><p>午前枠を取った場合は前泊も候補です。帰りの列車や飛行機の時刻が決まっている日は、遅い枠を選ぶ前に駅への移動時間を確保しましょう。整理券画面、会場指定の本人確認書類、充電器、グッズを入れる袋を準備します。</p><a href="https://tavi-navi.net/">タビナビで旅行の行き先を探す ↗</a></section>
+  </>}
 </GuideLayout>
 <style>
   section { margin: 30px 0; }

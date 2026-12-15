@@ -1,4 +1,5 @@
 ---
+import DailyBrief from '../components/DailyBrief.astro';
 import GuideNav from '../components/GuideNav.astro';
 import Layout from '../layouts/Layout.astro';
 import GoodsShowcase from '../components/GoodsShowcase.astro';
@@ -10,12 +11,12 @@ import { upcomingEvents } from '../data/event-catalog';
 const latestNews = [...news]
 	.filter((item) => !item.noindex)
 	.sort((a, b) => b.date.localeCompare(a.date) || (b.updatedDate ?? '').localeCompare(a.updatedDate ?? ''))
-	.slice(0, 4);
+	.slice(0, 5);
 
 const discoveryLinks = [
 	{ href: '/events/', label: 'イベントを探す', detail: '開催中・これからの催事', icon: 'calendar' },
 	{ href: '/planner/', label: 'おでかけを計画', detail: '行きたい場所を日程にまとめる', icon: 'route' },
-	{ href: '/items/', label: 'グッズを探す', detail: '公式ショップ・通販情報', icon: 'bag' },
+	{ href: '/items/', label: 'グッズを探す', detail: '楽天市場・Amazonの商品', icon: 'bag' },
 	{ href: '/oshi/', label: '推しから探す', detail: 'キャラクター別の記事', icon: 'star' },
 ];
 ---
@@ -57,6 +58,24 @@ const discoveryLinks = [
 			</nav>
 
 			<GuideNav />
+			<DailyBrief />
+			<section class="latest section-block" id="news" aria-labelledby="latest-title">
+				<div class="section-heading">
+					<div><p class="section-kicker">LATEST UPDATES</p><h2 id="latest-title">最新ニュース</h2></div>
+					<a class="text-link" href="/categories/">カテゴリから探す <span aria-hidden="true">→</span></a>
+				</div>
+				<div class="news-list">
+					{latestNews.map((item) => (
+						<article class="news-row">
+							<div class="news-meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div>
+							<div class="news-copy"><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div>
+							<button class="favorite" data-favorite={item.slug} aria-label={`${item.title}を保存`} aria-pressed="false"><span aria-hidden="true">♡</span> 保存</button>
+						</article>
+					))}
+				</div>
+				<div class="all-news"><a href="/categories/">カテゴリからニュースを探す <span aria-hidden="true">→</span></a></div>
+			</section>
+
 			<section class="upcoming section-block" aria-labelledby="upcoming-title">
 				<div class="section-heading">
 					<div><p class="section-kicker">COMING UP</p><h2 id="upcoming-title">もうすぐの予定</h2></div>
@@ -91,22 +110,7 @@ const discoveryLinks = [
 
 			<PopularArticles />
 
-			<section class="latest section-block" id="news" aria-labelledby="latest-title">
-				<div class="section-heading">
-					<div><p class="section-kicker">LATEST UPDATES</p><h2 id="latest-title">最新ニュース</h2></div>
-					<a class="text-link" href="/categories/">カテゴリから探す <span aria-hidden="true">→</span></a>
-				</div>
-				<div class="news-list">
-					{latestNews.map((item) => (
-						<article class="news-row">
-							<div class="news-meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><span class="category">{item.category}</span></div>
-							<div class="news-copy"><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div>
-							<button class="favorite" data-favorite={item.slug} aria-label={`${item.title}を保存`} aria-pressed="false"><span aria-hidden="true">♡</span> 保存</button>
-						</article>
-					))}
-				</div>
-				<div class="all-news"><a href="/categories/">カテゴリからニュースを探す <span aria-hidden="true">→</span></a></div>
-			</section>
+
 		</div>
 	</main>
 </Layout>

@@ -26,8 +26,14 @@ const eligible = rows
   });
 
 rows.forEach((row) => { row.hidden = true; });
-eligible.slice(0, maxVisible).forEach(({ row, days }) => {
+const current = eligible.filter(item => item.current);
+const future = eligible.filter(item => !item.current);
+const futureCount = Math.min(2, future.length);
+const currentCount = Math.min(current.length, maxVisible - futureCount);
+const featured = [...current.slice(0, currentCount), ...future.slice(0, maxVisible - currentCount)];
+featured.forEach(({ row, days }) => {
   row.hidden = false;
+  row.parentElement?.append(row);
   const label = row.querySelector<HTMLElement>('[data-upcoming-label]');
   if (label) label.textContent = days === 0 ? '今日から' : days === 1 ? '明日から' : days > 1 ? `あと${days}日` : '開催中';
 });

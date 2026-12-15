@@ -1,16 +1,17 @@
 import Ad from '../../../components/Ad.astro';
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import TicketEntryRules from '../../../components/TicketEntryRules.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
-export const articleIntro = 'マルイファミリー溝口4階の会場は12月31日〜1月3日が休館です。年内は12月30日まで、年明けは1月4日〜10日が来場の候補です。JRと東急で駅名も出口も違うので、利用する路線から会場までの行き方をまとめました。';
+export const articleIntro = '溝の口駅近くのマルイファミリー溝口4階で、2027年1月10日まで開催。12月18〜20日入場分のLINE整理券は、12時30分までの枠が前日19時、13時以降の枠が各回の1時間前からです。';
 
 export const articleMenu = [
-  { href: '#venue', label: '会期と会場' },
   { href: '#ticket', label: '整理券' },
+  { href: '#venue', label: '会期と会場' },
   { href: '#goods', label: 'グッズ・特典' },
   { href: '#access', label: 'アクセス' },
   { href: '#compare', label: '関東エリアの他会場' },
@@ -20,6 +21,24 @@ export const articleMenu = [
 <PopupGuide>
 
 <PopupContents items={articleMenu} />
+
+<h2 id="ticket">整理券は何時から申し込める？</h2>
+
+[主催者の12月14日の案内](https://x.com/chiikawa_popup/status/2132376622791872685)で、12月18〜20日入場分の整理券が追加されました。12月18日の12:30入場までの枠は、12月17日19:00から受け付けます。
+
+<TicketEntryRules eventId="mizonokuchi-popup-2026" />
+
+<PopupAction href="/tickets/mizonokuchi-popup-2026/" label="溝口会場の整理券・入場案内を見る" />
+
+<TicketPeriodSummary eventId="mizonokuchi-popup-2026" />
+
+2026年12月14日（月）は13:00からフリー入場と公式Xで案内されました。これは同日の当日案内です。13:00より前や別日については、最新の公式案内をご確認ください。[12月14日のフリー入場案内](https://x.com/chiikawa_popup/status/2132307992016277843)
+
+<ArticleNote title="入場前に確認">
+
+整理券対象日以外の入場方法や、混雑時の整理券配布への切り替えは、当日の状況により変更される場合があります。最新情報は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は希望商品の在庫を保証するものではありません。
+
+</ArticleNote>
 
 <h2 id="venue">溝口会場は2027年1月10日まで開催</h2>
 
@@ -38,23 +57,7 @@ export const articleMenu = [
 
 </EventInfo>
 
-年末年始をまたぐ約1か月間の開催です。12月31日（木）〜1月3日（日）は休館日のため営業しません。最終日の終了時刻や最新の案内は、[溝口会場の公式案内](https://chiikawa-info.jp/p26/pus_mfmg/index.html)とマルイ公式サイトをご確認ください。
-
-<h2 id="ticket">入場整理券の対象日と申し込み前チェック</h2>
-
-<TicketPeriodSummary eventId="mizonokuchi-popup-2026" />
-
-[主催者の12月14日の案内](https://x.com/chiikawa_popup/status/2132376622791872685)によると、12月18日（金）〜20日（日）もLINE整理券を配布します。この3日間の入場は1人1回限りです。**初回受付は12月17日（木）19:00**。12:30入場までの枠は前日19:00から、13:00以降の枠は各回の1時間前から受け付けます。整理券は入場開始時刻から1時間有効です。
-
-2026年12月14日（月）は13:00からフリー入場と公式Xで案内されました。これは同日の当日案内です。13:00より前や別日については、最新の公式案内をご確認ください。[12月14日のフリー入場案内](https://x.com/chiikawa_popup/status/2132307992016277843)
-
-<PopupAction href="/tickets/mizonokuchi-popup-2026/" label="整理券の申込ページへ" note="※次のページで公式の注意事項を確認してから申し込めます。" />
-
-<ArticleNote title="入場前に確認">
-
-整理券対象日以外の入場方法や、混雑時の整理券配布への切り替えは、当日の状況により変更される場合があります。最新情報は[ちいかわPOP UP STORE公式X](https://x.com/chiikawa_popup)で確認してください。整理券は希望商品の在庫を保証するものではありません。
-
-</ArticleNote>
+12月31日はマルイの2階から10階が休業し、1月1日〜3日は全館休業です。4階の会場へ行くなら、12月30日までか1月4日以降に予定を組んでください。[マルイの年末年始の案内](https://www.0101.co.jp/078/)と[溝口会場の公式案内](https://chiikawa-info.jp/p26/pus_mfmg/index.html)で最新の営業情報を確認できます。
 
 <Ad />
 

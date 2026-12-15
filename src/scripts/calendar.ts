@@ -14,7 +14,7 @@ const timelineList = document.querySelector<HTMLElement>('#timeline-list');
 const jstToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 let [year, month] = jstToday().split('-').map(Number); month--;
-let category: CalendarCategory = 'イベント';
+let category: CalendarCategory = new URLSearchParams(location.search).get('view') === 'releases' ? '発売' : 'イベント';
 let selected: string | null = null;
 let view: 'calendar' | 'timeline' = 'timeline';
 function render() {
@@ -47,7 +47,7 @@ function render() {
       }
       const item = document.createElement('article'); item.className = 'timeline-item';
       const link = document.createElement('a'); link.href = event.url; link.textContent = event.title;
-      const detail = document.createElement('p'); detail.textContent = event.start === event.end ? `${event.category}日：${event.start.replaceAll('-', '/')}` : `${event.start < monthStart ? '前月から開催中・' : ''}開催期間：${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
+      const detail = document.createElement('p'); detail.textContent = event.start === event.end ? `${event.dateLabel ?? `${event.category}日`}：${event.start.replaceAll('-', '/')}` : `${event.start < monthStart ? '前月から開催中・' : ''}開催期間：${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
       item.append(link, detail); group.append(item);
     }
   }

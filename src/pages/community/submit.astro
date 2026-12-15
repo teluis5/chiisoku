@@ -18,7 +18,7 @@ const siteKey = communitySiteKey;
       <fieldset>
         <legend>見かけた在庫状況（任意）</legend>
         <label>状況<select name="stockStatus"><option value="">共有しない</option><option value="available">在庫あり</option><option value="low">残りわずか</option><option value="sold-out">売り切れ</option></select></label>
-        <label>購入・確認した店舗や販売先<input name="stockLocation" type="text" maxlength="100" placeholder="例：ちいかわ公式店 ○○店、楽天市場 ○○店" /></label>
+        <label>購入・確認した店舗や販売先 <span data-location-required hidden>（在庫報告には必須）</span><input name="stockLocation" type="text" maxlength="100" placeholder="例：ちいかわ公式店 ○○店、楽天市場 ○○店" /></label>
         <small>選択した店舗・販売先での目撃情報として掲載します。他の店舗や販売先の在庫を示すものではありません。</small>
       </fieldset>
       <label>ニックネーム（任意）<input name="nickname" type="text" maxlength="30" autocomplete="nickname" placeholder="未入力の場合は「ちいそく読者」" /></label>
@@ -38,8 +38,23 @@ const siteKey = communitySiteKey;
   const status = root?.querySelector<HTMLElement>('[data-submit-status]');
   const api = root?.dataset.api;
   const turnstile = window as Window & { turnstile?: { reset(): void } };
+  const choice = form?.querySelector<HTMLSelectElement>('select[name="stockStatus"]');
+  const location = form?.querySelector<HTMLInputElement>('input[name="stockLocation"]');
+  const requiredHint = form?.querySelector<HTMLElement>('[data-location-required]');
+  const updateRequired = () => {
+    const required = Boolean(choice?.value);
+    if (requiredHint) requiredHint.hidden = !required;
+    if (location) {
+      location.required = required;
+      location.setCustomValidity(required && !location.value.trim() ? '店舗名または販売先を入力してください。' : '');
+    }
+  };
+  choice?.addEventListener('change', updateRequired);
+  location?.addEventListener('input', updateRequired);
+  updateRequired();
   form?.addEventListener('submit', async event => {
     event.preventDefault();
+    updateRequired();
     if (!form.reportValidity() || !status) return;
     if (!api) { status.textContent = '投稿機能の接続準備中です。'; return; }
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -62,7 +77,7 @@ const siteKey = communitySiteKey;
       const response = await fetch(`${api.replace(/\/$/, '')}/posts`, { method: 'POST', body: data, credentials: 'omit', signal: AbortSignal.timeout(30000) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'submit_failed');
-      form.reset(); status.textContent = '投稿を受け付けました。運営確認後に掲載します。';
+      form.reset(); updateRequired(); status.textContent = '投稿を受け付けました。運営確認後に掲載します。';
     } catch (error) {
       status.textContent = error instanceof Error && error.message === 'image_too_large'
         ? '写真の容量を小さくして、もう一度お試しください。'

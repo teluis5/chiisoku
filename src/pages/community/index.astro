@@ -59,7 +59,10 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
           const stock = document.createElement('p'); stock.className = 'post-stock';
           stock.textContent = '在庫の報告：' + stockLabels[post.stockStatus] + '（' + (post.stockLocation || '購入場所未記載') + '）'; card.append(stock);
         }
-        card.append(message); list.append(card);
+        const reference = document.createElement('small');
+        reference.textContent = '投稿番号 ' + post.id;
+        card.append(message, reference);
+        list.append(card);
       }
       status.textContent = list.children.length + '件の投稿を表示中';
       if (empty) empty.hidden = list.children.length > 0;

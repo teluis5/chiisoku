@@ -198,5 +198,55 @@
       "visitLimit": "案内された期間の入場は1人1回限りです（ちいかわぽけっと公式LINEから申込）。",
       "validity": "整理券の有効期限は、取得した券の入場開始時刻から1時間です。"
     }
+  },
+  {
+    "id": "mizonokuchi-popup-2026",
+    "title": "ちいかわPOP UP STORE マルイファミリー溝口",
+    "description": "翌日のLINE入場整理券受付",
+    "firstReminderDate": "2026-12-17",
+    "lastReminderDate": "2026-12-19",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://page.line.me/786sasix?oat_content=url&openQrModal=true",
+    "articleUrl": "/news/mizonokuchi-popup-2026/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "12月18日〜20日の入場は1人1回限りです。",
+      "validity": "整理券の有効期限は入場開始時刻から1時間です。"
+    }
+  },
+  {
+    "id": "omiya-popup-2026",
+    "title": "ちいかわPOP UP STORE そごう大宮店",
+    "description": "翌日のLINE入場整理券受付",
+    "firstReminderDate": "2026-12-17",
+    "lastReminderDate": "2026-12-19",
+    "hour": 19,
+    "minute": 0,
+    "lineUrl": "https://page.line.me/786sasix?oat_content=url&openQrModal=true",
+    "articleUrl": "/news/omiya-popup-2026/",
+    "entryRules": {
+      "slots": [
+        {
+          "entry": "12:30入場まで",
+          "useReminderTime": true
+        },
+        {
+          "entry": "13:00入場から",
+          "application": "各回の入場時刻の1時間前"
+        }
+      ],
+      "visitLimit": "12月18日〜20日の入場は1人1回限りです。",
+      "validity": "整理券の有効期限は入場開始時刻から1時間です。"
+    }
   }
 ]

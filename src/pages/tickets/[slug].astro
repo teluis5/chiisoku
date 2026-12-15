@@ -52,18 +52,19 @@ const officialUrl = news.find(item => item.slug === event.id)?.source || event.c
       <p class="event-time">開催時間：{event.communityEvent.openingHours ?? '公式案内をご確認ください'}</p>
       <CommunityEventParticipation event={event.communityEvent} />
     </>}
-    {event.closedText && <p><strong>休館日（お休み）：</strong>{event.closedText}は施設休館日のため入場できません。</p>}
+    {event.closedText && <p><strong>休館日（お休み）：</strong>{event.closedText}は会場が休業するため入場できません。</p>}
     {event.participationNote && <p class="participation-note">{event.participationNote}{event.participationCheckedAt && <>（確認日：{event.participationCheckedAt}）</>}</p>}
     {!event.communityEvent && <p>受付開始時刻や入場条件は変更される場合があります。来場前に最新の案内をご確認ください。</p>}
     {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
     {event.applicationUrl ? <><a class="ticket-link" href={event.applicationUrl} target="_blank" rel="noopener noreferrer">{event.isLineFriendUrl ? '公式LINEを追加して申し込む' : '整理券を申し込む'} ↗</a><p class="hint">{event.isLineFriendUrl ? 'LINEの友だち追加後、トーク画面から希望会場・日時を選んで応募します。友だち追加だけでは応募完了になりません。' : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></> : event.communityEvent ? <p>{event.communityEvent.admission.ticket === 'none' ? '事前申込は不要です。会場での参加方法は公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'same-day' ? '受付は当日会場で行われます。配布場所や定員は変更される場合があるため、来場前に公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'required-entry' ? 'パークへの入場チケットが必要です。営業時間・販売状況・入場条件は来場前に公式案内をご確認ください。' : '事前申込や当日受付の有無は確認できていません。参加方法を公式案内でご確認ください。'}</p> : event.hasArticle ? <p>申込方法や入場条件は記事と公式案内をご確認ください。</p> : <p>参加方法や入場条件は公式案内をご確認ください。</p>}
-    <p><a href={event.communityEvent || !event.hasArticle ? '/events/#venues' : `${event.articleUrl}#ticket`}>{event.communityEvent || !event.hasArticle ? 'イベント一覧へ戻る' : '会場の記事で詳しく確認する'}</a></p>
+    <p><a href={event.communityEvent || !event.hasArticle ? '/events/#venues' : `${event.articleUrl}`}>{event.communityEvent || !event.hasArticle ? 'イベント一覧へ戻る' : '会場の記事で詳しく確認する'}</a></p>
     {!event.communityEvent && event.hasReminder && <section aria-labelledby="reminder-title">
       <h2 id="reminder-title">整理券の通知設定</h2>
       {event.hasReminder ? <TicketReminder eventId={event.id} /> : <p>この会場の受付開始時刻は確認できていないため、通知を設定できません。</p>}
       <p><a href="/notifications/">通知の設定を管理する</a></p>
     </section>}
+    {!event.communityEvent && !event.hasReminder && event.applicationUrl && <p class="notification-note">この会場はちいそくの整理券通知の対象外です。受付方法は公式案内をご確認ください。</p>}
     {event.communityEvent && <p class="notification-note">当日会場で整理券を配布する催事は、オンライン受付開始のプッシュ通知対象外です。</p>}
     {officialUrl && event.showOfficialConfirmation && <dialog class="ticket-confirm" aria-labelledby="ticket-confirm-title" aria-describedby="ticket-confirm-description" data-event-id={event.id}>
       <h2 id="ticket-confirm-title">お申し込み前の確認</h2>

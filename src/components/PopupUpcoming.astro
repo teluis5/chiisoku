@@ -4,7 +4,7 @@ import { japanDate } from '../data/event-title';
 import EventPlanButton from './EventPlanButton.astro';
 import reminders from '../data/ticket-reminders.json';
 const items = events.filter(event => event.category === 'イベント' && /POP\s*UP/i.test(event.title)).sort((a, b) => a.start.localeCompare(b.start));
-const announcedDaily = new Set(['mizonokuchi-popup-2026', 'sano-popup-2026', 'shimoda-popup-2026', 'takasaki-popup-2026', 'kisarazu-popup-2026', 'shinrifu-popup-2026']);
+const announcedDaily = new Set(['sano-popup-2026', 'shimoda-popup-2026', 'takasaki-popup-2026', 'kisarazu-popup-2026', 'shinrifu-popup-2026']);
 const today = japanDate();
 const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 ---
@@ -13,13 +13,15 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
   <p>日付を選ぶと、会期中の会場を休館日も含めて表示します。「要確認」の日は、整理券の要否が分かっていません。</p>
   <div class="visit-controls" data-visit-controls hidden>
     <label>来場日 <input type="date" data-visit-date data-outing-date /></label>
+    <div class="date-shortcuts"><button type="button" data-weekend="6">土曜</button><button type="button" data-weekend="0">日曜</button></div>
+    <label>都道府県 <select data-visit-prefecture><option value="">すべて</option>{[...new Set(items.flatMap(event => event.prefecture ? [event.prefecture] : []))].sort((a,b) => a.localeCompare(b, 'ja')).map(p => <option value={p}>{p}</option>)}</select></label>
     <button type="button" data-visit-reset data-outing-date-reset>直近の一覧に戻す</button>
     <a href="/planner/" data-visit-plan>おでかけ計画を開く →</a>
   </div>
   <p data-visit-count role="status"></p>
-  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reminder-id={reminder.id} data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
-  <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
-  <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-start={event.start} data-end={event.end} data-periods={JSON.stringify(getTicketStatusPeriods(event))}>
+  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reception-prefecture={events.find(event => event.id === reminder.id)?.prefecture} data-reminder-id={reminder.id} data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
+  <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-reception-prefecture={event.prefecture} data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
+  <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-prefecture={event.prefecture} data-start={event.start} data-end={event.end} data-periods={JSON.stringify(getTicketStatusPeriods(event))}>
     <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
     <h3><a href={event.url.startsWith('/') ? event.url : `/tickets/${event.id}/`}>{event.title}</a></h3>
     {event.venueLabel && !event.title.includes(event.venueLabel) && <p>{event.venueLabel}</p>}
@@ -41,6 +43,8 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
   import type { TicketStatus } from '../data/events';
   const root = document.querySelector<HTMLElement>('[data-popup-upcoming]');
   const visit = root?.querySelector<HTMLInputElement>('[data-visit-date]');
+  const prefecture = root?.querySelector<HTMLSelectElement>('[data-visit-prefecture]');
+  const weekend = [...(root?.querySelectorAll<HTMLButtonElement>('[data-weekend]') ?? [])];
   const reset = root?.querySelector<HTMLButtonElement>('[data-visit-reset]');
   const planLink = root?.querySelector<HTMLAnchorElement>('[data-visit-plan]');
   const labels: Record<TicketStatus, string> = {
@@ -52,12 +56,22 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     const today = japanDate();
     const selected = visit?.value;
     if (planLink) planLink.href = selected ? `/planner/?date=${encodeURIComponent(selected)}` : '/planner/';
-    if (reset) reset.disabled = !selected;
+    if (reset) reset.disabled = !selected && !prefecture?.value;
+    weekend.forEach(button => {
+      const day = new Date(today + 'T00:00:00Z');
+      const weekday = Number(button.dataset.weekend);
+      const offset = (weekday - day.getUTCDay() + 7) % 7;
+      day.setUTCDate(day.getUTCDate() + offset);
+      button.value = day.toISOString().slice(0, 10);
+      button.textContent = `${day.getUTCMonth() + 1}/${day.getUTCDate()}（${weekday === 6 ? '土' : '日'}）`;
+      button.setAttribute('aria-pressed', String(selected === button.value));
+    });
     const limit = new Date(`${today}T00:00:00Z`); limit.setUTCDate(limit.getUTCDate() + 7);
     const until = limit.toISOString().slice(0, 10);
+    const matchesPrefecture = (row: HTMLElement) => !prefecture?.value || row.dataset.receptionPrefecture === prefecture.value;
     let reminderCount = 0;
     root.querySelectorAll<HTMLElement>('[data-reminder-id][data-reminder-start][data-reminder-end]').forEach(row => {
-      const show = isTicketReminderDay(row.dataset.reminderId || '', today, row.dataset.reminderStart || '', row.dataset.reminderEnd || '');
+      const show = matchesPrefecture(row) && isTicketReminderDay(row.dataset.reminderId || '', today, row.dataset.reminderStart || '', row.dataset.reminderEnd || '');
       row.hidden = !show;
       if (show) reminderCount++;
     });
@@ -66,7 +80,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     let announcedCount = 0;
     root.querySelectorAll<HTMLElement>('[data-announced-periods]').forEach(row => {
       const periods: {start: string; end: string}[] = JSON.parse(row.dataset.announcedPeriods || '[]');
-      const show = periods.some(period => period.start <= tomorrow && tomorrow <= period.end);
+      const show = matchesPrefecture(row) && periods.some(period => period.start <= tomorrow && tomorrow <= period.end);
       row.hidden = !show;
       if (show) announcedCount++;
     });
@@ -75,7 +89,8 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     let closed = 0;
     root.querySelectorAll<HTMLElement>('[data-start][data-end]').forEach(card => {
       const start = card.dataset.start || '', end = card.dataset.end || '';
-      const show = selected ? start <= selected && selected <= end : end >= today && start <= until;
+      const dateMatches = selected ? start <= selected && selected <= end : end >= today && start <= until;
+      const show = dateMatches && (!prefecture?.value || card.dataset.prefecture === prefecture.value);
       card.hidden = !show;
       if (!show) return;
       visible++;
@@ -103,14 +118,26 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
   };
   root?.querySelector('[data-visit-controls]')?.removeAttribute('hidden');
   visit?.addEventListener('change', update);
-  reset?.addEventListener('click', () => { if (visit) visit.value = ''; update(); });
+  prefecture?.addEventListener('change', update);
+  weekend.forEach(button => button.addEventListener('click', () => {
+    if (!visit) return;
+    visit.value = button.value;
+    visit.dispatchEvent(new Event('change', { bubbles: true }));
+  }));
+  reset?.addEventListener('click', () => {
+    if (visit) visit.value = '';
+    if (prefecture) prefecture.value = '';
+    update();
+  });
   update();
   window.setInterval(update, 60_000);
 </script>
 <style>
   .visit-controls:not([hidden]), .visit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; font-size: 14px; }
   .visit-controls { padding: 14px; border-radius: 12px; background: var(--cream); }
-  .visit-controls input, .visit-controls button { min-height: 44px; padding: 6px 10px; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .date-shortcuts { display: flex; gap: 6px; }
+  .visit-controls button[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); font-weight: 700; }
+  .visit-controls input, .visit-controls select, .visit-controls button { min-height: 44px; padding: 6px 10px; background: white; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
   .visit-controls button:disabled { opacity: .55; }
   .visit-actions { margin-top: 10px; justify-content: space-between; }
   .visit-actions a, .visit-controls a, [data-popup-state] { color: var(--pink); font-weight: 700; }

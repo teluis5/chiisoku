@@ -8,15 +8,25 @@ const description = reminder ? reminderDescription(eventId) : '';
 const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}:00+09:00`) - 5 * 60_000 : 0;
 ---
 <div class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId} data-last-notification={lastNotification}>
-  <button type="button" data-ticket-enable>整理券のプッシュ通知を追加</button>
+  <button type="button" data-ticket-enable hidden>受付開始の10分前・5分前に通知する</button>
   <button type="button" data-ticket-disable hidden>この通知を解除</button>
   {!compact && <p>{description}。受付開始の10分前・5分前に通知します。</p>}
+  {!compact && reminder && <div data-ticket-calendar data-schedule={JSON.stringify(reminder)} hidden>
+    <label>受付日 <select aria-label="カレンダーに追加する受付日"></select></label>
+    <button type="button" data-calendar-download>受付開始をカレンダーに追加（.ics）</button>
+  </div>}
   <p data-ticket-status role="status" aria-live="polite"></p>
 </div>
 <script>
+  import { track } from '../scripts/analytics';
+  import { isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
   const api = 'https://notify.chiisoku.com';
   const tokenKey = 'chiisoku:ticket-reminder-token:v1';
   const prefix = 'chiisoku:ticket-reminder-enabled:v2:';
+  let capabilities: Promise<string[]> | undefined;
+  const supportedEvents = () => capabilities ??= fetch(`${api}/ticket-capabilities`, { signal: AbortSignal.timeout(5000) })
+    .then(response => { if (!response.ok) throw new Error('availability'); return response.json(); })
+    .then(data => Array.isArray(data.events) ? data.events : []);
   document.querySelectorAll<HTMLElement>('.ticket-reminder[data-ticket-event]').forEach(card => {
   const eventId = card.dataset.ticketEvent!;
   const enabledKey = prefix + eventId;
@@ -25,15 +35,41 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
   const status = card.querySelector<HTMLElement>('[data-ticket-status]')!;
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext;
   const expired = () => Date.now() >= Number(card.dataset.lastNotification);
+  const report = (outcome: string) => track('ticket_notification_result', { event_id: eventId, outcome });
   const show = (enabled: boolean) => { enable.hidden = enabled || expired(); disable.hidden = !enabled; status.textContent = expired() ? (enabled ? '通知期間は終了しました。登録済みの通知は解除できます。' : 'この会場の通知受付は終了しました。') : enabled ? 'この会場の整理券通知を登録しています。' : ''; };
-  if (!supported) { enable.disabled = true; status.textContent = 'このブラウザでは通知を利用できません。iPhone・iPadはホーム画面に追加して開いてください。'; }
-  else if (Notification.permission === 'denied') { enable.disabled = true; status.textContent = '通知がブロックされています。端末の設定をご確認ください。'; }
-  else navigator.serviceWorker.register('/sw.js').then(async registration => { show(Boolean(await registration.pushManager.getSubscription()) && localStorage.getItem(enabledKey) === '1'); }).catch(() => { status.textContent = '通知の設定を確認できませんでした。'; });
+  const exposure = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting) && !enable.hidden) {
+      track('ticket_notification_impression', { event_id: eventId });
+      exposure.disconnect();
+    }
+  }, { threshold: 0.5 });
+  exposure.observe(enable);
+  if (!supported || Notification.permission === 'denied') {
+    status.textContent = supported ? 'ブラウザで通知が許可されていません。' : 'このブラウザでは通知を利用できません。iPhoneはホーム画面に追加してから開いてください。';
+    if (supported && localStorage.getItem(enabledKey) === '1') {
+      void navigator.serviceWorker.register('/sw.js').then(() => { disable.hidden = false; }).catch(() => {});
+    }
+  } else {
+    navigator.serviceWorker.register('/sw.js').then(async registration => {
+      const subscription = await registration.pushManager.getSubscription();
+      const enabled = Boolean(subscription && localStorage.getItem(enabledKey) === '1');
+      disable.hidden = !enabled;
+      const events = await supportedEvents();
+      if (!events.includes(eventId)) {
+        status.textContent = '通知の提供状況を確認できません。カレンダーからも受付を確認できます。';
+        return;
+      }
+      show(enabled);
+    }).catch(() => { status.textContent = '通知の設定を確認できませんでした。'; });
+  }
   enable.addEventListener('click', async () => {
     if (expired()) { show(false); return; }
+    track('ticket_notification_click', { event_id: eventId });
     enable.disabled = true;
     try {
-      if (await Notification.requestPermission() !== 'granted') { status.textContent = '通知が許可されませんでした。'; return; }
+      const permission = await Notification.requestPermission();
+      report(permission === 'granted' ? 'permission_granted' : permission === 'denied' ? 'permission_denied' : 'permission_dismissed');
+      if (permission !== 'granted') { status.textContent = '通知が許可されませんでした。'; return; }
       const registration = await navigator.serviceWorker.register('/sw.js');
       const response = await fetch(`${api}/key`); if (!response.ok) throw new Error();
       const { key } = await response.json();
@@ -43,7 +79,8 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
       const result = await fetch(`${api}/ticket-subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token, eventId }) });
       if (!result.ok) throw new Error();
       localStorage.setItem(tokenKey, token); localStorage.setItem(enabledKey, '1'); show(true);
-    } catch { status.textContent = '登録できませんでした。時間をおいて再度お試しください。'; }
+      report('registered');
+    } catch { report('registration_failed'); status.textContent = '登録できませんでした。時間をおいて再度お試しください。'; }
     finally { enable.disabled = false; }
   });
   disable.addEventListener('click', async () => {
@@ -57,11 +94,58 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
     } catch { status.textContent = '解除できませんでした。再度お試しください。'; }
     finally { disable.disabled = false; }
   });
+
+  const calendar = card.querySelector<HTMLElement>('[data-ticket-calendar]');
+  const select = calendar?.querySelector('select');
+  if (calendar && select && calendar.dataset.schedule) {
+    const schedule = JSON.parse(calendar.dataset.schedule);
+    const format = (value: number) => String(value).padStart(2, '0');
+    const hour = format(schedule.hour);
+    const minute = format(schedule.minute);
+    for (let day: string = schedule.firstReminderDate; day <= schedule.lastReminderDate; day = nextCalendarDate(day)) {
+      if (!isTicketReminderDay(eventId, day, schedule.firstReminderDate, schedule.lastReminderDate)) continue;
+      if (Date.parse(`${day}T${hour}:${minute}:00+09:00`) <= Date.now()) continue;
+      const admission = nextCalendarDate(day);
+      select.add(new Option(`${Number(day.slice(5,7))}/${Number(day.slice(8))} ${hour}:${minute}（入場日 ${Number(admission.slice(5,7))}/${Number(admission.slice(8))}）`, day));
+    }
+    calendar.hidden = !select.options.length;
+    calendar.querySelector('button')?.addEventListener('click', () => {
+      const start = new Date(`${select.value}T${hour}:${minute}:00+09:00`);
+      if (!select.value || start.getTime() <= Date.now()) return;
+      const timestamp = (date: Date) => date.toISOString().replaceAll('-', '').replaceAll(':', '').replace('.000', '').replace(/\.\d{3}Z$/, 'Z');
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//chiisoku.com//Ticket reminder//JA','BEGIN:VEVENT',
+        `UID:${eventId}-${select.value}@chiisoku.com`, `DTSTAMP:${timestamp(new Date())}`, `DTSTART:${timestamp(start)}`,
+        `SUMMARY:${String(schedule.title).replace(/([\\;,])/g, '\\$1')} 整理券受付`, `URL:https://chiisoku.com/tickets/${eventId}/`,
+        'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:整理券受付開始まで10分','END:VALARM','END:VEVENT','END:VCALENDAR'];
+      const encoder = new TextEncoder();
+      const fold = (line: string) => {
+        let result = '';
+        let bytes = 0;
+        for (const char of line) {
+          const size = encoder.encode(char).length;
+          if (bytes + size > 75) { result += '\r\n '; bytes = 1; }
+          result += char;
+          bytes += size;
+        }
+        return result;
+      };
+      const file = URL.createObjectURL(new Blob([lines.map(fold).join('\r\n') + '\r\n'], {type:'text/calendar;charset=utf-8'}));
+      const link = document.createElement('a');
+      link.href = file;
+      link.download = `${eventId}-${select.value}.ics`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(file), 30_000);
+      track('ticket_calendar_add', { event_id: eventId });
+    });
+  }
   });
 </script>
 <style>
   .ticket-reminder { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
   .ticket-reminder button { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 24px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  [data-ticket-calendar]:not([hidden]) { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  [data-ticket-calendar] select { min-height: 44px; max-width: 100%; }
+  [data-ticket-calendar] button { color: var(--pink); background: var(--cream); }
   .ticket-reminder button:disabled { opacity: .6; }
   .ticket-reminder p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
   .ticket-reminder [data-ticket-status]:empty { display: none; }

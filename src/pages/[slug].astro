@@ -22,10 +22,10 @@ const labels: Record<string, { title: string; intro: string; schedule: string }>
 };
 const page = labels[category.slug];
 const pageTitle = category.slug === 'popup'
-  ? 'ちいかわポップアップストア一覧｜全国の開催予定・整理券を日付で確認'
+  ? 'ちいかわポップアップストア全国一覧｜今週末の開催場所・整理券'
   : `${page.title}の情報｜ちいそく`;
 const pageDescription = category.slug === 'popup'
-  ? 'ちいかわポップアップストアの開催中・開催予定の会場を全国から探せます。行きたい日を選んで会期、休館日、整理券の対象日を比較。地域別のイベントや常設店、会場ごとの申込案内にも移れます。'
+  ? '今週末の土曜・日曜を選び、全国の会場と整理券の対象日、休館日を比較できます。都道府県や任意の来場日でも絞り込めます。'
   : page.intro;
 const pageHeading = category.slug === 'popup' ? 'ちいかわポップアップストア一覧' : page.title;
 const pageIntro = category.slug === 'popup'

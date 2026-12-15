@@ -1,0 +1,96 @@
+---
+import { clinicSecondReleaseReservations, events, getTicketStatusPeriods } from '../data/events';
+import { upcomingEvents } from '../data/event-catalog';
+import reminders from '../data/ticket-reminders.json';
+import { marketAnnouncements } from '../data/market-announcements';
+const starts = upcomingEvents.filter(event => event.category === 'イベント');
+const releases = events.filter(event => event.category === '発売');
+const clinicReceptionDays = events.filter(event => event.seriesLabel === 'ちいかわクリニック' && event.ticketPeriods?.length)
+  .flatMap(event => getTicketStatusPeriods(event).filter(period => period.status === 'required'));
+---
+<section id="today" class="daily" aria-labelledby="daily-title" data-daily>
+  <h2 id="daily-title">今日のちい活</h2>
+  <p data-daily-date></p>
+  <ul>
+    <li data-clinic-reception={JSON.stringify(clinicReceptionDays)} data-clinic-from={clinicSecondReleaseReservations.firstComeFrom} data-clinic-time={clinicSecondReleaseReservations.startsAt} data-kind={`${clinicSecondReleaseReservations.startsAt} 入店予約`} hidden>
+      <span data-daily-label></span><a href="/clinic/#venues">ちいかわクリニックの会場別入店案内</a>
+    </li>
+    {reminders.map(reminder => <li data-reminder={JSON.stringify(reminder)} hidden>
+      <span data-daily-label></span><a href={`/tickets/${reminder.id}/`} data-navigation-type="daily_to_ticket">{reminder.title}</a>
+    </li>)}
+    {[...releases, ...starts].sort((a,b) => a.start.localeCompare(b.start)).map(event => <li data-brief-date={event.start} data-kind={event.category === '発売' ? '発売' : '開催開始'} hidden>
+      <span data-daily-label></span><a href={event.url}>{event.title}</a>
+    </li>)}
+    {marketAnnouncements.map(item => <li data-brief-date={item.date} data-kind={item.kind} hidden>
+      <span data-daily-label></span><a href={item.officialUrl} data-official>{item.title} ↗</a>
+    </li>)}
+  </ul>
+  <p data-daily-empty hidden>今日・明日の掲載予定はありません。</p>
+  <nav aria-label="日程と在庫">
+    <a href="/popup/#popup-upcoming-title">今週末の会場・整理券</a>
+    <a href="/guides/releases/">新商品・発売日</a>
+    <a href="/stock/">実店舗の再入荷・品切れ</a>
+    <a href="/official-market/">公式通販の再入荷・予約</a>
+    <a href="/oshi/">推しキャラ別の新着</a>
+  </nav>
+</section>
+<script>
+  import { japanDate } from '../data/event-title';
+  import { isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
+  const root = document.querySelector('[data-daily]');
+  const update = () => {
+    if (!root) return;
+    const today = japanDate();
+    const tomorrow = nextCalendarDate(today);
+    const dateLabel = root.querySelector('[data-daily-date]');
+    if (dateLabel) dateLabel.textContent = `${Number(today.slice(5,7))}月${Number(today.slice(8))}日（日本時間）`;
+    let visible = 0;
+    const rows = [...root.querySelectorAll<HTMLElement>('li')];
+    const ordered = [];
+    for (const row of rows) {
+      const reminder = row.dataset.reminder ? JSON.parse(row.dataset.reminder) : null;
+      let day = row.dataset.briefDate ?? '';
+      let kind = row.dataset.kind ?? '';
+      let time = '';
+      if (row.dataset.clinicReception && row.dataset.clinicFrom) {
+        const periods: Array<{ start: string; end: string }> = JSON.parse(row.dataset.clinicReception);
+        const admissionFrom = row.dataset.clinicFrom;
+        time = row.dataset.clinicTime ?? '';
+        const days = Date.now() >= Date.parse(`${today}T${time}:00+09:00`) ? [tomorrow, today] : [today, tomorrow];
+        day = days.find(date => {
+          const admission = nextCalendarDate(date);
+          return admission >= admissionFrom && periods.some(period => period.start <= admission && admission <= period.end);
+        }) ?? '';
+      }
+      if (reminder) {
+        time = `${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}`;
+        const days = Date.now() >= Date.parse(`${today}T${time}:00+09:00`) ? [tomorrow, today] : [today, tomorrow];
+        day = days.find(date => isTicketReminderDay(reminder.id, date, reminder.firstReminderDate, reminder.lastReminderDate)) ?? '';
+        kind = `${time} 整理券受付`;
+      }
+      row.hidden = day !== today && day !== tomorrow;
+      if (row.hidden) continue;
+      visible++;
+      const label = row.querySelector('[data-daily-label]');
+      const started = day === today && time && Date.now() >= Date.parse(`${today}T${time}:00+09:00`);
+      if (label) label.textContent = `${day === today ? '今日' : '明日'} ${kind}${started ? '開始済み' : ''}`;
+      ordered.push({day, row});
+    }
+    ordered.sort((a,b) => a.day.localeCompare(b.day));
+    for (const {row} of ordered) root.querySelector('ul')?.append(row);
+    const empty = root.querySelector<HTMLElement>('[data-daily-empty]');
+    if (empty) empty.hidden = visible > 0;
+  };
+  update();
+  window.setInterval(update, 60_000);
+</script>
+<style>
+  .daily { padding: clamp(16px, 3vw, 26px); background: var(--cream); border-radius: 14px; margin: 26px 0 0; }
+  h2 { margin: 0; font-size: 22px; }
+  [data-daily-date] { margin: 4px 0; font-size: 13px; color: var(--muted); }
+  ul { padding: 0; list-style: none; }
+  li:not([hidden]) { padding: 8px 0; display: flex; gap: 8px 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  li span { color: var(--pink); font-size: 13px; font-weight: 700; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+  nav a { align-content: center; min-height: 44px; color: var(--pink); }
+</style>

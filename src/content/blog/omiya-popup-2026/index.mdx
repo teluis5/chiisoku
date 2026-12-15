@@ -1,4 +1,5 @@
 import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
+import TicketEntryRules from '../../../components/TicketEntryRules.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
 import PopupAction from '../../../components/PopupAction.astro';
@@ -33,11 +34,13 @@ export const articleMenu = [
 
 ※混雑状況により、閉場時間前に入場が制限される場合があります。
 
-<h2 id="ticket"><span id="ticket"></span>入場整理券</h2>
+<h2 id="ticket">入場整理券</h2>
 
 <TicketPeriodSummary eventId="omiya-popup-2026" />
 
-12月18日（金）〜12月20日（日）はLINEで取得する入場整理券が配布され、この期間は1人1回限りの入場です。12時30分入場までの整理券は前日19時から、13時以降の整理券は各回の1時間前から受付開始。整理券は記載された入場開始時刻から1時間有効です。申込みは[LINEの整理券ページ](https://page.line.me/786sasix?oat_content=url&openQrModal=true)から行えます。これらの条件は[ちいかわPOP UP STORE公式Xの2026年12月14日投稿](https://x.com/chiikawa_popup/status/2132376852174143696)で案内されています。混雑状況に応じてフリー入場に切り替わる場合があります。最新の案内は[そごう大宮店の公式ページ](https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612)もご確認ください。
+[主催者の12月14日の案内](https://x.com/chiikawa_popup/status/2132376852174143696)で、12月18〜20日入場分のLINE整理券が案内されています。12月18日の12:30入場までの枠は、12月17日19:00から受け付けます。最新の入場方法は[そごう大宮店の公式ページ](https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612)でも確認できます。
+
+<TicketEntryRules eventId="omiya-popup-2026" />
 
 <PopupAction href="/tickets/omiya-popup-2026/" label="整理券の案内ページへ" note="※次のページで公式の注意事項を確認できます。" />
 
