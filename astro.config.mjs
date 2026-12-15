@@ -1,3 +1,4 @@
+import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
@@ -10,7 +11,7 @@ const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item
 export default defineConfig({
   site: 'https://chiisoku.com',
   trailingSlash: 'always',
-  integrations: [
+  integrations: [rakutenAffiliateIds(), 
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
