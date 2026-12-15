@@ -1,28 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TicketGantt from '../components/TicketGantt.astro';
-import ClinicLocations from '../components/ClinicLocations.astro';
-import { clinicSecondReleaseReservations, events, formatShortDate } from '../data/events';
+import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedDates } from '../data/events';
 import { news } from '../data/news';
 const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
 const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
 ---
-<Layout title="ちいかわクリニック｜開催場所・入店予約・グッズ・購入特典" description="ちいかわクリニックの特設会場とちいかわらんどの対象店舗を地方別に紹介。会期、LINE入店予約、公式通販を確認できます。">
+<Layout title="ちいかわクリニック｜開催期間・入店予約・グッズ・購入特典" description="ちいかわクリニックの会場別の開催期間と入店予約をタイムラインで紹介。グッズ、公式通販、購入特典も確認できます。">
   <main class="wrap clinic">
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
     <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月15日</p></header>
-    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#venues">地方別の開催・取扱場所</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">購入特典</a></nav>
-    <section class="intro"><h2>ちいかわクリニックはどこで買える？</h2><p>特設会場とちいかわらんどの対象店舗を地方別にまとめました。販売開始日は現在の在庫を示すものではありません。公式通販の情報はグッズ欄から確認できます。</p><p>会場によって終了日や入店方法が異なります。お出かけ前に公式案内をご確認ください。</p></section>
-    <ClinicLocations />
-    {clinicEvents.some(event => event.ticketPeriods?.length) && <TicketGantt items={clinicEvents} title="ちいかわクリニック開催期間と入店予約" id="clinic-schedule" />}
+    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">購入特典</a></nav>
+    <span id="venues"></span>
+    <span id="ends"></span>
+    <TicketGantt items={clinicEvents} title="ちいかわクリニック開催期間と入店予約" id="clinic-schedule" />
+    {clinicEvents.filter(event => event.closedDates?.length).map(event => <p class="note">{event.venueLabel ?? event.title}の休館日　{formatClosedDates(event)}</p>)}
     <section id="ticket">
       <div class="section-head"><h2>入店予約・整理券</h2></div>
-      <p>{formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}以降の入店分は、対象会場で<strong>入店希望日の前日{clinicSecondReleaseReservations.startsAt}からLINE先着受付</strong>です。地方別一覧の会場を開き、「LINE予約案内を開く」から申込方法を確認できます。顔写真を登録し、名前は本人確認書類と同じ表記で入力します。当日は書類の原本を持参してください。</p>
-      <p>12月15日以降は、上の会場別案内からLINEの申込先を開けます。顔写真を登録し、名前は当日使う本人確認書類と同じ表記で入力します。入店時は書類の原本を持参してください。</p>
+      <p>{formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}以降の入店分は、対象会場で<strong>入店希望日の前日{clinicSecondReleaseReservations.startsAt}からLINE先着受付</strong>です。タイムラインの「整理券の詳細と通知」から会場の申込方法を確認できます。顔写真を登録し、名前は本人確認書類と同じ表記で入力します。当日は書類の原本を持参してください。</p>
       <p>ちいかわらんど各店の入店方法は、店舗ごとの案内をご確認ください。</p>
       <div class="link-row"><a href={clinicSecondReleaseReservations.officialUrl}>期間限定会場の入店チケット案内 ↗</a><a href="https://www.jrkumamotocity.com/uploads/pdfs/jrkumamotocity/000002/000002/7724de90.pdf">熊本会場の公式案内 ↗</a></div>
     </section>
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>
+    <p id="stores"><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">ちいかわらんどの対象店舗は公式発表を見る ↗</a></p>
+    <p>12月11日発売商品は大阪梅田店でも取り扱いがあります。<a class="source-link" href="https://chiikawa-info.jp/p26/chiikawaclinic/" target="_blank" rel="noopener noreferrer">公式案内を見る ↗</a></p>
     <section id="benefits"><div class="section-head"><h2>購入特典</h2></div><p>期間限定会場などでは、対象商品を税込3,300円以上でプラスチックカード、5,500円以上でボールペン、8,800円以上でぬいぐるみおかおバッジが案内されています。特典はなくなり次第終了です。</p><p>通販の特典は条件が異なります。対象商品や配布状況は、各販売先でご確認ください。</p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">会場の購入特典の公式発表を見る ↗</a></section>
     <nav class="bottom-links"><a href="/guides/land/">ちいかわらんどの店舗一覧 →</a><a href="/guides/market/">公式通販の予約・再入荷情報 →</a><a href="/popup/">ポップアップ開催情報 →</a><a href="/goods/">グッズの記事 →</a></nav>
   </main>
