@@ -1,0 +1,215 @@
+---
+import { events } from '../data/events';
+import { getShopCampaign } from '../data/shop-campaigns';
+import { shops } from '../data/shops';
+import EventPlanButton from './EventPlanButton.astro';
+
+type Location = {
+  id: string;
+  prefecture: string;
+  name: string;
+  kind: 'venue' | 'store';
+  start: string;
+  end?: string;
+  details?: string;
+  closedDates?: string[];
+  participationNote?: string;
+  hasApplication?: boolean;
+  campaignTitle?: string;
+  stockNote?: string;
+  href: string;
+};
+const regions: Record<string, string[]> = {
+  '北海道・東北': ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県'],
+  '関東': ['茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県'],
+  '北陸・甲信越': ['新潟県','富山県','石川県','福井県','山梨県','長野県'],
+  '東海': ['岐阜県','静岡県','愛知県','三重県'],
+  '近畿': ['滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県'],
+  '中国・四国': ['鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県'],
+  '九州・沖縄': ['福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'],
+};
+const campaigns = ['chiikawa-clinic-2026', 'chiikawa-clinic-umeda-2026']
+  .map(getShopCampaign).filter(campaign => campaign !== undefined);
+const locations: Location[] = events.filter(event => event.seriesLabel === 'ちいかわクリニック').map(event => ({
+  id: event.id, prefecture: event.prefecture ?? '地域未設定', name: event.venueLabel ?? event.title,
+  kind: 'venue', start: event.start, end: event.end, details: event.openingHours,
+  closedDates: event.closedDates, participationNote: event.participationNote, hasApplication: Boolean(event.ticketApplicationUrl),
+  href: `/tickets/${event.id}/`,
+}));
+for (const campaign of campaigns) {
+  for (const shopId of campaign.shopIds) {
+    const shop = shops.find(item => item.id === shopId);
+    if (!shop) continue;
+    locations.push({
+      id: `${campaign.id}-${shop.id}`, prefecture: shop.prefecture, name: shop.name,
+      kind: 'store', start: campaign.startsOn, end: campaign.endsOn, details: shop.place,
+      campaignTitle: campaign.title, stockNote: campaign.stockNote, href: campaign.officialUrl,
+    });
+  }
+}
+const regionFor = (prefecture: string) => Object.keys(regions).find(region => regions[region].includes(prefecture)) ?? '地域未設定';
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const ended = (item: Location) => Boolean(item.end && item.end < today);
+const regionNames = [...new Set(locations.map(item => regionFor(item.prefecture)))];
+regionNames.sort((a, b) => {
+  const order = [...Object.keys(regions), '地域未設定'];
+  return order.indexOf(a) - order.indexOf(b);
+});
+const date = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+---
+
+<section id="venues" class="clinic-locations" aria-labelledby="locations-title" data-clinic-locations>
+  <span id="stores" class="anchor"></span>
+  <span id="ends" class="anchor"></span>
+  <h2 id="locations-title">開催・取扱場所を地方から探す</h2>
+  <p>近くの地方から、特設会場とちいかわらんどの対象店舗をまとめて探せます。</p>
+  <nav class="region-links" aria-label="地方へ移動">
+    {regionNames.map((region, index) => <a href={`#clinic-region-${index}`} data-region-link={region} hidden={!locations.some(item => regionFor(item.prefecture) === region && !ended(item))}>{region}</a>)}
+    <a href="#clinic-ended">終了した会場</a>
+  </nav>
+  <p class="stock-note">ちいかわらんどの販売開始日は在庫の保証を示しません。現在の在庫は各店舗にご確認ください。</p>
+  {regionNames.map((region, index) => <section class="region-group" id={`clinic-region-${index}`} data-region-group={region} hidden={!locations.some(item => regionFor(item.prefecture) === region && !ended(item))}>
+    <h3>{region}</h3>
+    <ul data-region-list>
+      {locations.filter(item => regionFor(item.prefecture) === region && !ended(item)).map(item => <li data-location data-region={region} data-start={item.start} data-end={item.end} data-kind={item.kind}>
+        <details>
+          <summary>
+            <span class:list={['location-kind', { 'is-store': item.kind === 'store' }]}>{item.kind === 'store' ? 'ちいかわらんど' : '特設会場'}</span>
+            <span class="location-name">{item.name}</span>
+            <span class="location-date">{item.kind === 'store' ? <>販売開始 <time datetime={item.start}>{date(item.start)}</time></> : <>会期 <time datetime={item.start}>{date(item.start)}</time>〜{item.end ? <time datetime={item.end}>{date(item.end)}</time> : '終了日未定'}</>}</span>
+            <span class="location-pref">{item.prefecture}</span>
+            {Boolean(item.closedDates?.length) && <span class="location-pref">休館日　{item.closedDates?.map(date).join('・')}</span>}
+          </summary>
+          <div class="location-details">
+            {item.campaignTitle && <p>対象商品　{item.campaignTitle}</p>}
+            {item.details && <p>{item.kind === 'venue' ? '営業時間' : '所在地'}　{item.details}</p>}
+            {Boolean(item.closedDates?.length) && <p>休館日　{item.closedDates?.map(date).join('・')}</p>}
+            {item.participationNote && <p>入店案内　{item.participationNote}</p>}
+            {item.kind === 'store' && <><p>現在の在庫　未確認</p>{item.stockNote && <p>{item.stockNote}</p>}</>}
+            <div class="location-actions">
+              {item.kind === 'venue' && <EventPlanButton planId={item.id} />}
+              <a href={item.href} {...(item.kind === 'store' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{item.kind === 'store' ? '対象店舗の公式発表 ↗' : item.hasApplication ? 'LINE予約案内を開く →' : '入店方法・公式案内を見る →'}</a>
+            </div>
+          </div>
+        </details>
+      </li>)}
+    </ul>
+  </section>)}
+  <section class="region-group ended-group" id="clinic-ended">
+    <h3>終了した会場・店舗販売</h3>
+    <ul data-ended-list>
+      {locations.filter(ended).map(item => <li data-location data-region={regionFor(item.prefecture)} data-end={item.end} data-kind={item.kind}>
+        <details>
+          <summary>
+            <span class="location-kind is-ended">{item.kind === 'venue' ? '特設会場・終了' : '店舗販売・終了'}</span>
+            <span class="location-name">{item.name}</span>
+            <span class="location-date">{date(item.end!)}に終了</span>
+            <span class="location-pref">{item.prefecture}</span>
+          </summary>
+          <div class="location-details">
+            <p>{item.kind === 'venue' ? '会期' : '販売期間'}　{date(item.start)}〜{date(item.end!)}</p>
+            {item.campaignTitle && <p>対象商品　{item.campaignTitle}</p>}
+            {item.details && <p>{item.kind === 'venue' ? '営業時間（開催時）' : '所在地'}　{item.details}</p>}
+            {Boolean(item.closedDates?.length) && <p>休館日　{item.closedDates?.map(date).join('・')}</p>}
+            {item.participationNote && <p>入店案内　{item.participationNote}</p>}
+            {item.stockNote && <p>{item.stockNote}</p>}
+            <a href={item.href}>公式案内を見る →</a>
+          </div>
+        </details>
+      </li>)}
+    </ul>
+    <p data-ended-empty hidden={locations.some(ended)}>終了した会場・店舗販売はありません。</p>
+  </section>
+  <p class="location-sources"><a href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">開催会場・対象店舗の公式発表 ↗</a> ・ <a href="https://chiikawa-info.jp/ck_land.html" target="_blank" rel="noopener noreferrer">ちいかわらんど公式店舗案内 ↗</a></p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-clinic-locations]').forEach(root => {
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-region-group]')];
+    const endedList = root.querySelector<HTMLElement>('[data-ended-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-ended-empty]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-location]')];
+    function update() {
+      const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      for (const row of rows) {
+        const isEnded = Boolean(row.dataset.end && row.dataset.end < today);
+        const list = isEnded ? endedList : groups.find(group => group.dataset.regionGroup === row.dataset.region)?.querySelector('[data-region-list]');
+        if (list && row.parentElement !== list) {
+          // Refresh the summary and details when the final day has passed since the build.
+          const summary = row.querySelector('summary')!;
+          const kind = summary.querySelector<HTMLElement>('.location-kind')!;
+          const date = summary.querySelector<HTMLElement>('.location-date')!;
+          if (isEnded) {
+            kind.textContent = row.dataset.kind === 'store' ? '店舗販売・終了' : '特設会場・終了';
+            kind.classList.add('is-ended');
+            kind.classList.remove('is-store');
+            const end = row.dataset.end!;
+            date.textContent = `${Number(end.slice(0, 4))}年${Number(end.slice(5, 7))}月${Number(end.slice(8, 10))}日に終了`;
+            const format = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
+            const period = document.createElement('p');
+            period.textContent = `${row.dataset.kind === 'store' ? '販売期間' : '会期'}　${format(row.dataset.start!)}〜${format(end)}`;
+            row.querySelector('.location-details')?.prepend(period);
+            const actions = row.querySelector('.location-actions');
+            if (actions) {
+              const link = actions.querySelector('a');
+              if (link) link.textContent = '公式案内を見る →';
+              actions.querySelector('[data-event-plan-control]')?.remove();
+            }
+          }
+          list.append(row);
+        }
+      }
+      empty.hidden = endedList.children.length > 0;
+      for (const group of groups) {
+        const hasRows = Boolean(group.querySelector('[data-region-list]')?.children.length);
+        group.hidden = !hasRows;
+        const link = [...root.querySelectorAll<HTMLElement>('[data-region-link]')].find(item => item.dataset.regionLink === group.dataset.regionGroup);
+        if (link) link.hidden = !hasRows;
+      }
+    }
+    function scheduleUpdate() {
+      const day = 86400000;
+      const untilMidnight = day - ((Date.now() + 9 * 3600000) % day);
+      window.setTimeout(() => { update(); scheduleUpdate(); }, untilMidnight + 100);
+    }
+    update();
+    scheduleUpdate();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
+  });
+</script>
+
+<style>
+  .clinic-locations { margin: 36px 0; }
+  .clinic-locations h2 { font-size: 22px; }
+  .anchor, .region-group { scroll-margin-top: 80px; }
+  .anchor { display: block; }
+  .region-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .region-links a { display: inline-flex; align-items: center; min-height: 42px; border: 1px solid var(--line); border-radius: 22px; padding: 5px 12px; color: var(--ink); font-size: 14px; text-decoration: none; font-weight: 700; }
+  .region-links a[hidden], .region-group[hidden] { display: none; }
+  .stock-note { background: var(--cream); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+  .region-group { margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .region-group h3 { margin: 0; padding: 10px 16px; background: var(--cream); font-size: 18px; }
+  .region-group ul { list-style: none; padding: 0; margin: 0; }
+  .region-group li + li { border-top: 1px solid var(--line); }
+  .region-group summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; padding: 14px 34px 14px 16px; cursor: pointer; position: relative; list-style: none; }
+  .region-group summary::-webkit-details-marker { display: none; }
+  .region-group summary::after { content: ''; position: absolute; right: 16px; top: 20px; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .region-group details[open] summary::after { transform: rotate(225deg); }
+  .region-group summary:focus-visible { outline: 2px solid var(--pink); outline-offset: -3px; }
+  .location-kind { border-radius: 16px; padding: 3px 9px; background: #f7e7d7; color: #77451d; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .location-kind.is-store { background: #e3eee8; color: #345747; }
+  .location-kind.is-ended { background: #eae6e3; color: #5e5550; }
+  .location-name { font-size: 16px; font-weight: 700; }
+  .location-date, .location-pref { font-size: 14px; color: var(--muted); }
+  .location-date { font-weight: 700; color: var(--ink); }
+  .location-details { padding: 0 16px 14px; font-size: 14px; }
+  .location-details p { margin: 4px 0; }
+  .location-details a, .location-sources a { color: var(--pink); font-weight: 700; }
+  .location-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; }
+  .ended-group > p { padding: 0 16px; font-size: 14px; }
+  @media (max-width: 600px) {
+    .clinic-locations h2 { font-size: 19px; }
+    .region-group summary { padding: 12px 32px 12px 12px; }
+    .location-date { flex-basis: 100%; }
+  }
+</style>
