@@ -2,9 +2,11 @@ import { events } from './events';
 import automatedNews from './automated-news.json';
 import { formatEventArticleTitle, type EventTitleTemplate } from './event-title';
 import type { NewsCategory } from './categories';
+import { pressReleaseImages, type PressReleaseImage } from './press-release-images';
 export type NewsItem = {
   slug: string; category: NewsCategory; date: string; title: string; summary: string;
   source: string; sourceLabel: string; characters: string[];
+  articleImage?: PressReleaseImage;
   sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
   extraSources?: { label: string; url: string }[];
   updatedDate?: string; updateLog?: { date: string; text: string }[];
@@ -352,7 +354,10 @@ const newsItems: NewsInput[] = [
   },
 ];
 
-const allNewsItems: NewsInput[] = [...newsItems, ...(automatedNews as NewsInput[])];
+const allNewsItems: NewsInput[] = [...newsItems, ...(automatedNews as NewsInput[])].map(item => ({
+  ...item,
+  articleImage: item.articleImage ?? pressReleaseImages[item.slug],
+}));
 
 export const news: NewsItem[] = allNewsItems.map(item => {
   if (item.eventTitle) {

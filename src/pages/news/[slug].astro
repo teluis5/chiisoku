@@ -76,6 +76,10 @@ const related = relatedArticles(item, today, nearbySlugs);
       <div class="article-main-body">
     <div id="admin-source" data-slug={item.slug} hidden></div>
     <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
+    {item.articleImage && <figure class="article-release-image">
+      <img src={item.articleImage.url} alt={item.articleImage.alt} loading="lazy" decoding="async" />
+      <figcaption>{item.articleImage.caption && <>{item.articleImage.caption}　</>}画像提供：<a href={item.articleImage.creditUrl} target="_blank" rel="noopener noreferrer">{item.articleImage.credit}（PR TIMES）</a></figcaption>
+    </figure>}
     <div class="article-tools" aria-label="記事の保存と共有">
     <div class="article-actions">
       <button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button>
@@ -156,6 +160,10 @@ const related = relatedArticles(item, today, nearbySlugs);
     .has-hero .article-hero :global(.cached-x) { margin: 0; }
   }
   .article-intro { margin: 0 0 16px; }
+  .article-release-image { margin: 20px 0 24px; }
+  .article-release-image img { display: block; width: 100%; height: auto; }
+  .article-release-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; text-align: right; }
+  .article-release-image figcaption a { color: inherit; }
   .article-tools { margin-bottom: 12px; }
   .calendar-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; text-decoration: none; }
   .calendar-action span { color: var(--muted); font-size: 11px; }
