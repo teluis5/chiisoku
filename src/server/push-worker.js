@@ -30,6 +30,20 @@ async function fetchHandler(request, env) {
       env.DB.prepare('SELECT id, title, event_type, checked_at, product_url FROM official_market_events ORDER BY checked_at DESC LIMIT 100').all(),
       marketHealth(env),
     ]);
+    // Changes alone omit the initial listing. Read only public products from the same snapshot.
+    if (url.searchParams.get('listings') === '1' && health.lastCheckedAt) {
+      const { results: listings } = await env.DB.prepare(`
+        SELECT p.title, p.product_url, p.preorder, p.order_status, changes.restocked_at
+        FROM official_market_products p
+        LEFT JOIN (
+          SELECT handle, MAX(checked_at) AS restocked_at FROM official_market_events
+          WHERE event_type = 'stock' AND checked_at <= ?1 GROUP BY handle
+        ) changes ON changes.handle = p.handle AND p.preorder = 0
+        WHERE p.available = 1 AND p.checked_at = ?1
+        ORDER BY changes.restocked_at DESC, p.rowid DESC LIMIT 1001
+      `).bind(health.lastCheckedAt).all();
+      return json({ events: results, ...health, listings: listings.slice(0, 1000), truncated: listings.length > 1000 });
+    }
     return json({ events: results, ...health });
   }
   if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/test', '/market-subscribe', '/market-unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
