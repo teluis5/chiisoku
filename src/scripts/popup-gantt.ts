@@ -1,4 +1,5 @@
 import { formatClosedDates, getTicketStatus, type CalendarEvent } from '../data/events';
+import type { TimelineEvent } from '../data/clinic-store-entries';
 import holidays from '../data/holidays.json';
 
 const regions = [
@@ -25,15 +26,19 @@ const count = root.querySelector<HTMLElement>('[data-gantt="count"]');
 const jst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dayMs = 86400000;
 const today = Date.parse(`${jst}T00:00:00Z`);
-const start = today - dayMs;
-const end = today + 60 * dayMs;
+const events = JSON.parse(root.dataset.events || '[]') as TimelineEvent[];
+const fullPeriod = root.dataset.fullPeriod === 'true' && events.length > 0;
+const dateMs = (date: string) => Date.parse(`${date}T00:00:00Z`);
+const start = fullPeriod ? Math.min(...events.map(event => dateMs(event.start))) : today - dayMs;
+const end = fullPeriod ? Math.max(...events.map(event => dateMs(event.end))) : today + 60 * dayMs;
 const days = Math.round((end - start) / dayMs) + 1;
 const dateText = (time: number) => new Date(time).toISOString().slice(0, 10);
-const events = JSON.parse(root.dataset.events || '[]') as CalendarEvent[];
+const jstTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const ended = (event: TimelineEvent) => fullPeriod && (event.end < jst || (event.end === jst && 'storeEntry' in event && !!event.storeEntry.endTime && jstTime >= event.storeEntry.endTime));
 if (root && rangeLabel && content && seriesChips && sortChips && count) {
   root.hidden = false;
-  rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}（昨日から60日後まで）`;
-  const items = events.filter(event => event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
+  rangeLabel.textContent = `${dateText(start).replaceAll('-', '/')} 〜 ${dateText(end).replaceAll('-', '/')}${fullPeriod ? '' : '（昨日から60日後まで）'}`;
+  const items = events.filter(event => event.start <= dateText(end) && event.end >= dateText(start)).sort((a,b) => Number(ended(a)) - Number(ended(b)) || orderFor(a.prefecture) - orderFor(b.prefecture) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title, 'ja'));
   if (!items.length) { const p = document.createElement('p'); p.textContent = 'この期間の会場は登録されていません。'; content.append(p); }
   else {
     const dialog = document.createElement('dialog'); dialog.className = 'gantt-status-dialog';
@@ -53,23 +58,44 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     const headings = new Map<string, HTMLElement>();
     let previousRegion = '';
     for (const event of items) {
-      const region = regionFor(event.prefecture);
+      const region = `${ended(event) ? '終了・' : ''}${regionFor(event.prefecture)}`;
       if (region !== previousRegion) { const heading = document.createElement('div'); heading.className = 'gantt-region'; const text = document.createElement('span'); text.textContent = region; heading.append(text); inner.append(heading); headings.set(region, heading); previousRegion = region; }
       const row = document.createElement('div'); row.className = 'gantt-row';
       rows.push({ row, event, region });
       const name = document.createElement('div'); name.className = 'gantt-name';
       const link = document.createElement('a'); link.href = event.url; link.textContent = event.venueLabel || event.title.replace(/^ちいかわPOP UP STORE\s*/, '');
       const place = document.createElement('span'); place.className = 'gantt-prefecture'; place.textContent = event.prefecture || '都道府県未登録';
-      if (event.seriesLabel) { const chip = document.createElement('span'); chip.className = 'gantt-series'; chip.textContent = event.seriesLabel; place.append(' ', chip); }
+      if (fullPeriod || event.seriesLabel) { const chip = document.createElement('span'); chip.className = `gantt-series ${fullPeriod ? ('storeEntry' in event ? 'store-type' : 'venue-type') : ''}`; chip.textContent = fullPeriod ? ('storeEntry' in event ? 'ちいかわらんど' : '特設会場') : event.seriesLabel || ''; place.append(' ', chip); }
       const period = document.createElement('small');
       const closedText = formatClosedDates(event);
-      period.textContent = closedText ? `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}（休館：${closedText}）` : `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
+      const dateRange = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
+      period.textContent = 'storeEntry' in event
+        ? `入店制限 ${dateRange}${event.storeEntry.endTime ? ` ${event.storeEntry.endTime}まで` : ''}（${event.storeEntry.scope}）`
+        : closedText ? `${dateRange}（休館：${closedText}）` : dateRange;
+      if (ended(event)) { const badge = document.createElement('small'); badge.className = 'gantt-ended'; badge.textContent = 'storeEntry' in event ? '入店制限終了' : '開催終了'; name.append(badge); }
       name.append(place, link, period);
+      if ('storeEntry' in event) {
+        const sales = document.createElement('small');
+        sales.textContent = event.storeEntry.campaign === 'dec18'
+          ? '12/18新商品・再販' + (event.storeEntry.clinicPouchExcluded ? '・クリニック巾着は催事会場で販売' : '')
+          : `記念商品販売開始 ${event.storeEntry.salesStart.replaceAll('-', '/')}・販売終了日未発表`;
+        name.append(sales);
+      }
       const track = document.createElement('div'); track.className = 'gantt-track';
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       const first = Math.max(0, Math.round((Date.parse(`${event.start}T00:00:00Z`) - start) / dayMs));
       const last = Math.min(days - 1, Math.round((Date.parse(`${event.end}T00:00:00Z`) - start) / dayMs));
-      const stateFor = (date: string) => getTicketStatus(event, date);
+      if ('storeEntry' in event) {
+        const description = event.storeEntry.campaign === 'dec18'
+          ? `${event.venueLabel || event.title}　12/18新商品・再販。 ${period.textContent}。${event.storeEntry.clinicPouchExcluded ? 'クリニック巾着ポーチは催事会場で販売します。' : '予約は商品の購入を保証しません。'}`
+          : `${event.venueLabel || event.title}　${period.textContent}。記念商品販売開始 ${event.storeEntry.salesStart}。販売終了日は未発表です。`;
+        const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'gantt-store-bar gantt-status-bar';
+        bar.style.gridColumn = `${first + 1} / ${last + 2}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description);
+        const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = '入店制限'; label.setAttribute('aria-hidden', 'true'); bar.append(label);
+        bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = false; dialogLink.textContent = event.storeEntry.entryUrl ? 'LINE入店チケット案内（受付終了の場合あり）' : 'ちいかわらんど公式案内'; dialogLink.href = event.storeEntry.entryUrl || event.officialUrl || event.url; dialog.showModal(); });
+        track.append(bar); row.append(name, track); inner.append(row); continue;
+      }
+      const stateFor = (date: string) => getTicketStatus(event as CalendarEvent, date);
       const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, 'entry-required': { label: '施設入場券が必要', short: '入場券', className: 'gantt-entry-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, closed: { label: '休館日（お休み）', short: '休館', className: 'gantt-closed-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
@@ -121,7 +147,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         if (matches) { visible++; visibleRegions.add(item.region); }
       }
       const byDate = sortChips.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.dataset.value === 'date';
-      const sorted = [...rows].sort((a, b) => byDate ? a.event.start.localeCompare(b.event.start) || orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.title.localeCompare(b.event.title, 'ja') : orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.start.localeCompare(b.event.start) || a.event.title.localeCompare(b.event.title, 'ja'));
+      const sorted = [...rows].sort((a, b) => Number(ended(a.event)) - Number(ended(b.event)) || (byDate ? a.event.start.localeCompare(b.event.start) || orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.title.localeCompare(b.event.title, 'ja') : orderFor(a.event.prefecture) - orderFor(b.event.prefecture) || a.event.start.localeCompare(b.event.start) || a.event.title.localeCompare(b.event.title, 'ja')));
       let lastRegion = '';
       for (const item of sorted) {
         if (!byDate && item.region !== lastRegion) { const heading = headings.get(item.region); if (heading) { heading.hidden = !visibleRegions.has(item.region); inner.append(heading); } lastRegion = item.region; }
