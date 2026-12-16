@@ -8,7 +8,7 @@ const latest = [...news]
   .slice(0, limit);
 ---
 <section id="news" class="latest-news" aria-labelledby="latest-news-heading">
-  <div class="latest-heading"><h2 id="latest-news-heading">新着ニュース</h2><a href="/news/">一覧へ →</a></div>
+  <div class="latest-heading"><h2 id="latest-news-heading">新着ニュース <i aria-hidden="true">News</i></h2><a href="/news/">一覧を見る <span aria-hidden="true">›</span></a></div>
   <div class="news-list">
     {latest.map(item => <article class="news-card">
       <a class="news-link" href={`/news/${item.slug}/`}>
@@ -26,32 +26,36 @@ const latest = [...news]
   </div>
 </section>
 <style>
-  .latest-news{margin-top:40px}
-  .latest-heading{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #342d2c;padding-bottom:16px}
-  .latest-heading h2{margin:0;font-family:'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;font-size:24px;font-weight:800;color:#51352e}
-  .latest-heading a{color:#94445a}
-  .news-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
-  .news-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #efd3d4;border-radius:16px;box-shadow:0 3px 0 #f1dfda}
-  .news-link{display:block;height:auto;color:inherit;text-decoration:none}
-  .news-link:hover h3{text-decoration:underline}
-  .news-image{display:grid;place-items:center;aspect-ratio:16/10;background:#fff7ed;overflow:hidden}
-  .news-image img{display:block;width:100%;height:100%;object-fit:contain}
-  .news-image-fallback{background:#fff3cf}
-  .news-image-fallback img{width:80%;height:80%;object-fit:contain}
-  .news-body{padding:12px 14px 8px}
-  .news-category{display:inline-block;padding:2px 9px;border-radius:12px;background:#ffe5eb;color:#8f4053;font-size:12px;font-weight:700}
-  .news-body h3{margin:6px 0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-  .news-body time{font-size:12px;color:#805b5a}
-  .news-credit{margin:0;padding:0 14px 12px;font-size:10px;line-height:1.45;color:#725b56;overflow-wrap:anywhere}
-  .news-credit a{color:inherit;text-decoration:underline}
-  @media(max-width:600px){
-    .latest-news{margin-top:32px}
-    .latest-heading h2{font-size:21px}
-    .news-list{grid-template-columns:1fr;gap:10px}
-    .news-link{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:stretch}
-    .news-image{height:100%;min-height:105px;aspect-ratio:auto}
-    .news-body{padding:10px 12px 6px}
-    .news-body h3{font-size:14px;line-height:1.45}
-    .news-credit{padding:0 12px 9px;font-size:10px}
+  .latest-news { margin-top: 30px; color: #493037 }
+  .latest-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px }
+  .latest-heading h2 { font: 700 22px/1.5 var(--serif); letter-spacing: .04em; margin: 0 }
+  .latest-heading i { font: 400 28px/1 'Allura',cursive; color: #a84355; vertical-align: middle; letter-spacing: 0 }
+  .latest-heading a { display: flex; align-items: center; gap: 6px; min-height: 44px; font: 700 13px/1 var(--round); color: #94445a; text-decoration: none }
+  .latest-heading span { font: 400 19px/1 Arial }
+  .news-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px }
+  .news-card { min-width: 0; border-top: 1px solid var(--line); padding: 14px 0 10px }
+  .news-link { display: block; text-decoration: none }
+  .news-link:hover h3,.latest-heading a:hover { text-decoration: underline }
+  .news-image { aspect-ratio: 16/10; background: #f9f0e6; border-radius: 11px; overflow: hidden }
+  .news-image img { display: block; width: 100%; height: 100%; object-fit: contain }
+  .news-image-fallback { background: #fff3cf; padding: 8% }
+  .news-body { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; min-width: 0 }
+  .news-category { color: #a54158; font: 700 12px/1.45 var(--round) }
+  .news-body time { font-size: 12px; color: #766e6a }
+  .news-body h3 { order: 1; width: 100%; margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere }
+  .news-credit { margin: 7px 0 0; font-size: 10px; line-height: 1.45; color: #725b56; overflow-wrap: anywhere }
+  @media(max-width:800px) {
+    .latest-news { margin-top: 14px }
+    .latest-heading { margin-bottom: 0 }
+    .latest-heading h2 { font-size: 20px }
+    .latest-heading a { font-size: 12px }
+    .news-list { grid-template-columns: 1fr; gap: 0 }
+    .news-card { padding-block: 11px }
+    .news-link { display: grid; grid-template-columns: 30% minmax(0,1fr); align-items: center; gap: 14px }
+    .news-image { aspect-ratio: 4/3 }
+    .news-body { margin: 0; gap: 4px 8px }
+    .news-body h3 { font-size: 14px; line-height: 1.45 }
+    .news-body time,.news-category { font-size: 11px }
+    .news-credit { text-align: right }
   }
 </style>

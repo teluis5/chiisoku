@@ -3,9 +3,32 @@ import { featureForSeries } from './guides';
 import reminders from './ticket-reminders.json';
 import { pressReleaseImages, type PressReleaseImage } from './press-release-images';
 
-// Optional editorial promotions. Dates are inclusive JST calendar dates.
-export const featuredOverrides: { title: string; url: string; start: string; end: string; priority: number }[] = [];
-type Feature = { title: string; url: string; start: string; end: string; priority: number; override: boolean; reminderIds: string[]; image?: PressReleaseImage; imageEnd?: string };
+export type Feature = {
+  title: string;
+  url: string;
+  start: string;
+  end: string;
+  priority: number;
+  override: boolean;
+  reminderIds: string[];
+  image?: PressReleaseImage;
+  imageEnd?: string;
+  headline?: string;
+  venue?: string;
+  prefecture?: string;
+};
+
+// Editorial cover dates control placement only, not event dates or availability (inclusive JST).
+export const featuredOverrides: Omit<Feature, 'override' | 'reminderIds'>[] = [
+  {
+    title: 'ちいかわクリニック\nマスコット全12種',
+    headline: 'ナース姿に、\nひと目ぼれ。',
+    url: '/news/clinic-nurse-mascot-2026/',
+    start: '2026-12-13', end: '2026-12-20', priority: 1,
+    image: pressReleaseImages['clinic-nurse-mascot-2026'],
+  },
+];
+
 const grouped = new Map<string, Feature>();
 const articleCounts = new Map<string, number>();
 for (const event of venueEvents) if (event.url.startsWith('/news/')) articleCounts.set(event.url, (articleCounts.get(event.url) ?? 0) + 1);
@@ -23,9 +46,19 @@ for (const event of venueEvents) {
     if (event.start < existing.start) existing.start = event.start;
     if (event.end > existing.end) existing.end = event.end;
     existing.reminderIds.push(event.id);
+    // Never label a series-wide date range with one venue.
+    existing.venue = undefined;
+    existing.prefecture = undefined;
     if (!existing.image && image) { existing.image = image; existing.imageEnd = event.end; }
     else if (image && existing.image?.url === image.url && (!existing.imageEnd || event.end > existing.imageEnd)) existing.imageEnd = event.end;
-  } else grouped.set(url, { title, url, start: event.start, end: event.end, priority: 0, override: false, reminderIds: [event.id], image, imageEnd: image ? event.end : undefined });
+  } else {
+    const venue = !guide && !sharedArticle ? event.venueLabel : undefined;
+    grouped.set(url, {
+      title, url, start: event.start, end: event.end, priority: 0, override: false,
+      reminderIds: [event.id], image, imageEnd: image ? event.end : undefined,
+      venue, prefecture: venue ? event.prefecture : undefined,
+    });
+  }
 }
 export const featureReminders = reminders.map(({id, firstReminderDate, lastReminderDate}) => ({id, firstReminderDate, lastReminderDate}));
 export const homeFeatures: Feature[] = [...featuredOverrides.map(item => ({ ...item, override: true, reminderIds: [] })), ...grouped.values()];

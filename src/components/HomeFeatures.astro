@@ -1,0 +1,235 @@
+---
+import { homeFeatures, featureReminders } from '../data/home-features';
+---
+<section class="feature-carousel" aria-label="注目の特集。自動切り替えは操作すると停止します" aria-roledescription="カルーセル"
+  data-feature-carousel data-features={JSON.stringify(homeFeatures)} data-reminders={JSON.stringify(featureReminders)}>
+  <div class="feature-track" data-feature-track tabindex="0" aria-label="特集一覧。左右の矢印キー、スワイプ、スクロールバーで切り替えられます">
+    <div class="feature-slide">
+      <a class="feature-banner" data-layout="illustration" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature">
+        <div class="copy"><i aria-hidden="true">Pick up</i><strong>イベント・おでかけ先を探す</strong></div>
+        <div class="visual"><img class="feature-art" src="/home-feature-illustration.webp" alt="" width="1000" height="512" /></div>
+      </a>
+    </div>
+  </div>
+  <template>
+    <div class="feature-slide">
+      <a class="feature-banner" data-navigation-type="home_feature" data-link-position="home_feature">
+        <div class="copy">
+          <i aria-hidden="true">Pick up</i>
+          <span class="location"></span>
+          <strong></strong>
+          <span class="subtitle"></span>
+          <span class="dates"></span>
+        </div>
+        <div class="visual"><img alt="" decoding="async" /></div>
+        <svg class="bow" aria-hidden="true" viewBox="0 0 58 32" fill="none"><path d="M1 13C14 23 23 4 27 10S16 16 16 9S29 10 28 14S34 0 40 5S31 16 27 13S32 27 46 30M27 13C17 13 13 27 1 25M26 14C27 19 24 24 21 27M28 13C41 8 42 20 56 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </a>
+      <p class="feature-credit"><a target="_blank" rel="noopener noreferrer"></a></p>
+    </div>
+  </template>
+  <span class="sr-title" role="status" data-feature-announcement></span>
+</section>
+<script>
+import type { Feature, featureReminders } from '../data/home-features';
+import { featureLayout, selectFeatures, shortDay } from '../data/home-schedule';
+import { japanDate } from '../data/event-title';
+
+const carousel = document.querySelector<HTMLElement>('[data-feature-carousel]');
+if (carousel) {
+  const all: Feature[] = JSON.parse(carousel.dataset.features!);
+  const reminders: typeof featureReminders = JSON.parse(carousel.dataset.reminders!);
+  const track = carousel.querySelector<HTMLElement>('[data-feature-track]')!;
+  const fallback = track.firstElementChild!;
+  const template = carousel.querySelector('template')!;
+  const announcement = carousel.querySelector<HTMLElement>('[data-feature-announcement]')!;
+  const slideStep = () => track.clientWidth + (Number.parseFloat(getComputedStyle(track).columnGap) || 0);
+  let lastDay = '';
+
+  const renderFeatures = () => {
+    const today = japanDate();
+    if (today === lastDay) return;
+    lastDay = today;
+    const items = selectFeatures(all, reminders, today);
+    if (!items.length) {
+      track.replaceChildren(fallback);
+      return;
+    }
+    track.replaceChildren(...items.map((item, index) => {
+      const slide = template.content.cloneNode(true) as DocumentFragment;
+      const banner = slide.querySelector<HTMLAnchorElement>('.feature-banner')!;
+      const image = slide.querySelector('img')!;
+      const credit = slide.querySelector<HTMLElement>('.feature-credit')!;
+      const layout = featureLayout(item);
+      banner.href = item.url;
+      banner.dataset.layout = layout;
+      const label = item.title.replaceAll('\n', '、') + 'の特集を見る（' + (index + 1) + ' / ' + items.length + '）';
+      banner.setAttribute('aria-label', label);
+      const title = slide.querySelector('strong')!;
+      const subtitle = slide.querySelector<HTMLElement>('.subtitle')!;
+      const illustration = () => {
+        credit.remove();
+        banner.dataset.layout = 'illustration';
+        banner.setAttribute('aria-label', label);
+        title.classList.remove('short');
+        title.textContent = item.title;
+        subtitle.textContent = '';
+        image.className = 'feature-art';
+        image.src = '/home-feature-illustration.webp';
+      };
+      title.textContent = item.headline || item.title;
+      if (item.headline) subtitle.textContent = item.title;
+      if (layout === 'ticket') {
+        const venue = item.venue!;
+        const range = item.start === item.end ? item.start : item.start + '〜' + item.end;
+        banner.setAttribute('aria-label', range + '、' + label);
+        title.textContent = item.title.replace('（' + venue + '）', '').replace(venue, '').trim() || item.title;
+        subtitle.textContent = venue;
+        slide.querySelector('.location')!.textContent = item.prefecture || '';
+        const dates = slide.querySelector('.dates')!;
+        for (const day of new Set([item.start, item.end])) {
+          const {date, weekday} = shortDay(day);
+          const time = document.createElement('time');
+          time.dateTime = day;
+          const badge = document.createElement('b');
+          badge.textContent = weekday;
+          time.append(date, badge);
+          if (dates.childElementCount) dates.append(' – ');
+          dates.append(time);
+        }
+      }
+      title.classList.toggle('short', !!item.headline);
+      if (index > 0) image.loading = 'lazy';
+      if (item.image) {
+        const source = credit.querySelector('a')!;
+        source.href = item.image.creditUrl;
+        source.textContent = '画像提供：' + item.image.credit + '（PR TIMES）';
+        source.setAttribute('aria-label', item.image.alt + '。' + source.textContent);
+        image.className = 'feature-photo';
+        image.addEventListener('error', illustration, {once: true});
+        if (layout === 'cover' && !item.headline) {
+          image.addEventListener('load', () => {
+            if (banner.dataset.layout === 'cover' && image.naturalWidth > image.naturalHeight * 1.4) {
+              banner.dataset.layout = 'wide';
+            }
+          }, {once: true});
+        }
+        image.src = item.image.url;
+      } else {
+        illustration();
+      }
+      return slide;
+    }));
+    track.scrollLeft = 0;
+  };
+  let userPaused = false;
+  let hovering = false;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const pauseOnInteraction = () => { userPaused = true; };
+  carousel.addEventListener('pointerdown',pauseOnInteraction,{passive:true});
+  carousel.addEventListener('wheel',pauseOnInteraction,{passive:true});
+  carousel.addEventListener('focusin',pauseOnInteraction);
+  track.addEventListener('keydown', event => {
+    if (event.target !== track || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    event.preventDefault();
+    const current = Math.round(track.scrollLeft / Math.max(slideStep(),1));
+    const index = Math.max(0, Math.min(track.children.length - 1, current + (event.key === 'ArrowRight' ? 1 : -1)));
+    if (index === current) return;
+    announcement.textContent = track.children[index]?.querySelector('a')?.getAttribute('aria-label') || '';
+    track.scrollTo({left:index * slideStep(),behavior:motion.matches ? 'instant' : 'smooth'});
+  });
+  carousel.addEventListener('mouseenter',()=>{ hovering = true; });
+  carousel.addEventListener('mouseleave',()=>{ hovering = false; });
+  renderFeatures();
+  window.setInterval(renderFeatures, 60000);
+  document.addEventListener('visibilitychange', renderFeatures);
+  window.setInterval(() => {
+    if (userPaused || hovering || document.hidden || motion.matches || track.children.length < 2) return;
+    const current = Math.round(track.scrollLeft / Math.max(slideStep(),1));
+    const index = (current + 1) % track.children.length;
+    track.scrollTo({left:index * slideStep(), behavior:'smooth'});
+  },6000);
+}
+</script>
+<style>
+  .feature-carousel { grid-area: hero; min-width: 0; container-type: inline-size }
+  .feature-track {
+    display: flex; column-gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .feature-track::-webkit-scrollbar { display: none }
+  @media(hover:hover) and (pointer:fine) {
+    .feature-track:is(:hover,:focus-within) { scrollbar-width: thin; scrollbar-color: #d9a3ad transparent }
+    .feature-track:is(:hover,:focus-within)::-webkit-scrollbar { display: block; height: 6px }
+    .feature-track::-webkit-scrollbar-thumb { background: #d9a3ad; border-radius: 6px }
+  }
+  .feature-track:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px }
+  .feature-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0 }
+  .feature-banner {
+    position: relative; display: grid; grid-template-columns: 48% 52%; align-items: center;
+    min-height: var(--hero-height); text-decoration: none; color: #493037;
+    background: linear-gradient(105deg,#f9eae6,#f8e1dd); border-radius: 20px; overflow: hidden;
+  }
+  .feature-banner:focus-visible { outline-offset: -3px }
+  .copy { position: relative; padding: 12px 10px 15px 10%; z-index: 1; min-width: 0 }
+  .copy i { display: block; font: 400 clamp(30px,5cqi,39px)/1 'Allura',cursive; color: #a84355; width: fit-content; transform: rotate(-8deg); margin: 0 0 12px 2px }
+  .copy strong,.subtitle {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+    overflow-wrap: anywhere; white-space: pre-line; line-height: 1.4; text-wrap: balance;
+  }
+  .copy strong { font: 700 clamp(19px,4.8cqi,27px)/1.4 var(--serif); letter-spacing: .02em }
+  .copy strong.short { font-size: clamp(20px,6.4cqi,33px) }
+  .subtitle { -webkit-line-clamp: 2; font: 700 clamp(12px,3.35cqi,16px)/1.6 var(--round); margin-top: 12px; letter-spacing: .04em }
+  .subtitle:empty,.location,.dates { display: none }
+  .visual { position: relative; margin: 12px 0; min-width: 0 }
+  .visual img { width: 100%; max-width: 100%; height: calc(var(--hero-height) - 24px); object-fit: contain; display: block }
+  [data-layout=cover] .visual { padding: 4px 0 4px 4px; background: #fff; margin: 8px 0 }
+  [data-layout=cover] .visual::before,.feature-banner[data-layout=cover]::after {
+    content: '✦'; position: absolute; top: 3%; left: -19px; color: #b57b57; font-size: 21px;
+  }
+  .feature-banner[data-layout=cover]::after { top: auto; left: auto; bottom: 0; right: 7%; color: #e69a7c }
+  .bow { position: absolute; bottom: 5%; left: 40%; width: 14%; max-width: 65px; color: #ad5567; transform: rotate(-17deg) }
+  .feature-banner:not([data-layout=cover]) .bow { display: none }
+  [data-layout=wide] {
+    grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center;
+    background: linear-gradient(115deg,#f6eff5,#f9e8e7);
+  }
+  [data-layout=wide] .visual { grid-area: 1/1; margin: 8px 12px 0 }
+  [data-layout=wide] .visual img { height: calc(var(--hero-height) - 54px) }
+  [data-layout=wide] .copy { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 0 12px; min-height: 46px }
+  [data-layout=wide] .copy strong { font-size: clamp(16px,4.45cqi,22px); -webkit-line-clamp: 2 }
+  [data-layout=wide] .copy i { font-size: 25px; margin: 0; flex-shrink: 0 }
+  [data-layout=illustration] { background: linear-gradient(115deg,#ffefdd,#fff7ea); grid-template-columns: 54% 46% }
+  [data-layout=illustration] .visual { margin-right: 8px }
+  [data-layout=ticket] { background: #e4eee6; grid-template-columns: 47% 53%; padding: 12px; color: #304e43 }
+  [data-layout=ticket] .visual { grid-area: 1/1; margin: 0; padding: 6px; background: #fff; border-radius: 12px 0 0 12px; align-self: stretch }
+  [data-layout=ticket] img { height: calc(var(--hero-height) - 36px) }
+  [data-layout=ticket] .copy {
+    background: #fff; padding: 10px 6px 10px 8%; border-left: 1px dashed #b1c7b9; border-radius: 0 12px 12px 0;
+    align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+  }
+  [data-layout=ticket] .copy::before,[data-layout=ticket] .copy::after {
+    content: ''; position: absolute; width: 16px; height: 16px; left: -8px; top: -8px; background: #e4eee6; border-radius: 50%;
+  }
+  [data-layout=ticket] .copy::after { top: auto; bottom: -8px }
+  [data-layout=ticket] .copy i { display: none }
+  [data-layout=ticket] .copy strong { font: 700 clamp(14px,4.15cqi,22px)/1.3 system-ui,var(--round); letter-spacing: 0; -webkit-line-clamp: 3 }
+  [data-layout=ticket] .subtitle { margin-top: 4px }
+  [data-layout=ticket] .location:not(:empty) { display: block; color: #44745f; font-size: 12px; margin-bottom: 4px }
+  [data-layout=ticket] .dates { display: block; font: 700 clamp(12px,3.85cqi,18px)/1.45 system-ui; color: #a94732; margin-top: 9px }
+  .dates :global(time) { white-space: nowrap }
+  .dates :global(b) { display: inline-block; text-align: center; font-size: .7em; width: 1.7em; line-height: 1.7; margin-left: 3px; border-radius: 50%; background: #fbe7d9 }
+  .feature-credit { margin: 6px 6px 0; color: #725b56; font-size: 10px; text-align: right; line-height: 1.35; text-wrap: balance }
+  @media(max-width:600px){
+    .feature-track { column-gap: 12px }
+    .feature-carousel { margin-inline: -16px }
+    .feature-banner { border-radius: 0 }
+    .feature-credit { margin-inline: 16px }
+  }
+  @media(max-width:370px),(max-height:700px){
+    .copy { padding-block: 7px }
+    .copy i { font-size: 25px; margin-bottom: 6px }
+    .copy strong { font-size: 16px }
+    .copy strong.short { font-size: clamp(18px,6cqi,23px) }
+    .subtitle { margin-top: 6px; font-size: 12px }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import { calendarEvents } from '../data/event-catalog';
+import type { Outing } from '../data/home-schedule';
+
+const openings: Outing[] = calendarEvents
+  .filter(event => event.category === 'イベント' && !event.closedDates?.includes(event.start))
+  .map(({id, title, venueLabel, prefecture, start, end}) => {
+    // Older popup entries sometimes only carry the venue in the title.
+    const venue = venueLabel || title.match(/^ちいかわPOP UP STORE (.+)$/)?.[1];
+    return {
+      id, start, singleDay: start === end,
+      title: venue && title.endsWith(' ' + venue) ? title.slice(0, -venue.length).trim() : title,
+      venue: venue || prefecture,
+    };
+  });
+---
+<section class="outings" aria-labelledby="weekly-heading" data-openings={JSON.stringify(openings)}>
+  <div class="heading">
+    <h2 id="weekly-heading">今週のおでかけ</h2>
+    <a href="/calendar/">カレンダー <span aria-hidden="true">›</span></a>
+  </div>
+  <ul></ul>
+  <template>
+    <li>
+      <a data-navigation-type="home_calendar" data-link-position="home_weekly">
+        <time><span></span><b></b></time>
+        <span class="event"><strong></strong><small></small></span>
+        <span aria-hidden="true">›</span>
+      </a>
+    </li>
+  </template>
+  <p hidden>今週これから始まるイベントはありません。<a href="/events/#venues">開催中の会場を見る</a></p>
+</section>
+<script>
+  import { japanDate } from '../data/event-title';
+  import { shortDay, weeklyOpenings, type Outing } from '../data/home-schedule';
+  const root = document.querySelector<HTMLElement>('[data-openings]');
+  if (root) {
+    const events: Outing[] = JSON.parse(root.dataset.openings!);
+    const template = root.querySelector('template')!;
+    const list = root.querySelector('ul')!;
+    const empty = root.querySelector('p')!;
+    let lastDay = '';
+    function update() {
+      const today = japanDate();
+      if (lastDay === today) return;
+      lastDay = today;
+      const items = weeklyOpenings(events, today);
+      empty.hidden = items.length > 0;
+      list.replaceChildren(...items.map(event => {
+        const row = template.content.cloneNode(true) as DocumentFragment;
+        const { date, weekday } = shortDay(event.start);
+        const link = row.querySelector('a')!;
+        link.href = '/tickets/' + event.id + '/';
+        const time = row.querySelector('time')!;
+        time.dateTime = event.start;
+        time.querySelector('span')!.textContent = date;
+        time.querySelector('b')!.textContent = weekday;
+        row.querySelector('strong')!.textContent = event.title;
+        row.querySelector('small')!.textContent = (event.venue ? event.venue + 'で' : '') + (event.singleDay ? '開催' : 'スタート');
+        return row;
+      }));
+    }
+    update();
+    window.setInterval(update, 60000);
+    document.addEventListener('visibilitychange', update);
+  }
+</script>
+<style>
+  .outings { grid-area: week; font: 700 14px/1.55 var(--round); color: #304e43; min-width: 0 }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: 4px }
+  h2 { font: 700 clamp(17px,4.6vw,21px)/1.5 var(--serif); margin: 0; letter-spacing: .055em }
+  a { text-decoration: none }
+  a:hover { text-decoration: underline }
+  .heading a { display: flex; align-items: center; min-height: 44px; font-size: 12px; gap: 6px; color: #366851 }
+  [aria-hidden] { font: 400 20px/1 Arial; color: #44775f }
+  ul { margin: 0; list-style: none; padding: 0; border-block: 1px solid #ccd9cf }
+  li + li { border-top: 1px dotted #b8c9bd }
+  li a { display: grid; grid-template-columns: 79px 1fr 8px; gap: 12px; align-items: center; padding: 9px 0 }
+  time { font: 700 18px/1 system-ui; display: flex; align-items: center; gap: 5px }
+  time b { border-radius: 50%; font: 700 11px/1.7 var(--round); width: 1.7em; text-align: center; background: #e2edda }
+  .event { padding-left: 14px; border-left: 1px solid #d8e1d5; min-width: 0 }
+  strong,small { display: block; overflow-wrap: anywhere }
+  small { color: #665d52; font-size: 12px }
+  p { font-size: 13px; margin: 6px 0 }
+  p a { text-decoration: underline }
+  @media(min-width:801px){
+    .outings { background: #f0f5ee; border-radius: 20px; align-self: start; padding: 16px 22px; min-height: var(--hero-height) }
+    li a { padding-block: 13px; grid-template-columns: 77px 1fr 7px; gap: 8px }
+    ul { margin-top: 8px }
+  }
+</style>
