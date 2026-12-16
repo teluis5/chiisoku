@@ -20,7 +20,7 @@ const discovery = [
   <h1 class="sr-title">ちいかわのニュース・イベント情報</h1>
   <section class="feature-carousel" aria-label="注目の特集" aria-roledescription="カルーセル" data-feature-carousel data-features={JSON.stringify(homeFeatures)} data-reminders={JSON.stringify(featureReminders)}>
     <div class="feature-track" data-feature-track tabindex="0" aria-label="特集一覧。左右にスクロールできます">
-      <a class="feature-banner" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature"><span>注目の特集</span><strong>イベント・おでかけ先を探す</strong><small>特集を見る →</small><img class="feature-art" src="/home-feature-illustration.webp" alt="" width="1000" height="512" decoding="async" /></a>
+      <div class="feature-slide"><a class="feature-banner" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature"><span>注目の特集</span><strong>イベント・おでかけ先を探す</strong><small>特集を見る →</small><img class="feature-art" src="/home-feature-illustration.webp" alt="" width="1000" height="512" decoding="async" /></a></div>
     </div>
     <div class="feature-controls" data-feature-controls hidden><button type="button" data-feature-prev aria-label="前の特集">←</button><span data-feature-status aria-live="polite"></span><button type="button" data-feature-next aria-label="次の特集">→</button></div>
   </section>
@@ -37,7 +37,7 @@ const discovery = [
  import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
  const carousel = document.querySelector<HTMLElement>('[data-feature-carousel]');
  if (carousel) {
-   type Feature = {title:string;url:string;start:string;end:string;priority:number;override:boolean;reminderIds:string[]};
+   type Feature = {title:string;url:string;start:string;end:string;priority:number;override:boolean;reminderIds:string[];image?:{url:string;alt:string;credit:string;creditUrl:string;caption?:string};imageEnd?:string};
    const all = JSON.parse(carousel.dataset.features || '[]') as Feature[];
    const reminders = JSON.parse(carousel.dataset.reminders || '[]') as {id:string;firstReminderDate:string;lastReminderDate:string}[];
    const track = carousel.querySelector<HTMLElement>('[data-feature-track]')!;
@@ -57,17 +57,36 @@ const discovery = [
      if (today === lastDay) return;
      lastDay = today;
      const reception = (x:Feature) => reminders.some(r => x.reminderIds.includes(r.id) && isTicketReminderDay(r.id,today,r.firstReminderDate,r.lastReminderDate));
-     const options = all.filter(x=>x.end>=today && (!x.override || x.start<=today)).sort((a,b)=>Number(b.override)-Number(a.override) || b.priority-a.priority || Number(reception(b))-Number(reception(a)) || Number(b.start<=today)-Number(a.start<=today) || (a.start<=today && b.start<=today ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)) || a.title.localeCompare(b.title,'ja')).slice(0,5);
+     const options = all.filter(x=>x.end>=today && (!x.override || x.start<=today)).map(x=>x.imageEnd && x.imageEnd < today ? {...x,image:undefined} : x).sort((a,b)=>Number(b.override)-Number(a.override) || b.priority-a.priority || Number(reception(b))-Number(reception(a)) || Number(b.start<=today)-Number(a.start<=today) || (a.start<=today && b.start<=today ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)) || a.title.localeCompare(b.title,'ja'));
+     // Alternate available press images with timely features, keeping editorial overrides first.
+     const ordered: Feature[] = [];
+     while (options.length && options[0].override && ordered.length < 5) ordered.push(options.shift()!);
+     let preferImage = true;
+     while (options.length && ordered.length < 5) {
+       const imageIndex = preferImage ? options.findIndex(x => x.image) : -1;
+       ordered.push(options.splice(imageIndex >= 0 ? imageIndex : 0,1)[0]);
+       preferImage = !preferImage;
+     }
+     options.splice(0,options.length,...ordered);
      if (!options.length) options.push({title:'イベント・おでかけ先を探す',url:'/events/',start:today,end:today,priority:0,override:false,reminderIds:[]});
      track.replaceChildren(...options.map((item,index) => {
+       const slide = document.createElement('div'); slide.className = 'feature-slide';
        const link = document.createElement('a'); link.className = 'feature-banner'; link.href = item.url;
        link.dataset.navigationType = 'home_feature'; link.dataset.linkPosition = 'home_feature';
        link.setAttribute('aria-label', `${item.title}の特集を見る（${index+1} / ${options.length}）`);
        const label = document.createElement('span'); label.textContent = '注目の特集';
        const title = document.createElement('strong'); title.textContent = item.title;
        const more = document.createElement('small'); more.textContent = '特集を見る →';
-       const decoration = document.createElement('img'); decoration.className = 'feature-art'; decoration.src = '/home-feature-illustration.webp'; decoration.alt = ''; decoration.width = 1000; decoration.height = 512; decoration.decoding = 'async';
-       link.append(label,title,more,decoration); return link;
+       const decoration = document.createElement('img'); decoration.className = item.image ? 'feature-photo' : 'feature-art'; decoration.src = item.image?.url ?? '/home-feature-illustration.webp'; decoration.alt = ''; decoration.decoding = 'async';
+       if (index > 0) decoration.loading = 'lazy';
+       decoration.addEventListener('error', () => { decoration.className = 'feature-art'; decoration.src = '/home-feature-illustration.webp'; slide.querySelector('.feature-credit')?.remove(); }, {once:true});
+       link.append(label,title,more,decoration); slide.append(link);
+       if (item.image) {
+         const credit = document.createElement('p'); credit.className = 'feature-credit';
+         const source = document.createElement('a'); source.href = item.image.creditUrl; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = `画像提供：${item.image.credit}（PR TIMES）`;
+         const description = document.createTextNode(`${item.image.alt}　`); credit.append(description,source); slide.append(credit);
+       }
+       return slide;
      }));
      track.scrollLeft = 0; controls.hidden = options.length < 2; updateControls();
    };
@@ -92,4 +111,14 @@ const discovery = [
 .discovery a{position:relative;border:2px solid #efc5cd;box-shadow:0 3px 0 #e6c6c0;color:#50352d;font-size:15px}.discovery a:nth-child(3n+2){border-color:#b6dce8}.discovery a:nth-child(3n){border-color:#edd994}.discovery a:hover{transform:translateY(-2px)}.discovery a svg{width:50px;height:50px;stroke-width:1.5;color:#a64c61;filter:drop-shadow(0 2px 0 #fff)}
 .home-news{padding:16px;border-bottom:1px dashed #d3aea9}.home-news span{display:inline-block;padding:2px 9px;border-radius:12px;background:#ffe5eb;color:#8f4053;font-weight:700}.home-news h3{line-height:1.5}
 @media(max-width:600px){.feature-track :global(.feature-banner){min-height:205px;padding:27px 17px max(125px, calc((100vw - 40px) * .31 + 14px));border-radius:20px}.feature-track :global(.feature-banner strong){font-size:clamp(21px,6vw,27px);max-width:100%}.feature-track :global(.feature-banner small){left:17px;bottom:18px;font-size:12px}.feature-track :global(.feature-art){width:60%;right:5px;bottom:5px}.discovery a{min-height:105px;font-size:12px}.discovery a svg{width:42px;height:42px}}
+
+.feature-track :global(.feature-slide){flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.feature-track :global(.feature-banner){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,43%);grid-template-rows:auto 1fr auto;column-gap:16px;min-height:170px;padding:22px 22px 14px;overflow:hidden}
+.feature-track :global(.feature-banner span){grid-column:1;grid-row:1}
+.feature-track :global(.feature-banner strong){grid-column:1;grid-row:2;align-self:center;max-width:none;font-size:clamp(18px,2.5vw,27px);line-height:1.3}
+.feature-track :global(.feature-banner small){position:static;grid-column:1;grid-row:3;justify-self:start;font-size:12px}
+.feature-track :global(.feature-photo),.feature-track :global(.feature-art){position:static;grid-column:2;grid-row:1 / 4;align-self:center;justify-self:center;width:100%;height:140px;object-fit:contain;pointer-events:none}
+.feature-track :global(.feature-credit){margin:3px 4px 0;text-align:right;color:#725b56;font-size:10px;line-height:1.4}
+.feature-track :global(.feature-credit a){color:inherit;text-decoration:underline}
+@media(max-width:600px){.feature-track :global(.feature-banner){min-height:130px;padding:19px 12px 10px;column-gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,42%)}.feature-track :global(.feature-banner strong){font-size:clamp(15px,4vw,20px);line-height:1.25}.feature-track :global(.feature-banner span){font-size:10px;padding:1px 8px}.feature-track :global(.feature-banner small){font-size:10px;padding:2px 8px}.feature-track :global(.feature-photo),.feature-track :global(.feature-art){width:100%;height:105px}.feature-controls{margin-top:1px}.feature-controls button{min-width:36px;min-height:36px}}
 </style>
