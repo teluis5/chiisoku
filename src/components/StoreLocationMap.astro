@@ -1,0 +1,73 @@
+---
+import 'leaflet/dist/leaflet.css';
+
+interface Props {
+  name: string;
+  branch: string;
+  lat: number;
+  lng: number;
+}
+const { name, branch, lat, lng } = Astro.props;
+---
+<div class="location" data-shop-map>
+  <div class="panel" data-lat={lat} data-lng={lng} data-name={name} data-branch={branch} aria-label={`${name}の周辺地図`} role="region"></div>
+  <button type="button" hidden>お店の位置に戻す</button>
+  <p role="status" hidden>地図を読み込めませんでした。住所と最寄り駅からの道順をご利用ください。</p>
+  <noscript>地図を操作するにはJavaScriptを有効にしてください。</noscript>
+</div>
+
+<script>
+  async function showMap(root: HTMLElement) {
+    const panel = root.querySelector<HTMLElement>('.panel')!;
+    const reset = root.querySelector('button')!;
+    const message = root.querySelector('p')!;
+    const point: [number, number] = [Number(panel.dataset.lat), Number(panel.dataset.lng)];
+
+    try {
+      const L = await import('leaflet');
+      const initialZoom = () => panel.clientWidth < 430 ? 16 : 17;
+      const map = L.map(panel, { scrollWheelZoom: false, zoomControl: false, minZoom: 12 }).setView(point, initialZoom());
+      map.attributionControl.setPrefix('<a href="/leaflet-license.txt" target="_blank" rel="noopener">Leaflet</a>');
+      L.control.zoom({ zoomInTitle: '拡大', zoomOutTitle: '縮小' }).addTo(map);
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
+      });
+      tiles.on('tileerror', () => { message.hidden = false; });
+      tiles.on('loading', () => { message.hidden = true; });
+      tiles.addTo(map);
+      const pin = L.divIcon({ className: 'shop-pin', iconSize: [26, 26], iconAnchor: [13, 28] });
+      const label = document.createElement('span');
+      label.textContent = panel.dataset.branch ?? '';
+      L.marker(point, { icon: pin, title: panel.dataset.name, alt: panel.dataset.name })
+        .bindTooltip(label, { direction: 'top', offset: [0, -28], permanent: true }).addTo(map);
+      reset.addEventListener('click', () => map.setView(point, initialZoom()));
+      reset.hidden = false;
+      new ResizeObserver(() => map.invalidateSize()).observe(panel);
+    } catch {
+      reset.hidden = true;
+      panel.hidden = true;
+      message.hidden = false;
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        void showMap(entry.target as HTMLElement);
+      }
+    }
+  });
+  document.querySelectorAll('[data-shop-map]').forEach(root => observer.observe(root));
+</script>
+
+<style>
+  .location { position: relative; isolation: isolate; min-width: 0; }
+  .panel { width: 100%; height: 100%; min-height: 340px; border: 1px solid var(--line); border-radius: 16px; z-index: 0; }
+  .panel :global(.shop-pin::before) { display: block; content: ''; width: 100%; height: 100%; border: 3px solid white; border-radius: 50% 50% 50% 0; background: #aa324a; transform: rotate(-45deg); box-shadow: 0 1px 5px #54232966; box-sizing: border-box; }
+  .panel :global(.leaflet-tooltip) { font-weight: bold; border-radius: 8px; color: #84324b; }
+  button { position: absolute; right: 10px; top: 10px; padding: 10px; background: white; border: 1px solid #a54158; border-radius: 10px; color: #93364c; cursor: pointer; font-size: 13px; font-weight: bold; }
+  p, noscript { font-size: 14px; color: var(--muted); }
+  @media (max-width: 720px) { .panel { height: 300px; min-height: 0; } }
+</style>

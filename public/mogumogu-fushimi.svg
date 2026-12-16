@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 245">
+  <defs>
+    <pattern id="lattice" width="9" height="20" patternUnits="userSpaceOnUse">
+      <rect width="9" height="20" fill="#62463d"/>
+      <path d="M3 0v20" stroke="#af7860" stroke-width="3"/>
+    </pattern>
+    <pattern id="tiles" width="13" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 2q6.5 7 13 0" fill="none" stroke="#81767b" stroke-width="3"/>
+    </pattern>
+    <g id="lantern" stroke="#633e39" stroke-width="2">
+      <path d="M0 0v17m-6 0H6m-12 25H6" stroke-width="4"/>
+      <rect x="-10" y="18" height="23" width="20" rx="8" fill="#ffad88"/>
+      <path d="M-8 25H8m-16 8H8" stroke="#e87760"/>
+      <path d="M-5 22v12" stroke="#fff2c9" stroke-linecap="round"/>
+    </g>
+    <g id="flower" fill="#fff1cf">
+      <circle cx="-4" cy="3" r="4"/><circle cx="4" cy="3" r="4"/><circle cx="0" cy="-4" r="4"/>
+      <circle cx="0" r="2" fill="#cc7559"/>
+    </g>
+    <g id="bush">
+      <path d="M0 0C-20 0-23-20-12-25C-13-42 11-45 12-28C28-28 29-1 17 0Z" fill="#90af88" stroke="#627856" stroke-width="2.5"/>
+      <path d="M-10-14l5 4m9-13 6-5M8-7l7-6" stroke="#637f58" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <circle cx="224" cy="116" r="106" fill="#ffe5b4"/>
+  <path fill="#fffaf0" d="M4 66h147a15 15 0 0 0-16-15H97a21 21 0 0 0-41 0H20A16 16 0 0 0 4 66M279 46h114q-4-13-19-13h-12a16 16 0 0 0-31 0h-39q-10 0-13 13"/>
+  <ellipse cx="210" cy="219" rx="182" ry="12" fill="#dbc1aa" opacity=".56"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="#ad4435" stroke-width="8" fill="none">
+      <path d="M32 193l5-110m39 0 5 110M19 106h75M14 85q42 6 85 0"/>
+      <path stroke="#584242" d="M10 77q44 9 92 0"/>
+    </g>
+    <use href="#bush" transform="translate(40 212) scale(1.45)"/>
+    <use href="#bush" transform="translate(352 204) scale(1.55)"/>
+    <g stroke="#604139" stroke-width="3">
+      <rect x="91" y="65" width="228" height="152" rx="3" fill="#fff5d9"/>
+      <path d="M110 38H295L335 69Q208 79 73 69Z" fill="#65565a"/>
+      <path d="M111 40H294L329 67Q210 75 79 67Z" fill="url(#tiles)" stroke="none"/>
+      <path d="M71 69q134 13 266 0" stroke-width="6"/>
+      <path d="M108 81h67v36h-67zm124 0h68v36h-68z" fill="url(#lattice)"/>
+      <path d="M105 152h53v65h-53zm146 0h53v65h-53z" fill="url(#lattice)"/>
+      <path d="M163 150h83v67h-83z" fill="#ffcf82"/>
+      <path d="M165 192h80m-41-40v65M88 217h235" stroke-width="5"/>
+      <path d="M87 117h235l19 22q-128 9-273 0Z" fill="#685b5d"/>
+      <path d="M87 118h235l17 20H70Z" stroke="none" fill="url(#tiles)"/>
+      <path d="M68 139q139 10 273 0" stroke-width="5"/>
+      <rect x="175" y="89" width="58" height="36" rx="5" fill="#ba5d4f"/>
+      <path d="M187 106q17-20 34 0l-1 5h-31Z" stroke="none" fill="#fff0ce"/>
+      <path d="M188 114h32" stroke="#fff0ce"/>
+    </g>
+    <g fill="#ee9e9d" stroke="#aa574e" stroke-width="2.5">
+      <path d="M142 147h125v25q-14 6-30 0-16 6-32 0-16 6-32 0-16 6-31 0Z"/>
+      <path d="M173 152v20m32-20v20m32-20v20"/>
+    </g>
+    <use href="#flower" x="158" y="161"/><use href="#flower" x="189" y="161"/>
+    <use href="#flower" x="221" y="161"/><use href="#flower" x="252" y="161"/>
+    <use href="#lantern" x="115" y="141"/><use href="#lantern" x="293" y="141"/>
+    <use href="#bush" x="79" y="219"/><use href="#bush" x="331" y="219"/>
+    <path stroke="#b3674f" stroke-width="3" d="M55 12v15m-7-7h14m300 62v15m-7-7h14"/>
+  </g>
+</svg>
