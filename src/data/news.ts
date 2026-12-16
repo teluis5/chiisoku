@@ -209,14 +209,15 @@ const newsItems: NewsInput[] = [
     extraSources: [{ label: 'ちいかわPOP UP STORE公式X｜開催期間変更', url: 'https://x.com/chiikawa_popup/status/2128106441043231224' }],
   },
   {
-    slug: 'takasaki-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-13',
+    slug: 'takasaki-popup-2026', category: 'ポップアップ', date: '2026-12-03', updatedDate: '2026-12-16',
     calendarEventId: 'takasaki-popup-2026', share: true,
     eventTitle: { eventName: 'ちいかわPOP UP STORE', venue: '高崎髙島屋', topics: ['整理券', '年始の休業日', '駐車場'] },
     title: 'ちいかわポップアップが高崎髙島屋に登場｜12月16日から・整理券情報',
     summary: '高崎髙島屋6階で12月16日〜1月4日開催。1月1日・2日は全館休業です。整理券対象日と本館地下・特約駐車場の優待の違いを確認できます。',
-    updateLog: [{ date: '2026-12-13', text: '髙島屋公式の案内に基づき、1月1日・2日の全館休業と通常営業時間、駐車場ごとの無料時間を反映' }],
+    updateLog: [{ date: '2026-12-16', text: '初回10:10入場枠の集合を9:50・1階東口玄関に訂正。' }, { date: '2026-12-13', text: '髙島屋公式の案内に基づき、1月1日・2日の全館休業と通常営業時間、駐車場ごとの無料時間を反映' }],
     source: 'https://chiikawa-info.jp/p26/pus_tsts/', sourceLabel: 'ちいかわインフォ｜高崎髙島屋会場', characters: [], sections: [],
     extraSources: [
+      { label: 'ちいかわPOP UP STORE公式X｜初回枠の集合案内変更', url: 'https://x.com/chiikawa_popup/status/2132760768647172471' },
       { label: 'ちいかわPOP UP STORE公式X｜開催案内', url: 'https://x.com/chiikawa_popup/status/2128061590385877447' },
       { label: '高崎髙島屋｜営業時間と休業日', url: 'https://www.takashimaya.co.jp/takasaki/businesshours/' },
       { label: '高崎髙島屋｜アクセス・駐車場', url: 'https://www.takashimaya.co.jp/takasaki/access/' },
