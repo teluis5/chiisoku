@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { storeGuides } from '../../data/store-guides';
+import { getShopCampaigns } from '../../data/shop-campaigns';
+import { stockStores } from '../../data/stock-reports';
+
+export function getStaticPaths() {
+  return storeGuides.map(store => ({ params: { storeId: store.id }, props: { store } }));
+}
+const { store } = Astro.props;
+const campaigns = getShopCampaigns(store.id);
+const hasReports = stockStores.some(item => item.id === store.id);
+const mapQuery = encodeURIComponent(`${store.name} ${store.address ?? store.place}`);
+const socialUrl = store.brand === 'ちいかわらんど' ? 'https://x.com/chiikawa_land'
+  : store.brand === 'もぐもぐ本舗' ? 'https://x.com/chiikawamgmg'
+  : store.brand === 'まじかるちいかわ' ? 'https://x.com/magi_chiikawa'
+  : store.id.startsWith('shisa-') ? 'https://x.com/Shisa_Omiyage_'
+  : store.id === 'chiikawa-park-store-osaka' ? 'https://x.com/chiikawapark_s' : undefined;
+const nearby = storeGuides.filter(item => item.prefecture === store.prefecture && item.id !== store.id);
+const description = `${store.name}の場所、営業時間、アクセス、入店方法と公式情報をまとめました。訪問前に最新の営業・整理券情報をご確認ください。`;
+---
+<Layout title={`${store.name}｜場所・営業時間・入店方法｜ちいそく`} description={description}>
+  <main class="wrap store-page">
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/shops/">店舗・カフェ</a> / {store.name}</p>
+    <header class="store-hero">
+      <p class="eyebrow">{store.prefecture} · {store.brand}</p>
+      <h1>{store.name}</h1>
+      <p>{store.place}</p>
+      {store.opening && <p>オープン日：<time datetime={store.opening}>{store.opening.replaceAll('-', '/')}</time></p>}
+      <div class="actions"><a href={store.officialUrl} data-official>公式店舗情報 ↗</a><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>地図で見る ↗</a></div>
+    </header>
+    <nav class="jump" aria-label="ページ内の案内"><a href="#info">店舗情報</a><a href="#access">アクセス</a><a href="#entry">入店方法</a><a href="#goods">グッズ・最新情報</a><a href="#sources">公式情報</a></nav>
+    <section id="info">
+      <h2>店舗情報</h2>
+      <dl>
+        <div><dt>店舗名</dt><dd>{store.name}</dd></div>
+        <div><dt>場所</dt><dd>{store.place}</dd></div>
+        <div><dt>住所</dt><dd>{store.address ?? '詳しい住所は公式案内をご確認ください。'}</dd></div>
+        <div><dt>営業時間</dt><dd>{store.hours ? <>{store.hours}{store.hoursNote && <small>（{store.hoursNote}）</small>}</> : '公式店舗・施設案内をご確認ください。'}</dd></div>
+        <div><dt>休業日</dt><dd>最新の店舗・施設案内をご確認ください。</dd></div>
+        {store.phone && <div><dt>店舗電話</dt><dd><a href={`tel:${store.phone}`}>{store.phone}</a></dd></div>}
+      </dl>
+      <p class="note">営業時間は確認時点の案内です。臨時休業や年末年始などは変更されることがあります。</p>
+    </section>
+    <section id="access"><h2>アクセス・行き方</h2><p>{store.access ?? `${store.place}にあります。交通手段や施設内の詳しい行き方は公式案内と地図をご確認ください。`}</p><p><a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>Google マップで場所を確認 ↗</a>{store.facilityUrl && <>　<a href={store.facilityUrl} data-official>施設・店舗案内 ↗</a></>}</p></section>
+    <section id="entry"><h2>入店方法・整理券</h2><p>{store.entryNote}</p><p>対象期間外も混雑などにより入店制限が行われる場合があります。来店日が決まったら、公式案内で対象日・受付方法・集合場所を確認してください。</p><p><a href={store.entryUrl} data-official>年末年始の公式入店案内 ↗</a>　<a href={store.officialUrl} data-official>店舗の公式案内 ↗</a>{socialUrl && <>　<a href={socialUrl} data-official>公式Xのお知らせ ↗</a></>}</p></section>
+    <section id="goods"><h2>グッズ・店舗のお知らせ</h2><p>商品の取り扱いや購入制限、特典の有無は店舗・時期によって異なります。販売中や在庫ありとは限らないため、各店舗の公式案内をご確認ください。</p>
+      {campaigns.length > 0 && <><h3>この店舗に関する掲載済みの告知</h3><ul>{campaigns.map(item => <li><a href={item.officialUrl} data-official>{item.title}</a>（{item.startsOn}開始）<br /><small>{item.stockNote} 確認日：{item.checkedAt}</small></li>)}</ul></>}
+      {hasReports && <p><a href={`/stock/stores/${store.id}/`}>この店舗の再入荷・品切れ報告を見る →</a></p>}
+      {socialUrl && <p><a href={socialUrl} data-official>最新の商品・入店案内を公式Xで見る ↗</a></p>}
+    </section>
+    {nearby.length > 0 && <section><h2>同じ地域の公式ショップ</h2><ul>{nearby.map(item => <li><a href={`/shops/${item.id}/`}>{item.name}</a>（{item.place}）</li>)}</ul></section>}
+    <section id="sources"><h2>公式情報・確認先</h2><ul><li><a href={store.officialUrl} data-official>店舗・ブランドの公式案内 ↗</a></li>{store.facilityUrl && <li><a href={store.facilityUrl} data-official>施設・店舗情報 ↗</a></li>}{socialUrl && <li><a href={socialUrl} data-official>公式X ↗</a></li>}</ul><p class="note">基本情報の確認日：2026年12月16日。最新の営業・入店条件は各公式案内でご確認ください。</p></section>
+    <p><a href="/shops/#store-guides">← 店舗別ガイド一覧に戻る</a></p>
+  </main>
+</Layout>
+<style>
+.store-page{max-width:900px}.breadcrumb,.note{font-size:13px;color:var(--muted)}.store-hero{background:var(--cream);border-radius:16px;padding:clamp(20px,4vw,38px);margin:20px 0}.store-hero h1{font-size:clamp(26px,4vw,38px);line-height:1.4;margin:8px 0}.store-hero p{margin:8px 0}.actions,.jump{display:flex;flex-wrap:wrap;gap:10px}.actions a,.jump a{background:white;border:1px solid var(--line);border-radius:24px;padding:9px 14px;text-decoration:none;color:var(--pink);font-weight:700;font-size:14px}.jump a{background:var(--cream)}section{margin:36px 0}h2{border-bottom:1px solid var(--line);padding-bottom:10px;font-size:22px}h3{font-size:17px}section a,.store-page>p a{color:var(--pink);font-weight:700}dl{margin:0}dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}dt{font-weight:700}dd{margin:0}small{font-size:13px}li{margin:8px 0}@media(max-width:600px){dl div{grid-template-columns:1fr;gap:2px}.store-hero{padding:22px}.jump{gap:6px}.jump a{font-size:13px;padding:7px 10px}}
+</style>
