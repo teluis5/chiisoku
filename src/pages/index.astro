@@ -7,12 +7,12 @@ import { news } from '../data/news';
 import { homeFeatures, featureReminders } from '../data/home-features';
 const latest = [...news].filter(x => !x.noindex).sort((a,b) => (b.updatedDate || b.date).localeCompare(a.updatedDate || a.date)).slice(0,3);
 const discovery = [
-  { href:'/popup/#popup-upcoming-title', icon:'M4 8V5h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zm8-2v8', label:'整理券' },
-  { href:'/popup/', icon:'M3 9l2-5h14l2 5M4 9h16v11H4zm5 11v-7h6v7', label:'ポップアップ' },
-  { href:'/shops/', icon:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm12 1h2a3 3 0 0 1 0 6h-2M6 22h11M8 3v2m4-2v2', label:'お店・カフェ' },
-  { href:'/calendar/?view=releases', icon:'M3 9h18v4H3zm2 4h14v8H5zm7-4v12M12 9c-7 0-5-6-2-5 2 0 2 5 2 5zm0 0c7 0 5-6 2-5-2 0-2 5-2 5z', label:'発売日' },
-  { href:'/events/#venues', icon:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15M16 8l2 2-2 2', label:'地域別' },
-  { href:'/oshi/', icon:'M12 20s-9-5-9-11c0-5 6-6 9-2 3-4 9-3 9 2 0 6-9 11-9 11z', label:'推しキャラ' },
+  { href:'/popup/#popup-upcoming-title', icon:'/home-icons/ticket.webp', label:'整理券' },
+  { href:'/popup/', icon:'/home-icons/popup.webp', label:'ポップアップ' },
+  { href:'/shops/', icon:'/home-icons/cafe.webp', label:'お店・カフェ' },
+  { href:'/calendar/?view=releases', icon:'/home-icons/release.webp', label:'発売日' },
+  { href:'/events/#venues', icon:'/home-icons/area.webp', label:'地域別' },
+  { href:'/oshi/', icon:'/home-icons/favorite.webp', label:'推しキャラ' },
 ];
 ---
 <Layout>
@@ -25,7 +25,7 @@ const discovery = [
     <span class="sr-title" role="status" data-feature-announcement></span>
     <div class="feature-controls" data-feature-controls hidden><button type="button" data-feature-prev aria-label="前の特集">←</button><button type="button" data-feature-next aria-label="次の特集">→</button></div>
   </section>
-  <section aria-labelledby="find-heading"><h2 id="find-heading">何をさがす？</h2><nav class="discovery" aria-label="目的から探す">{discovery.map(x=><a href={x.href} data-navigation-type="home_discovery" data-link-position="home_discovery"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={x.icon}/></svg><strong>{x.label}</strong></a>)}</nav></section>
+  <section aria-labelledby="find-heading"><h2 id="find-heading">何をさがす？</h2><nav class="discovery" aria-label="目的から探す">{discovery.map(x=><a href={x.href} data-navigation-type="home_discovery" data-link-position="home_discovery"><img src={x.icon} alt="" width="64" height="64" loading="eager" decoding="async" /><strong>{x.label}</strong></a>)}</nav></section>
   <section id="news" class="home-section"><div class="section-head"><h2>新着ニュース</h2><a href="/news/">一覧へ →</a></div>{latest.map(item=><article class="home-news"><span>{item.updatedDate && item.updatedDate > item.date ? '更新' : '新着'} · {item.category}</span><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><time datetime={item.updatedDate || item.date}>{item.updatedDate || item.date}</time></article>)}</section>
   <div class="home-section"><DailyBrief /></div>
   <section class="home-section"><div class="section-head"><h2>特集から探す</h2><a href="/events/">一覧へ →</a></div><p><a href="/events/#venues">開催中・これからのおでかけ先</a>　<a href="/guides/releases/">新商品・発売日</a></p></section>
@@ -123,9 +123,9 @@ const discovery = [
 .feature-controls button{background:#fff8f8;border:2px solid #e7a5ad;color:#a23e59;font-weight:800}
 .home-page h2{font-family:'Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif;font-weight:800;color:#51352e}
 .home-page #find-heading{text-align:center;margin:23px 0 14px}.home-page #find-heading::before,.home-page #find-heading::after{content:' ✦ ';color:#e97995;font-size:16px}
-.discovery a{position:relative;border:2px solid #efc5cd;box-shadow:0 3px 0 #e6c6c0;color:#50352d;font-size:15px}.discovery a:nth-child(3n+2){border-color:#b6dce8}.discovery a:nth-child(3n){border-color:#edd994}.discovery a:hover{transform:translateY(-2px)}.discovery a svg{width:50px;height:50px;stroke-width:1.5;color:#a64c61;filter:drop-shadow(0 2px 0 #fff)}
+.discovery a{position:relative;border:2px solid #efc5cd;box-shadow:0 3px 0 #e6c6c0;color:#50352d;font-size:15px}.discovery a:nth-child(3n+2){border-color:#b6dce8}.discovery a:nth-child(3n){border-color:#edd994}.discovery a:hover{transform:translateY(-2px)}.discovery a img{width:64px;height:64px;object-fit:contain}
 .home-news{padding:16px;border-bottom:1px dashed #d3aea9}.home-news span{display:inline-block;padding:2px 9px;border-radius:12px;background:#ffe5eb;color:#8f4053;font-weight:700}.home-news h3{line-height:1.5}
-@media(max-width:600px){.feature-track :global(.feature-banner){min-height:205px;padding:27px 17px max(125px, calc((100vw - 40px) * .31 + 14px));border-radius:20px}.feature-track :global(.feature-banner strong){font-size:clamp(21px,6vw,27px);max-width:100%}.feature-track :global(.feature-art){width:60%;right:5px;bottom:5px}.discovery a{min-height:105px;font-size:12px}.discovery a svg{width:42px;height:42px}}
+@media(max-width:600px){.feature-track :global(.feature-banner){min-height:205px;padding:27px 17px max(125px, calc((100vw - 40px) * .31 + 14px));border-radius:20px}.feature-track :global(.feature-banner strong){font-size:clamp(21px,6vw,27px);max-width:100%}.feature-track :global(.feature-art){width:60%;right:5px;bottom:5px}.discovery a{min-height:105px;font-size:12px}.discovery a img{width:58px;height:58px}}
 
 .feature-track :global(.feature-slide){flex:0 0 100%;scroll-snap-align:start;min-width:0}
 .feature-track :global(.feature-banner){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,43%);grid-template-rows:1fr;column-gap:16px;min-height:170px;padding:22px 22px 14px;overflow:hidden}
