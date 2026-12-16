@@ -18,7 +18,12 @@ const discovery = [
 <Layout>
 <main class="wrap home-page">
   <h1 class="sr-title">ちいかわのニュース・イベント情報</h1>
-  <a class="feature-banner" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature" data-home-feature data-features={JSON.stringify(homeFeatures)} data-reminders={JSON.stringify(featureReminders)}><span>注目の特集</span><strong data-feature-title>イベント・おでかけ先を探す</strong><small>特集を見る →</small><b aria-hidden="true">✿</b></a>
+  <section class="feature-carousel" aria-label="注目の特集" aria-roledescription="カルーセル" data-feature-carousel data-features={JSON.stringify(homeFeatures)} data-reminders={JSON.stringify(featureReminders)}>
+    <div class="feature-track" data-feature-track tabindex="0" aria-label="特集一覧。左右にスクロールできます">
+      <a class="feature-banner" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature"><span>注目の特集</span><strong>イベント・おでかけ先を探す</strong><small>特集を見る →</small><b aria-hidden="true">✿</b></a>
+    </div>
+    <div class="feature-controls" data-feature-controls hidden><button type="button" data-feature-prev aria-label="前の特集">←</button><span data-feature-status aria-live="polite"></span><button type="button" data-feature-next aria-label="次の特集">→</button></div>
+  </section>
   <section aria-labelledby="find-heading"><h2 id="find-heading">何をさがす？</h2><nav class="discovery" aria-label="目的から探す">{discovery.map(x=><a href={x.href} data-navigation-type="home_discovery" data-link-position="home_discovery"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={x.icon}/></svg><strong>{x.label}</strong></a>)}</nav></section>
   <section id="news" class="home-section"><div class="section-head"><h2>新着ニュース</h2><a href="/news/">一覧へ →</a></div>{latest.map(item=><article class="home-news"><span>{item.updatedDate && item.updatedDate > item.date ? '更新' : '新着'} · {item.category}</span><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><time datetime={item.updatedDate || item.date}>{item.updatedDate || item.date}</time></article>)}</section>
   <div class="home-section"><DailyBrief /></div>
@@ -29,20 +34,49 @@ const discovery = [
 </main>
 </Layout>
 <script>
- const feature = document.querySelector<HTMLAnchorElement>('[data-home-feature]');
- if (feature) {
-   const all = JSON.parse(feature.dataset.features || '[]') as {title:string;url:string;start:string;end:string;priority:number;override:boolean;reminderIds:string[]}[];
-   const reminders = JSON.parse(feature.dataset.reminders || '[]') as {id:string;firstReminderDate:string;lastReminderDate:string}[];
-   const renderFeature = () => {
-     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-     const reception = (x:typeof all[number]) => reminders.some(r=>x.reminderIds.includes(r.id) && r.firstReminderDate<=today && today<=r.lastReminderDate);
-     const options = all.filter(x=>x.end>=today && (!x.override || x.start<=today)).sort((a,b)=>Number(b.override)-Number(a.override) || b.priority-a.priority || Number(reception(b))-Number(reception(a)) || Number(b.start<=today)-Number(a.start<=today) || (a.start<=today && b.start<=today ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)) || a.title.localeCompare(b.title,'ja'));
-     const selected=options[0]; const title=feature.querySelector('[data-feature-title]');
-     if(selected && title){feature.href=selected.url;title.textContent=selected.title;} else if(title){feature.href='/events/';title.textContent='イベント・おでかけ先を探す';}
+ import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
+ const carousel = document.querySelector<HTMLElement>('[data-feature-carousel]');
+ if (carousel) {
+   type Feature = {title:string;url:string;start:string;end:string;priority:number;override:boolean;reminderIds:string[]};
+   const all = JSON.parse(carousel.dataset.features || '[]') as Feature[];
+   const reminders = JSON.parse(carousel.dataset.reminders || '[]') as {id:string;firstReminderDate:string;lastReminderDate:string}[];
+   const track = carousel.querySelector<HTMLElement>('[data-feature-track]')!;
+   const controls = carousel.querySelector<HTMLElement>('[data-feature-controls]')!;
+   const previous = carousel.querySelector<HTMLButtonElement>('[data-feature-prev]')!;
+   const next = carousel.querySelector<HTMLButtonElement>('[data-feature-next]')!;
+   const status = carousel.querySelector<HTMLElement>('[data-feature-status]')!;
+   let lastDay = '';
+   const updateControls = () => {
+     const count = track.children.length;
+     const index = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / Math.max(track.clientWidth, 1))));
+     previous.disabled = index === 0; next.disabled = index >= count - 1;
+     status.textContent = `${index + 1} / ${count}`;
    };
-   renderFeature(); window.setInterval(renderFeature, 60000);
+   const renderFeatures = () => {
+     const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+     if (today === lastDay) return;
+     lastDay = today;
+     const reception = (x:Feature) => reminders.some(r => x.reminderIds.includes(r.id) && isTicketReminderDay(r.id,today,r.firstReminderDate,r.lastReminderDate));
+     const options = all.filter(x=>x.end>=today && (!x.override || x.start<=today)).sort((a,b)=>Number(b.override)-Number(a.override) || b.priority-a.priority || Number(reception(b))-Number(reception(a)) || Number(b.start<=today)-Number(a.start<=today) || (a.start<=today && b.start<=today ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)) || a.title.localeCompare(b.title,'ja')).slice(0,5);
+     if (!options.length) options.push({title:'イベント・おでかけ先を探す',url:'/events/',start:today,end:today,priority:0,override:false,reminderIds:[]});
+     track.replaceChildren(...options.map((item,index) => {
+       const link = document.createElement('a'); link.className = 'feature-banner'; link.href = item.url;
+       link.dataset.navigationType = 'home_feature'; link.dataset.linkPosition = 'home_feature';
+       link.setAttribute('aria-label', `${item.title}の特集を見る（${index+1} / ${options.length}）`);
+       const label = document.createElement('span'); label.textContent = '注目の特集';
+       const title = document.createElement('strong'); title.textContent = item.title;
+       const more = document.createElement('small'); more.textContent = '特集を見る →';
+       const decoration = document.createElement('b'); decoration.textContent = '✿'; decoration.setAttribute('aria-hidden','true');
+       link.append(label,title,more,decoration); return link;
+     }));
+     track.scrollLeft = 0; controls.hidden = options.length < 2; updateControls();
+   };
+   const move = (direction:number) => track.scrollBy({left: direction * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+   previous.addEventListener('click',()=>move(-1)); next.addEventListener('click',()=>move(1));
+   track.addEventListener('scroll',updateControls,{passive:true});
+   renderFeatures(); window.setInterval(renderFeatures,60000);
  }
 </script>
 <style>
-.home-page{max-width:900px;padding-top:20px}.sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.feature-banner{position:relative;display:flex;flex-direction:column;gap:8px;min-height:180px;padding:26px;background:repeating-linear-gradient(45deg,#fff2c9,#fff2c9 14px,#fff8df 14px,#fff8df 28px);border:2px solid #b77f69;border-radius:24px;text-decoration:none;color:#56382d;overflow:hidden}.feature-banner span{font-weight:700;color:#984357}.feature-banner strong{font-size:clamp(23px,4vw,36px);line-height:1.35;max-width:80%}.feature-banner small{font-weight:700}.feature-banner b{position:absolute;right:20px;bottom:0;font-size:90px;color:#ed9aaa}.home-page h2{font-size:24px}.discovery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.discovery a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:110px;border-radius:18px;background:#ffe8ef;text-decoration:none;text-align:center;color:#54392f;font-size:14px}.discovery a:nth-child(3n+2){background:#e4f4fb}.discovery a:nth-child(3n){background:#fff3c9}.discovery a svg{width:44px;height:44px;color:#a64c61}.home-section{margin-top:40px}.section-head a{color:#94445a}.home-news{padding:14px 0;border-bottom:1px dotted #d5b8aa}.home-news span,.home-news time{font-size:12px;color:#805b5a}.home-news h3{margin:4px 0;font-size:16px}.home-news a{text-decoration:none}.home-news a:hover{text-decoration:underline}@media(max-width:600px){.feature-banner{min-height:135px;padding:18px}.discovery{gap:7px}.discovery a{min-height:95px;font-size:12px}.home-section{margin-top:32px}.home-page h2{font-size:21px}}
+.home-page{max-width:900px;padding-top:20px}.sr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.feature-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.feature-track::-webkit-scrollbar{display:none}.feature-track :global(.feature-banner){flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:8px;min-height:180px;padding:26px;background:repeating-linear-gradient(45deg,#fff2c9,#fff2c9 14px,#fff8df 14px,#fff8df 28px);border:2px solid #b77f69;border-radius:24px;text-decoration:none;color:#56382d;overflow:hidden}.feature-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 0}.feature-controls button{min-width:44px;min-height:44px;border:1px solid #d9b8ad;border-radius:50%;background:white;color:#873e53;font:inherit;cursor:pointer}.feature-controls button:disabled{opacity:.4;cursor:default}.feature-controls span{font-size:13px;color:#75544d;font-weight:700}.feature-track :global(.feature-banner span){font-weight:700;color:#984357}.feature-track :global(.feature-banner strong){font-size:clamp(23px,4vw,36px);line-height:1.35;max-width:80%}.feature-track :global(.feature-banner small){font-weight:700}.feature-track :global(.feature-banner b){position:absolute;right:20px;bottom:0;font-size:90px;color:#ed9aaa}.home-page h2{font-size:24px}.discovery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.discovery a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:110px;border-radius:18px;background:#ffe8ef;text-decoration:none;text-align:center;color:#54392f;font-size:14px}.discovery a:nth-child(3n+2){background:#e4f4fb}.discovery a:nth-child(3n){background:#fff3c9}.discovery a svg{width:44px;height:44px;color:#a64c61}.home-section{margin-top:40px}.section-head a{color:#94445a}.home-news{padding:14px 0;border-bottom:1px dotted #d5b8aa}.home-news span,.home-news time{font-size:12px;color:#805b5a}.home-news h3{margin:4px 0;font-size:16px}.home-news a{text-decoration:none}.home-news a:hover{text-decoration:underline}@media(max-width:600px){.feature-track :global(.feature-banner){min-height:135px;padding:18px}.discovery{gap:7px}.discovery a{min-height:95px;font-size:12px}.home-section{margin-top:32px}.home-page h2{font-size:21px}}
 </style>
