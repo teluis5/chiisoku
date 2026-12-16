@@ -19,6 +19,7 @@ const updated = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year:
       <p>公式アカウントの案内から、どの店舗で何が再入荷予定か、どの商品が品切れと報告されたかを整理しています。</p>
       <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷予定日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
     </header>
+    <nav class="channel-nav" aria-label="販売先"><a href="/official-market/">公式通販</a><a aria-current="page" href="/stock/">実店舗</a></nav>
     <nav class="stock-jump-links" aria-label="ページ内リンク">
       <a href="#stock-stores">店舗から選ぶ</a>
       <a href="#stock-reports">公式の報告から探す</a>
@@ -44,3 +45,5 @@ const updated = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year:
   .stock-back-link { text-align: center; }
   .stock-back-link a { color: var(--pink); font-weight: 700; }
 </style>
+
+<style>.channel-nav{display:flex;gap:10px;margin:20px 0}.channel-nav a{flex:1;text-align:center;padding:12px;border:1px solid #b88b87;border-radius:14px;text-decoration:none;font-weight:700;background:white}.channel-nav a[aria-current]{background:#d9f4e7;color:#244e3b}</style>

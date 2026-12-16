@@ -1,0 +1,9 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { news } from '../../data/news';
+import { categories } from '../../data/categories';
+const articles = [...news].filter(item => !item.noindex).sort((a,b) => (b.updatedDate || b.date).localeCompare(a.updatedDate || a.date) || b.date.localeCompare(a.date));
+---
+<Layout title="新着ニュース｜ちいそく"><main class="wrap updates"><h1>新着ニュース</h1><p>新しく公開した記事と、内容が更新された記事をまとめています。</p><label>カテゴリ <select id="news-filter"><option value="">すべて</option>{categories.map(category=><option value={category.name}>{category.name}</option>)}</select></label><div>{articles.map(item=><article class="update" data-category={item.category}><p><span>{item.updatedDate && item.updatedDate > item.date ? '更新' : '新着'}</span>　{item.category}　<time datetime={item.updatedDate || item.date}>{item.updatedDate || item.date}</time></p><h2><a href={`/news/${item.slug}/`}>{item.title}</a></h2><p>{item.summary}</p></article>)}</div><p id="news-empty" hidden>このカテゴリの記事はありません。</p></main></Layout>
+<script>const filter=document.querySelector<HTMLSelectElement>('#news-filter'); const rows=[...document.querySelectorAll<HTMLElement>('.update')];filter?.addEventListener('change',()=>{for(const row of rows) row.hidden=!!filter.value && row.dataset.category!==filter.value;const empty=document.querySelector<HTMLElement>('#news-empty');if(empty)empty.hidden=rows.some(row=>!row.hidden);});</script>
+<style>.updates{max-width:850px}.updates h1{background:#ffe5df;padding:24px;border-radius:20px}.updates select{min-height:44px;padding:8px;border:1px solid #ddc6bf;border-radius:8px}.update{padding:18px 0;border-bottom:1px dotted #cbb2a8}.update h2{font-size:18px;margin:6px 0}.update h2 a{text-decoration:none}.update p{font-size:13px;color:#725e58}.update span{background:#fce3ea;padding:4px 9px;border-radius:20px;color:#873c50;font-weight:700}</style>

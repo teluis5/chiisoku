@@ -14,6 +14,7 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
     <p>買ったグッズの写真や感想、お店で見かけた在庫状況を共有できます。投稿は運営が確認してから掲載します。</p>
     <p class="notice">在庫情報は投稿者が見た時点の報告です。店舗や販売先ごとに状況は異なります。来店・購入前に販売元の最新情報をご確認ください。</p>
     <a class="primary-link" href="/community/submit/">写真・感想を投稿する</a>
+    <div class="community-filters" role="group" aria-label="投稿の種類"><button type="button" data-filter="all" aria-pressed="true">すべて</button><button type="button" data-filter="review" aria-pressed="false">写真・感想</button><button type="button" data-filter="stock" aria-pressed="false">在庫報告</button></div>
     <p class="community-status" data-status role="status">投稿を読み込んでいます…</p>
     <div class="post-grid" data-posts></div>
     <button type="button" class="more-posts" data-more hidden>さらに表示</button>
@@ -32,6 +33,15 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
   const stockLabels: Record<string, string> = { available: '在庫あり', low: '残りわずか', 'sold-out': '売り切れ' };
   const dateLabel = (value: string) => new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeZone: 'Asia/Tokyo' }).format(new Date(value));
   let offset = 0;
+  let currentFilter = 'all';
+  const applyFilter = () => {
+    if (!list || !status) return;
+    const cards = [...list.querySelectorAll<HTMLElement>('.post-card')];
+    for (const card of cards) card.hidden = currentFilter === 'stock' && card.dataset.kind !== 'stock';
+    const visible = cards.filter(card => !card.hidden).length;
+    status.textContent = visible ? `${visible}件の投稿を表示中` : cards.length ? '読み込み済みの投稿に該当するものはありません。続きがある場合は「さらに表示」を押してください。' : '公開中の投稿はまだありません。';
+  };
+  root?.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => button.addEventListener('click', () => { currentFilter = button.dataset.filter || 'all'; root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button))); applyFilter(); }));
   async function loadPosts() {
     if (!list || !status || !more || !api) return;
     more.disabled = true;
@@ -43,7 +53,7 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
         nextOffset: number | null;
       };
       for (const post of posts) {
-        const card = document.createElement('article'); card.className = 'post-card';
+        const card = document.createElement('article'); card.className = 'post-card'; card.dataset.kind = post.stockStatus ? 'stock' : 'review';
         const image = document.createElement('img');
         image.src = api.replace(/\/$/, '') + '/photos/' + encodeURIComponent(post.id);
         image.alt = '読者が投稿したグッズの写真'; image.loading = 'lazy'; image.decoding = 'async';
@@ -64,7 +74,8 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
         card.append(message, reference);
         list.append(card);
       }
-      status.textContent = list.children.length + '件の投稿を表示中';
+      applyFilter();
+
       if (empty) empty.hidden = list.children.length > 0;
       more.hidden = nextOffset === null;
       if (nextOffset !== null) offset = nextOffset;
@@ -95,3 +106,5 @@ const productMap = Object.fromEntries(products.map(item => [item.id, { title: it
   .more-posts { margin-top: 16px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--pink); font: inherit; cursor: pointer; }
   @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } }
 </style>
+
+<style>.community-filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.community-filters button{min-height:44px;padding:8px 14px;border:1px solid #d8c7c4;border-radius:12px;background:white;color:#563f39;font:inherit;cursor:pointer}.community-filters button[aria-pressed=true]{background:#d9f4e7}</style>

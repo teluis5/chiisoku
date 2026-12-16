@@ -3,36 +3,7 @@ import GuideNav from '../../components/GuideNav.astro';
 import Layout from '../../layouts/Layout.astro';
 import OdekakeDirectory from '../../components/OdekakeDirectory.astro';
 
-const specialEvents = [
-  {
-    href: '/events/chiikawa-pocket-5/',
-    eyebrow: 'CHIIKAWA POCKET POP UP STORE VOL.5',
-    title: 'ちいかわぽけっと POP UP STORE＜第5弾＞',
-    summary: '全国5会場（池袋・仙台・天王寺・名古屋・博多）の開催日程、LINE整理券、白雪姫・サーカスグッズ＆キャラ別早見表、購入特典まとめ。',
-    period: '2026年12月19日〜2027年2月14日',
-  },
-  {
-    href: '/clinic/',
-    eyebrow: 'CHIIKAWA CLINIC',
-    title: 'ちいかわクリニック',
-    summary: '国内8会場の開催場所・終了日、入店予約、ナース姿グッズと購入特典まとめ。',
-    period: '2026年11月27日〜2027年1月11日',
-  },
-  {
-    href: '/news/chiikawa-9090-popup-2027/',
-    eyebrow: '9090 × CHIIKAWA POPUP TOUR',
-    title: '9090×ちいかわ POPUP TOUR',
-    summary: '渋谷・心斎橋・福岡・名古屋の国内4会場。開催日程とLINE事前申込の抽選・先着スケジュール、本人確認の条件をまとめました。',
-    period: '2027年1月8日〜2月28日',
-  },
-  {
-    href: '/news/chiikawa-bakery-nagoya-2026/',
-    eyebrow: 'CHIIKAWA BAKERY NAGOYA POP UP SHOP',
-    title: 'ちいかわベーカリー NAGOYA POP UP SHOP',
-    summary: '名古屋PARCOでの開催情報。名古屋限定食パン、年末年始の休館日、デジタル整理券の案内を確認できます。',
-    period: '2026年12月11日〜2027年1月11日',
-  },
-];
+
 ---
 
 <Layout
@@ -48,19 +19,9 @@ const specialEvents = [
       <div class="hero-links"><a href="/planner/">ちい活おでかけ計画を作る →</a><a href="#venues">おでかけ先を探す</a><a href="/events/monthly/">地域イベントの月別まとめ</a><a href="/search/">サイト内検索</a><a href="/chiikawa-park/">ちいかわパーク来場ガイド</a></div>
     </header>
 
-    <GuideNav />
-    <section class="events-grid" aria-label="開催中・注目のイベント特集">
-      {specialEvents.map(item => (
-        <a class="event-card" href={item.href}>
-          <span class="eyebrow">{item.eyebrow}</span>
-          <h2>{item.title}</h2>
-          <p>{item.summary}</p>
-          <span class="event-period">開催期間：{item.period}</span>
-        </a>
-      ))}
-    </section>
-
     <OdekakeDirectory />
+    <GuideNav />
+
 
     <nav class="bottom-links">
       <a href="/shops/">常設店ガイドを見る →</a>
