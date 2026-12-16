@@ -5,12 +5,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const currentPath = Astro.url.pathname;
 const mobileLinks = [
-  { href: '/', label: 'ホーム', icon: 'M3 10 12 3l9 7M5 9v12h5v-6h4v6h5V9' },
-  { href: '/news/', label: '新着', icon: 'M4 4h16v16H4zM7 8h4v4H7zM14 8h3M14 11h3M7 15h10' },
-  { href: '/goods/', label: 'グッズ', icon: 'M5 8h14l1 13H4zM9 9V6a3 3 0 0 1 6 0v3' },
-  { href: '/official-market/', label: '再入荷', icon: 'M3 8l9-4 9 4v12H3zM3 8l9 4 9-4M12 12v8' },
-  { href: '/calendar/', label: 'カレンダー', icon: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2' },
-  { href: '/community/', label: '交流', icon: 'M21 11a8 8 0 0 1-8 8H5l1-3a8 8 0 1 1 15-5z' },
+  { href: '/', label: 'ホーム', headerImage: '/header-icons/home.webp', icon: 'M3 10 12 3l9 7M5 9v12h5v-6h4v6h5V9' },
+  { href: '/news/', label: '新着', headerImage: '/header-icons/news.webp', icon: 'M4 4h16v16H4zM7 8h4v4H7zM14 8h3M14 11h3M7 15h10' },
+  { href: '/goods/', label: 'グッズ', headerImage: '/home-icons/release.webp', icon: 'M5 8h14l1 13H4zM9 9V6a3 3 0 0 1 6 0v3' },
+  { href: '/official-market/', label: '再入荷', headerImage: '/header-icons/restock.webp', icon: 'M3 8l9-4 9 4v12H3zM3 8l9 4 9-4M12 12v8' },
+  { href: '/calendar/', label: 'カレンダー', headerImage: '/header-icons/calendar.webp', icon: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2' },
+  { href: '/community/', label: '交流', headerImage: '/header-icons/community.webp', icon: 'M21 11a8 8 0 0 1-8 8H5l1-3a8 8 0 1 1 15-5z' },
 ];
 ---
 <!doctype html><html lang="ja"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title}</title><meta name="description" content={description}/>{noindex && <meta name="robots" content="noindex, follow"/>}<link rel="canonical" href={canonical}/><link rel="sitemap" href="/sitemap-index.xml"/><link rel="manifest" href="/manifest.webmanifest"/><link rel="apple-touch-icon" href="/icon-192.png"/><meta name="theme-color" content="#fffdf9"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/><meta property="og:url" content={canonical}/><meta property="og:site_name" content="ちいそく"/><meta property="og:image" content={ogImage}/><meta property="og:image:type" content="image/png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content={imageAlt}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={ogImage}/><meta name="twitter:image:alt" content={imageAlt}/><script is:inline>
@@ -63,7 +63,7 @@ const mobileLinks = [
     window.addEventListener('chiisoku:characters', event => apply(event.detail));
     window.addEventListener('storage', event => { if (event.key === 'chiisoku:characters:v1' || event.key === null) { try { apply(JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]')); } catch { apply([]); } } });
   })();
-</script></head><body><header class="site-header"><div class="wrap header-inner"><a class="logo-link" href="/" aria-label="ちいそく ちいかわ速報 ホーム"><span class="logo"><img class="logo-chika" src="/chika-logo.png?v=2" alt=""/><span class="logo-soku" aria-hidden="true"></span></span><span class="logo-subtitle">ちいかわ速報</span></a><nav class="desktop-nav" aria-label="メインナビゲーション">{mobileLinks.map(({href,label}) => <a href={href} data-navigation-type="main_navigation" data-link-position="desktop_nav">{label}</a>)}</nav><div class="header-tools"><a href="/search/" aria-label="検索">⌕</a><a href="/favorites/" aria-label="保存リスト">♡</a></div><details class="menu"><summary aria-label="メニュー"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary><nav class="menu-panel" aria-label="メニュー"><a href="/news/">新着ニュース</a><a href="/events/">イベント・おでかけ先を探す</a><a href="/planner/">おでかけ計画を作る</a><a href="/items/">ちいかわグッズ通販</a><a href="/community/">みんなの投稿</a><a href="/stock/">再入荷・品切れ情報</a><a href="/categories/">カテゴリ</a><a href="/tags/">タグ</a><a href="/calendar/">カレンダー</a><a href="/search/">サイト内検索</a><a href="/favorites/">保存リスト</a><a href="/oshi/">推しキャラで探す</a><a href="/notifications/">通知の設定</a><a href="/about/">このサイトについて</a><a href="/contact/">お問い合わせ</a></nav></details></div></header><slot/><footer><div class="wrap"><strong>ちいそく</strong><p>ちいかわの「気になる」を、見逃さない。</p><p class="notice">当サイトはファンによる非公式の情報サイトです。作品の権利者・公式運営元とは関係ありません。</p><nav class="footer-nav" aria-label="サイト情報"><a href="/about/#operator">運営者情報</a><a href="/about/#editorial-policy">編集方針</a><a href="/about/#advertising">広告・アフィリエイト</a><a href="/privacy/">プライバシーポリシー</a><a href="/contact/">お問い合わせ</a><a href="/notifications/">通知の設定</a><a href="https://x.com/chii__soku">X</a></nav><small>© ちいそく</small></div></footer><nav class="mobile-bar" aria-label="スマートフォン用メニュー">
+</script></head><body><header class="site-header"><div class="wrap header-inner"><a class="logo-link" href="/" aria-label="ちいそく ちいかわ速報 ホーム"><span class="logo"><img class="logo-chika" src="/chika-logo.png?v=2" alt=""/><span class="logo-soku" aria-hidden="true"></span></span><span class="logo-subtitle">ちいかわ速報</span></a><nav class="desktop-nav" aria-label="メインナビゲーション">{mobileLinks.map(({href,label,headerImage}) => <a href={href} aria-label={label} title={label} data-navigation-type="main_navigation" data-link-position="desktop_nav"><img src={headerImage} alt="" width="42" height="42" decoding="async" /></a>)}</nav><div class="header-tools"><a href="/search/" aria-label="検索" title="検索"><img src="/header-icons/search.webp" alt="" width="42" height="42" decoding="async" /></a><a href="/favorites/" aria-label="保存リスト" title="保存リスト"><img src="/home-icons/favorite.webp" alt="" width="42" height="42" decoding="async" /></a></div><details class="menu"><summary aria-label="メニュー"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary><nav class="menu-panel" aria-label="メニュー"><a href="/news/">新着ニュース</a><a href="/events/">イベント・おでかけ先を探す</a><a href="/planner/">おでかけ計画を作る</a><a href="/items/">ちいかわグッズ通販</a><a href="/community/">みんなの投稿</a><a href="/stock/">再入荷・品切れ情報</a><a href="/categories/">カテゴリ</a><a href="/tags/">タグ</a><a href="/calendar/">カレンダー</a><a href="/search/">サイト内検索</a><a href="/favorites/">保存リスト</a><a href="/oshi/">推しキャラで探す</a><a href="/notifications/">通知の設定</a><a href="/about/">このサイトについて</a><a href="/contact/">お問い合わせ</a></nav></details></div></header><slot/><footer><div class="wrap"><strong>ちいそく</strong><p>ちいかわの「気になる」を、見逃さない。</p><p class="notice">当サイトはファンによる非公式の情報サイトです。作品の権利者・公式運営元とは関係ありません。</p><nav class="footer-nav" aria-label="サイト情報"><a href="/about/#operator">運営者情報</a><a href="/about/#editorial-policy">編集方針</a><a href="/about/#advertising">広告・アフィリエイト</a><a href="/privacy/">プライバシーポリシー</a><a href="/contact/">お問い合わせ</a><a href="/notifications/">通知の設定</a><a href="https://x.com/chii__soku">X</a></nav><small>© ちいそく</small></div></footer><nav class="mobile-bar" aria-label="スマートフォン用メニュー">
   {mobileLinks.map(({ href, label, icon }) => <a href={href} data-navigation-type="main_navigation" data-link-position="mobile_nav" aria-current={(currentPath === href || (href === '/news/' && currentPath.startsWith('/news/')) || (href === '/official-market/' && currentPath.startsWith('/stock/')) || (href === '/goods/' && currentPath === '/items/')) ? 'page' : undefined}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon}/></svg><span>{label}</span></a>)}
 </nav></body></html>
 <style is:global>
@@ -102,14 +102,18 @@ const mobileLinks = [
 
 /* Keep the header compact while retaining comfortable touch targets. */
 .header-inner{min-height:64px;justify-content:flex-start;gap:8px}
-.desktop-nav{margin-left:16px}
-.header-tools{margin-left:auto;gap:0}
+.desktop-nav{margin-left:auto;gap:2px;align-items:center}
+.desktop-nav a{display:grid;place-items:center;flex:0 0 44px;min-height:44px;border-radius:12px}
+.desktop-nav a:hover{background:#fff5f7}
+.desktop-nav img{display:block;width:42px;height:42px;object-fit:contain}
+.header-tools{margin-left:8px;gap:0}
 .header-tools a{min-width:44px;min-height:44px}
+.header-tools img{display:block;width:42px;height:42px;object-fit:contain}
 .menu summary{justify-content:center;width:44px;min-height:44px;padding:0}
 .menu-panel{max-height:calc(100vh - 64px)}
 html{scroll-padding-top:72px}
-@media(min-width:601px) and (max-width:950px){.logo-subtitle{display:none}.desktop-nav{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;gap:12px;margin-left:8px}.desktop-nav a{flex:0 0 auto}}
-@media(max-width:600px){.header-inner{min-height:56px;gap:0}.header-tools a{min-width:44px}.menu summary{padding:0}.menu-panel{max-height:calc(100vh - 56px)}html{scroll-padding-top:64px}}
+@media(min-width:601px) and (max-width:950px){.logo-subtitle{display:none}.desktop-nav{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;gap:2px;margin-left:8px;justify-content:flex-end}.desktop-nav a{flex:0 0 auto}}
+@media(max-width:600px){.header-inner{min-height:56px;gap:0}.header-tools{margin-left:auto}.header-tools a{min-width:44px}.menu summary{padding:0}.menu-panel{max-height:calc(100vh - 56px)}html{scroll-padding-top:64px}}
 </style>
 <script>
   import { trackLink } from '../scripts/analytics';
