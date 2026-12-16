@@ -83,8 +83,8 @@ const discovery = [
        link.append(label,title,more,decoration); slide.append(link);
        if (item.image) {
          const credit = document.createElement('p'); credit.className = 'feature-credit';
-         const source = document.createElement('a'); source.href = item.image.creditUrl; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = `画像提供：${item.image.credit}（PR TIMES）`;
-         const description = document.createTextNode(`${item.image.alt}　`); credit.append(description,source); slide.append(credit);
+         const source = document.createElement('a'); source.href = item.image.creditUrl; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = `画像提供：${item.image.credit}（PR TIMES）`; source.setAttribute('aria-label', `${item.image.alt}。${source.textContent}`);
+         credit.append(source); slide.append(credit);
        }
        return slide;
      }));
