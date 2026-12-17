@@ -3,16 +3,18 @@ import { shops } from './shops';
 import { getShopCampaigns } from './shop-campaigns';
 
 export type StoreEntryEvent = CalendarEvent & {
-  storeEntry: { scope: '入店チケット' | '店舗全体' | '新商品エリア' | '対象商品エリア'; endTime?: string; salesStart: string; entryUrl?: string; campaign?: 'dec18'; clinicPouchExcluded?: boolean };
+  storeEntry: {
+    shopId: string;
+    scope: '入店チケット' | '店舗全体' | '新商品エリア' | '対象商品エリア';
+    endTime?: string;
+    salesStart: string;
+    entryUrl?: string;
+    campaign?: 'dec18';
+    clinicPouchExcluded?: boolean;
+  };
 };
 
 export type TimelineEvent = CalendarEvent | StoreEntryEvent;
-
-const entryUrls: Record<string, string> = {
-  'chiikawa-land-ikebukuro': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73a9-884b-c95550cb6f7b',
-  'chiikawa-land-koshigaya': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73aa-8fbf-e092011d5bbf',
-  'chiikawa-land-sapporo': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/8LpBRPJPWbG5yaGbYlni/booth/?eventID=8LpBRPJPWbG5yaGbYlni&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73b0-aa35-96b1f1de36bf',
-};
 
 // ちいかわらんど公式Xの入店チケット案内（2026年12月3日）。
 // 終了日は入場制限の最終日。商品の販売終了日は発表されていない。
@@ -45,7 +47,7 @@ export const clinicLandEntries: StoreEntryEvent[] = [
     prefecture: shop.prefecture,
     venueLabel: shop.name,
     seriesLabel: 'ちいかわクリニック',
-    storeEntry: { scope: scope as StoreEntryEvent['storeEntry']['scope'], endTime, salesStart: campaign.startsOn, entryUrl: entryUrls[shopId] },
+    storeEntry: { shopId, scope: scope as StoreEntryEvent['storeEntry']['scope'], endTime, salesStart: campaign.startsOn },
   };
 });
 
@@ -53,6 +55,9 @@ export const clinicLandEntries: StoreEntryEvent[] = [
 // 入店制限期間・対象範囲はちいかわらんど公式X（12月10日）の案内に基づく。
 const december18Source = 'https://x.com/chiikawa_land/status/2130960525882503186';
 const december18Urls: Record<string, string> = {
+  'chiikawa-land-ikebukuro': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73a9-884b-c95550cb6f7b',
+  'chiikawa-land-koshigaya': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73aa-8fbf-e092011d5bbf',
+  'chiikawa-land-sapporo': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/8LpBRPJPWbG5yaGbYlni/booth/?eventID=8LpBRPJPWbG5yaGbYlni&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73b0-aa35-96b1f1de36bf',
   'chiikawa-land-sendai': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/8LpBRPJPWbG5yaGbYlni/booth/?eventID=8LpBRPJPWbG5yaGbYlni&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73b1-9f92-27a962cdafa9',
   'chiikawa-land-hiroshima': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/8LpBRPJPWbG5yaGbYlni/booth/?eventID=8LpBRPJPWbG5yaGbYlni&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73b2-a71f-18b31586789f',
   'chiikawa-land-fukuoka': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/8LpBRPJPWbG5yaGbYlni/booth/?eventID=8LpBRPJPWbG5yaGbYlni&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73b3-84b7-f3177b169a7e',
@@ -100,6 +105,7 @@ export const landDecember18Entries: StoreEntryEvent[] = [
     venueLabel: shop.name,
     seriesLabel: 'ちいかわらんど 12/18新商品・再販',
     storeEntry: {
+      shopId,
       scope: wholeStore ? '店舗全体' : '対象商品エリア',
       endTime,
       salesStart: '2026-12-18',
