@@ -88,7 +88,11 @@ const newsItems: NewsInput[] = [
     title: 'ちいかわラーメン 豚 渋谷PARCO店は2027年1月31日で営業終了｜シーサーのスタンプは池袋へ',
     summary: 'ちいかわラーメン 豚 渋谷PARCO店の営業は2027年1月31日まで。シーサーのスタンプは2月1日から池袋PARCO店で押せます。',
     source: 'https://x.com/chiikawaramenSB/status/2133124985153519642', sourceLabel: 'ちいかわラーメン 豚 渋谷PARCO店公式X｜営業終了とスタンプ変更',
-    extraSources: [{ label: 'PARCO CAFE｜店舗案内（終了日は公式Xを参照）', url: 'https://cafe.parco.jp/event/information/chiikawaramenbuta_shibuya?area=029979' }],
+    extraSources: [
+      { label: 'PARCO CAFE｜店舗案内（終了日は公式Xを参照）', url: 'https://cafe.parco.jp/event/information/chiikawaramenbuta_shibuya?area=029979' },
+      { label: 'LivePocket｜渋谷PARCO店の待機列整理券', url: 'https://livepocket.jp/t/chiikawaramen_shibuya' },
+      { label: '渋谷PARCO｜年末年始の営業時間', url: 'https://shibuya.parco.jp/pnews/detail/?id=39457' },
+    ],
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'シーサー'],
     relatedSlugs: ['chiikawa-permanent-shops-guide-2026'],
     sections: [

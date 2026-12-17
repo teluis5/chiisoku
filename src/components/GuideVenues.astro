@@ -8,7 +8,7 @@ interface Props { items: CalendarEvent[]; title: string }
 const { items, title } = Astro.props;
 const today = japanDate();
 const labels: Record<TicketStatus, string> = {
-  required: '整理券・事前申込の対象', 'entry-required': '施設入場券が必要',
+  required: '整理券・事前申込の対象', 'reservation-priority': '事前予約優先', 'entry-required': '施設入場券が必要',
   closed: '休館', unknown: '入場方法は要確認', free: '整理券不要',
 };
 const short = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;

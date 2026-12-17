@@ -25,7 +25,7 @@ export function getStaticPaths() {
     const collectedLinks = calendarEvent ? getCollectedTicketLinks(calendarEvent, today) : [];
     const event = {
       id: page.id,
-      title: reminder?.title || page.title,
+      title: reminder?.title || (calendarEvent?.reservationPriority ? calendarEvent.title : page.title),
       description: communityEvent
         ? `${communityEvent.start}${communityEvent.end !== communityEvent.start ? `〜${communityEvent.end}` : ''}開催。会場での参加方法をご案内します。`
         : calendarEvent && !reminder
@@ -36,7 +36,8 @@ export function getStaticPaths() {
       isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,
-      officialUrl: calendarEvent?.officialUrl,
+      officialUrl: (calendarEvent?.reservationPriority ? calendarEvent.officialUrl : undefined)
+        || news.find(item => item.slug === page.id)?.source || communityEvent?.officialUrl || calendarEvent?.officialUrl,
       hasReminder: Boolean(reminder),
       showOfficialConfirmation: Boolean(collectedLinks.length || reminder || communityEvent || calendarEvent?.ticketApplicationUrl),
       hasArticle: Boolean(reminder?.articleUrl || news.some(item => item.slug === page.id) || page.articleUrl?.startsWith('/news/')),
@@ -48,7 +49,7 @@ export function getStaticPaths() {
   });
 }
 const { event } = Astro.props;
-const officialUrl = news.find(item => item.slug === event.id)?.source || event.communityEvent?.officialUrl || event.officialUrl;
+const { officialUrl } = event;
 ---
 <Layout title={`${event.title}の参加案内｜ちいそく`} description={`${event.title}の開催期間・参加案内`} noindex>
   <main class="wrap ticket-page">

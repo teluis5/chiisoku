@@ -2,7 +2,7 @@ import { getCollectedTicketLinks } from './collected-ticket-links';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
 import { outingRegionFor } from './outing-regions';
 import { clinicLandEntries, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
-import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception } from './events';
+import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception, shibuyaRamenReservation } from './events';
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 import reminders from './ticket-reminders.json';
@@ -27,8 +27,8 @@ const announcedPopups = new Map([
 ]);
 const clock = (hour: number, minute: number) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 const jstDateAt = (day: string, at: string) => day + 'T' + at + ':00+09:00';
-function previousDay(day: string) {
-  return new Date(Date.parse(day + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+function previousDay(day: string, days = 1) {
+  return new Date(Date.parse(day + 'T00:00:00Z') - days * 86400000).toISOString().slice(0, 10);
 }
 
 function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicketStatusPeriods>, today: string): Reception[] {
@@ -64,6 +64,15 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
         const exact = note?.match(/^(\d{1,2}:[0-5]\d)(?:$|から|、)/)?.[1] ?? '';
         push(day, exact ? exact.padStart(5, '0') : '', day, '当日会場で配布', { note });
       }
+    }
+  }
+  if (event.id === shibuyaRamenReservation.eventId) {
+    for (const batch of shibuyaRamenReservation.batches) {
+      push(batch.start, batch.at, batch.visitStart, 'LivePocket先着・無料', {
+        visitEnd: batch.visitEnd,
+        lastReceptionDay: previousDay(batch.visitEnd, 2),
+        note: '締切は各来店日の2日前。空き状況はLivePocketで確認',
+      });
     }
   }
   if (event.id === 'chiikawa-bakery-mini-daimaru-tokyo-2026') {

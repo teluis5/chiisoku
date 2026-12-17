@@ -1,8 +1,9 @@
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
+import TicketSchedule from '../../../components/TicketSchedule.astro';
 
 export const articleIntro = "ちいかわラーメン 豚の渋谷PARCO店は2027年1月31日で営業終了予定。シーサーのスタンプを集める方は、2月1日からの押印場所も確認しておきましょう。";
-export const guideMenu = [{ href: "#closing", label: "営業終了と移動" }, { href: "#stamp", label: "スタンプの条件" }, { href: "#exchange", label: "5個の特典" }];
+export const guideMenu = [{ href: "#closing", label: "営業終了と移動" }, { href: "#ticket", label: "待機列整理券" }, { href: "#stamp", label: "スタンプの条件" }, { href: "#exchange", label: "5個の特典" }];
 
 <PopupGuide>
 
@@ -15,6 +16,14 @@ export const guideMenu = [{ href: "#closing", label: "営業終了と移動" }, 
 同店のシーサーのスタンプは、2月1日（月）から池袋PARCO店で押せる予定です。渋谷店で押す予定がある方は、営業終了日を確認してください。
 
 [渋谷PARCO店の公式店舗案内](https://cafe.parco.jp/event/information/chiikawaramenbuta_shibuya?area=029979)も参照できます。
+
+<h2 id="ticket">渋谷PARCO店の待機列整理券</h2>
+
+事前予約優先です。LivePocketの待機列整理券は無料・先着で、各来店日の2日前まで受け付けます。事前枠が定員に達した日は当日席の案内がありません。券面の集合時間内に、渋谷PARCO地下1階の待機列へお越しください。
+
+[渋谷PARCO店の整理券案内](/tickets/chiikawa-ramen-buta-shibuya-closing-2027/)から、申込先と空き状況を確認できます。
+
+<TicketSchedule eventId="chiikawa-ramen-buta-shibuya-closing-2027" />
 
 <h2 id="stamp">スタンプの条件</h2>
 

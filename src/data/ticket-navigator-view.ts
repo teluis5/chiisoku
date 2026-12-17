@@ -4,7 +4,7 @@ import type { TicketStatus } from './events';
 type Coordinates = { latitude: number; longitude: number };
 export type Reception = {
   day: string; at: string; visit?: string; label: string;
-  visitEnd?: string; deadline?: string; slot?: string; note?: string; notify?: boolean;
+  visitEnd?: string; deadline?: string; lastReceptionDay?: string; slot?: string; note?: string; notify?: boolean;
   notification?: { scope: string; until: number };
 };
 export type NavigatorEvent = {
@@ -25,10 +25,10 @@ type Row = {
 };
 
 const labels: Record<TicketStatus, string> = {
-  required: '整理券・事前申込が必要', 'entry-required': '施設の入場券が必要',
+  required: '整理券・事前申込が必要', 'reservation-priority': '事前予約優先', 'entry-required': '施設の入場券が必要',
   free: '整理券不要', closed: '休館・休業', unknown: '入場方法は要確認',
 };
-const statusOrder: TicketStatus[] = ['required', 'entry-required', 'free', 'unknown', 'closed'];
+const statusOrder: TicketStatus[] = ['required', 'reservation-priority', 'entry-required', 'free', 'unknown', 'closed'];
 const chars: Record<string, string> = {
   'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮',
   'ちいかわベーカリー': '🥐', 'ちいかわもぐもぐ本舗': '🍵',
@@ -68,15 +68,17 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coo
     if (filters.region && filters.region !== event.region && !nationwideMatch) continue;
     if (selectedSeries && selectedSeries !== ticketSeriesKey(event.series)) continue;
     if (filters.mode === 'reception') {
-      for (const reception of event.receptions.filter(item => item.day === filters.day)) {
-        rows.push({ event, reception, relevant: [reception], time: timestamp(reception) });
+      for (const reception of event.receptions.filter(item => item.day === filters.day
+        || (item.lastReceptionDay && item.day < filters.day && filters.day <= item.lastReceptionDay))) {
+        const time = reception.day === filters.day ? timestamp(reception) : Infinity;
+        rows.push({ event, reception, relevant: [reception], time });
       }
       continue;
     }
     const day = filters.day;
     if (day < event.start || day > event.end) continue;
     const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
-    if (filters.required && status !== 'required') continue;
+    if (filters.required && status !== 'required' && status !== 'reservation-priority') continue;
     const relevant = status === 'closed' || status === 'free' ? [] : event.receptions.filter(reception =>
       reception.visit && reception.visit <= day && (reception.visitEnd ?? reception.visit) >= day);
     rows.push({ event, status, relevant, time: Math.min(...relevant.map(timestamp)) });
@@ -140,6 +142,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
   const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
   const href = `/tickets/${escape(event.id)}/${visitDay && matchingLink ? `?visit=${encodeURIComponent(visitDay)}` : ''}`;
+  const ongoing = reception?.lastReceptionDay && reception.day < filters.day;
   const finished = reception && reception.deadline && Date.parse(reception.deadline) <= now;
   const starts = reception ? timestamp(reception) : Infinity;
   const started = starts <= now;
@@ -149,9 +152,12 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     : reception?.label;
   const freeEntryFrom = status === 'required' ? event.freeEntryFrom?.[filters.day] : undefined;
   const startLabel = reception?.label === '当日会場で配布' ? '配布開始' : '受付開始';
+  const receptionHeading = ongoing ? '事前受付期間' : reception?.at
+    ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}`
+    : '時刻は会場案内へ';
   const top = status
     ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : labels[status])}</span>`
-    : `<span class="ticket-time">${reception?.at ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}` : '時刻は会場案内へ'}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
+    : `<span class="ticket-time">${receptionHeading}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
   const admissionDay = reception ? (reception.visit ? span(reception.visit, reception.visitEnd) : '一部日程（公式申込ページで確認）') : dateLabel(filters.day);
   const entry = fact('入場日', admissionDay + (reception?.slot ? ' ／ ' + reception.slot : ''));
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
@@ -188,7 +194,7 @@ export function renderResults(events: NavigatorEvent[], filters: Filters, today:
   return {
     count: rows.length,
     missing: origin ? rows.filter(row => row.distance === undefined).length : 0,
-    untimed: rows.some(row => !Number.isFinite(row.time)),
+    untimed: rows.some(row => row.reception ? !Number.isFinite(timestamp(row.reception)) : !Number.isFinite(row.time)),
     markup: rows.map(row => renderCard(row, filters, now, next, !!origin)).join(''),
   };
 }

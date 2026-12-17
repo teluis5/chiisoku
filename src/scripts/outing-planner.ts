@@ -129,6 +129,7 @@ if (root) {
     if (!label) return;
     const labels: Record<TicketStatus, string> = {
       required: '整理券・チケットの対象日です。受付方法をご確認ください。',
+      'reservation-priority': '事前予約が優先されます。整理券の受付方法をご確認ください。',
       'entry-required': '施設の入場券が必要です。',
       free: '整理券は不要です。参加条件や料金は別途ご確認ください。',
       unknown: 'この日の入場方法は未確認です。会場の案内をご確認ください。',

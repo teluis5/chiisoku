@@ -48,7 +48,7 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
   const reset = root?.querySelector<HTMLButtonElement>('[data-visit-reset]');
   const planLink = root?.querySelector<HTMLAnchorElement>('[data-visit-plan]');
   const labels: Record<TicketStatus, string> = {
-    required: '整理券・チケット対象日', 'entry-required': '施設入場券が必要',
+    required: '整理券・チケット対象日', 'reservation-priority': '事前予約優先', 'entry-required': '施設入場券が必要',
     free: '整理券不要', closed: '休館・休業日', unknown: '入場方法は要確認',
   };
   const update = () => {

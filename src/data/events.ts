@@ -2,8 +2,8 @@ import { ticketAdmissionClosedDates } from './ticket-reminder-dates.js';
 
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
-export type TicketStatus = 'required' | 'entry-required' | 'free' | 'closed' | 'unknown';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string };
+export type TicketStatus = 'required' | 'reservation-priority' | 'entry-required' | 'free' | 'closed' | 'unknown';
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string };
 
 export function getTicketStatus(event: CalendarEvent, date: string): TicketStatus {
   if (event.closedDates?.includes(date)) return 'closed';
@@ -12,6 +12,7 @@ export function getTicketStatus(event: CalendarEvent, date: string): TicketStatu
   if (contains(required)) return 'required';
   if (contains(event.ticketNotRequiredPeriods || [])) return 'free';
   if (event.entryRequired) return 'entry-required';
+  if (event.reservationPriority && event.start <= date && date <= event.end) return 'reservation-priority';
   return 'unknown';
 }
 
@@ -57,7 +58,33 @@ const clinicAdmission = {
   participationNote: `${formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}から最終日までの入店分は、入店希望日の前日${clinicSecondReleaseReservations.startsAt}からLINE先着受付。申込時に顔写真と本人確認書類と同じ表記の名前を登録し、当日は書類の原本を持参してください。当日の変更は主催者の案内をご確認ください。`,
   participationCheckedAt: '2026-12-15',
 };
+export const shibuyaRamenReservation = {
+  eventId: 'chiikawa-ramen-buta-shibuya-closing-2027',
+  officialUrl: 'https://cafe.parco.jp/event/reservation/chiikawaramenbuta_shibuya?area=029979',
+  applicationUrl: 'https://livepocket.jp/t/chiikawaramen_shibuya',
+  batches: [
+    { start: '2026-11-20', at: '12:00', visitStart: '2026-12-01', visitEnd: '2026-12-25' },
+    { start: '2026-12-11', at: '12:00', visitStart: '2026-12-26', visitEnd: '2027-01-31' },
+  ],
+};
 export const events: CalendarEvent[] = [
+  {
+    id: shibuyaRamenReservation.eventId,
+    title: 'ちいかわラーメン 豚 待機列整理券',
+    category: 'イベント',
+    start: '2026-12-01',
+    end: '2027-01-31',
+    url: `/news/${shibuyaRamenReservation.eventId}/`,
+    officialUrl: shibuyaRamenReservation.officialUrl,
+    prefecture: '東京都',
+    venueLabel: '渋谷PARCO B1F',
+    seriesLabel: 'ちいかわラーメン 豚',
+    closedDates: ['2027-01-01', '2027-01-02'],
+    reservationPriority: true,
+    ticketApplicationUrl: shibuyaRamenReservation.applicationUrl,
+    participationNote: '渋谷PARCO地下1階のちいかわラーメン 豚は事前予約優先です。LivePocketで無料の待機列整理券を先着で受け付け、締切は各来店日の2日前です。事前枠が定員に達した日は当日席の案内がありません。券面の集合時間内に店頭の待機列へお越しください。入店時刻は混雑状況により前後します。希望日の空き状況はLivePocketで確認してください。',
+    participationCheckedAt: '2026-12-17',
+  },
   { id: 'chiikawa-bakery-mini-daimaru-tokyo-2026', title: 'ちいかわベーカリー mini 大丸東京店 オープン初日整理券', category: 'イベント', start: '2026-12-18', end: '2026-12-18', url: '/news/chiikawa-bakery-mini-daimaru-tokyo-2026/', officialUrl: 'https://chiikawabakery.jp/information-mini/', prefecture: '東京都', venueLabel: '大丸東京店 地下1階', openingHours: '10:00〜20:00', participationNote: '12月18日のデジタル整理券は当日8:00から発行予定。入店時刻は目安で、混雑により前後します。以降の実施日は公式Xで前日までに告知されます。', participationCheckedAt: '2026-12-17', ticketApplicationUrl: 'https://airwait.jp/WCSP/storeDetail/?storeNo=AKR5313708840', ticketPeriods: [{ start: '2026-12-18', end: '2026-12-18' }] },
   { id: 'chiikawa-mogumogu-kamakura-2026', title: 'ちいかわもぐもぐ本舗 鎌倉店 事前入店予約', category: 'イベント', start: '2026-12-21', end: '2027-01-11', url: '/news/chiikawa-mogumogu-kamakura-2026/', officialUrl: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/', prefecture: '神奈川県', venueLabel: '二の鳥居ビル1F 鎌倉店', openingHours: '10:00〜18:00（変更の場合あり）', participationNote: '12/21〜1/11の入店は公式LINEで事前抽選。12/28〜1/3入店分は12/17 18:00締切、1/4〜11入店分は12/21 18:00〜24日18:00受付予定。1/12以降の制限は公式告知を確認してください。', participationCheckedAt: '2026-12-17', ticketApplicationUrl: 'https://lin.ee/Di0FUyj', ticketPeriods: [{ start: '2026-12-21', end: '2027-01-11' }] },
 

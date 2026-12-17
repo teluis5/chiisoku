@@ -187,7 +187,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const first = Math.max(0, dayIndex(event.start));
       const last = Math.min(days - 1, dayIndex(event.end));
       const stateFor = (date: string) => getTicketStatus(event, date);
-      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, 'entry-required': { label: '施設入場券が必要', short: '入場券', className: 'gantt-entry-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, closed: { label: '休館日（お休み）', short: '休館', className: 'gantt-closed-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
+      const stateInfo = { required: { label: '整理券：必要', short: '必要', className: 'gantt-ticket-bar' }, 'reservation-priority': { label: '事前予約優先', short: '予約優先', className: 'gantt-ticket-bar' }, 'entry-required': { label: '施設入場券が必要', short: '入場券', className: 'gantt-entry-bar' }, free: { label: '整理券：不要', short: '不要', className: 'gantt-free-bar' }, closed: { label: '休館日（お休み）', short: '休館', className: 'gantt-closed-bar' }, unknown: { label: '整理券：未定', short: '未定', className: 'gantt-bar' } } as const;
       const ticketInfo = document.createElement('small'); ticketInfo.className = 'gantt-sr-only';
       const details: string[] = [];
       let runStart = first;
@@ -197,12 +197,14 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         if (next !== state) {
           const info = stateInfo[state];
           const statusAtRun = state;
+          const hasAdmissionLink = statusAtRun === 'required' || statusAtRun === 'entry-required' || statusAtRun === 'reservation-priority';
+          const linkLabel = statusAtRun === 'entry-required' ? '施設の参加案内' : statusAtRun === 'reservation-priority' ? '整理券案内' : '整理券の詳細と通知';
           const firstDate = dateText(start + runStart * dayMs); const lastDate = dateText(start + (day - 1) * dayMs);
           const periodText = firstDate === lastDate ? firstDate : `${firstDate}〜${lastDate}`;
           const description = `${event.venueLabel || event.title}　${periodText}　${info.label}`;
-          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = statusAtRun !== 'required' && statusAtRun !== 'entry-required'; dialogLink.textContent = statusAtRun === 'entry-required' ? '施設の参加案内' : '整理券の詳細と通知'; if (statusAtRun === 'required' || statusAtRun === 'entry-required') dialogLink.href = `/tickets/${event.id}/`; dialog.showModal(); });
+          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = !hasAdmissionLink; dialogLink.textContent = linkLabel; if (hasAdmissionLink) dialogLink.href = `/tickets/${event.id}/`; dialog.showModal(); });
           const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.short; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
-          if (state === 'required' || state === 'entry-required') {
+          if (hasAdmissionLink) {
             const linkArea = document.createElement('span');
             linkArea.className = 'gantt-detail-area';
             linkArea.style.gridColumn = `${runStart + 1} / ${day + 1}`;
@@ -210,8 +212,8 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
             const ticketLink = document.createElement('a');
             ticketLink.className = 'gantt-detail-link';
             ticketLink.href = `/tickets/${event.id}/`;
-            ticketLink.textContent = state === 'entry-required' ? '入場案内' : day - runStart <= 2 ? '詳細' : '整理券の詳細と通知';
-            ticketLink.setAttribute('aria-label', state === 'entry-required' ? `${event.venueLabel || event.title}の施設入場案内` : `${event.venueLabel || event.title}の整理券の詳細と通知`);
+            ticketLink.textContent = state === 'entry-required' ? '入場案内' : day - runStart <= 2 ? '詳細' : linkLabel;
+            ticketLink.setAttribute('aria-label', `${event.venueLabel || event.title}の${state === 'entry-required' ? '施設入場案内' : linkLabel}`);
             linkArea.append(ticketLink);
             track.append(linkArea);
           }

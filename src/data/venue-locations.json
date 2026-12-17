@@ -8,6 +8,16 @@
     "京都府|京都髙島屋S.C. 7階 催会場": "京都府|京都髙島屋S.C."
   },
   "locations": {
+    "東京都|渋谷PARCO B1F": {
+      "latitude": 35.662212,
+      "longitude": 139.699203,
+      "displayName": "渋谷PARCO, 東京都渋谷区宇田川町15-1",
+      "query": "東京都渋谷区宇田川町15-1",
+      "resolvedAddress": "東京都渋谷区宇田川町15番1号",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.662212/139.699203/",
+      "venueSourceUrl": "https://shibuya.parco.jp/info/"
+    },
     "東京都|グランスタ東京 1階 POP UP GRANSTA GREEN": {
       "latitude": 35.6814648,
       "longitude": 139.7669515,
