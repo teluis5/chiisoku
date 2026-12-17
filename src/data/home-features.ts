@@ -3,6 +3,19 @@ import { featureForSeries } from './guides';
 import reminders from './ticket-reminders.json';
 import { pressReleaseImages, type PressReleaseImage } from './press-release-images';
 
+// Keep the original press images intact and serve the downloaded covers locally.
+const downloadedCovers = new Map<string, Partial<PressReleaseImage>>([
+  [pressReleaseImages['clinic-nurse-mascot-2026']!.url, { url: '/home-features/clinic-nurse-mascots.jpg' }],
+  [pressReleaseImages['chiikawa-pocket5-ikebukuro-2026']!.url, { url: '/home-features/pocket-popup-5.png' }],
+  [pressReleaseImages['omiya-popup-2026']!.url, { url: '/home-features/omiya-popup.jpg', credit: 'そごう・西武／©nagano' }],
+  [pressReleaseImages['chiikawa-seven-eleven-winter-2026']!.url, { url: '/home-features/seven-winter.jpg' }],
+  [pressReleaseImages['chiikawa-bakery-nagoya-2026']!.url, { url: '/home-features/bakery-nagoya.jpg' }],
+]);
+
+function homeCover(image?: PressReleaseImage): PressReleaseImage | undefined {
+  return image ? { ...image, ...downloadedCovers.get(image.url) } : undefined;
+}
+
 export type Feature = {
   title: string;
   url: string;
@@ -25,7 +38,14 @@ export const featuredOverrides: Omit<Feature, 'override' | 'reminderIds'>[] = [
     headline: 'ナース姿に、\nひと目ぼれ。',
     url: '/news/clinic-nurse-mascot-2026/',
     start: '2026-12-13', end: '2026-12-20', priority: 1,
-    image: pressReleaseImages['clinic-nurse-mascot-2026'],
+    image: homeCover(pressReleaseImages['clinic-nurse-mascot-2026']),
+  },
+  {
+    title: 'セブン×ちいかわ\n冬のコラボフェア',
+    headline: '冬のおやつ、\nちいかわ。',
+    url: '/news/chiikawa-seven-eleven-winter-2026/',
+    start: '2026-12-17', end: '2026-12-24', priority: 0,
+    image: homeCover(pressReleaseImages['chiikawa-seven-eleven-winter-2026']),
   },
 ];
 
@@ -40,7 +60,7 @@ for (const event of venueEvents) {
   const articleSlug = event.url.match(/^\/news\/([^/]+)\//)?.[1];
   const candidate = pressReleaseImages[event.id] ?? (articleSlug ? pressReleaseImages[articleSlug] : undefined);
   // Reference images from another venue must not imply they depict this venue.
-  const image = candidate?.caption ? undefined : candidate;
+  const image = candidate?.caption ? undefined : homeCover(candidate);
   const existing = grouped.get(url);
   if (existing) {
     if (event.start < existing.start) existing.start = event.start;
