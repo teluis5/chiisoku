@@ -1,0 +1,13 @@
+---
+import type { NewsHero } from '../data/news-hero-images';
+interface Props { hero?: NewsHero }
+const { hero } = Astro.props;
+---
+{hero?.credit && hero.creditUrl && <p class="news-image-credit">
+  {hero.caption && <>{hero.caption}　</>}
+  {hero.kind === 'press' ? '画像提供：' : '出典：'}<a href={hero.creditUrl} target="_blank" rel="noopener noreferrer">{hero.credit}{hero.kind === 'press' && '（PR TIMES）'}</a>
+</p>}
+<style>
+  .news-image-credit { margin: 7px 0 0; color: #725b56; font-size: 10px; line-height: 1.45; text-align: right; overflow-wrap: anywhere }
+  .news-image-credit a { color: inherit }
+</style>

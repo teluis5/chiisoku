@@ -1,27 +1,29 @@
 ---
 import { news } from '../data/news';
+import { newsHeroFor } from '../data/news-hero-images';
+import NewsThumbnail from './NewsThumbnail.astro';
+import NewsImageCredit from './NewsImageCredit.astro';
 interface Props { limit?: number }
 const { limit = 3 } = Astro.props;
 const latest = [...news]
   .filter(item => !item.noindex)
   .sort((a, b) => (b.updatedDate || b.date).localeCompare(a.updatedDate || a.date))
-  .slice(0, limit);
+  .slice(0, limit)
+  .map(item => ({ item, hero: newsHeroFor(item) }));
 ---
 <section id="news" class="latest-news" aria-labelledby="latest-news-heading">
   <div class="latest-heading"><h2 id="latest-news-heading">新着ニュース <i aria-hidden="true">News</i></h2><a href="/news/">一覧を見る <span aria-hidden="true">›</span></a></div>
   <div class="news-list">
-    {latest.map(item => <article class="news-card">
-      <a class="news-link" href={`/news/${item.slug}/`}>
-        <div class:list={['news-image', { 'news-image-fallback': !item.articleImage }]}>
-          <img src={item.articleImage?.url || '/home-feature-illustration.webp'} alt="" loading="lazy" decoding="async" />
-        </div>
+    {latest.map(({ item, hero }) => <article class="news-card">
+      <a class="news-link" href={'/news/' + item.slug + '/'}>
+        <NewsThumbnail hero={hero} category={item.category} />
         <div class="news-body">
           <span class="news-category">{item.updatedDate && item.updatedDate > item.date ? '更新' : '新着'} · {item.category}</span>
           <h3>{item.title}</h3>
           <time datetime={item.updatedDate || item.date}>{item.updatedDate || item.date}</time>
         </div>
       </a>
-      {item.articleImage && <p class="news-credit">{item.articleImage.caption && <>{item.articleImage.caption}　</>}画像提供：<a href={item.articleImage.creditUrl} target="_blank" rel="noopener noreferrer">{item.articleImage.credit}（PR TIMES）</a></p>}
+      <NewsImageCredit hero={hero} />
     </article>)}
   </div>
 </section>
@@ -36,14 +38,10 @@ const latest = [...news]
   .news-card { min-width: 0; border-top: 1px solid var(--line); padding: 14px 0 10px }
   .news-link { display: block; text-decoration: none }
   .news-link:hover h3,.latest-heading a:hover { text-decoration: underline }
-  .news-image { aspect-ratio: 16/10; background: #f9f0e6; border-radius: 11px; overflow: hidden }
-  .news-image img { display: block; width: 100%; height: 100%; object-fit: contain }
-  .news-image-fallback { background: #fff3cf; padding: 8% }
   .news-body { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; min-width: 0 }
   .news-category { color: #a54158; font: 700 12px/1.45 var(--round) }
   .news-body time { font-size: 12px; color: #766e6a }
   .news-body h3 { order: 1; width: 100%; margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere }
-  .news-credit { margin: 7px 0 0; font-size: 10px; line-height: 1.45; color: #725b56; overflow-wrap: anywhere }
   @media(max-width:800px) {
     .latest-news { margin-top: 14px }
     .latest-heading { margin-bottom: 0 }
@@ -51,11 +49,12 @@ const latest = [...news]
     .latest-heading a { font-size: 12px }
     .news-list { grid-template-columns: 1fr; gap: 0 }
     .news-card { padding-block: 11px }
-    .news-link { display: grid; grid-template-columns: 30% minmax(0,1fr); align-items: center; gap: 14px }
-    .news-image { aspect-ratio: 4/3 }
+    .news-card:not(:first-child) .news-link { display: grid; grid-template-columns: 35% minmax(0,1fr); align-items: center; gap: 14px }
+    .news-card:not(:first-child) .news-link :global(.news-thumbnail) { aspect-ratio: 4/3 }
+    .news-card:first-child .news-link :global(.news-thumbnail) { aspect-ratio: 16/9 }
     .news-body { margin: 0; gap: 4px 8px }
+    .news-card:first-child .news-body { margin-top: 8px }
     .news-body h3 { font-size: 14px; line-height: 1.45 }
     .news-body time,.news-category { font-size: 11px }
-    .news-credit { text-align: right }
   }
 </style>

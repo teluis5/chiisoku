@@ -13,6 +13,7 @@ import ArticleParticipationLink from '../../components/ArticleParticipationLink.
 import PopularArticles from '../../components/PopularArticles.astro';
 import { areas, featureForSeries } from '../../data/guides';
 import { news } from '../../data/news';
+import { newsHeroFor } from '../../data/news-hero-images';
 import { categories } from '../../data/categories';
 import { events } from '../../data/events';
 import { japanDate } from '../../data/event-title';
@@ -20,6 +21,7 @@ import { nearbyOutings, relatedArticles } from '../../data/article-recommendatio
 const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: true });
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
+const hero = newsHeroFor(item);
 const socialImage = existsSync(resolve(process.cwd(), 'public', 'og', 'news', `${item.slug}.png`))
   ? `/og/news/${item.slug}.png`
   : '/og/default.png';
@@ -76,9 +78,13 @@ const related = relatedArticles(item, today, nearbySlugs);
       <div class="article-main-body">
     <div id="admin-source" data-slug={item.slug} hidden></div>
     <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
-    {item.articleImage && <figure class="article-release-image">
-      <img src={item.articleImage.url} alt={item.articleImage.alt} loading="lazy" decoding="async" />
-      <figcaption>{item.articleImage.caption && <>{item.articleImage.caption}　</>}画像提供：<a href={item.articleImage.creditUrl} target="_blank" rel="noopener noreferrer">{item.articleImage.credit}（PR TIMES）</a></figcaption>
+    {hero && hero.kind !== 'x' && <figure class="article-release-image">
+      <img src={hero.url} alt={hero.alt} loading="lazy" decoding="async" />
+      <figcaption>
+        {hero.kind === 'illustration' ? 'イメージ画像' : <>
+          {hero.caption && <>{hero.caption}　</>}画像提供：<a href={hero.creditUrl} target="_blank" rel="noopener noreferrer">{hero.credit}（PR TIMES）</a>
+        </>}
+      </figcaption>
     </figure>}
     <div class="article-tools" aria-label="記事の保存と共有">
     <div class="article-actions">

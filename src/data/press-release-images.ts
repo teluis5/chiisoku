@@ -15,6 +15,13 @@ const standardPopupSeriesReferenceImage: PressReleaseImage = {
 };
 
 export const pressReleaseImages: Partial<Record<string, PressReleaseImage>> = {
+  'chiikawa-chiipla-bicycle-2026': {
+    url: 'https://prcdn.freetls.fastly.net/release_image/168561/74/168561-74-c2a0d6d0fadb2093b561dec52b2299c9-3900x3900.jpg',
+    alt: 'ちいプラ「ちいかわと自転車」の商品画像',
+    credit: 'グレイ・パーカー・サービス／©nagano',
+    creditUrl: 'https://prtimes.jp/main/html/rd/p/000000074.000168561.html',
+    caption: '画像は2026年10月の先行受注発表時の「ちいかわと自転車」です。',
+  },
   'asahikawa-popup-2026': standardPopupSeriesReferenceImage,
   'hamamatsu-popup-2026': standardPopupSeriesReferenceImage,
   'hanyu-popup-2026': standardPopupSeriesReferenceImage,
@@ -47,7 +54,7 @@ export const pressReleaseImages: Partial<Record<string, PressReleaseImage>> = {
     creditUrl: 'https://prtimes.jp/main/html/rd/p/000001373.000155396.html',
   },
   'chiikawa-seven-eleven-winter-2026': {
-    url: 'https://prcdn.freetls.fastly.net/release_image/155396/1373/155396-1373-48fde62050cacf85ecb33df022f2205a-3900x2758.jpg',
+    url: 'https://prcdn.freetls.fastly.net/release_image/155396/1373/155396-1373-48fde62050cacf85ecb33df022f220a5-3900x2758.jpg',
     alt: 'セブン‐イレブン「冬もちいかわとワクワクしよっ！」のキャンペーン画像',
     credit: 'セブン‐イレブン・ジャパン／©nagano',
     creditUrl: 'https://prtimes.jp/main/html/rd/p/000001373.000155396.html',

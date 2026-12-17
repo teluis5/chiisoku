@@ -1,0 +1,28 @@
+---
+import type { NewsCategory } from '../data/categories';
+import type { NewsHero } from '../data/news-hero-images';
+
+interface Props { hero?: NewsHero; category: NewsCategory }
+const { hero, category } = Astro.props;
+const categoryIcons: Record<NewsCategory, string> = {
+  'グッズ': 'release',
+  'ポップアップ': 'popup',
+  '店舗・カフェ': 'cafe',
+  'コラボ': 'favorite',
+  'アニメ・映画': 'ticket',
+  'ゲーム': 'favorite',
+};
+---
+<div class="news-thumbnail" data-kind={hero?.kind ?? 'fallback'}>
+  <img src={hero?.url ?? '/home-icons/' + categoryIcons[category] + '.webp'} alt={hero?.alt ?? ''} loading="lazy" decoding="async" />
+  {(!hero || hero.kind === 'illustration') && <span aria-hidden="true">イメージ</span>}
+  {hero?.kind === 'press' && hero.caption && <span>参考画像</span>}
+</div>
+<style>
+  .news-thumbnail { position: relative; aspect-ratio: 16/10; overflow: hidden; border-radius: 11px; background: #f7f5f2 }
+  .news-thumbnail img { display: block; width: 100%; height: 100%; object-fit: contain }
+  .news-thumbnail[data-kind=illustration] img { object-fit: cover }
+  .news-thumbnail[data-kind=fallback] { background: #fff0e6 }
+  .news-thumbnail[data-kind=fallback] img { width: 52%; height: 72%; margin: 0; position: absolute; inset: 0; margin: auto }
+  .news-thumbnail span { position: absolute; bottom: 6px; right: 6px; border-radius: 5px; background: #fffaf0e8; color: #634b42; padding: 2px 5px; font: 600 10px/1.3 sans-serif }
+</style>
