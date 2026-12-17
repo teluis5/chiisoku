@@ -7,23 +7,25 @@ if (root && payload?.textContent) setup(root, JSON.parse(payload.textContent) as
 
 function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
-  const heading = find<HTMLElement>('.ticket-nav-heading');
+  const stickyHeader = find<HTMLElement>('.ticket-sticky-header');
   const siteHeader = document.querySelector<HTMLElement>('.site-header');
+  // Keep scroll targets below both fixed sections as their heights change.
+  const updateHeaderSizes = () => {
+    if (!siteHeader) return;
+    const style = document.documentElement.style;
+    style.setProperty('--ticket-site-header', `${siteHeader.getBoundingClientRect().height}px`);
+    style.setProperty('--ticket-sticky-height', `${stickyHeader.getBoundingClientRect().height}px`);
+  };
   if (siteHeader) {
-    // Match the live header height across breakpoints and browser zoom levels.
-    const updateHeaderSizes = () => {
-      const style = document.documentElement.style;
-      style.setProperty('--ticket-site-header', `${siteHeader.getBoundingClientRect().height}px`);
-      style.setProperty('--ticket-heading-height', `${heading.getBoundingClientRect().height}px`);
-    };
     updateHeaderSizes();
     const observer = new ResizeObserver(updateHeaderSizes);
     observer.observe(siteHeader);
-    observer.observe(heading);
+    observer.observe(stickyHeader);
   }
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-day]')];
   const date = find<HTMLInputElement>('#ticket-date');
   const region = find<HTMLSelectElement>('#ticket-region');
+  const results = find<HTMLElement>('#ticket-results');
   const only = find<HTMLInputElement>('#ticket-only');
   const title = find<HTMLHeadingElement>('#ticket-result-title');
   const count = find<HTMLElement>('#ticket-count');
@@ -74,7 +76,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       tab.setAttribute('aria-label', (immediate ? dayNames[index] + ' ' : '') + fullDateLabel(day));
       tab.firstElementChild!.textContent = immediate ? dayNames[index] : dateLabel(day).split('(')[0];
       tab.lastElementChild!.textContent = immediate ? dateLabel(day) : new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', weekday: 'long' }).format(new Date(day + 'T00:00:00Z'));
-      if (active) find('#ticket-results').setAttribute('aria-labelledby', tab.id);
+      if (active) results.setAttribute('aria-labelledby', tab.id);
     }
     for (const mode of modes) mode.setAttribute('aria-pressed', String(mode.dataset.ticketMode === filters.mode));
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.ticketSeries === filters.series));
@@ -123,10 +125,18 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     // Only retain viewing filters in the browser entry, never the visitor location.
     history.replaceState({ ...history.state, ticketNavigator: filters }, '');
   };
+  const setHeaderFilters = (patch: Partial<Filters>) => {
+    const resultsAboveHeader = results.getBoundingClientRect().top < stickyHeader.getBoundingClientRect().bottom;
+    setFilters(patch);
+    if (resultsAboveHeader) {
+      updateHeaderSizes();
+      results.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  };
   const selectDay = (day: string, keyboard = false) => {
     if (!day || day < today) return;
-    setFilters({ day });
-    if (keyboard) tabs.find(tab => tab.dataset.ticketDay === day)?.focus();
+    setHeaderFilters({ day });
+    if (keyboard) tabs.find(tab => tab.dataset.ticketDay === day)?.focus({ preventScroll: true });
   };
   for (const tab of tabs) tab.addEventListener('click', () => selectDay(tab.dataset.ticketDay!));
   find('.ticket-tabs').addEventListener('keydown', event => {
@@ -155,15 +165,9 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
 
   date.addEventListener('change', () => selectDay(date.value));
   date.addEventListener('click', () => { try { date.showPicker?.(); } catch { /* native date control stays available */ } });
-  region.addEventListener('change', () => {
-    const results = find<HTMLElement>('#ticket-results');
-    const headingBottom = heading.getBoundingClientRect().bottom;
-    const resultsWereAboveHeading = results.getBoundingClientRect().top < headingBottom;
-    setFilters({ region: region.value });
-    if (resultsWereAboveHeading) results.scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
+  region.addEventListener('change', () => setHeaderFilters({ region: region.value }));
   only.addEventListener('change', () => setFilters({ required: only.checked }));
-  for (const mode of modes) mode.addEventListener('click', () => setFilters({ mode: mode.dataset.ticketMode === 'visit' ? 'visit' : 'reception' }));
+  for (const mode of modes) mode.addEventListener('click', () => setHeaderFilters({ mode: mode.dataset.ticketMode === 'visit' ? 'visit' : 'reception' }));
   for (const chip of chips) chip.addEventListener('click', () => {
     const label = chip.dataset.ticketSeries!;
     setFilters({ series: filters.series === label ? '' : label });
@@ -176,7 +180,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     find<HTMLButtonElement>('.ticket-chip-row [data-ticket-series=""]').focus();
   });
   otherMode.addEventListener('click', () => {
-    setFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
+    setHeaderFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
     modes.find(mode => mode.dataset.ticketMode === filters.mode)?.focus();
   });
   near.addEventListener('click', () => {

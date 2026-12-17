@@ -22,33 +22,35 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
 ---
 <Layout title="ちいかわ整理券ナビ｜受付日・来場日・近くの会場を探す" description="ちいかわの整理券・入店予約を受付開始日と来場日から確認。会場ごとの申込案内、都道府県での絞り込み、現在地から近い順に対応。">
   <main class="wrap ticket-navigator" data-ticket-navigator>
-    <header class="ticket-nav-heading">
-      <h1><img src="/home-icons/ticket.webp" width="39" height="39" alt="" /> ちいかわ整理券ナビ</h1>
-      <label class="ticket-region-select">
-        <span class="ticket-sr">都道府県</span>
-        <select id="ticket-region" disabled>
-          <option value="">全国</option>
-          {regions.map(region => <option value={region}>{region}</option>)}
-        </select>
-      </label>
-    </header>
-    <div class="ticket-controls">
-      <div class="ticket-modes" role="group" aria-label="表示基準">
-        <button type="button" data-ticket-mode="reception" aria-pressed="true" disabled>受付日で見る</button>
-        <button type="button" data-ticket-mode="visit" aria-pressed="false" disabled>来場日で見る</button>
-      </div>
-      <div class="ticket-date-row">
-        <div class="ticket-tabs" role="tablist" aria-label="日付">
-          {dates.map((date, i) => <button type="button" id={`ticket-day-${i}`} role="tab" data-ticket-day={date} aria-selected={i === 0} aria-controls="ticket-results" tabindex={i === 0 ? 0 : -1} disabled>
-            <span>{['今日', '明日', '明後日'][i]}</span><small>{dateLabel(date)}</small>
-          </button>)}
-        </div>
-        <label class="ticket-calendar" title="カレンダーで日付を選ぶ">
-          <span aria-hidden="true">▦</span>
-          <input id="ticket-date" type="date" aria-label="カレンダーで日付を選ぶ" min={today} value={today} disabled />
+    <header class="ticket-sticky-header">
+      <div class="ticket-nav-heading">
+        <h1><img src="/home-icons/ticket.webp" width="39" height="39" alt="" /> ちいかわ整理券ナビ</h1>
+        <label class="ticket-region-select">
+          <span class="ticket-sr">都道府県</span>
+          <select id="ticket-region" disabled>
+            <option value="">全国</option>
+            {regions.map(region => <option value={region}>{region}</option>)}
+          </select>
         </label>
       </div>
-    </div>
+      <div class="ticket-controls">
+        <div class="ticket-modes" role="group" aria-label="表示基準">
+          <button type="button" data-ticket-mode="reception" aria-pressed="true" disabled>受付日で見る</button>
+          <button type="button" data-ticket-mode="visit" aria-pressed="false" disabled>来場日で見る</button>
+        </div>
+        <div class="ticket-date-row">
+          <div class="ticket-tabs" role="tablist" aria-label="日付">
+            {dates.map((date, i) => <button type="button" id={`ticket-day-${i}`} role="tab" data-ticket-day={date} aria-selected={i === 0} aria-controls="ticket-results" tabindex={i === 0 ? 0 : -1} disabled>
+              <span>{['今日', '明日', '明後日'][i]}</span><small>{dateLabel(date)}</small>
+            </button>)}
+          </div>
+          <label class="ticket-calendar" title="カレンダーで日付を選ぶ">
+            <span aria-hidden="true">▦</span>
+            <input id="ticket-date" type="date" aria-label="カレンダーで日付を選ぶ" min={today} value={today} disabled />
+          </label>
+        </div>
+      </div>
+    </header>
     <div class="ticket-chip-row" role="group" aria-label="イベントで絞り込む">
       <button type="button" data-ticket-series="" aria-pressed="true" disabled><span>すべて</span></button>
       <div class="ticket-chip-scroll">
