@@ -42,7 +42,7 @@ export const storeGuides = [{
     { date: '2026-12-16', tag: '当日限り', title: '混雑のため入場を制限', text: '12月16日は整理券による入場制限が案内されました。', url: 'https://x.com/chiikawamgmg/status/2132991248969482295' },
     { date: '2026-12-15', tag: '当日限り', title: '当日分の整理券を配布終了', text: '12月15日は整理券による入場制限が続く中、当日分の配布が終了しました。', url: 'https://x.com/chiikawamgmg/status/2132747642606121289' },
     { date: '2026-12-14', tag: '当日限り', title: '当日分の整理券を配布終了', text: '12月14日も混雑による入場制限があり、当日分の配布が終了しました。', url: 'https://x.com/chiikawamgmg/status/2132376177704632564' },
-    { date: '2026-12-04', tag: '入店予約', title: '年末年始は毎日予約制', text: '12月25日〜翌年1月11日が対象。各日の前日20時から公式LINEで先着受付です。', url: 'https://www.chiikawamogumogu.jp/2026/12/04/post-2857/' },
+    { date: '2026-12-04', tag: '入店予約', title: '年末年始は毎日予約制', text: '12月25日〜翌年1月11日が対象。各日の前日20時から公式LINEで先着受付です。', url: 'https://www.chiikawamogumogu.jp/2026/12/04/post-2857/', showUntil: '2027-01-11' },
     { date: '2026-11-28', tag: '配布終了', title: '3周年記念の特典はどちらも終了', text: '税込3,000円以上のアクリルコネクタチャームと、税込8,000円以上のダイカットハンドタオルは配布を終えました。', url: 'https://www.chiikawamogumogu.jp/2026/11/28/2600/' },
     { date: '2026-11-11', tag: '期間終了', title: '11月16日〜20日の先着予約', text: '新商品発売後の混雑対策で、この期間は平日も前日20時から予約を受け付けました。', url: 'https://www.chiikawamogumogu.jp/2026/11/11/post-2807/' },
     { date: '2026-10-30', tag: '期間終了', title: '11月13日〜15日の抽選予約', text: '3周年前後の3日間は、11月1日〜5日に申し込みを受け付け、7日に結果を発表しました。', url: 'https://www.chiikawamogumogu.jp/2026/10/30/post-2496/' },
