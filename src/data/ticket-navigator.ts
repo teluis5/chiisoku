@@ -1,5 +1,6 @@
 import { getCollectedTicketLinks } from './collected-ticket-links';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
+import { outingRegionFor } from './outing-regions';
 import { clinicLandEntries, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
 import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception } from './events';
 import { shops } from './shops';
@@ -125,7 +126,7 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
     const series = eventSeries(event);
     return {
       id: event.id, title: event.title, venue, series, start: event.start, end: event.end,
-      prefecture: event.prefecture ?? '', nationwide: event.locationScope === 'national',
+      prefecture: event.prefecture ?? '', region: outingRegionFor(event.prefecture), nationwide: event.locationScope === 'national',
       coordinates, image: cardImage(event),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
       collectedLinkPeriods: getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),

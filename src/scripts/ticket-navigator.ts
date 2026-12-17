@@ -1,6 +1,9 @@
 import { japanDate } from '../data/event-title';
+import { outingRegionFor } from '../data/outing-regions';
 import { createTicketPreferences } from './ticket-preferences';
 import { dateLabel, fullDateLabel, renderResults, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+
+type SortOrder = 'near' | 'time';
 
 const root = document.querySelector<HTMLElement>('[data-ticket-navigator]');
 const payload = document.querySelector<HTMLScriptElement>('#ticket-data');
@@ -35,6 +38,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const clear = find<HTMLButtonElement>('#ticket-clear');
   const otherMode = find<HTMLButtonElement>('#ticket-other-mode');
   const near = find<HTMLButtonElement>('#ticket-near');
+  const timeOrder = find<HTMLButtonElement>('#ticket-time-order');
   const locationInfo = find<HTMLElement>('#ticket-location-info');
   const dialog = find<HTMLDialogElement>('#ticket-series-dialog');
   const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-mode]')];
@@ -45,15 +49,22 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     new Date(Date.parse(value + 'T00:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
   let today = japanDate();
   let filters: Filters = { day: today, mode: 'reception', region: '', series: '', required: false };
+  let sort: SortOrder = 'near';
   if (performance.getEntriesByType('navigation').some(entry => (entry as PerformanceNavigationTiming).type === 'back_forward')) {
-    const saved = history.state?.ticketNavigator as Filters | undefined;
-    if (saved) filters = { ...saved, day: saved.day >= today ? saved.day : today };
+    const saved = history.state?.ticketNavigator as (Filters & { sort?: SortOrder }) | undefined;
+    if (saved) {
+      const savedRegion = [...region.options].some(option => option.value === saved.region)
+        ? saved.region : outingRegionFor(saved.region) ?? '';
+      filters = { day: saved.day >= today ? saved.day : today, mode: saved.mode, region: savedRegion, series: saved.series, required: saved.required };
+      if (saved.sort === 'time') sort = 'time';
+    }
   }
   let coordinates: GeolocationCoordinates | undefined;
   let locationError = '';
   let locating = false;
   let locationRequested = false;
   let locationDenied = false;
+  const locationPermissionMessage = '位置情報の許可が必要です。「近い順」から再試行できます。ブロックしている場合は、ブラウザのサイト設定で許可してください。';
   let token = 0;
   const notificationInfo = find<HTMLElement>('#ticket-notification-info');
   const eventById = new Map(events.map(event => [event.id, event]));
@@ -131,7 +142,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     for (const mode of modes) mode.setAttribute('aria-pressed', String(mode.dataset.ticketMode === filters.mode));
     for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.ticketSeries === filters.series));
 
-    const result = renderResults(events, filters, today, now.getTime(), coordinates);
+    const origin = sort === 'near' ? coordinates : undefined;
+    const result = renderResults(events, filters, today, now.getTime(), origin);
     const dateName = immediate ? dayNames[tabs.findIndex(tab => tab.dataset.ticketDay === filters.day)] : dateLabel(filters.day);
     const label = dateName + (visit ? 'の入場案内' : 'の受付予定');
     const quantity = result.count + (visit ? '件の会場案内' : '件');
@@ -160,26 +172,29 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。' : 'この日に該当する受付開始予定の掲載はありません。';
     clear.hidden = !filters.region && !filters.series && !(visit && filters.required);
     otherMode.textContent = visit ? '受付日で見る' : '来場日で見る';
-    near.setAttribute('aria-pressed', String(Boolean(coordinates)));
-    const locationAction = locating ? '現在地の取得を取り消す' : coordinates ? '近い順を解除' : '現在地から近い順';
-    near.setAttribute('aria-label', locationAction);
-    near.title = locationAction;
-    near.lastElementChild!.textContent = locating ? '取消' : coordinates ? '近い順 ×' : '近い順';
-    const message = locating ? '近い順に並べるため、現在地を取得しています。' : locationError || (coordinates
+    near.setAttribute('aria-pressed', String(Boolean(origin)));
+    timeOrder.setAttribute('aria-pressed', String(!origin));
+    near.setAttribute('aria-busy', String(locating));
+    const timeMessage = (visit && result.count ? '前日受付も含め、受付開始の早い順に表示しています。' : '')
+      + (result.count && result.untimed ? '受付時刻が未確認の会場は最後に表示しています。' : '');
+    const message = locating ? '近い順に並べるため、現在地を取得しています。' : locationError || (origin
       ? result.count && result.missing === result.count
         ? 'この一覧では距離を計算できる会場がありません。'
-        : '現在地から近い順に表示しています。距離は直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
-      : '');
+        : '距離は直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
+      : timeMessage);
     if (locationInfo.textContent !== message) locationInfo.textContent = message;
-    find('#ticket-location-credits').hidden = !coordinates || result.missing === result.count;
+    find('#ticket-location-credits').hidden = !origin || result.missing === result.count;
   }
 
   let listMarkup = '';
+  const rememberView = () => {
+    // Only retain viewing preferences in the browser entry, never the visitor location.
+    history.replaceState({ ...history.state, ticketNavigator: { ...filters, sort } }, '');
+  };
   const setFilters = (patch: Partial<Filters>) => {
     filters = { ...filters, ...patch };
     paint();
-    // Only retain viewing filters in the browser entry, never the visitor location.
-    history.replaceState({ ...history.state, ticketNavigator: filters }, '');
+    rememberView();
   };
   const setHeaderFilters = (patch: Partial<Filters>) => {
     const resultsAboveHeader = results.getBoundingClientRect().top < stickyHeader.getBoundingClientRect().bottom;
@@ -245,7 +260,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const request = ++token;
     locationError = '';
     if (!window.isSecureContext || !navigator.geolocation) {
-      locationError = 'この環境では位置情報を利用できません。都道府県を選んでお探しください。';
+      locationError = 'この環境では位置情報を利用できません。地域を選んでお探しください。';
       paint();
       return;
     }
@@ -256,8 +271,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       locating = false;
       locationDenied = code === 1;
       locationError = locationDenied
-        ? '位置情報の許可が必要です。「近い順」から再試行できます。ブロックしている場合は、ブラウザのサイト設定で許可してください。'
-        : (code === 3 ? '現在地の取得に時間がかかっています。' : '現在地を取得できませんでした。') + '「近い順」から再試行するか、都道府県で探せます。';
+        ? locationPermissionMessage
+        : (code === 3 ? '現在地の取得に時間がかかっています。' : '現在地を取得できませんでした。') + '「近い順」から再試行するか、地域を選べます。';
       paint();
     };
     try {
@@ -273,18 +288,22 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     }
   }
   function requestLocationOnOpen() {
-    if (!locationRequested && !document.hidden) requestLocation();
+    if (sort === 'near' && !locationRequested && !document.hidden) requestLocation();
   }
   near.addEventListener('click', () => {
-    if (!coordinates && !locating) {
-      requestLocation();
-      return;
-    }
+    sort = 'near';
+    rememberView();
+    if (!coordinates && !locating) requestLocation();
+    else paint();
+  });
+  timeOrder.addEventListener('click', () => {
+    sort = 'time';
     token++;
-    coordinates = undefined;
     locating = false;
+    locationDenied = false;
     locationError = '';
     paint();
+    rememberView();
   });
   // Drop coordinates on navigation, including when history preserves the page.
   window.addEventListener('pagehide', () => {
@@ -309,7 +328,12 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   if (navigator.permissions) {
     void navigator.permissions.query({ name: 'geolocation' }).then(permission => {
       permission.addEventListener('change', () => {
-        if (permission.state === 'granted' && locationDenied) {
+        if (permission.state !== 'granted' && coordinates) {
+          coordinates = undefined;
+          locationDenied = sort === 'near' && permission.state === 'denied';
+          if (locationDenied) locationError = locationPermissionMessage;
+          paint();
+        } else if (permission.state === 'granted' && locationDenied && sort === 'near') {
           locationRequested = false;
           requestLocationOnOpen();
         }

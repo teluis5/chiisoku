@@ -9,7 +9,7 @@ export type Reception = {
 };
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
-  prefecture: string; nationwide: boolean; coordinates?: Coordinates;
+  prefecture: string; region?: string; nationwide: boolean; coordinates?: Coordinates;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
@@ -19,7 +19,10 @@ export type NavigatorEvent = {
 export type Filters = {
   day: string; mode: 'reception' | 'visit'; region: string; series: string; required: boolean;
 };
-type Row = { event: NavigatorEvent; status?: TicketStatus; reception?: Reception; distance?: number };
+type Row = {
+  event: NavigatorEvent; status?: TicketStatus; reception?: Reception;
+  relevant: Reception[]; time: number; distance?: number;
+};
 
 const labels: Record<TicketStatus, string> = {
   required: '整理券・事前申込が必要', 'entry-required': '施設の入場券が必要',
@@ -36,31 +39,39 @@ const timeFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', mo
 export const dateLabel = (day: string) => dateFormat.format(new Date(day + 'T00:00:00Z'));
 export const fullDateLabel = (day: string) => fullFormat.format(new Date(day + 'T00:00:00Z'));
 const span = (from: string, to?: string) => to && to !== from ? `${dateLabel(from)}〜${dateLabel(to)}` : dateLabel(from);
-const timestamp = (r: Reception) => r.at ? Date.parse(r.day + 'T' + r.at + ':00+09:00') : Infinity;
+const timestamp = (r: Reception) => {
+  const value = r.at ? Date.parse(r.day + 'T' + r.at + ':00+09:00') : NaN;
+  return Number.isFinite(value) ? value : Infinity;
+};
 
 export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coordinates): Row[] {
   const rows: Row[] = [];
   for (const event of events) {
-    if (filters.region && filters.region !== event.prefecture && !event.nationwide) continue;
+    const nationwideMatch = event.nationwide && filters.region !== '海外';
+    if (filters.region && filters.region !== event.region && !nationwideMatch) continue;
     if (filters.series && filters.series !== event.series) continue;
     if (filters.mode === 'reception') {
-      for (const reception of event.receptions.filter(item => item.day === filters.day)) rows.push({ event, reception });
+      for (const reception of event.receptions.filter(item => item.day === filters.day)) {
+        rows.push({ event, reception, relevant: [reception], time: timestamp(reception) });
+      }
       continue;
     }
     const day = filters.day;
     if (day < event.start || day > event.end) continue;
     const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
-    if (!filters.required || status === 'required') rows.push({ event, status });
+    if (filters.required && status !== 'required') continue;
+    const relevant = status === 'closed' || status === 'free' ? [] : event.receptions.filter(reception =>
+      reception.visit && reception.visit <= day && (reception.visitEnd ?? reception.visit) >= day);
+    rows.push({ event, status, relevant, time: Math.min(...relevant.map(timestamp)) });
   }
-  if (filters.mode === 'reception') rows.sort((a, b) => timestamp(a.reception!) - timestamp(b.reception!));
-  else rows.sort((a, b) => statusOrder.indexOf(a.status!) - statusOrder.indexOf(b.status!));
   if (origin) {
     for (const row of rows) {
       const target = row.event.coordinates;
       if (target) row.distance = straightLineDistanceKm(origin.latitude, origin.longitude, target.latitude, target.longitude);
     }
-    rows.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
   }
+  rows.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || a.time - b.time
+    || statusOrder.indexOf(a.status ?? 'unknown') - statusOrder.indexOf(b.status ?? 'unknown'));
   return rows;
 }
 
@@ -107,11 +118,10 @@ function notificationButtons(event: NavigatorEvent, relevant: Reception[], statu
   }).join('');
 }
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
-  const { event, reception, status } = row;
+  const { event, reception, status, relevant } = row;
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
   const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
   const href = `/tickets/${escape(event.id)}/${visitDay && matchingLink ? `?visit=${encodeURIComponent(visitDay)}` : ''}`;
-  const relevant = reception ? [reception] : event.receptions.filter(r => r.visit && r.visit <= filters.day && (r.visitEnd ?? r.visit) >= filters.day);
   const finished = reception && reception.deadline && Date.parse(reception.deadline) <= now;
   const starts = reception ? timestamp(reception) : Infinity;
   const started = starts <= now;
@@ -154,14 +164,13 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
 
 export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates) {
   const rows = rowsFor(events, filters, origin);
-  if (!origin && filters.mode === 'reception' && filters.day === today) {
-    rows.sort((a, b) => Number(timestamp(a.reception!) <= now) - Number(timestamp(b.reception!) <= now));
-  }
   const next = filters.mode === 'reception' && filters.day === today
     ? Math.min(...rows.flatMap(row => row.reception && timestamp(row.reception) > now ? [timestamp(row.reception)] : []))
     : Infinity;
   return {
-    count: rows.length, missing: origin ? rows.filter(row => row.distance === undefined).length : 0,
+    count: rows.length,
+    missing: origin ? rows.filter(row => row.distance === undefined).length : 0,
+    untimed: rows.some(row => !Number.isFinite(row.time)),
     markup: rows.map(row => renderCard(row, filters, now, next, !!origin)).join(''),
   };
 }

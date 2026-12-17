@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { outingRegions } from '../../data/outing-regions';
 import { getNavigatorEventsWithNotificationControls } from '../../data/ticket-notification-schedule';
 import { dateLabel, renderResults } from '../../data/ticket-navigator-view';
 import { japanDate } from '../../data/event-title';
@@ -12,7 +13,6 @@ const today = japanDate(now);
 const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate(today))];
 const events = getNavigatorEventsWithNotificationControls(today);
 const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
-const regions = Array.from(new Set(events.map(event => event.prefecture).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ja'));
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
 const series = Array.from(new Set(events.map(event => event.series))).sort((a, b) =>
   (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')
@@ -20,16 +20,16 @@ const series = Array.from(new Set(events.map(event => event.series))).sort((a, b
 const chipSymbols: Record<string, string> = { 'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮' };
 const json = JSON.stringify(events).replace(/</g, '\\u003c');
 ---
-<Layout title="ちいかわ整理券ナビ｜受付日・来場日・近くの会場を探す" description="ちいかわの整理券・入店予約を受付開始日と来場日から確認。会場ごとの申込案内、都道府県での絞り込み、現在地から近い順に対応。">
+<Layout title="ちいかわ整理券ナビ｜受付日・来場日・近くの会場を探す" description="ちいかわの整理券・入店予約を受付開始日と来場日から確認。会場ごとの申込案内、地域別の絞り込み、受付時刻順と現在地から近い順に対応。">
   <main class="wrap ticket-navigator" data-ticket-navigator>
     <header class="ticket-sticky-header">
       <div class="ticket-nav-heading">
         <h1><img src="/home-icons/ticket.webp" width="39" height="39" alt="" /> ちいかわ整理券ナビ</h1>
         <label class="ticket-region-select">
-          <span class="ticket-sr">都道府県</span>
+          <span class="ticket-sr">地域</span>
           <select id="ticket-region" disabled>
-            <option value="">全国</option>
-            {regions.map(region => <option value={region}>{region}</option>)}
+            <option value="">全地域</option>
+            {outingRegions.map(region => <option value={region}>{region}</option>)}
           </select>
         </label>
       </div>
@@ -74,7 +74,10 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
         <h2 id="ticket-result-title">今日の受付予定 <span>{initial.count}件</span></h2>
         <div class="ticket-sort">
           <label id="ticket-only-label" hidden><input type="checkbox" id="ticket-only" disabled /> 整理券のみ</label>
-          <button type="button" id="ticket-near" aria-pressed="false" aria-label="現在地から近い順" disabled><span aria-hidden="true">◎</span> <span>近い順</span></button>
+          <div class="ticket-sort-options" role="group" aria-label="並び替え">
+            <button type="button" id="ticket-time-order" aria-pressed="true" disabled>時刻順</button>
+            <button type="button" id="ticket-near" aria-pressed="false" disabled>近い順</button>
+          </div>
         </div>
       </div>
       <p id="ticket-location-info" role="status"></p>
