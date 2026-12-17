@@ -142,13 +142,17 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         for (const period of periods) appendStorePeriod(period, name, track);
         return row;
       }
-      const period = document.createElement('small');
       const closedText = formatClosedDates(event);
-      const dateRange = fullPeriod
-        ? `${shortDate(event.start)}〜${shortDate(event.end)}`
-        : `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
-      period.textContent = closedText ? `${dateRange}（休館：${closedText}）` : dateRange;
-      name.append(period);
+      if (!fullPeriod) {
+        const period = document.createElement('small');
+        const dateRange = `${event.start.replaceAll('-', '/')}〜${event.end.replaceAll('-', '/')}`;
+        period.textContent = closedText ? `${dateRange}（休館：${closedText}）` : dateRange;
+        name.append(period);
+      } else if (closedText) {
+        const closure = document.createElement('small');
+        closure.textContent = `休館日　${closedText}`;
+        name.append(closure);
+      }
       if (ended(event)) {
         const badge = document.createElement('small');
         badge.className = 'gantt-ended';
