@@ -1,11 +1,12 @@
-.ticket-navigator{width:min(calc(100% - 24px),670px);margin:22px auto 52px;border-radius:22px;background:white;--ticket-soft:#fcf7f4;--ticket-tint:#faeef2;--ticket-muted:#6f6064}
+html:has(.ticket-navigator){--ticket-site-header:65px;scroll-padding-top:calc(var(--ticket-site-header) + var(--ticket-heading-height,52px) + 6px)}
+.ticket-navigator{width:min(calc(100% - 24px),670px);margin:0 auto 52px;padding-top:0;border-radius:22px;background:white;--ticket-soft:#fcf7f4;--ticket-tint:#faeef2;--ticket-muted:#6f6064}
 .ticket-navigator [hidden]{display:none!important}
 .ticket-navigator :is(button,input,select){font:inherit;color:inherit}
 .ticket-navigator :is(button,select){cursor:pointer}
 .ticket-navigator button{background:none;border:0}
 .ticket-navigator button:disabled{cursor:default}
 .ticket-navigator :focus-visible{outline:2px solid #315879;outline-offset:2px}
-.ticket-nav-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 8px}
+.ticket-nav-heading{position:sticky;top:var(--ticket-site-header);z-index:80;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 16px;background:white}
 .ticket-nav-heading h1{display:flex;align-items:center;gap:6px;margin:0;font-size:clamp(17px,4.7vw,25px);line-height:1.3;letter-spacing:-.02em}
 .ticket-nav-heading h1 img{flex:none;object-fit:contain}
 .ticket-region-select select{max-width:110px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 7px;font-size:13px}
@@ -82,8 +83,9 @@
 .ticket-series-options button[aria-pressed=true]::after{content:' ✓'}
 #ticket-series-dialog form button{min-height:44px;color:var(--pink);font-weight:700}
 .ticket-sr{position:absolute;width:1px;height:1px;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:600px){html:has(.ticket-navigator){--ticket-site-header:57px}}
 @media(max-width:390px){
- .ticket-navigator{margin-top:12px}.ticket-nav-heading,.ticket-controls{padding-inline:10px}
+ .ticket-nav-heading,.ticket-controls{padding-inline:10px}
  .ticket-nav-heading h1 img{width:29px;height:29px}.ticket-region-select select{max-width:85px}
  .ticket-chip-row,#ticket-results{padding-inline:9px}.ticket-chip-row .ticket-chip-more{width:34px}
  .ticket-chip-row button span{padding-inline:7px}.ticket-card{padding:12px 11px}

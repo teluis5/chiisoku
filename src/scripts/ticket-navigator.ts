@@ -7,6 +7,20 @@ if (root && payload?.textContent) setup(root, JSON.parse(payload.textContent) as
 
 function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const heading = find<HTMLElement>('.ticket-nav-heading');
+  const siteHeader = document.querySelector<HTMLElement>('.site-header');
+  if (siteHeader) {
+    // Match the live header height across breakpoints and browser zoom levels.
+    const updateHeaderSizes = () => {
+      const style = document.documentElement.style;
+      style.setProperty('--ticket-site-header', `${siteHeader.getBoundingClientRect().height}px`);
+      style.setProperty('--ticket-heading-height', `${heading.getBoundingClientRect().height}px`);
+    };
+    updateHeaderSizes();
+    const observer = new ResizeObserver(updateHeaderSizes);
+    observer.observe(siteHeader);
+    observer.observe(heading);
+  }
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-day]')];
   const date = find<HTMLInputElement>('#ticket-date');
   const region = find<HTMLSelectElement>('#ticket-region');
@@ -141,7 +155,13 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
 
   date.addEventListener('change', () => selectDay(date.value));
   date.addEventListener('click', () => { try { date.showPicker?.(); } catch { /* native date control stays available */ } });
-  region.addEventListener('change', () => setFilters({ region: region.value }));
+  region.addEventListener('change', () => {
+    const results = find<HTMLElement>('#ticket-results');
+    const headingBottom = heading.getBoundingClientRect().bottom;
+    const resultsWereAboveHeading = results.getBoundingClientRect().top < headingBottom;
+    setFilters({ region: region.value });
+    if (resultsWereAboveHeading) results.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
   only.addEventListener('change', () => setFilters({ required: only.checked }));
   for (const mode of modes) mode.addEventListener('click', () => setFilters({ mode: mode.dataset.ticketMode === 'visit' ? 'visit' : 'reception' }));
   for (const chip of chips) chip.addEventListener('click', () => {
