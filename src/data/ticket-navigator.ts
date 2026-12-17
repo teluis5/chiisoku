@@ -92,8 +92,15 @@ function eventSeries(event: VenueEventRecord): string {
 }
 
 function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
-  // These already-published press images illustrate the same reported event.
-  // Each source is recorded in docs/home-feature-image-sources.md.
+  // Use press images only for the events covered by the linked release.
+  // Sources are recorded in docs/home-feature-image-sources.md.
+  if (event.seriesLabel === 'ちいかわクリニック' && event.url === 'https://chiikawa-info.jp/p26/chiikawaclinic/') {
+    return {
+      src: '/ticket-images/chiikawa-clinic.png',
+      credit: 'キデイランド／©nagano',
+      source: 'https://prtimes.jp/main/html/rd/p/000000412.000001117.html',
+    };
+  }
   if (event.id === 'omiya-popup-2026') return { src: '/home-features/omiya-popup.jpg', credit: 'そごう・西武／©nagano', source: 'https://prtimes.jp/main/html/rd/p/000002578.000031382.html' };
   if (event.id === 'chiikawa-bakery-nagoya-2026') return { src: '/home-features/bakery-nagoya.jpg', credit: 'エルティーアール／©nagano', source: 'https://prtimes.jp/main/html/rd/p/000000339.000086964.html' };
   return undefined;
