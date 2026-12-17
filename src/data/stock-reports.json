@@ -1,6 +1,39 @@
 {
-  "updatedAt": "2026-12-17T09:00:28+09:00",
+  "updatedAt": "2026-12-17T23:00:06+09:00",
   "reports": [
+    {
+      "id": "mogumogu-fushimi-restock-announced-2133352004173140350",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-17T09:02:08+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "かわらせんべい"
+      ],
+      "note": "公式Xで2026-12-17の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133352004173140350",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-17"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2133351779161215370",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-17T09:01:14+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小風呂敷(みんなもぐもぐ)",
+        "小風呂敷(あんみつ)"
+      ],
+      "note": "公式Xで2026-12-17の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133351779161215370",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-17"
+    },
     {
       "id": "mogumogu-fushimi-restock-confirmed-2133351587817082996",
       "status": "restock-confirmed",
@@ -14,6 +47,71 @@
       "note": "京都伏見店で再入荷したと公式Xで告知。現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2133351587817082996"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-confirmed-2133351375203623391",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-12-17T08:59:38+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "トレーディングミニ色紙",
+        "ミニ提灯マグネット 人力車"
+      ],
+      "note": "公式Xで再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133351375203623391"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2133351132022132759",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-17T08:58:40+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "巾着ショルダーバッグ 和柄文様インディゴONE",
+        "巾着入りコーンスープ",
+        "金平糖"
+      ],
+      "note": "公式Xで再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133351132022132759",
+      "announcementWording": "再入荷いたします"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2133350969891262720",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-17T08:58:01+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ぶぶるフレーバーティー煎茶",
+        "伏見店限定 Tシャツ 鳥居 スミМサイズ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133350969891262720"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2133017042567782822",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-16T10:51:07+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 ガラス豆皿 レトロ",
+        "小樽限定 ガラス豆皿 牛さん",
+        "小樽限定 シマエナガになっちゃった！ぬいぐるみ ちいかわ"
+      ],
+      "note": "公式Xで2026-12-16の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133017042567782822",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-16"
     },
     {
       "id": "mogumogu-otaru-sold-out-reported-2132249605387817306",
@@ -60,6 +158,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2132249399095185785"
+    },
+    {
+      "id": "chiikawa-land-harajuku-restock-confirmed-2131910665095012427",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-12-13T09:34:46+09:00",
+      "storeId": "chiikawa-land-harajuku",
+      "storeName": "ちいかわらんど 原宿店",
+      "region": "関東",
+      "products": [
+        "ちいかわ　おちょこ３(全6種)"
+      ],
+      "note": "公式Xで再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2131910665095012427"
     },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2131734675664298340",
