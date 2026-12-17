@@ -41,6 +41,17 @@ export function ticketSeriesLabel(series: string) {
   if (series === '冬もちいかわとワクワクしよっ！') return 'セブン‐イレブン';
   return series.replace(/^ちいかわ(?:\s*×)?\s*|\s*×\s*ちいかわ$/g, '') || series;
 }
+function ticketEventTitle({ title, venue }: NavigatorEvent) {
+  const venuePrefix = venue + ' ';
+  const label = venue.includes('ちいかわ') && title.startsWith(venuePrefix) ? title.slice(venuePrefix.length) : title;
+  return label
+    .replace(/^ちいかわ＆ハチワレ＆うさぎ\s*/, '3キャラクター')
+    .replaceAll('ちいかわぽけっと', 'ちいぽけ')
+    .replaceAll('ちいかわとかくれんぼ', 'かくれんぼ')
+    .replace(/(?:「ちいかわ」|ちいかわ)\s*[×＆]\s*|\s*[×＆]\s*(?:「ちいかわ」|ちいかわ)/g, '')
+    .replace(/「ちいかわ」|ちいかわ/g, '')
+    .trim() || 'イベント';
+}
 export const dateLabel = (day: string) => dateFormat.format(new Date(day + 'T00:00:00Z'));
 export const fullDateLabel = (day: string) => fullFormat.format(new Date(day + 'T00:00:00Z'));
 const span = (from: string, to?: string) => to && to !== from ? `${dateLabel(from)}〜${dateLabel(to)}` : dateLabel(from);
@@ -125,6 +136,7 @@ function notificationButtons(event: NavigatorEvent, relevant: Reception[], statu
 }
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
   const { event, reception, status, relevant } = row;
+  const eventTitle = ticketEventTitle(event);
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
   const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
   const href = `/tickets/${escape(event.id)}/${visitDay && matchingLink ? `?visit=${encodeURIComponent(visitDay)}` : ''}`;
@@ -154,8 +166,8 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     <div class="ticket-card-top">${top}</div>
     <div class="ticket-intro">${imageMarkup(event)}
       <div><p class="ticket-series">${escape(event.series === 'その他' ? 'イベント' : ticketSeriesLabel(event.series))}</p>
-        <h3>${escape(event.venue || event.title)}</h3>
-        ${event.venue && ![event.series, event.series + ' POP UP STORE', event.series + ' ' + event.venue].includes(event.title) ? `<p class="ticket-venue">${escape(event.title)}</p>` : ''}
+        <h3>${escape(event.venue || eventTitle)}</h3>
+        ${event.venue && ![event.series, event.series + ' POP UP STORE', event.series + ' ' + event.venue].includes(event.title) ? `<p class="ticket-venue">${escape(eventTitle)}</p>` : ''}
         <p class="ticket-region">${escape(event.prefecture || (event.nationwide ? '全国' : '地域は要確認'))}${useDistance ? ` <span>${distanceLabel(row.distance)}</span>` : ''}</p>
       </div>
     </div>
