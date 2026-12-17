@@ -17,6 +17,23 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-simple-series-december-2026', category: 'グッズ', date: '2026-12-17',
+    title: 'ちいかわのシンプルシリーズ新作は12月18日から｜ミニリュック・Tシャツ・スウェット',
+    summary: 'ちいかわグッズ公式Xが、トリオのミニリュックと刺繍シンプルシリーズのTシャツ、ハーフジップスウェットを案内しました。',
+    source: 'https://x.com/chiikawa_kouhou/status/2133110630798503978', sourceLabel: 'ちいかわグッズ公式X｜ミニリュック',
+    extraSources: [
+      { label: 'ちいかわグッズ公式X｜Tシャツ', url: 'https://x.com/chiikawa_kouhou/status/2133110379480043520' },
+      { label: 'ちいかわグッズ公式X｜ハーフジップスウェット', url: 'https://x.com/chiikawa_kouhou/status/2133110127951556634' },
+      { label: 'スパイラルキュート｜ちいかわらんど案内', url: 'https://chiikawa-info.jp/ck_land.html' },
+    ],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ'],
+    sections: [
+      { heading: 'ミニリュックとTシャツ', paragraphs: ['ミニリュックはトリオのシンプルシリーズ。Tシャツはちいかわ、ハチワレ、うさぎの刺繍シンプルシリーズで、サイズはM・L・XLです。'] },
+      { heading: 'ハーフジップスウェットも登場', paragraphs: ['ハーフジップスウェットは刺繍シンプルシリーズの「DAILY LIFE」と「トリオ」で、サイズはM・Lです。'] },
+      { heading: '12月18日から順次発売', paragraphs: ['公式Xによると、いずれもちいかわらんど、ちいかわマーケット、トーキングほかで12月18日（金）から順次発売予定です。取り扱いと発売日の詳細は各公式案内をご確認ください。'] },
+    ],
+  },
+  {
     slug: 'chiikawa-chiipla-bicycle-2026', category: 'グッズ', date: '2026-12-17',
     share: true,
     title: 'ちいプラ「ちいかわと自転車」「ハチワレと自転車」｜12月18日11時から先行予約',
