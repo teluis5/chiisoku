@@ -46,6 +46,17 @@ export function describeParticipation(event: CommunityEvent): string {
 
 export const communityEvents: CommunityEvent[] = [
   {
+    id: 'chiikawa-photo-party-tempozan-2026-12-19',
+    title: 'ちいかわ むちゃフォトパーティ!!（撮影会・ARラリー）',
+    start: '2026-12-19', end: '2026-12-19', prefecture: '大阪府',
+    venueLabel: '天保山マーケットプレース（撮影会は3階ロタンダステージ）',
+    openingHours: '撮影会 11:00・13:00・15:00／ARラリー 10:00〜16:00（新規受付15:30まで）',
+    fee: { type: 'free' },
+    admission: { ticket: 'same-day', distributionNote: '9:00から正面玄関、列が途切れ次第10:00以降は3階ロタンダステージ後方', capacity: '撮影会は各回50組、ARラリーの景品引換券は先着300名' },
+    additionalNotes: ['撮影会は当日参加券とカメラが必要。参加券は1組1枚、各回の時間を選べます', 'ARラリーにはスマートフォンが必要です。景品の受け取りには引換券が必要で、配布終了後もラリーは遊べます'],
+    officialUrl: 'https://www.kaiyukan.com/thv/marketplace/news/20829.html',
+  },
+  {
     id: 'chiikawa-mucha-photo-party-kumiyama-2026-12-12',
     title: 'ちいかわ むちゃフォトパーティ!!（撮影会・ARラリー）',
     start: '2026-12-12', end: '2026-12-12', prefecture: '京都府',
