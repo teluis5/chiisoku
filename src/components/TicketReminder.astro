@@ -9,8 +9,8 @@ const description = reminder ? reminderDescription(eventId) : '';
 const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${String(reminder.hour).padStart(2, '0')}:${String(reminder.minute).padStart(2, '0')}:00+09:00`) - 5 * 60_000 : 0;
 ---
 <div class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId} data-last-notification={lastNotification}>
-  <button type="button" data-ticket-enable hidden>{allEvents ? 'すべての整理券通知をオンにする' : '受付開始の10分前・5分前に通知する'}</button>
-  <button type="button" data-ticket-disable hidden>{allEvents ? '全会場の通知をオフにする' : 'この通知を解除'}</button>
+  <button type="button" data-ticket-enable hidden>{allEvents ? '全会場の事前受付通知をオンにする' : '受付開始の10分前・5分前に通知する'}</button>
+  <button type="button" data-ticket-disable hidden>{allEvents ? '全会場の事前受付通知をオフにする' : 'この通知を解除'}</button>
   {!compact && <p>{description}。受付開始の10分前・5分前に通知します。</p>}
   {!compact && reminder && <div data-ticket-calendar data-schedule={JSON.stringify(reminder)} hidden>
     <label>受付日 <select aria-label="カレンダーに追加する受付日"></select></label>
@@ -38,7 +38,7 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext;
   const expired = () => !allEvents && Date.now() >= Number(card.dataset.lastNotification);
   const report = (outcome: string) => track('ticket_notification_result', { event_id: eventId, outcome });
-  const show = (enabled: boolean) => { enable.hidden = enabled || expired(); disable.hidden = !enabled; status.textContent = expired() ? (enabled ? '通知期間は終了しました。登録済みの通知は解除できます。' : 'この会場の通知受付は終了しました。') : enabled ? (allEvents ? '今後追加される会場も、自動で通知されます。' : 'この会場の整理券通知を登録しています。') : ''; };
+  const show = (enabled: boolean) => { enable.hidden = enabled || expired(); disable.hidden = !enabled; status.textContent = expired() ? (enabled ? '通知期間は終了しました。登録済みの通知は解除できます。' : 'この会場の通知受付は終了しました。') : enabled ? (allEvents ? '今後追加される前日・事前受付も、自動で通知されます。' : 'この会場の整理券通知を登録しています。') : ''; };
   const exposure = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting) && !enable.hidden) {
       track('ticket_notification_impression', { event_id: eventId });
@@ -82,6 +82,7 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
       const result = await fetch(`${api}/ticket-subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token, eventId }) });
       if (!result.ok) throw new Error();
       localStorage.setItem(enabledKey, '1'); show(true);
+      window.dispatchEvent(new Event('chiisoku:ticket-notification-change'));
       report('registered');
     } catch { report('registration_failed'); status.textContent = '登録できませんでした。時間をおいて再度お試しください。'; }
     finally { enable.disabled = false; }
@@ -93,7 +94,9 @@ const lastNotification = reminder ? Date.parse(`${reminder.lastReminderDate}T${S
       const subscription = await registration.pushManager.getSubscription();
       const token = localStorage.getItem(tokenKey);
       if (subscription && token) { const result = await fetch(`${api}/ticket-unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription, token, eventId }) }); if (!result.ok) throw new Error(); }
-      localStorage.removeItem(enabledKey); show(false); status.textContent = allEvents ? '全会場の通知をオフにしました。' : 'この会場の整理券通知を解除しました。';
+      localStorage.removeItem(enabledKey); show(false);
+      window.dispatchEvent(new Event('chiisoku:ticket-notification-change'));
+      status.textContent = allEvents ? '全会場の通知をオフにしました。' : 'この会場の整理券通知を解除しました。';
     } catch { status.textContent = '解除できませんでした。再度お試しください。'; }
     finally { disable.disabled = false; }
   });

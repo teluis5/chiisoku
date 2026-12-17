@@ -4,6 +4,7 @@ import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
 const ALL_TICKET_EVENTS = '*';
+const PREFERENCE_SCOPE = /^[0-9a-f]{32}\/(?:advance|\d{4}-\d{2}-\d{2})$/;
 const ALLOWED_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/i;
 const headers = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'Vary': 'Origin' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
@@ -22,7 +23,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/ticket-capabilities' && request.method === 'GET') {
-    return json({ events: ticketEvents.map(event => event.id), allEvents: true });
+    return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true });
   }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
   if (url.pathname === '/market-source' && request.method === 'GET') return json({ localSnapshotSync: 1 });
@@ -47,7 +48,7 @@ async function fetchHandler(request, env) {
     }
     return json({ events: results, ...health });
   }
-  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/test', '/market-subscribe', '/market-unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/ticket-preferences', '/test', '/market-subscribe', '/market-unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'Forbidden' }, 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json({ error: 'Invalid content type' }, 415);
   if (Number(request.headers.get('content-length') || 0) > 8192) return json({ error: 'Too large' }, 413);
@@ -63,6 +64,7 @@ async function fetchHandler(request, env) {
   let endpoint; try { endpoint = new URL(subscription.endpoint); } catch { return json({ error: 'Invalid endpoint' }, 400); }
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.port || !ALLOWED_HOSTS.test(endpoint.hostname)) return json({ error: 'Unsupported endpoint' }, 400);
   const id = await digest(subscription.endpoint), tokenHash = await digest(token);
+  if (url.pathname === '/ticket-preferences') return ticketPreferences(env, payload, subscription, id, tokenHash);
   if (url.pathname === '/test') {
     if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
     const now = Date.now();
@@ -134,19 +136,73 @@ async function fetchHandler(request, env) {
   return json({ ok: true });
 }
 
+async function readTicketSchedule() {
+  const response = await fetch(ORIGIN + '/ticket-notification-schedule.json', { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error('Ticket schedule unavailable');
+  const data = await response.json();
+  if (data?.version !== 2 || !Array.isArray(data.receptions) || !Array.isArray(data.groups)) throw new Error('Invalid ticket schedule');
+  return data;
+}
+
+async function ticketPreferences(env, payload, subscription, id, tokenHash) {
+  const forbidden = await env.DB.prepare('SELECT 1 FROM ticket_notification_preferences WHERE id = ? AND token_hash != ? LIMIT 1')
+    .bind(id, tokenHash).first();
+  if (forbidden) return json({ error: 'Subscription token mismatch' }, 409);
+  if (payload.action === 'list') {
+    const { results } = await env.DB.prepare('SELECT scope, enabled, label FROM ticket_notification_preferences WHERE id = ? AND token_hash = ? AND (expires_at IS NULL OR expires_at > ?)')
+      .bind(id, tokenHash, Date.now()).all();
+    return json({
+      preferences: Object.fromEntries(results.map(row => [row.scope, Boolean(row.enabled)])),
+      savedGroups: results.filter(row => row.scope.endsWith('/advance')).map(row => ({ id: row.scope.split('/')[0], label: row.label })),
+    });
+  }
+  if (payload.action !== 'set' || typeof payload.enabled !== 'boolean' || typeof payload.scope !== 'string' || !PREFERENCE_SCOPE.test(payload.scope)) return json({ error: 'Invalid setting' }, 400);
+  if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
+  const now = Date.now();
+  const endDay = payload.scope.split('/')[1];
+  const expires = endDay === 'advance' ? null : Date.parse(endDay + 'T23:59:59.999+09:00') + 1;
+  if (expires !== null && (!Number.isFinite(expires) || expires <= now)) return json({ error: 'Setting expired' }, 410);
+  const existing = await env.DB.prepare('SELECT label FROM ticket_notification_preferences WHERE scope = ? AND id = ? AND token_hash = ?')
+    .bind(payload.scope, id, tokenHash).first();
+  let label = existing?.label;
+  if (!label || (expires !== null && payload.enabled)) {
+    try {
+      const { receptions, groups } = await readTicketSchedule();
+      const group = groups.find(group => group.id === payload.scope.split('/')[0]);
+      if (!group || !receptions.some(reception => reception.scope === payload.scope
+        && (!payload.enabled || Date.parse(reception.day + 'T' + reception.at + ':00+09:00') - 300_000 > now))) {
+        return json({ error: 'No matching reception' }, 404);
+      }
+      label = (group.venue + '（' + group.prefecture + '） / ' + group.series).slice(0, 240);
+    } catch {
+      return json({ error: 'Ticket schedule unavailable' }, 503);
+    }
+  }
+  const saved = await env.DB.prepare(`
+    INSERT INTO ticket_notification_preferences (scope, id, label, endpoint, p256dh, auth, token_hash, enabled, created, expires_at)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE NOT EXISTS (SELECT 1 FROM ticket_notification_preferences WHERE id = ? AND token_hash != ?)
+    ON CONFLICT(scope, id) DO UPDATE SET enabled=excluded.enabled, created=excluded.created,
+      p256dh=excluded.p256dh, auth=excluded.auth
+    WHERE ticket_notification_preferences.token_hash = excluded.token_hash
+  `).bind(payload.scope, id, label, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash,
+    Number(payload.enabled), now, expires, id, tokenHash).run();
+  return saved.meta.changes ? json({ ok: true }) : json({ error: 'Subscription token mismatch' }, 409);
+}
+
 async function publishedTicketReceptions(env, scheduledTime) {
-  const enabled = await env.DB.prepare('SELECT 1 FROM ticket_reminders_v2 WHERE event_id = ? AND created <= ? LIMIT 1')
-    .bind(ALL_TICKET_EVENTS, scheduledTime).first();
-  if (!enabled) return [];
+  const state = await env.DB.prepare(`
+    SELECT EXISTS(SELECT 1 FROM ticket_reminders_v2 WHERE event_id = ? AND created <= ?) AS all_subscribed,
+      EXISTS(SELECT 1 FROM ticket_notification_preferences WHERE (enabled = 0 OR created <= ?)
+        AND (expires_at IS NULL OR expires_at > ?)) AS group_configured
+  `).bind(ALL_TICKET_EVENTS, scheduledTime, scheduledTime, scheduledTime).first();
+  if (!state?.all_subscribed && !state?.group_configured) return null;
   try {
-    const response = await fetch(`${ORIGIN}/ticket-notification-schedule.json`, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error('Ticket schedule unavailable');
-    const { receptions } = await response.json();
-    if (!Array.isArray(receptions)) throw new Error('Invalid ticket schedule');
-    return receptions;
+    return (await readTicketSchedule()).receptions;
   } catch {
     console.error('Published ticket schedule unavailable');
-    return [];
+    // Honor group opt-outs when the schedule cannot be read.
+    return state.group_configured ? [] : null;
   }
 }
 
@@ -162,21 +218,26 @@ export function dueTicketJobs(scheduledTime, receptions) {
       if (at !== eventTime || !isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)) continue;
       due.set(event.id, { ...event, job: `${event.id}:${day}:${remaining}`, remaining, individual: event.id, all: null });
     }
+    if (receptions === null) {
+      jobs.push(...due.values());
+      continue;
+    }
+    const published = new Map();
     for (const reception of receptions) {
       if (reception?.day !== day || reception.at !== at || typeof reception.id !== 'string'
         || !/^[a-z0-9][a-z0-9-]{0,100}$/.test(reception.id)
         || typeof reception.title !== 'string' || typeof reception.description !== 'string') continue;
       const existing = due.get(reception.id);
-      if (existing) {
-        existing.all = ALL_TICKET_EVENTS;
-      } else {
-        due.set(reception.id, {
-          id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
-          job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null, all: ALL_TICKET_EVENTS,
-        });
-      }
+      const scope = typeof reception.scope === 'string' && PREFERENCE_SCOPE.test(reception.scope)
+        && reception.scope.endsWith('/' + (reception.advance === true ? 'advance' : day)) ? reception.scope : null;
+      const all = reception.advance === true ? ALL_TICKET_EVENTS : null;
+      const base = existing ?? {
+        id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
+        job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null,
+      };
+      published.set(reception.id, { ...base, scope, all });
     }
-    jobs.push(...due.values());
+    jobs.push(...published.values());
   }
   return jobs;
 }
@@ -203,21 +264,34 @@ async function sendTicketGroup(env, sub, jobs, remaining) {
 
 async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
   const scopes = [...new Set(jobs.flatMap(job => [job.individual, job.all]).filter(Boolean))];
-  if (!scopes.length) return;
+  const preferenceScopes = [...new Set(jobs.map(job => job.scope).filter(Boolean))];
+  if (!scopes.length && !preferenceScopes.length) return;
   let cursor = '';
   const pageSize = 24;
   while (Date.now() < scheduledTime + 60_000) {
     // SQLite returns the credentials from an eligible row with the latest creation time.
     const { results } = await env.DB.prepare(`
-      SELECT id, endpoint, p256dh, auth, json_group_array(event_id) AS scopes, MAX(created) AS latest
-      FROM ticket_reminders_v2
-      WHERE event_id IN (SELECT value FROM json_each(?)) AND id > ? AND created <= ?
-      GROUP BY id ORDER BY id LIMIT ?
-    `).bind(JSON.stringify(scopes), cursor, scheduledTime, pageSize).all();
+      WITH matching AS (
+        SELECT id, endpoint, p256dh, auth, event_id AS scope, 1 AS enabled, created
+        FROM ticket_reminders_v2
+        WHERE event_id IN (SELECT value FROM json_each(?)) AND id > ? AND created <= ?
+        UNION ALL
+        SELECT id, endpoint, p256dh, auth, scope, enabled, created
+        FROM ticket_notification_preferences
+        WHERE scope IN (SELECT value FROM json_each(?)) AND id > ? AND (enabled = 0 OR created <= ?)
+          AND (expires_at IS NULL OR expires_at > ?)
+      )
+      SELECT id, endpoint, p256dh, auth, json_group_object(scope, enabled) AS scopes, MAX(created) AS latest
+      FROM matching GROUP BY id ORDER BY id LIMIT ?
+    `).bind(JSON.stringify(scopes), cursor, scheduledTime, JSON.stringify(preferenceScopes),
+      cursor, scheduledTime, scheduledTime, pageSize).all();
     if (!results.length) break;
     const recipients = results.map(sub => {
       const enabled = JSON.parse(sub.scopes);
-      return { sub, enabled, jobs: jobs.filter(job => enabled.includes(job.all) || enabled.includes(job.individual)) };
+      return { sub, enabled, jobs: jobs.filter(job =>
+        job.scope && Object.hasOwn(enabled, job.scope)
+          ? enabled[job.scope] === 1
+          : enabled[job.all] === 1 || enabled[job.individual] === 1) };
     });
     const candidates = recipients.flatMap(({ sub, jobs }) => jobs.map(job => [job.job, sub.id]));
     const { results: claimed } = await env.DB.prepare(`
@@ -232,7 +306,7 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
         const pending = jobs.filter(job => claimedKeys.has(sub.id + '/' + job.job));
         if (!pending.length) return;
         // Keep the dedicated notification for individual subscriptions.
-        const groups = enabled.includes(ALL_TICKET_EVENTS) ? [pending] : pending.map(job => [job]);
+        const groups = enabled[ALL_TICKET_EVENTS] === 1 ? [pending] : pending.map(job => [job]);
         for (const group of groups) {
           if (!await sendTicketGroup(env, sub, group, remaining)) {
             invalid.push(sub.id);
@@ -242,8 +316,11 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
       }));
     }
     if (invalid.length) {
-      await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE id IN (SELECT value FROM json_each(?)) AND created <= ?')
-        .bind(JSON.stringify(invalid), scheduledTime).run();
+      const ids = JSON.stringify(invalid);
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE id IN (SELECT value FROM json_each(?)) AND created <= ?').bind(ids, scheduledTime),
+        env.DB.prepare('DELETE FROM ticket_notification_preferences WHERE id IN (SELECT value FROM json_each(?)) AND created <= ?').bind(ids, scheduledTime),
+      ]);
     }
     cursor = results[results.length - 1].id;
     if (results.length < pageSize) break;
@@ -362,4 +439,18 @@ async function recordMarketDeliveryFailure(env, eventId, subscriptionId, attempt
   console.error('Official market push delivery failed', reason, `attempt ${attempts}/5`);
 }
 
-export default { fetch: fetchHandler, scheduled(event, env, ctx) { if (event.cron === '* * * * *') ctx.waitUntil(ticketReminders(env, event.scheduledTime)); else { ctx.waitUntil(scheduledNews(env)); ctx.waitUntil(scheduledMarket(env)); } } };
+export default {
+  fetch: fetchHandler,
+  scheduled(event, env, ctx) {
+    if (event.cron === '* * * * *') {
+      ctx.waitUntil(ticketReminders(env, event.scheduledTime));
+    } else {
+      ctx.waitUntil(scheduledNews(env));
+      ctx.waitUntil(scheduledMarket(env));
+      if (event.scheduledTime % 86_400_000 === 15 * 3_600_000) {
+        ctx.waitUntil(env.DB.prepare('DELETE FROM ticket_notification_preferences WHERE expires_at <= ?')
+          .bind(event.scheduledTime).run());
+      }
+    }
+  },
+};

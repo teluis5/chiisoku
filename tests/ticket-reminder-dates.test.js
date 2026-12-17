@@ -43,10 +43,10 @@ test('the Worker only looks up subscriptions for eligible venues at 18:50 and 18
     const originalNow = t.mock.method(Date, 'now', () => scheduledTime);
     try {
       const env = { DB: { prepare(sql) {
-        if (sql.startsWith('SELECT 1 FROM ticket_reminders_v2')) {
+        if (sql.includes('AS all_subscribed')) {
           return { bind() { return { async first() { return null; } }; } };
         }
-        assert.match(sql, /SELECT id, endpoint, p256dh, auth, json_group_array/);
+        assert.match(sql, /SELECT id, endpoint, p256dh, auth, json_group_object/);
         return { bind(scopes) {
           queried.push(...JSON.parse(scopes));
           return { async all() { return { results: [] }; } };

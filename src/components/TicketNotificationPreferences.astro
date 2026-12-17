@@ -1,0 +1,185 @@
+---
+import { japanDate } from '../data/event-title';
+import { getTicketNotificationSchedule } from '../data/ticket-notification-schedule';
+const { groups } = getTicketNotificationSchedule(japanDate());
+---
+<section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)}>
+  <h3 id="ticket-groups-title">会場とシリーズで通知を設定</h3>
+  <label class="select-label" for="ticket-group">会場とシリーズ</label>
+  <select id="ticket-group" disabled>
+    <option value="">選んでください</option>
+    {groups.map(group => <option value={group.id}>{group.venue}（{group.prefecture}） / {group.series}</option>)}
+  </select>
+  <div class="preference-row" data-advance hidden>
+    <div><strong>前日・事前受付</strong><p>同じ会場・シリーズの受付を毎回通知</p></div>
+    <button type="button" aria-label="前日・事前受付の通知" aria-pressed="false" data-advance-toggle>オフ</button>
+  </div>
+  <div class="preference-row" data-same-day hidden>
+    <div><label for="ticket-same-day"><strong>当日受付</strong></label><p>選んだ日だけ通知</p><select id="ticket-same-day"></select></div>
+    <button type="button" aria-label="選んだ日の当日受付通知" aria-pressed="false" data-same-day-toggle>オフ</button>
+  </div>
+  <p data-preference-status role="status" aria-live="polite"></p>
+</section>
+<script>
+  import type { TicketPreferenceGroup } from '../data/ticket-notification-schedule';
+  import { dateLabel } from '../data/ticket-navigator-view';
+  const section = document.querySelector<HTMLElement>('#ticket-groups');
+  if (section) {
+    const api = 'https://notify.chiisoku.com';
+    const tokenKey = 'chiisoku:ticket-preferences-token:v1';
+    const revisionKey = 'chiisoku:ticket-preferences-revision:v1';
+    const prefix = 'chiisoku:ticket-reminder-enabled:v2:';
+    const marker = prefix + 'preferences';
+    const groups = new Map<string, TicketPreferenceGroup>(
+      (JSON.parse(section.dataset.groups!) as TicketPreferenceGroup[]).map(group => [group.id, group])
+    );
+    const pick = section.querySelector<HTMLSelectElement>('#ticket-group')!;
+    const day = section.querySelector<HTMLSelectElement>('#ticket-same-day')!;
+    const advanceRow = section.querySelector<HTMLElement>('[data-advance]')!;
+    const sameDayRow = section.querySelector<HTMLElement>('[data-same-day]')!;
+    const advance = section.querySelector<HTMLButtonElement>('[data-advance-toggle]')!;
+    const sameDay = section.querySelector<HTMLButtonElement>('[data-same-day-toggle]')!;
+    const status = section.querySelector<HTMLElement>('[data-preference-status]')!;
+    let preferences: Record<string, boolean> = {};
+    let subscription: PushSubscription | null = null;
+    let ready = false;
+    let saving = false;
+    const say = (message: string) => { status.textContent = message; };
+    const selectedGroup = () => groups.get(pick.value);
+    const syncMarker = () => {
+      if (Object.keys(preferences).length > 0) localStorage.setItem(marker, '1');
+      else localStorage.removeItem(marker);
+    };
+    async function call(payload: { action: 'list' } | { action: 'set'; scope: string; enabled: boolean }) {
+      const response = await fetch(api + '/ticket-preferences', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, subscription, token: localStorage.getItem(tokenKey) }),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    }
+    function switches() {
+      const group = selectedGroup();
+      advance.disabled = saving || !ready || !group?.advance;
+      sameDay.disabled = saving || !ready || !day.value;
+      pick.disabled = saving || !ready;
+      day.disabled = saving || !ready;
+      if (!group) return;
+      const all = localStorage.getItem(prefix + '*') === '1';
+      const legacy = group.events.some(eventId => localStorage.getItem(prefix + eventId) === '1');
+      const advanceOn = preferences[group.id + '/advance'] ?? (all || legacy);
+      const todayOn = preferences[group.id + '/' + day.value] === true;
+      advance.setAttribute('aria-pressed', String(advanceOn));
+      sameDay.setAttribute('aria-pressed', String(todayOn));
+      advance.textContent = advanceOn ? 'オン' : 'オフ';
+      sameDay.textContent = todayOn ? 'オン' : 'オフ';
+    }
+    function render() {
+      const group = selectedGroup();
+      const before = day.value;
+      const now = Date.now();
+      const days = Object.entries(group?.sameDays ?? {}).filter(([date, at]) =>
+        Date.parse(date + 'T' + at + ':00+09:00') - 300_000 > now);
+      day.replaceChildren(...days.sort(([a], [b]) => a.localeCompare(b)).map(([date]) => new Option(dateLabel(date), date)));
+      if (days.some(([date]) => date === before)) day.value = before;
+      advanceRow.hidden = !group?.advance;
+      sameDayRow.hidden = !days.length;
+      switches();
+    }
+    async function save(setting: string, enabled: boolean) {
+      const group = selectedGroup();
+      if (!group || !setting || saving) return;
+      const scope = group.id + '/' + setting;
+      saving = true;
+      switches();
+      say('');
+      try {
+        if (!subscription) {
+          if (await Notification.requestPermission() !== 'granted') {
+            say('この端末で通知を許可してください。');
+            return;
+          }
+          const registration = await navigator.serviceWorker.register('/sw.js');
+          subscription = await registration.pushManager.getSubscription();
+          if (!subscription) {
+            const response = await fetch(api + '/key', { signal: AbortSignal.timeout(5000) });
+            if (!response.ok) throw new Error('key');
+            const { key } = await response.json();
+            const bytes = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4)), c => c.charCodeAt(0));
+            subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+          }
+        }
+        if (!localStorage.getItem(tokenKey)) localStorage.setItem(tokenKey, crypto.randomUUID());
+        await call({ action: 'set', scope, enabled });
+        preferences[scope] = enabled;
+        syncMarker();
+        localStorage.setItem(revisionKey, crypto.randomUUID());
+        say(enabled ? '通知をオンにしました。' : '通知をオフにしました。');
+      } catch (error) {
+        say(error instanceof Error && ['404', '410'].includes(error.message)
+          ? 'この日の受付通知は終了しました。' : '設定を保存できませんでした。時間をおいてお試しください。');
+      } finally {
+        saving = false;
+        render();
+      }
+    }
+    pick.addEventListener('change', () => { say(''); render(); });
+    day.addEventListener('change', () => { say(''); switches(); });
+    window.addEventListener('storage', event => {
+      if (event.key === revisionKey && ready) {
+        void refreshSavedSettings().catch(() => say('最新の通知設定を確認できませんでした。'));
+      } else {
+        switches();
+      }
+    });
+    window.addEventListener('chiisoku:ticket-notification-change', switches);
+    advance.addEventListener('click', () => void save('advance', advance.getAttribute('aria-pressed') !== 'true'));
+    sameDay.addEventListener('click', () => void save(day.value, sameDay.getAttribute('aria-pressed') !== 'true'));
+    async function refreshSavedSettings() {
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      subscription = await registration.pushManager.getSubscription();
+      if (subscription && localStorage.getItem(tokenKey)) {
+        const data = await call({ action: 'list' });
+        preferences = data.preferences;
+        for (const { id, label } of data.savedGroups ?? []) {
+          const existing = groups.get(id);
+          if (existing) {
+            existing.advance = true;
+            continue;
+          }
+          groups.set(id, { id, venue: label, prefecture: '', series: '', advance: true, sameDays: {}, events: [] });
+          pick.add(new Option(label, id));
+        }
+        syncMarker();
+      } else {
+        localStorage.removeItem(marker);
+      }
+      render();
+    }
+    const support = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+    if (!support) {
+      say('このブラウザでは通知を利用できません。');
+    } else {
+      void (async () => {
+        const caps = await fetch(api + '/ticket-capabilities', { signal: AbortSignal.timeout(5000) });
+        if (!caps.ok || !(await caps.json()).preferences) throw new Error('availability');
+        await refreshSavedSettings();
+        ready = true;
+        render();
+      })().catch(() => say('通知設定を確認できませんでした。ページを再読み込みしてください。'));
+    }
+  }
+</script>
+<style>
+  .ticket-preferences { margin-block: 20px 28px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .ticket-preferences h3 { margin: 0 0 12px; font-size: 18px; }
+  .select-label { display: block; margin-bottom: 4px; }
+  select { min-height: 44px; max-width: 100%; font: inherit; }
+  #ticket-group { width: 100%; }
+  .preference-row:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .preference-row p { font-size: 13px; margin: 0 0 4px; }
+  .preference-row button { min-width: 64px; min-height: 44px; border: 1px solid var(--line); border-radius: 24px; background: var(--cream); color: var(--ink); font: inherit; font-weight: 700; }
+  .preference-row button[aria-pressed="true"] { border-color: var(--pink); color: white; background: var(--pink); }
+  [data-preference-status]:empty { display: none; }
+</style>

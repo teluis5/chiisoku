@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TicketReminder from '../components/TicketReminder.astro';
+import TicketNotificationPreferences from '../components/TicketNotificationPreferences.astro';
 import ticketEvents from '../data/ticket-reminders.json';
 import { reminderDescription } from '../data/ticket-reminders';
 import { events as calendarEvents } from '../data/events';
@@ -20,11 +21,12 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
         <h2 id="ticket-title">整理券の通知</h2>
         <p>受付・配布の開始時刻が確認できた整理券を、10分前・5分前にお知らせします。</p>
         <div class="all-ticket-notifications">
-          <h3>全会場を自動で通知</h3>
-          <p>一度オンにすると、今後追加される受付も通知されます。同時刻の受付はまとめて届きます。会場ごとの設定は、全会場の通知をオフにした後も有効です。</p>
+          <h3>全会場の事前受付を自動で通知</h3>
+          <p>前日・事前受付は、今後追加される分も通知されます。会場とシリーズごとに除外でき、当日受付は日付を選んで設定できます。</p>
           <TicketReminder eventId="*" compact />
         </div>
-        <h3>会場ごとの通知</h3>
+        <TicketNotificationPreferences />
+        <h3>従来の個別通知</h3>
       </div>
       <div id="active-ticket-list" class="event-list">
         {events.map(event => <article id={`reminder-${event.id}`} class="event-row" data-reminder-end={event.lastReminderDate}>
