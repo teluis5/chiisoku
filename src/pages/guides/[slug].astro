@@ -1,6 +1,5 @@
 ---
 import GoodsShowcase from '../../components/GoodsShowcase.astro';
-import { marketAnnouncements } from '../../data/market-announcements';
 import GuideLayout from '../../layouts/GuideLayout.astro';
 import GuideVenues from '../../components/GuideVenues.astro';
 import GuideShops from '../../components/GuideShops.astro';
@@ -9,7 +8,7 @@ import { venueEvents } from '../../data/event-catalog';
 import { shops } from '../../data/shops';
 
 export function getStaticPaths() {
-  return guides.map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
+  return guides.filter(guide => guide.slug !== 'releases').map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
 }
 const { guide } = Astro.props;
 const venues = venueEvents.filter(e => e.seriesLabel === guide.label);
@@ -91,11 +90,6 @@ const market = [
   {guide.slug === 'restaurant' && <>
     <section><h2>池袋PARCOで食事をする</h2><p>本館7階の「ちいかわレストラン」は予約整理券の案内があります。希望する日と人数を決めたら、電子チケットの集合時刻と券種を確認しましょう。</p><a href="https://cafe.parco.jp/event/reservation/chiikawarestaurant_tokyo?area=029439" data-official>パルコの予約・入店案内 ↗</a></section>
     <section><h2>グッズショップに行く</h2><p>併設ショップは食事用の予約整理券がなくても利用できます。混雑時にショップ専用の整理券が出る場合があるので、来店日の公式案内も確認してください。</p><a href="/guides/trip/">池袋の別会場と回る順番を見る →</a></section>
-  </>}
-  {guide.slug === 'releases' && <>
-    <section><h2>公式通販の発売・予約告知</h2><ul>{marketAnnouncements.map(item => <li><time datetime={item.date}>{item.date}</time>　<a href={item.officialUrl} data-official>{item.title} ↗</a></li>)}</ul><p>予約受付と発送時期は異なります。同じ商品の通常版と予約版は、商品ページを開いて確認してください。</p><a href="/calendar/?view=releases">発売日カレンダー →</a></section>
-    <section><h2>コンビニのコラボ</h2><p>セブン‐イレブンのコラボでは、対象商品を買う企画と、店舗を巡るLINEスタンプラリーで参加条件が異なります。対象店舗と実施期間は企画ごとに確認してください。</p><a href="/news/chiikawa-seven-eleven-winter-2026/">セブン‐イレブンの企画まとめ →</a> <a href="https://www.sej.co.jp/cmp/ck2612/" data-official>セブン‐イレブン公式 ↗</a></section>
-    <section><h2>ガシャポンと一番くじ</h2><p>ガシャポンの発売時期は週単位で案内されることがあります。商品詳細の取扱店舗と更新日時を確認してください。一番くじは店頭とオンラインの発売日・取扱をそれぞれ確認します。</p><ul><li><a href="https://gashapon.jp/products/result.php?free=%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F" data-official>ガシャポン公式の商品検索 ↗</a></li><li><a href="https://on-line.1kuji.com/Form/Product/ProductList.aspx" data-official>一番くじONLINEの商品一覧 ↗</a></li></ul></section>
   </>}
   {guide.slug === 'gifts' && <>
     <section><h2>相手の推しと使い方を決める</h2><p>1,000円前後なら持ち歩ける文具やステッカー、3,000円前後ならポーチやタオルが候補です。予算は送料も含めて決めましょう。ランダム封入や他作品との選択式の商品は、キャラクター名と選択肢を購入前に確かめてください。</p><p><a href="/oshi/">推しキャラ別の記事 →</a>　<a href="/items/">楽天市場・Amazonの一覧 →</a>　<a href="/guides/market/">公式通販の選び方 →</a></p></section>

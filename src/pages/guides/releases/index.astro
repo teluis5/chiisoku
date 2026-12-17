@@ -1,0 +1,175 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { guides } from '../../../data/guides';
+import { marketAnnouncements } from '../../../data/market-announcements';
+import { releaseImages } from '../../../data/release-catalog-images';
+import { releaseCatalogChecked, releaseCatalogPath, releaseDateLabel, releaseProducts, releaseSeries, salesChannels } from '../../../data/release-catalog';
+
+const guide = guides.find(entry => entry.slug === 'releases')!;
+const seriesEntries = Object.entries(releaseSeries);
+const seriesCredits = [...new Map(Object.values(releaseSeries).map(series => [series.source, series.credit]))];
+const channels = Object.entries(salesChannels);
+const products = [...releaseProducts].sort((a, b) => b.date.localeCompare(a.date));
+const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind !== '再入荷告知');
+---
+<Layout title={guide.title} description={guide.intro}>
+  <main class="wrap releases" data-release-catalog>
+    <header class="release-header">
+      <h1>ちいかわ新商品</h1>
+      <p>発売日・価格・販売場所を写真でチェック</p>
+      <a href="/calendar/?view=releases">発売日カレンダー <span aria-hidden="true">→</span></a>
+    </header>
+
+    <section class="release-series" aria-labelledby="release-series-title" hidden>
+      <div class="release-heading">
+        <h2 id="release-series-title">シリーズから探す</h2>
+        <button class="release-clear" type="button" data-series-clear hidden>すべてのシリーズ</button>
+      </div>
+      <div class="release-series-grid" role="group" aria-label="シリーズの絞り込み">
+        {seriesEntries.map(([id, series]) => <button type="button" data-series={id} aria-pressed="false" aria-controls="release-products">
+          <span class="release-picture"><img src={series.cover.src} width={series.cover.width} height={series.cover.height} decoding="async" alt="" /></span>
+          <span>{series.label}</span>
+        </button>)}
+      </div>
+      <p class="release-series-credits">シリーズ画像出典　{seriesCredits.map(([source, credit], index) =>
+        <>{index > 0 && ' ／ '}<a href={source} data-official>{credit}</a></>
+      )}</p>
+      {seriesEntries.map(([id, series]) => <div class="release-feature" data-feature={id} hidden>
+        <h3>{series.title}</h3>
+        <p>{series.description}</p>
+        <a href={series.guide}>{series.guideLabel} <span aria-hidden="true">→</span></a>
+      </div>)}
+    </section>
+
+    <div class="release-channels" role="group" aria-label="販売場所の絞り込み" hidden>
+      <strong>販売場所</strong>
+      <button type="button" data-channel="" aria-pressed="true" aria-controls="release-products">すべて</button>
+      {channels.map(([id, label]) => <button type="button" data-channel={id} aria-pressed="false" aria-controls="release-products">{label}</button>)}
+    </div>
+
+    <section id="catalog" class="release-products" aria-labelledby="release-products-title">
+      <div class="release-heading">
+        <h2 id="release-products-title">商品カタログ <small data-result-count role="status">{products.length}件</small></h2>
+        <label data-sort-control hidden>
+          <span>並び順</span>
+          <select data-release-sort aria-controls="release-products">
+            <option value="newest">発売日が新しい順</option>
+            <option value="oldest">発売日が古い順</option>
+          </select>
+        </label>
+      </div>
+      <ul id="release-products" class="release-grid">
+        {products.map((product, index) => {
+          const image = releaseImages[product.id];
+          const series = releaseSeries[product.series];
+          return <li data-product data-series-id={product.series} data-sale-channels={product.sales.map(listing => listing.channel).join(' ')} data-release-date={product.date}>
+            <a class="release-card" data-product-link href={`${releaseCatalogPath}${product.id}/`}>
+              <span class="release-picture">
+                <img src={image.src} width={image.width} height={image.height} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
+              </span>
+              <span class="release-card-meta"><span>{series.label}</span> <time datetime={product.date}>{releaseDateLabel(product.date)} {product.dateLabel ?? '発売'}</time></span>
+              <strong>{product.name}</strong>
+              <span class="release-price">{product.price}<span>（税込）</span></span>
+              <span class="release-tags">{product.sales.map(listing => <span>{salesChannels[listing.channel]}</span>)}</span>
+            </a>
+            <small class="release-credit">画像出典　<a href={series.source} data-official>{series.credit}</a></small>
+          </li>;
+        })}
+      </ul>
+      <div class="release-empty" data-release-empty hidden>
+        <p>この条件に一致する掲載商品はありません。</p>
+        <button type="button" data-clear-filters>絞り込みを解除する</button>
+      </div>
+      <button class="release-more" type="button" data-release-more hidden></button>
+      <p class="release-note">掲載情報の確認日 <time datetime={releaseCatalogChecked}>{releaseDateLabel(releaseCatalogChecked)}</time>。販売先・価格は公式発表時点の情報です。最新の取り扱いや在庫は各販売先でご確認ください。</p>
+    </section>
+
+    <section class="release-more-info" aria-labelledby="release-announcements">
+      <h2 id="release-announcements">公式通販の発売・予約告知</h2>
+      <ul>{recentMarketAnnouncements.map(entry => <li><a href={entry.officialUrl} data-official>{entry.title} ↗</a></li>)}</ul>
+      <p><a href="/news/chiikawa-chiipla-bicycle-2026/">ちいプラ 自転車2商品の先行予約と発売日</a></p>
+      <nav aria-label="関連するグッズ情報">
+        <a href="/official-market/">公式通販の再入荷・予約</a>
+        <a href="/stock/">店舗別の再入荷・品切れ</a>
+        <a href="https://gashapon.jp/products/result.php?free=%E3%81%A1%E3%81%84%E3%81%8B%E3%82%8F" data-official>ガシャポン公式の商品検索 ↗</a>
+        <a href="https://on-line.1kuji.com/Form/Product/ProductList.aspx" data-official>一番くじONLINEの商品一覧 ↗</a>
+      </nav>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  import { mountReleaseCatalog } from '../../../scripts/release-catalog';
+  const catalog = document.querySelector<HTMLElement>('[data-release-catalog]');
+  if (catalog) mountReleaseCatalog(catalog);
+</script>
+
+<style>
+  .releases { max-width: 1000px; }
+  .releases [hidden] { display: none !important; }
+  .release-header { padding: 18px 22px; background: var(--cream); border-radius: 16px; margin-bottom: 20px; }
+  .release-header h1 { margin: 0; font-size: clamp(25px, 5vw, 37px); line-height: 1.35; }
+  .release-header p { margin: 5px 0 4px; font-size: 14px; }
+  .release-header a, .release-feature a, .release-more-info a { color: var(--pink); font-size: 13px; font-weight: 700; }
+  h2 { font-size: clamp(16px, 4.1vw, 21px); margin: 0; line-height: 1.4; }
+  .release-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; }
+  .release-series-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 8px 0 5px; }
+  .release-series-credits { margin: 0 0 14px; color: var(--muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+  .releases button { cursor: pointer; color: inherit; font: inherit; }
+  .release-series-grid button { padding: 0; border: 0; display: grid; align-content: start; background: transparent; gap: 5px; text-align: center; font-size: 13px; font-weight: 700; min-width: 0; }
+  .release-picture { display: grid; overflow: hidden; place-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; aspect-ratio: 1.42; }
+  .release-picture img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+  .release-series-grid button:hover .release-picture, .release-series-grid button[aria-pressed="true"] .release-picture { box-shadow: 0 0 0 2px var(--pink); }
+  .release-series-grid button[aria-pressed="true"] { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+  button.release-clear { background: transparent; padding: 0; border: 0; color: var(--pink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .release-feature { background: var(--cream); padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; }
+  .release-feature h3 { margin: 0; font-size: 17px; }
+  .release-feature p { margin: 4px 0; font-size: 14px; }
+  .release-channels { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+  .release-channels strong { font-size: 13px; margin-right: 4px; }
+  .release-channels button, button.release-more, .release-empty button { border: 1px solid var(--line); border-radius: 24px; background: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; }
+  .release-channels button:hover { border-color: var(--pink); }
+  .release-channels button[aria-pressed="true"] { background: var(--pink); color: #fff; border-color: var(--pink); }
+  .release-channels button[aria-pressed="true"]::before { content: "✓ "; }
+  .release-products { margin-top: 16px; }
+  .release-products h2 small { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 3px; }
+  .release-heading label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .release-heading select { max-width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
+  .release-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
+  .release-grid li { border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0 10px 8px; gap: 5px; flex-grow: 1; text-decoration: none; line-height: 1.45; }
+  .release-card .release-picture { align-self: stretch; margin: 0 -10px 3px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .release-card strong { font-size: 15px; }
+  .release-card:hover strong, .release-card:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; color: var(--pink); }
+  .release-card:focus-visible { outline-offset: -3px; }
+  .release-card-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 11px; color: var(--pink); font-weight: 700; }
+  .release-card-meta time { color: var(--muted); font-weight: 400; }
+  .release-price { font-size: 13px; font-weight: 700; }
+  .release-price span { font-size: 10px; white-space: nowrap; font-weight: 400; }
+  .release-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .release-tags span { background: var(--cream); color: var(--pink); padding: 2px 5px; border-radius: 4px; font-size: 11px; }
+  .release-credit { margin: 0 10px 8px; font-size: 10px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+  .release-credit a:focus-visible { outline-offset: 1px; }
+  button.release-more { display: block; margin: 16px auto; min-width: 45%; color: var(--pink); }
+  .release-empty { padding: 16px 0; text-align: center; }
+  .release-empty p { margin: 0 0 8px; }
+  .release-note { color: var(--muted); margin-top: 16px; font-size: 12px; }
+  .release-more-info { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 16px; }
+  .release-more-info ul { margin-block: 8px; padding-left: 21px; }
+  .release-more-info nav { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+  .release-more-info nav a { text-decoration: underline; }
+  @media (max-width: 600px) {
+    .release-header { padding: 13px 15px; margin-bottom: 14px; }
+    .release-series-grid { gap: 6px; }
+    .release-series-grid button { font-size: 11px; }
+    .release-series-grid .release-picture { aspect-ratio: 1.06; border-radius: 7px; }
+    .release-channels strong { width: 100%; }
+    .release-channels button { flex: 0 1 auto; padding: 5px 8px; font-size: 12px; }
+    .release-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 8px; }
+    .release-card strong { font-size: 13px; }
+    .release-card .release-picture { aspect-ratio: 1.2; }
+  }
+  @media (pointer: coarse) {
+    .releases button, .release-heading select { min-height: 44px; }
+  }
+</style>
