@@ -17,6 +17,71 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
+    slug: 'chiikawa-bakery-mini-daimaru-tokyo-2026', category: '店舗・カフェ', date: '2026-12-17',
+    share: true,
+    title: 'ちいかわベーカリー mini が大丸東京店に12月18日オープン｜初日はデジタル整理券',
+    summary: '大丸東京店地下1階にちいかわベーカリー mini が12月18日開店。初日の整理券発行時刻、限定セット、営業時間を整理しました。',
+    source: 'https://chiikawabakery.jp/topics/20261127/', sourceLabel: 'ちいかわベーカリー公式｜mini オープン案内',
+    extraSources: [
+      { label: '公式X｜12月18日のデジタル整理券', url: 'https://x.com/chiikawabakery/status/2133117429933072473' },
+      { label: '公式X｜店舗へのアクセス', url: 'https://x.com/chiikawabakery/status/2133124991940173985' },
+    ],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ'],
+    relatedSlugs: ['chiikawa-bakery-nagoya-2026', 'chiikawa-permanent-shops-guide-2026'],
+    sections: [
+      { heading: '大丸東京店の地下1階にオープン', paragraphs: ['ちいかわベーカリー mini は2026年12月18日（金）、大丸東京店の地下1階「ほっぺタウン」内にオープン予定です。住所は東京都千代田区丸の内1-9-1。営業時間は10時〜20時で、休業日は施設に準じます。'] },
+      { heading: '初日の整理券は8時から発行可能', paragraphs: ['公式ページでは、オープンから当面はデジタル整理券で案内するとしています。公式Xによると、12月18日の整理券は当日8時から発行可能で、発券後の日程変更は受け付けないと案内されています。最新の発券方法は公式Xでご確認ください。'] },
+      { heading: 'mini 限定の3種セット', paragraphs: ['「ちいかわベーカリー mini set」は税込1,770円。ちいかわ、ハチワレ、うさぎのお顔パンがオリジナルBOXに入ったセットです。公式案内では、お顔パンの単品販売はなく、3種セットのみの販売です。'] },
+    ],
+  },
+  {
+    slug: 'chiikawa-ramen-buta-shibuya-closing-2027', category: '店舗・カフェ', date: '2026-12-17',
+    share: true,
+    title: 'ちいかわラーメン 豚 渋谷PARCO店は2027年1月31日で営業終了｜シーサーのスタンプは池袋へ',
+    summary: 'ちいかわラーメン 豚 渋谷PARCO店の営業は2027年1月31日まで。シーサーのスタンプは2月1日から池袋PARCO店で押せます。',
+    source: 'https://x.com/chiikawaramenSB/status/2133124985153519642', sourceLabel: 'ちいかわラーメン 豚 渋谷PARCO店公式X｜営業終了とスタンプ変更',
+    extraSources: [{ label: 'PARCO CAFE｜店舗案内（終了日は公式Xを参照）', url: 'https://cafe.parco.jp/event/information/chiikawaramenbuta_shibuya?area=029979' }],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'シーサー'],
+    relatedSlugs: ['chiikawa-permanent-shops-guide-2026'],
+    sections: [
+      { heading: '渋谷PARCO店は2027年1月31日まで', paragraphs: ['期間限定で営業している「ちいかわラーメン 豚」渋谷PARCO店は、2027年1月31日（日）に営業を終了します。店舗は渋谷PARCOの地下1階です。', '訪問前には公式Xと店舗案内で、当日の営業や入店方法を確認してください。'] },
+      { heading: 'シーサーのスタンプは2月1日から池袋PARCO店へ', paragraphs: ['渋谷PARCO店で使用していた「シーサー」のスタンプは、2027年2月1日（月）から池袋PARCO店で押せると公式Xが案内しています。渋谷店の終了後にスタンプを集める方は、押印場所の変更にご注意ください。'] },
+    ],
+  },
+  {
+    slug: 'chiikawa-mogumogu-kamakura-2026', category: '店舗・カフェ', date: '2026-12-17',
+    share: true,
+    title: 'ちいかわもぐもぐ本舗 鎌倉店が12月21日オープン｜入店予約と購入ノベルティ',
+    summary: '鎌倉店は12月21日開店。1月11日までの入店抽選日程と、店頭購入額に応じたアクリルカード・サコッシュの案内をまとめました。',
+    source: 'https://www.chiikawamogumogu.jp/stores/kamakura/', sourceLabel: 'ちいかわもぐもぐ本舗｜鎌倉店公式ページ',
+    extraSources: [
+      { label: '公式X｜鎌倉店のグッズラインナップ', url: 'https://x.com/chiikawamgmg/status/2132279674130608395' },
+      { label: '公式｜鎌倉店の事前入店予約スケジュール', url: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/' },
+      { label: '公式X｜鎌倉店オープン記念ノベルティ', url: 'https://x.com/chiikawamgmg/status/2132287047943528708' },
+      { label: '公式X｜ノベルティの配布条件', url: 'https://x.com/chiikawamgmg/status/2132287410809553215' },
+    ],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ'],
+    relatedSlugs: ['chiikawa-permanent-shops-guide-2026'],
+    sections: [
+      { heading: '鎌倉店の場所と営業時間', paragraphs: ['ちいかわもぐもぐ本舗の鎌倉店は2026年12月21日（月）にオープン予定です。住所は神奈川県鎌倉市小町2丁目10-18 二の鳥居ビル1F。公式ページでは営業時間を10時〜18時、JR鎌倉駅から徒歩3分と案内しています。営業時間は状況により変更される場合があります。'] },
+      { heading: '1月11日までの入店は事前予約制', paragraphs: ['12月21日（月）〜2027年1月11日（月）は、ちいかわもぐもぐ本舗のLINE公式アカウントで事前入店予約の抽選を行います。12月21日〜27日入店分の申込は12月7日18時〜10日18時で終了し、結果は12日に発表されました。12月28日〜1月3日入店分の申込は12月14日18時〜17日18時、結果発表は19日です。', '1月4日〜11日入店分は12月21日18時〜24日18時に申込み、26日に結果発表予定です。1月12日以降に入場制限を行う場合は改めて公式サイトやSNSで告知されます。'] },
+      { heading: '店頭購入のオープン記念ノベルティ', paragraphs: ['12月21日から、税込3,000円以上でアクリルカード、税込8,000円以上でアクリルカードとテントクロス撥水サコッシュが案内されています。カードは全3種から選べません。なくなり次第終了で、1人1会計につき各1点まで、会計の分割はできません。オンラインストアでの購入は対象外です。'] },
+    ],
+  },
+  {
+    slug: 'chiikawa-rubber-strap-keyholders-2026', category: 'グッズ', date: '2026-12-17',
+    share: true,
+    title: 'ちいかわ ラバーストラップキーホルダーは全8種｜12月18日から順次発売',
+    summary: 'ちいかわたち8キャラクターのラバーストラップキーホルダーが登場。ちいかわマーケットでは12月18日11時販売開始予定です。',
+    source: 'https://x.com/chiikawa_kouhou/status/2133109875299275076', sourceLabel: 'ちいかわグッズ公式X｜ラバーストラップ発売告知',
+    extraSources: [{ label: 'ちいかわマーケット｜ちいかわの商品ページ', url: 'https://chiikawamarket.jp/collections/chiikawa/products/4571609419914' }],
+    characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'],
+    sections: [
+      { heading: '全8キャラクターのラバーストラップ', paragraphs: ['ちいかわ、ハチワレ、うさぎ、モモンガ、くりまんじゅう、ラッコ、シーサー、古本屋の全8種です。ちいかわマーケットのちいかわ柄は税込770円で、1会計につき各1個まで購入できると案内されています。'] },
+      { heading: '発売日は取り扱い先で確認', paragraphs: ['公式Xによると、12月18日（金）からちいかわらんど、ちいかわマーケットほかで順次発売予定です。ちいかわマーケットのちいかわ柄は18日11時販売開始予定です。店舗ごとの取り扱いと発売日は公式案内をご確認ください。'] },
+    ],
+  },
+  {
     slug: 'chiikawa-seven-cafe-cups-2026', category: 'コラボ', date: '2026-12-14',
     share: true,
     title: 'セブンカフェ×ちいかわカップは全2種｜ホットカフェラテR・Lのデザイン・価格',
