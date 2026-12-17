@@ -60,21 +60,22 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     let showHistory = false;
     const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
     const dayIndex = (date: string) => (dateMs(date) - start) / dayMs;
+    // A one-day bar can be narrower than its caption. Hide the text with the bar
+    // when it passes behind the sticky store column, without changing row heights.
+    const captionEnds = new Map<HTMLElement, number>();
+    const updateCaptions = () => {
+      if (!captionEnds.size || scroll.hidden) return;
+      const dayWidth = dates.offsetWidth / days;
+      const left = scroll.scrollLeft + 2; // bar inset
+      for (const [caption, endColumn] of captionEnds) {
+        caption.style.visibility = endColumn * dayWidth <= left ? 'hidden' : '';
+      }
+    };
     const appendStorePeriod = (event: StoreEntryEvent, name: HTMLElement, track: HTMLElement) => {
       const { scope, endTime, campaign, salesStart, entryUrl, clinicPouchExcluded } = event.storeEntry;
       const past = ended(event);
       const range = event.start === event.end ? shortDate(event.start) : `${shortDate(event.start)}〜${shortDate(event.end)}`;
-      const period = document.createElement('small');
       const windowText = range + (endTime ? ` ${endTime}まで` : '');
-      for (const value of [range, endTime && `${endTime}まで`, past ? '入店制限終了' : scope]) {
-        if (!value) continue;
-        const part = document.createElement('span');
-        part.textContent = value;
-        if (period.childNodes.length) period.append(' ');
-        period.append(part);
-      }
-      if (past) period.className = 'gantt-ended';
-      name.append(period);
       if (clinicPouchExcluded) {
         const notice = document.createElement('small');
         notice.className = 'gantt-exclusion';
@@ -106,7 +107,19 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         dialogLink.href = entryUrl || event.officialUrl || event.url;
         dialog.showModal();
       });
-      track.append(bar);
+      const caption = document.createElement('small');
+      caption.className = 'gantt-store-caption';
+      caption.style.gridColumn = bar.style.gridColumn;
+      captionEnds.set(caption, dayIndex(event.end) + 1);
+      caption.setAttribute('aria-hidden', 'true');
+      const details = document.createElement('span');
+      details.textContent = scope;
+      if (endTime) {
+        const until = event.start === event.end ? '' : '最終日';
+        details.append(document.createElement('br'), `${until}${endTime}まで`);
+      }
+      caption.append(details);
+      track.append(bar, caption);
     };
 
     type TimelineRow = { event: TimelineEvent; periods: StoreEntryEvent[] };
@@ -125,6 +138,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       dayTypes.forEach((kind, i) => { if (kind) { const shade = document.createElement('span'); shade.className = `gantt-day ${kind}`; shade.style.gridColumn = String(i + 1); shade.style.gridRow = '1 / 3'; track.append(shade); } });
       row.append(name, track);
       if ('storeEntry' in event) {
+        track.classList.add('gantt-store-track');
         for (const period of periods) appendStorePeriod(period, name, track);
         return row;
       }
@@ -191,12 +205,14 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     };
     todayButton?.addEventListener('click', () => jumpTo(today));
     if (fullPeriod) {
+      scroll.addEventListener('scroll', updateCaptions, { passive: true });
       // Keep the leftmost date on screen when switching between desktop and mobile widths.
       let width = dates.getBoundingClientRect().width;
       new ResizeObserver(() => {
         const next = dates.getBoundingClientRect().width;
         if (width && next && width !== next) scroll.scrollLeft *= next / width;
         width = next;
+        updateCaptions();
       }).observe(dates);
     }
 
@@ -237,6 +253,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
           (byDate ? dateOrder || regionOrder : regionOrder || dateOrder) || a.title.localeCompare(b.title, 'ja');
       });
       const body = document.createDocumentFragment();
+      captionEnds.clear();
       let lastRegion = '';
       for (const row of rows) {
         const region = `${ended(row.event) ? '終了・' : ''}${regionFor(row.event.prefecture)}`;
@@ -271,6 +288,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
         jumpTo(focus === 'past' && finished.length ? past : current);
         scroll.scrollTop = 0;
       }
+      updateCaptions();
     };
     historyButton?.addEventListener('click', () => {
       showHistory = !showHistory;

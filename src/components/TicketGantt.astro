@@ -54,9 +54,12 @@ const { items, title = '開催期間と整理券情報', id = 'ticket-gantt', sh
   .gantt-detail-link,.gantt-status-label{left:var(--name-width)}
   .gantt-name{padding:10px 12px}
   .gantt-name small{font-size:12px;line-height:1.45;margin-top:3px}
-  .gantt-name small span{white-space:nowrap}
   .gantt-name .gantt-exclusion{color:#883349}
-  .gantt-store-bar{grid-row:1 / 3;align-self:center}
+  .gantt-store-track{grid-template-rows:auto auto;align-content:center}
+  .gantt-store-bar{grid-row:1;margin-top:6px}
+  .gantt-store-caption{grid-row:2;align-self:start;min-width:0;z-index:2;margin:3px 0 6px;color:#285a42;font-size:12px;line-height:1.4;font-weight:700}
+  .gantt-store-caption span{position:sticky;left:var(--name-width);display:block;width:4px;padding-left:4px;white-space:nowrap}
+  .gantt-store-bar.is-ended + .gantt-store-caption{color:#58625f}
   .gantt-status-bar{height:32px;border-radius:6px}
   .gantt-status-label{line-height:32px;font-size:12px}
   .gantt-status-bar.is-ended{background:#6b7271}
