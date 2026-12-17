@@ -16,7 +16,7 @@ const { items, title = '開催期間と整理券情報', id = 'ticket-gantt', sh
       <p class="gantt-count" data-gantt="count" aria-live="polite"></p>
       <div id={`${id}-content`} data-gantt="content"></div>
       {showFullPeriod
-        ? <p class="category-description">ちいかわらんどのバーは入店制限の期間です。記念商品の販売終了日は未発表です。対象商品や在庫は店舗ごとにご確認ください。</p>
+        ? <p class="category-description">ちいかわらんどの水色のバーは販売期間、緑のバーは入店制限の期間です。矢印は販売終了日が未発表の店舗を示します。商品の在庫は各店舗でご確認ください。</p>
         : <p class="category-description">※整理券の対象日は入場日です。休館日（お休み）は施設休業のため入場できません。入場方法が確認できない日程は「未定」と表示しています。変更される場合があるため、お出かけ前に最新の公式案内をご確認ください。</p>}
     </section>
 <script>import '../scripts/popup-gantt';</script>
@@ -55,14 +55,19 @@ const { items, title = '開催期間と整理券情報', id = 'ticket-gantt', sh
   .gantt-name{padding:10px 12px}
   .gantt-name small{font-size:12px;line-height:1.45;margin-top:3px}
   .gantt-name .gantt-exclusion{color:#883349}
-  .gantt-store-track{grid-template-rows:auto auto;align-content:center}
-  .gantt-store-bar{grid-row:1;margin-top:6px}
-  .gantt-store-caption{grid-row:2;align-self:start;min-width:0;z-index:2;margin:3px 0 6px;color:#285a42;font-size:12px;line-height:1.4;font-weight:700}
+  .gantt-store-track{grid-template-rows:auto auto auto;align-content:center}
+  .gantt-store-bar{grid-row:2}
+  .gantt-store-caption{grid-row:3;align-self:start;min-width:0;z-index:2;margin:3px 0 6px;color:#285a42;font-size:12px;line-height:1.4;font-weight:700}
   .gantt-store-caption span{position:sticky;left:var(--name-width);display:block;width:4px;padding-left:4px;white-space:nowrap}
   .gantt-store-bar.is-ended + .gantt-store-caption{color:#58625f}
   .gantt-status-bar{height:32px;border-radius:6px}
   .gantt-status-label{line-height:32px;font-size:12px}
   .gantt-status-bar.is-ended{background:#6b7271}
+  .gantt-sale-bar{grid-row:1;z-index:2;height:28px;margin:6px 2px 5px;background:#dceefa}
+  .gantt-sale-bar.is-open-ended{border-radius:5px 0 0 5px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+  .gantt-sale-bar .gantt-status-label{padding:0 8px;line-height:28px;color:#214e71}
+  .gantt-sale-bar.is-ended .gantt-status-label{color:#fff}
+  .gantt-sale-bar:focus-visible{clip-path:none}
   .gantt-dates span.today{background:#fff0bd;box-shadow:inset 0 -3px #cb8016}
   .gantt-day.today{background:#fff6d9}
   .gantt-status-dialog a:not([hidden]){display:block;margin-bottom:16px}

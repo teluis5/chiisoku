@@ -8,6 +8,7 @@ export type StoreEntryEvent = CalendarEvent & {
     scope: '入店チケット' | '店舗全体' | '新商品エリア' | '対象商品エリア';
     endTime?: string;
     salesStart: string;
+    salesEnd?: string;
     entryUrl?: string;
     campaign?: 'dec18';
     clinicPouchExcluded?: boolean;
@@ -15,6 +16,10 @@ export type StoreEntryEvent = CalendarEvent & {
 };
 
 export type TimelineEvent = CalendarEvent | StoreEntryEvent;
+
+const clinicCampaign = (shopId: string) => getShopCampaigns(shopId).find(item =>
+  item.id === (shopId === 'chiikawa-land-umeda' ? 'chiikawa-clinic-umeda-2026' : 'chiikawa-clinic-2026')
+);
 
 // ちいかわらんど公式Xの入店チケット案内（2026年12月3日）。
 // 終了日は入場制限の最終日。商品の販売終了日は発表されていない。
@@ -34,7 +39,7 @@ export const clinicLandEntries: StoreEntryEvent[] = [
 ].map(({ shopId, end, scope, endTime }): StoreEntryEvent => {
   const shop = shops.find(item => item.id === shopId);
   if (!shop || shop.brand !== 'ちいかわらんど') throw new Error(`Invalid clinic store: ${shopId}`);
-  const campaign = getShopCampaigns(shopId).find(item => item.id === (shopId === 'chiikawa-land-umeda' ? 'chiikawa-clinic-umeda-2026' : 'chiikawa-clinic-2026'));
+  const campaign = clinicCampaign(shopId);
   if (!campaign) throw new Error(`Missing clinic sales record: ${shopId}`);
   return {
     id: `clinic-entry-${shopId}`,
@@ -47,7 +52,7 @@ export const clinicLandEntries: StoreEntryEvent[] = [
     prefecture: shop.prefecture,
     venueLabel: shop.name,
     seriesLabel: 'ちいかわクリニック',
-    storeEntry: { shopId, scope: scope as StoreEntryEvent['storeEntry']['scope'], endTime, salesStart: campaign.startsOn },
+    storeEntry: { shopId, scope: scope as StoreEntryEvent['storeEntry']['scope'], endTime, salesStart: campaign.startsOn, salesEnd: campaign.endsOn },
   };
 });
 
@@ -109,6 +114,7 @@ export const landDecember18Entries: StoreEntryEvent[] = [
       scope: wholeStore ? '店舗全体' : '対象商品エリア',
       endTime,
       salesStart: '2026-12-18',
+      salesEnd: clinicCampaign(shopId)?.endsOn,
       entryUrl: december18Urls[shopId],
       campaign: 'dec18',
       clinicPouchExcluded: ['chiikawa-land-tokyo-station', 'chiikawa-land-nagoya', 'chiikawa-land-sendai', 'chiikawa-land-hiroshima'].includes(shopId),
