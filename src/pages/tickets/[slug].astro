@@ -6,15 +6,17 @@ import archivedTicketPages from '../../data/ticket-pages.json';
 import { reminderDescription } from '../../data/ticket-reminders';
 import { news } from '../../data/news';
 import { events, formatClosedDates } from '../../data/events';
+import { storeTicketEvents } from '../../data/ticket-navigator';
 import { communityEvents } from '../../data/community-events';
 import CommunityEventParticipation from '../../components/CommunityEventParticipation.astro';
 export function getStaticPaths() {
   const pages = new Map(archivedTicketPages.map(page => [page.id, page]));
   for (const entry of events.filter(event => event.category === 'イベント')) pages.set(entry.id, { id: entry.id, title: entry.venueLabel || entry.title, articleUrl: entry.url });
+  for (const entry of storeTicketEvents) pages.set(entry.id, { id: entry.id, title: entry.title, articleUrl: '/clinic/#ticket' });
   for (const entry of communityEvents) pages.set(entry.id, { id: entry.id, title: entry.title, articleUrl: '/events/#venues' });
   for (const entry of ticketEvents) if (!pages.has(entry.id)) pages.set(entry.id, { id: entry.id, title: entry.title, articleUrl: entry.articleUrl });
   return [...pages.values()].map(page => {
-    const calendarEvent = events.find(entry => entry.id === page.id);
+    const calendarEvent = events.find(entry => entry.id === page.id) ?? storeTicketEvents.find(entry => entry.id === page.id);
     const communityEvent = communityEvents.find(entry => entry.id === page.id);
     const reminder = ticketEvents.find(entry => entry.id === page.id);
     const event = {
@@ -29,6 +31,7 @@ export function getStaticPaths() {
       isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,
+      officialUrl: calendarEvent?.officialUrl,
       hasReminder: Boolean(reminder),
       showOfficialConfirmation: Boolean(reminder || communityEvent || calendarEvent?.ticketApplicationUrl),
       hasArticle: Boolean(reminder?.articleUrl || news.some(item => item.slug === page.id) || page.articleUrl?.startsWith('/news/')),
@@ -40,11 +43,11 @@ export function getStaticPaths() {
   });
 }
 const { event } = Astro.props;
-const officialUrl = news.find(item => item.slug === event.id)?.source || event.communityEvent?.officialUrl || events.find(item => item.id === event.id)?.officialUrl;
+const officialUrl = news.find(item => item.slug === event.id)?.source || event.communityEvent?.officialUrl || event.officialUrl;
 ---
 <Layout title={`${event.title}の参加案内｜ちいそく`} description={`${event.title}の開催期間・参加案内`} noindex>
   <main class="wrap ticket-page">
-    <p><a href="/events/">イベント一覧</a> / 参加案内</p>
+    <p><a href="/tickets/">整理券ナビ</a> / 参加案内</p>
     <h1>{event.title}</h1>
     <p class="lead">{event.description}</p>
     {event.communityEvent && <>

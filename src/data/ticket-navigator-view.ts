@@ -1,0 +1,146 @@
+import { straightLineDistanceKm } from './distance';
+import type { TicketStatus } from './events';
+
+type Coordinates = { latitude: number; longitude: number };
+export type Reception = {
+  day: string; at: string; visit?: string; label: string;
+  visitEnd?: string; deadline?: string; slot?: string; note?: string; notify?: boolean;
+};
+export type NavigatorEvent = {
+  id: string; title: string; venue: string; series: string; start: string; end: string;
+  prefecture: string; nationwide: boolean; coordinates?: Coordinates;
+  hasApplication: boolean; detail?: string; note?: string; admissionLabel?: string;
+  image?: { src: string; credit: string; source: string };
+  periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
+};
+export type Filters = {
+  day: string; mode: 'reception' | 'visit'; region: string; series: string; required: boolean;
+};
+type Row = { event: NavigatorEvent; status?: TicketStatus; reception?: Reception; distance?: number };
+
+const labels: Record<TicketStatus, string> = {
+  required: '整理券・事前申込が必要', 'entry-required': '施設の入場券が必要',
+  free: '整理券不要', closed: '休館・休業', unknown: '入場方法は要確認',
+};
+const statusOrder: TicketStatus[] = ['required', 'entry-required', 'free', 'unknown', 'closed'];
+const chars: Record<string, string> = {
+  'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮',
+  'ちいかわベーカリー': '🥐', 'ちいかわもぐもぐ本舗': '🍵',
+};
+const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', month: 'numeric', day: 'numeric', weekday: 'short' });
+const fullFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+const timeFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const dateLabel = (day: string) => dateFormat.format(new Date(day + 'T00:00:00Z'));
+export const fullDateLabel = (day: string) => fullFormat.format(new Date(day + 'T00:00:00Z'));
+const span = (from: string, to?: string) => to && to !== from ? `${dateLabel(from)}〜${dateLabel(to)}` : dateLabel(from);
+const timestamp = (r: Reception) => r.at ? Date.parse(r.day + 'T' + r.at + ':00+09:00') : Infinity;
+
+export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coordinates): Row[] {
+  const rows: Row[] = [];
+  for (const event of events) {
+    if (filters.region && filters.region !== event.prefecture && !event.nationwide) continue;
+    if (filters.series && filters.series !== event.series) continue;
+    if (filters.mode === 'reception') {
+      for (const reception of event.receptions.filter(item => item.day === filters.day)) rows.push({ event, reception });
+      continue;
+    }
+    const day = filters.day;
+    if (day < event.start || day > event.end) continue;
+    const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
+    if (!filters.required || status === 'required') rows.push({ event, status });
+  }
+  if (filters.mode === 'reception') rows.sort((a, b) => timestamp(a.reception!) - timestamp(b.reception!));
+  else rows.sort((a, b) => statusOrder.indexOf(a.status!) - statusOrder.indexOf(b.status!));
+  if (origin) {
+    for (const row of rows) {
+      const target = row.event.coordinates;
+      if (target) row.distance = straightLineDistanceKm(origin.latitude, origin.longitude, target.latitude, target.longitude);
+    }
+    rows.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+  }
+  return rows;
+}
+
+const escape = (value: string) => value.replace(/[&<>"']/g, character => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!
+));
+const fact = (label: string, value: string) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`;
+const distanceLabel = (distance?: number) => {
+  if (distance === undefined) return '距離不明';
+  if (distance < .01) return '10m未満';
+  return distance < .9995 ? `約${Math.round(distance * 1000)}m` : `約${distance.toFixed(1)}km`;
+};
+
+function imageMarkup(event: NavigatorEvent) {
+  const symbol = chars[event.series] ?? '';
+  const placeholder = symbol
+    ? `<span class="ticket-symbol" aria-hidden="true">${symbol}</span>`
+    : '<img class="ticket-icon" src="/home-icons/ticket.webp" alt="" width="46" height="46" loading="lazy">';
+  if (!event.image) return `<div class="ticket-art">${placeholder}</div>`;
+  const image = event.image;
+  return `<div class="ticket-art">
+    <img class="press-image" src="${escape(image.src)}" alt="" width="100" height="62" loading="lazy" decoding="async">
+    <a class="source-credit" href="${escape(image.source)}" target="_blank" rel="noopener noreferrer">${escape(image.credit)} ↗</a>
+  </div>`;
+}
+
+function receptionText(reception: Reception) {
+  const start = reception.at ? `${dateLabel(reception.day)} ${reception.at}から` : dateLabel(reception.day);
+  const end = reception.deadline ? `（締切 ${timeFormat.format(new Date(reception.deadline))}）` : '';
+  return [start + end, reception.note].filter(Boolean).join(' ／ ');
+}
+function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
+  const { event, reception, status } = row;
+  const href = `/tickets/${escape(event.id)}/`;
+  const relevant = reception ? [reception] : event.receptions.filter(r => r.visit && r.visit <= filters.day && (r.visitEnd ?? r.visit) >= filters.day);
+  const finished = reception && reception.deadline && Date.parse(reception.deadline) <= now;
+  const starts = reception ? timestamp(reception) : Infinity;
+  const started = starts <= now;
+  const minutes = Math.ceil((starts - now) / 60000);
+  const badge = reception && starts === next && minutes > 0 && Number.isFinite(next)
+    ? (minutes === 1 ? 'まもなく受付' : `あと${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}時間` : ''}${minutes % 60 ? `${minutes % 60}分` : ''}`)
+    : reception?.label;
+  const startLabel = reception?.label === '当日会場で配布' ? '配布開始' : '受付開始';
+  const top = status
+    ? `<span class="ticket-state ${status}">${escape(status === 'required' ? event.admissionLabel ?? labels[status] : labels[status])}</span>`
+    : `<span class="ticket-time">${reception?.at ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}` : '時刻は会場案内へ'}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
+  const admissionDay = reception ? (reception.visit ? span(reception.visit, reception.visitEnd) : '一部日程（公式申込ページで確認）') : dateLabel(filters.day);
+  const entry = fact('入場日', admissionDay + (reception?.slot ? ' ／ ' + reception.slot : ''));
+  const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
+  const action = status === 'free' || status === 'closed'
+    ? event.detail ? 'イベント詳細' : '会場案内'
+    : event.hasApplication && status !== 'unknown' ? '申込方法を見る' : '参加案内を見る';
+  const notify = status !== 'closed' && relevant.some(r => r.notify && timestamp(r) - 5 * 60000 > now);
+  const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
+    fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
+  ).join('') || (status === 'required' ? fact('受付', event.note ?? '受付時刻は要確認') : '');
+  return `<article class="ticket-card" data-event="${escape(event.id)}">
+    <div class="ticket-card-top">${top}</div>
+    <div class="ticket-intro">${imageMarkup(event)}
+      <div><p class="ticket-series">${escape(event.series === 'その他' ? 'イベント' : event.series)}</p>
+        <h3>${escape(event.venue || event.title)}</h3>
+        ${event.venue && ![event.series, event.series + ' POP UP STORE', event.series + ' ' + event.venue].includes(event.title) ? `<p class="ticket-venue">${escape(event.title)}</p>` : ''}
+        <p class="ticket-region">${escape(event.prefecture || (event.nationwide ? '全国' : '地域は要確認'))}${useDistance ? ` <span>${distanceLabel(row.distance)}</span>` : ''}</p>
+      </div>
+    </div>
+    <dl>${entry}${facts}</dl>
+    <div class="ticket-actions">
+      ${notify ? `<a class="ticket-notify" href="${href}#reminder-title">通知設定</a>` : ''}
+      <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
+    </div>
+  </article>`;
+}
+
+export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates) {
+  const rows = rowsFor(events, filters, origin);
+  if (!origin && filters.mode === 'reception' && filters.day === today) {
+    rows.sort((a, b) => Number(timestamp(a.reception!) <= now) - Number(timestamp(b.reception!) <= now));
+  }
+  const next = filters.mode === 'reception' && filters.day === today
+    ? Math.min(...rows.flatMap(row => row.reception && timestamp(row.reception) > now ? [timestamp(row.reception)] : []))
+    : Infinity;
+  return {
+    count: rows.length, missing: origin ? rows.filter(row => row.distance === undefined).length : 0,
+    markup: rows.map(row => renderCard(row, filters, now, next, !!origin)).join(''),
+  };
+}

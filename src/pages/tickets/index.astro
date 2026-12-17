@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getNavigatorEvents } from '../../data/ticket-navigator';
+import { dateLabel, renderResults } from '../../data/ticket-navigator-view';
+import { japanDate } from '../../data/event-title';
+import { nextCalendarDate } from '../../data/ticket-reminder-dates.js';
+import { venueLocationAttribution } from '../../data/venue-locations';
+import '../../styles/ticket-navigator.css';
+
+const now = new Date();
+const today = japanDate(now);
+const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate(today))];
+const events = getNavigatorEvents(today);
+const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
+const regions = Array.from(new Set(events.map(event => event.prefecture).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ja'));
+const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
+const series = Array.from(new Set(events.map(event => event.series))).sort((a, b) =>
+  (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')
+);
+const chipSymbols: Record<string, string> = { 'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮' };
+const json = JSON.stringify(events).replace(/</g, '\\u003c');
+---
+<Layout title="ちいかわ整理券ナビ｜受付日・来場日・近くの会場を探す" description="ちいかわの整理券・入店予約を受付開始日と来場日から確認。会場ごとの申込案内、都道府県での絞り込み、現在地から近い順に対応。">
+  <main class="wrap ticket-navigator" data-ticket-navigator>
+    <header class="ticket-nav-heading">
+      <h1><img src="/home-icons/ticket.webp" width="39" height="39" alt="" /> ちいかわ整理券ナビ</h1>
+      <label class="ticket-region-select">
+        <span class="ticket-sr">都道府県</span>
+        <select id="ticket-region" disabled>
+          <option value="">全国</option>
+          {regions.map(region => <option value={region}>{region}</option>)}
+        </select>
+      </label>
+    </header>
+    <div class="ticket-controls">
+      <div class="ticket-modes" role="group" aria-label="表示基準">
+        <button type="button" data-ticket-mode="reception" aria-pressed="true" disabled>受付日で見る</button>
+        <button type="button" data-ticket-mode="visit" aria-pressed="false" disabled>来場日で見る</button>
+      </div>
+      <div class="ticket-date-row">
+        <div class="ticket-tabs" role="tablist" aria-label="日付">
+          {dates.map((date, i) => <button type="button" id={`ticket-day-${i}`} role="tab" data-ticket-day={date} aria-selected={i === 0} aria-controls="ticket-results" tabindex={i === 0 ? 0 : -1} disabled>
+            <span>{['今日', '明日', '明後日'][i]}</span><small>{dateLabel(date)}</small>
+          </button>)}
+        </div>
+        <label class="ticket-calendar" title="カレンダーで日付を選ぶ">
+          <span aria-hidden="true">▦</span>
+          <input id="ticket-date" type="date" aria-label="カレンダーで日付を選ぶ" min={today} value={today} disabled />
+        </label>
+      </div>
+    </div>
+    <div class="ticket-chip-row" role="group" aria-label="イベントで絞り込む">
+      <button type="button" data-ticket-series="" aria-pressed="true" disabled><span>すべて</span></button>
+      <div class="ticket-chip-scroll">
+        {series.map(label => <button type="button" data-ticket-series={label} aria-pressed="false" disabled>
+          <span>{chipSymbols[label] && <i aria-hidden="true">{chipSymbols[label]}</i>}{label}</span>
+        </button>)}
+      </div>
+      <button class="ticket-chip-more" type="button" aria-label="すべてのイベントから選ぶ" aria-haspopup="dialog" data-ticket-series-open disabled>⌄</button>
+    </div>
+    <dialog id="ticket-series-dialog" aria-labelledby="ticket-series-title">
+      <h2 id="ticket-series-title">イベントを選ぶ</h2>
+      <div class="ticket-series-options">
+        <button type="button" data-ticket-series="" aria-pressed="true" disabled>すべて</button>
+        {series.map(label => <button type="button" data-ticket-series={label} aria-pressed="false" disabled>{label}</button>)}
+      </div>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </dialog>
+    <section id="ticket-results" role="tabpanel" aria-labelledby="ticket-day-0">
+      <div class="ticket-result-toolbar">
+        <h2 id="ticket-result-title">今日の受付予定 <span>{initial.count}件</span></h2>
+        <div class="ticket-sort">
+          <label id="ticket-only-label" hidden><input type="checkbox" id="ticket-only" disabled /> 整理券のみ</label>
+          <button type="button" id="ticket-near" aria-pressed="false" aria-label="現在地から近い順" disabled><span aria-hidden="true">◎</span> <span>近い順</span></button>
+        </div>
+      </div>
+      <p id="ticket-location-info" role="status"></p>
+      <p id="ticket-count" class="ticket-sr" role="status"></p>
+      <div id="ticket-list" set:html={initial.markup} />
+      <div class="ticket-empty" id="ticket-empty" hidden={initial.count > 0}>
+        <p>この日に開始する受付の掲載はありません。</p>
+        <button id="ticket-clear" type="button" hidden>絞り込みを解除</button>
+        <button id="ticket-other-mode" type="button" disabled>来場日で見る</button>
+      </div>
+      <p class="ticket-footnote">日時は日本時間です。最新の受付状況は、各会場の参加案内から公式情報をご確認ください。</p>
+      <p class="ticket-footnote" id="ticket-location-credits" hidden>会場の座標 <a href="https://www.openstreetmap.org/copyright">{venueLocationAttribution}</a></p>
+    </section>
+    <script type="application/json" id="ticket-data" set:html={json} />
+  </main>
+</Layout>
+<script>
+  import '../../scripts/ticket-navigator';
+</script>

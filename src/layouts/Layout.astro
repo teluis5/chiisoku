@@ -16,7 +16,7 @@ const desktopLinks = [
   { href: '/goods/', label: 'グッズ', headerImage: '/home-icons/release.webp' },
   ...sharedLinks,
 ];
-const tickets = { href: '/popup/#popup-upcoming-title', label: '整理券', headerImage: '/home-icons/ticket.webp' };
+const tickets = { href: '/tickets/', label: '整理券', headerImage: '/home-icons/ticket.webp' };
 const mobileLinks = [
   { ...home, label: 'ほーむ' },
   news,
@@ -24,8 +24,7 @@ const mobileLinks = [
   { href: '/guides/releases/', label: '新発売', headerImage: '/home-icons/release.webp' },
   ...sharedLinks,
 ];
-const currentTab = currentPath.startsWith('/tickets/') ? '/popup/'
-  : currentPath.startsWith('/stock/') ? '/official-market/'
+const currentTab = currentPath.startsWith('/stock/') ? '/official-market/'
   : currentPath;
 const isCurrentTab = (href: string) => {
   const path = href.split('#')[0];

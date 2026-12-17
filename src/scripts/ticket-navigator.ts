@@ -1,0 +1,203 @@
+import { japanDate } from '../data/event-title';
+import { dateLabel, fullDateLabel, renderResults, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+
+const root = document.querySelector<HTMLElement>('[data-ticket-navigator]');
+const payload = document.querySelector<HTMLScriptElement>('#ticket-data');
+if (root && payload?.textContent) setup(root, JSON.parse(payload.textContent) as NavigatorEvent[]);
+
+function setup(root: HTMLElement, events: NavigatorEvent[]) {
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-day]')];
+  const date = find<HTMLInputElement>('#ticket-date');
+  const region = find<HTMLSelectElement>('#ticket-region');
+  const only = find<HTMLInputElement>('#ticket-only');
+  const title = find<HTMLHeadingElement>('#ticket-result-title');
+  const count = find<HTMLElement>('#ticket-count');
+  const list = find<HTMLElement>('#ticket-list');
+  const empty = find<HTMLElement>('#ticket-empty');
+  const clear = find<HTMLButtonElement>('#ticket-clear');
+  const otherMode = find<HTMLButtonElement>('#ticket-other-mode');
+  const near = find<HTMLButtonElement>('#ticket-near');
+  const locationInfo = find<HTMLElement>('#ticket-location-info');
+  const dialog = find<HTMLDialogElement>('#ticket-series-dialog');
+  const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-mode]')];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-ticket-series]')];
+  const seriesOpen = find<HTMLButtonElement>('[data-ticket-series-open]');
+  const dayNames = ['今日', '明日', '明後日'];
+  const addDays = (value: string, delta: number) =>
+    new Date(Date.parse(value + 'T00:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
+  let today = japanDate();
+  let filters: Filters = { day: today, mode: 'reception', region: '', series: '', required: false };
+  if (performance.getEntriesByType('navigation').some(entry => (entry as PerformanceNavigationTiming).type === 'back_forward')) {
+    const saved = history.state?.ticketNavigator as Filters | undefined;
+    if (saved) filters = { ...saved, day: saved.day >= today ? saved.day : today };
+  }
+  let coordinates: GeolocationCoordinates | undefined;
+  let locationError = '';
+  let locating = false;
+  let token = 0;
+
+  function paint() {
+    const now = new Date();
+    const latestDay = japanDate(now);
+    if (latestDay !== today) {
+      today = latestDay;
+      if (filters.day < today) filters.day = today;
+    }
+    const immediate = filters.day <= addDays(today, 2);
+    date.min = today;
+    date.value = filters.day;
+    region.value = filters.region;
+    only.checked = filters.required;
+    const visit = filters.mode === 'visit';
+    find('#ticket-only-label').hidden = !visit;
+    for (const [index, tab] of tabs.entries()) {
+      const day = immediate ? addDays(today, index) : addDays(filters.day, index - 1);
+      tab.dataset.ticketDay = day;
+      const active = filters.day === day;
+      tab.tabIndex = active ? 0 : -1;
+      tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('aria-label', (immediate ? dayNames[index] + ' ' : '') + fullDateLabel(day));
+      tab.firstElementChild!.textContent = immediate ? dayNames[index] : dateLabel(day).split('(')[0];
+      tab.lastElementChild!.textContent = immediate ? dateLabel(day) : new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', weekday: 'long' }).format(new Date(day + 'T00:00:00Z'));
+      if (active) find('#ticket-results').setAttribute('aria-labelledby', tab.id);
+    }
+    for (const mode of modes) mode.setAttribute('aria-pressed', String(mode.dataset.ticketMode === filters.mode));
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.ticketSeries === filters.series));
+
+    const result = renderResults(events, filters, today, now.getTime(), coordinates);
+    const dateName = immediate ? dayNames[tabs.findIndex(tab => tab.dataset.ticketDay === filters.day)] : dateLabel(filters.day);
+    const label = dateName + (visit ? 'の入場案内' : 'の受付予定');
+    const quantity = result.count + (visit ? '件の会場案内' : '件');
+    const countLabel = label + '、' + quantity;
+    if (count.textContent !== countLabel) {
+      title.replaceChildren(label + ' ', Object.assign(document.createElement('span'), { textContent: result.count + '件' }));
+      count.textContent = countLabel;
+    }
+    if (listMarkup !== result.markup) {
+      const focused = list.contains(document.activeElement) ? document.activeElement as HTMLAnchorElement : undefined;
+      if (focused) {
+        const href = focused.getAttribute('href');
+        const eventId = focused.closest<HTMLElement>('[data-event]')?.dataset.event;
+        list.innerHTML = result.markup;
+        const replacement = [...list.querySelectorAll<HTMLAnchorElement>('a')].find(link =>
+          link.getAttribute('href') === href && link.closest<HTMLElement>('[data-event]')?.dataset.event === eventId);
+        if (replacement) replacement.focus({ preventScroll: true });
+      } else list.innerHTML = result.markup;
+      listMarkup = result.markup;
+    }
+    empty.hidden = result.count > 0;
+    empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。' : 'この日に該当する受付開始予定の掲載はありません。';
+    clear.hidden = !filters.region && !filters.series && !(visit && filters.required);
+    otherMode.textContent = visit ? '受付日で見る' : '来場日で見る';
+    near.setAttribute('aria-pressed', String(Boolean(coordinates)));
+    const locationAction = locating ? '現在地の取得を取り消す' : coordinates ? '近い順を解除' : '現在地から近い順';
+    near.setAttribute('aria-label', locationAction);
+    near.title = locationAction;
+    near.lastElementChild!.textContent = locating ? '取消' : coordinates ? '近い順 ×' : '近い順';
+    const message = locating ? '現在地を取得しています。' : locationError || (coordinates
+      ? '端末内で計算した直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
+      : '');
+    if (locationInfo.textContent !== message) locationInfo.textContent = message;
+    find('#ticket-location-credits').hidden = !coordinates || result.missing === result.count;
+  }
+
+  let listMarkup = '';
+  const setFilters = (patch: Partial<Filters>) => {
+    filters = { ...filters, ...patch };
+    paint();
+    // Only retain viewing filters in the browser entry, never the visitor location.
+    history.replaceState({ ...history.state, ticketNavigator: filters }, '');
+  };
+  const selectDay = (day: string, keyboard = false) => {
+    if (!day || day < today) return;
+    setFilters({ day });
+    if (keyboard) tabs.find(tab => tab.dataset.ticketDay === day)?.focus();
+  };
+  for (const tab of tabs) tab.addEventListener('click', () => selectDay(tab.dataset.ticketDay!));
+  find('.ticket-tabs').addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home') return;
+    event.preventDefault();
+    selectDay(event.key === 'Home' ? today : addDays(filters.day, event.key === 'ArrowLeft' ? -1 : 1), true);
+  });
+  let finger: { x: number; y: number } | undefined;
+  const dateTabs = find('.ticket-tabs');
+  dateTabs.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    finger = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : undefined;
+  }, { passive: true });
+  dateTabs.addEventListener('touchcancel', () => { finger = undefined; });
+  dateTabs.addEventListener('touchend', event => {
+    if (!finger) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - finger.x;
+    const dy = touch.clientY - finger.y;
+    finger = undefined;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    if (event.cancelable) event.preventDefault();
+    const forward = filters.day <= addDays(today, 2) ? addDays(today, 3) : addDays(filters.day, 1);
+    selectDay(dx < 0 ? forward : addDays(filters.day, -1));
+  }, { passive: false });
+
+  date.addEventListener('change', () => selectDay(date.value));
+  date.addEventListener('click', () => { try { date.showPicker?.(); } catch { /* native date control stays available */ } });
+  region.addEventListener('change', () => setFilters({ region: region.value }));
+  only.addEventListener('change', () => setFilters({ required: only.checked }));
+  for (const mode of modes) mode.addEventListener('click', () => setFilters({ mode: mode.dataset.ticketMode === 'visit' ? 'visit' : 'reception' }));
+  for (const chip of chips) chip.addEventListener('click', () => {
+    const label = chip.dataset.ticketSeries!;
+    setFilters({ series: filters.series === label ? '' : label });
+    if (dialog.open) dialog.close();
+    root.querySelector('.ticket-chip-scroll [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  seriesOpen.addEventListener('click', () => dialog.showModal());
+  clear.addEventListener('click', () => {
+    setFilters({ region: '', series: '', required: false });
+    find<HTMLButtonElement>('.ticket-chip-row [data-ticket-series=""]').focus();
+  });
+  otherMode.addEventListener('click', () => {
+    setFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
+    modes.find(mode => mode.dataset.ticketMode === filters.mode)?.focus();
+  });
+  near.addEventListener('click', () => {
+    const request = ++token;
+    locationError = '';
+    if (coordinates || locating) {
+      coordinates = undefined;
+      locating = false;
+      paint();
+      return;
+    }
+    if (!window.isSecureContext || !navigator.geolocation) {
+      locationError = 'この環境では位置情報を利用できません。都道府県を選んでお探しください。';
+      paint();
+      return;
+    }
+    locating = true;
+    paint();
+    const fail = (code?: number) => {
+      if (request !== token) return;
+      locating = false;
+      locationError = (code === 1 ? '位置情報が許可されていません。' : code === 3 ? '現在地の取得がタイムアウトしました。' : '現在地を取得できませんでした。') + '都道府県を選ぶか、もう一度お試しください。';
+      paint();
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(position => {
+        if (request !== token) return;
+        if (!Number.isFinite(position.coords.latitude) || !Number.isFinite(position.coords.longitude)) { fail(); return; }
+        locating = false;
+        coordinates = position.coords;
+        paint();
+      }, error => fail(error.code), { timeout: 12000, maximumAge: 0, enableHighAccuracy: false });
+    } catch {
+      fail();
+    }
+  });
+  // Drop coordinates on navigation, including when history preserves the page.
+  window.addEventListener('pagehide', () => { token++; coordinates = undefined; locating = false; locationError = ''; });
+  window.addEventListener('pageshow', paint);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
+  window.setInterval(() => { if (!document.hidden) paint(); }, 15000);
+  root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]').forEach(control => { control.disabled = false; });
+  paint();
+}

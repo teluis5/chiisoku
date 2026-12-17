@@ -15,7 +15,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
-        if (NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+        if (pathname !== '/tickets/' && NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
         if (pathname.startsWith('/stock/stores/') && pathname.includes('/products/')) return stockHistoryPaths.has(pathname);
         const newsMatch = pathname.match(/^\/news\/([^/]+)\/$/);
         if (newsMatch && NOINDEX_NEWS_SLUGS.has(newsMatch[1])) return false;

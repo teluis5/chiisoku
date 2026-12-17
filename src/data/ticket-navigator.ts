@@ -1,0 +1,124 @@
+import { venueEvents, type VenueEventRecord } from './event-catalog';
+import { clinicLandEntries, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
+import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception } from './events';
+import { shops } from './shops';
+import { getVenueCoordinates } from './venue-locations';
+import reminders from './ticket-reminders.json';
+import { isTicketReminderDay } from './ticket-reminder-dates.js';
+import type { NavigatorEvent, Reception } from './ticket-navigator-view';
+
+export const storeTicketEvents = [...clinicLandEntries, ...landDecember18Entries].map((event: StoreEntryEvent) => ({
+  ...event,
+  ticketApplicationUrl: event.storeEntry.entryUrl,
+  ticketPeriods: [{ start: event.start, end: event.end }],
+  participationNote: `対象は${event.storeEntry.scope}。${event.storeEntry.endTime ? `最終日の入店制限は${event.storeEntry.endTime}まで。 ` : ''}対象時間やフリー入場への切り替えは公式案内をご確認ください。`,
+}));
+
+const reminderById = new Map(reminders.map(reminder => [reminder.id, reminder]));
+// The venue notices below confirm these hours for these specific admission dates.
+const announcedPopups = new Map([
+  ['shimoda-popup-2026', '2026-12-18'],
+  ['sano-popup-2026', '2026-12-18'],
+  ['takasaki-popup-2026', '2026-12-16'],
+  ['kisarazu-popup-2026', '2026-12-16'],
+  ['shinrifu-popup-2026', '2026-12-18'],
+]);
+const clock = (hour: number, minute: number) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+const jstDateAt = (day: string, at: string) => day + 'T' + at + ':00+09:00';
+function previousDay(day: string) {
+  return new Date(Date.parse(day + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+}
+
+function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicketStatusPeriods>, today: string): Reception[] {
+  const result: Reception[] = [];
+  const push = (day: string, at: string, visit: string | undefined, label: string, options: Partial<Reception> = {}) => {
+    result.push({ day, at, visit, label, ...options });
+  };
+  const reminder = reminderById.get(event.id);
+  const announcedFrom = announcedPopups.get(event.id);
+  for (const period of periods.filter(period => period.status === 'required')) {
+    for (let day = period.start; day <= period.end; day = new Date(Date.parse(day + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10)) {
+      if (day < today) continue;
+      const eve = previousDay(day);
+      if (reminder && isTicketReminderDay(event.id, eve, reminder.firstReminderDate, reminder.lastReminderDate)) {
+        for (const slot of reminder.entryRules.slots) {
+          if (slot.useReminderTime) {
+            push(eve, clock(reminder.hour, reminder.minute), day, 'LINE整理券', { slot: slot.entry, notify: true });
+          } else if (slot.application) {
+            push(day, '', day, 'LINE整理券', { slot: slot.entry, note: slot.application });
+          }
+        }
+      } else if (announcedFrom && day >= announcedFrom && day <= '2026-12-20') {
+        push(eve, '19:00', day, 'LINE整理券', { slot: '12:30入場まで' });
+        push(day, '', day, 'LINE整理券', { slot: '13:00入場から', note: '各回の入場時刻の1時間前' });
+      } else if (event.seriesLabel === 'ちいかわクリニック' && event.officialUrl === clinicSecondReleaseReservations.officialUrl && day >= clinicSecondReleaseReservations.firstComeFrom) {
+        push(eve, clinicSecondReleaseReservations.startsAt, day, 'LINE先着');
+      }
+      if (event.communityDetails?.admission.ticket === 'same-day') {
+        const note = event.communityDetails.admission.distributionNote;
+        // Approximate or conditional times remain text in the card.
+        const exact = note?.match(/^(\d{1,2}:[0-5]\d)(?:$|から|、)/)?.[1] ?? '';
+        push(day, exact ? exact.padStart(5, '0') : '', day, '当日会場で配布', { note });
+      }
+    }
+  }
+  if (event.id === 'chiikawa-bakery-mini-daimaru-tokyo-2026') {
+    push(event.start, '08:00', event.start, 'デジタル整理券');
+  }
+  if (event.id === 'chiikawa-mogumogu-kamakura-2026') {
+    // https://www.chiikawamogumogu.jp/2026/12/10/post-2908/
+    for (const [day, end, visit, visitEnd] of [
+      ['2026-12-07', '2026-12-10', '2026-12-21', '2026-12-27'],
+      ['2026-12-14', '2026-12-17', '2026-12-28', '2027-01-03'],
+      ['2026-12-21', '2026-12-24', '2027-01-04', '2027-01-11'],
+    ]) push(day, '18:00', visit, 'LINE抽選', { visitEnd, deadline: jstDateAt(end, '18:00') });
+  }
+  if (event.seriesLabel === '9090×ちいかわ' && event.ticketApplicationUrl === 'https://lin.ee/N1YaqvK') {
+    // https://yz-store.com/en/pages/9090-chiikawa
+    push('2026-12-08', '13:00', event.start, 'LINE抽選', { visitEnd: event.end, deadline: jstDateAt('2026-12-14', '13:59') });
+    const second = nineZeroNineZeroSecondReception;
+    if (event.id === second.eventId) push(second.day, second.at, undefined, '2次先着', { note: second.note });
+  }
+  return result;
+}
+
+function eventSeries(event: VenueEventRecord): string {
+  if (event.seriesLabel === 'ちいぽけ第5弾') return 'ちいぽけ';
+  if (event.communityDetails && event.title.includes('フォトパーティ')) return '撮影会';
+  if (event.seriesLabel) return event.seriesLabel;
+  if (event.title.includes('ちいかわベーカリー')) return 'ちいかわベーカリー';
+  if (event.title.includes('もぐもぐ本舗')) return 'ちいかわもぐもぐ本舗';
+  return /POP\s*UP/i.test(event.title) ? 'POP UP STORE' : 'その他';
+}
+
+function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
+  // These already-published press images illustrate the same reported event.
+  // Each source is recorded in docs/home-feature-image-sources.md.
+  if (event.id === 'omiya-popup-2026') return { src: '/home-features/omiya-popup.jpg', credit: 'そごう・西武／©nagano', source: 'https://prtimes.jp/main/html/rd/p/000002578.000031382.html' };
+  if (event.id === 'chiikawa-bakery-nagoya-2026') return { src: '/home-features/bakery-nagoya.jpg', credit: 'エルティーアール／©nagano', source: 'https://prtimes.jp/main/html/rd/p/000000339.000086964.html' };
+  return undefined;
+}
+
+export function getNavigatorEvents(today: string): NavigatorEvent[] {
+  const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry'] })[] = [...venueEvents, ...storeTicketEvents];
+  return records.filter(event => event.end >= today).map(event => {
+    const community = event.communityDetails;
+    const venue = event.venueLabel ?? '';
+    const shop = event.storeEntry ? shops.find(shop => shop.id === event.storeEntry?.shopId) : undefined;
+    const place = shop?.place ?? venue;
+    const coordinates = event.prefecture && place ? getVenueCoordinates(event.prefecture, place) : undefined;
+    const periods = getTicketStatusPeriods(event);
+    const series = eventSeries(event);
+    return {
+      id: event.id, title: event.title, venue, series, start: event.start, end: event.end,
+      prefecture: event.prefecture ?? '', nationwide: event.locationScope === 'national',
+      coordinates, image: cardImage(event),
+      hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
+      detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
+      periods, receptions: receptions(event, periods, today),
+      admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
+        : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
+      note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),
+    };
+  });
+}
