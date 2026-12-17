@@ -17,7 +17,7 @@ export type NewsItem = {
 type NewsInput = Omit<NewsItem, 'title'> & { title?: string };
 const newsItems: NewsInput[] = [
   {
-    slug: 'chiikawa-simple-series-december-2026', category: 'グッズ', date: '2026-12-17',
+    slug: 'chiikawa-simple-series-december-2026', category: 'グッズ', date: '2026-12-17', updatedDate: '2026-12-17',
     title: 'ちいかわのシンプルシリーズ新作は12月18日から｜ミニリュック・Tシャツ・スウェット',
     summary: 'ちいかわグッズ公式Xが、トリオのミニリュックと刺繍シンプルシリーズのTシャツ、ハーフジップスウェットを案内しました。',
     source: 'https://x.com/chiikawa_kouhou/status/2133110630798503978', sourceLabel: 'ちいかわグッズ公式X｜ミニリュック',
@@ -34,7 +34,7 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-chiipla-bicycle-2026', category: 'グッズ', date: '2026-12-17',
+    slug: 'chiikawa-chiipla-bicycle-2026', category: 'グッズ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいプラ「ちいかわと自転車」「ハチワレと自転車」｜12月18日11時から先行予約',
     summary: '組み立てて楽しむちいプラの自転車2商品が12月18日に公式通販で先行予約。価格と12月25日からの順次発売をまとめました。',
@@ -50,7 +50,7 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-tempozan-photo-party-2026', category: 'コラボ', date: '2026-12-17',
+    slug: 'chiikawa-tempozan-photo-party-2026', category: 'コラボ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいかわ むちゃフォトパーティ!! が天保山で12月19日｜撮影会の整理券とARラリー',
     summary: '大阪・天保山マーケットプレースで12月19日に開催。写真撮影会の参加券配布、各回の時間、ARラリーの受付をまとめました。',
@@ -63,12 +63,14 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-bakery-mini-daimaru-tokyo-2026', category: '店舗・カフェ', date: '2026-12-17',
+    slug: 'chiikawa-bakery-mini-daimaru-tokyo-2026', category: '店舗・カフェ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいかわベーカリー mini が大丸東京店に12月18日オープン｜初日はデジタル整理券',
     summary: '大丸東京店地下1階にちいかわベーカリー mini が12月18日開店。初日の整理券発行時刻、限定セット、営業時間を整理しました。',
-    source: 'https://chiikawabakery.jp/topics/20261127/', sourceLabel: 'ちいかわベーカリー公式｜mini オープン案内',
+    source: 'https://chiikawabakery.jp/information-mini/', sourceLabel: 'ちいかわベーカリー公式｜mini 店舗・整理券案内',
     extraSources: [
+      { label: 'ちいかわベーカリー公式｜オープン告知', url: 'https://chiikawabakery.jp/topics/20261127/' },
+      { label: 'POP UP CARAVAN公式X｜整理券実施日の告知', url: 'https://x.com/chiikawabakeryC' },
       { label: '公式X｜12月18日のデジタル整理券', url: 'https://x.com/chiikawabakery/status/2133117429933072473' },
       { label: '公式X｜店舗へのアクセス', url: 'https://x.com/chiikawabakery/status/2133124991940173985' },
     ],
@@ -81,7 +83,7 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-ramen-buta-shibuya-closing-2027', category: '店舗・カフェ', date: '2026-12-17',
+    slug: 'chiikawa-ramen-buta-shibuya-closing-2027', category: '店舗・カフェ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいかわラーメン 豚 渋谷PARCO店は2027年1月31日で営業終了｜シーサーのスタンプは池袋へ',
     summary: 'ちいかわラーメン 豚 渋谷PARCO店の営業は2027年1月31日まで。シーサーのスタンプは2月1日から池袋PARCO店で押せます。',
@@ -95,12 +97,14 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-mogumogu-kamakura-2026', category: '店舗・カフェ', date: '2026-12-17',
+    slug: 'chiikawa-mogumogu-kamakura-2026', category: '店舗・カフェ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいかわもぐもぐ本舗 鎌倉店が12月21日オープン｜入店予約と購入ノベルティ',
     summary: '鎌倉店は12月21日開店。1月11日までの入店抽選日程と、店頭購入額に応じたアクリルカード・サコッシュの案内をまとめました。',
-    source: 'https://www.chiikawamogumogu.jp/stores/kamakura/', sourceLabel: 'ちいかわもぐもぐ本舗｜鎌倉店公式ページ',
+    source: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/', sourceLabel: 'ちいかわもぐもぐ本舗｜鎌倉店の予約日程',
     extraSources: [
+      { label: '鎌倉店公式｜店舗情報', url: 'https://www.chiikawamogumogu.jp/stores/kamakura/' },
+      { label: '公式X｜鎌倉店限定の大仏なぬいぐるみ', url: 'https://x.com/chiikawamgmg/status/2133366604582826376' },
       { label: '公式X｜鎌倉店のグッズラインナップ', url: 'https://x.com/chiikawamgmg/status/2132279674130608395' },
       { label: '公式｜鎌倉店の事前入店予約スケジュール', url: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/' },
       { label: '公式X｜鎌倉店オープン記念ノベルティ', url: 'https://x.com/chiikawamgmg/status/2132287047943528708' },
@@ -117,7 +121,7 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-rubber-strap-keyholders-2026', category: 'グッズ', date: '2026-12-17',
+    slug: 'chiikawa-rubber-strap-keyholders-2026', category: 'グッズ', date: '2026-12-17', updatedDate: '2026-12-17',
     share: true,
     title: 'ちいかわ ラバーストラップキーホルダーは全8種｜12月18日から順次発売',
     summary: 'ちいかわたち8キャラクターのラバーストラップキーホルダーが登場。ちいかわマーケットでは12月18日11時販売開始予定です。',

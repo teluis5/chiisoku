@@ -1,0 +1,30 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+
+export const articleIntro = "ラバーストラップキーホルダーは全8キャラクター。ちいかわマーケットでは12月18日11時から販売開始予定です。キャラクター別の商品ページをまとめました。";
+export const guideMenu = [{ href: "#lineup", label: "全8種の商品ページ" }, { href: "#details", label: "価格と購入条件" }];
+
+<PopupGuide>
+
+<PopupContents items={guideMenu} />
+
+<h2 id="lineup">全8種の商品ページ</h2>
+
+ちいかわマーケットで各キャラクターの商品情報を確認できます。
+
+- [ちいかわ](https://chiikawamarket.jp/products/4571609419914)
+- [ハチワレ](https://chiikawamarket.jp/products/4571609419969)
+- [うさぎ](https://chiikawamarket.jp/products/4571609419983)
+- [モモンガ](https://chiikawamarket.jp/products/4571609419945)
+- [くりまんじゅう](https://chiikawamarket.jp/products/4571609419938)
+- [ラッコ](https://chiikawamarket.jp/products/4571609420019)
+- [シーサー](https://chiikawamarket.jp/products/4571609419990)
+- [古本屋](https://chiikawamarket.jp/products/4571609419976)
+
+<h2 id="details">価格と購入条件</h2>
+
+公式通販では各税込770円。ちいかわ柄の商品ページでは、本体が約H170×W70×D8mm内、材質はPVC・鉄・亜鉛合金と案内されています。サイズは商品ごとに確認してください。
+
+12月18日（金）11:00から販売開始予定で、1会計につき各1個まで購入できます。ちいかわらんどほかでも順次発売予定です。店舗ごとの取り扱いは各公式案内でご確認ください。
+
+</PopupGuide>

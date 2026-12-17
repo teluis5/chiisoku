@@ -1,0 +1,28 @@
+import PopupGuide from '../../../components/PopupGuide.astro';
+import PopupContents from '../../../components/PopupContents.astro';
+
+export const articleIntro = "ちいプラに自転車をテーマにした2商品が登場。公式通販は12月18日11時から先行予約予定で、一般発売は12月25日からです。";
+export const guideMenu = [{ href: "#compare", label: "2商品の違い" }, { href: "#order", label: "予約とお届け" }];
+
+<PopupGuide>
+
+<PopupContents items={guideMenu} />
+
+<h2 id="compare">2商品の違い</h2>
+
+| 商品 | 税込価格 | 内容 |
+| --- | --- | --- |
+| [ちいかわと自転車](https://chiikawamarket.jp/products/4571609412267) | 1,650円 | ちいかわ本体と自転車 |
+| [ハチワレと自転車](https://chiikawamarket.jp/products/4571609412274) | 1,980円 | ハチワレ本体と自転車、二輪自転車 |
+
+組み立て時のサイズは、ちいかわと自転車が約H80×W53×D62mm。ハチワレ版は自転車に乗った状態で約H84×W53×D62mm、二輪自転車との組み合わせで約H84×W53×D107mmです。材質はいずれもPSと案内されています。
+
+「ちいプラ」は組み立てて作品の場面を再現するプラキットです。2商品のセット内容と価格が異なるので、選ぶ際はそれぞれの商品ページで内容を確認してください。
+
+<h2 id="order">予約とお届け</h2>
+
+ちいかわマーケットでは12月18日（金）11:00から先行予約予定です。両商品とも1会計につき各1個まで、12月25日以降に順次お届けと案内されています。
+
+ちいかわらんどほかでは12月25日（金）から順次発売予定です。店頭の取り扱いや発売日は店舗ごとに確認してください。
+
+</PopupGuide>
