@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
-import maikoMascot from '../assets/shops/mogumogu-fushimi/maiko-mascot-letters-ai.png';
-import maikoAcrylic from '../assets/shops/mogumogu-fushimi/maiko-acrylic-letters-ai.png';
-import maikoPouch from '../assets/shops/mogumogu-fushimi/maiko-pouch-letters-ai.png';
+import maikoMascot from '../assets/shops/mogumogu-fushimi/maiko-mascot-compact-ai.png';
+import maikoAcrylic from '../assets/shops/mogumogu-fushimi/maiko-acrylic-compact-ai.png';
+import maikoPouch from '../assets/shops/mogumogu-fushimi/maiko-pouch-compact-ai.png';
 
 // One row per product line, with optional editorial art distinct from the product design.
 type Illustration = { src: ImageMetadata; alt: string };
