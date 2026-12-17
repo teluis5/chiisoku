@@ -407,6 +407,10 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   @media (max-width: 520px) {
     .catalog { grid-template-columns: 1fr; gap: 8px; }
     .catalog li { padding: 13px 16px; gap: 2px; }
+    .catalog li:has(> .goods-art):not([hidden]) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); column-gap: 12px; align-content: start; }
+    .catalog li:has(> .goods-art) > :not(.goods-art) { grid-column: 2; min-width: 0; }
+    .catalog li > .goods-art { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
+    .catalog li > .goods-art figcaption { font-size: 10px; line-height: 1.4; }
     .price { padding-top: 0; }
   }
   @media (max-width: 370px) {
