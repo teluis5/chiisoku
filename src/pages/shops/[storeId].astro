@@ -73,7 +73,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
         {campaigns.map(item => <div class="bulletin"><strong>{item.title}</strong><p>{item.startsOn}開始　{item.stockNote}</p></div>)}
         <div class="current-notices">
         {noticeGroups.current.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
-          <div class="meta"><time datetime={item.date}>{dateLabel(item.date)}</time><span class="tag">{item.tag}</span></div>
+          <div class="meta"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time><span class="tag">{item.tag}</span></div>
           <h3>{item.title}</h3><p>{item.text}</p>
         </div>)}
         </div>
@@ -81,7 +81,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
           <summary>過去のお知らせ（{noticeGroups.archive.length}件）</summary>
           <div class="archived-notices">
           {noticeGroups.archive.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
-            <div class="meta"><time datetime={item.date}>{dateLabel(item.date)}</time><span class="tag">{item.tag}</span></div>
+            <div class="meta"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time><span class="tag">{item.tag}</span></div>
             <h3>{item.title}</h3><p>{item.text}</p>
           </div>)}
           </div>
