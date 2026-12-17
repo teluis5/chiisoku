@@ -1,5 +1,6 @@
 import { shops } from './shops';
 import { fushimiCollections } from './mogumogu-fushimi-goods';
+import { fushimiPhotos } from './mogumogu-fushimi-photos';
 
 const fushimi = shops.find(shop => shop.id === 'mogumogu-fushimi');
 if (!fushimi) throw new Error('Missing Kyoto Fushimi shop record');
@@ -9,7 +10,7 @@ export const storeGuides = [{
   checkedAt: '2026-12-17',
   place: '伏見稲荷大社の参道',
   intro: '舞妓さんやきつねに扮したちいかわたちのグッズを扱うお店。京都伏見店限定のお菓子や雑貨のほか、記念撮影を楽しめるスポットもあります。',
-  illustration: '/mogumogu-fushimi.svg',
+  photos: fushimiPhotos,
   address: '〒612-0807 京都府京都市伏見区深草稲荷中之町46-1',
   hours: '9:30〜17:30',
   phone: '075-643-0050',
