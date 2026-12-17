@@ -164,8 +164,8 @@ const categoryFor = (rawName: string) => {
 const recentTickets = store.notices.filter(item => item.title === '当日分の整理券を配布終了' && item.announcedAt).slice(0, 2);
 const noticeGroups = splitStoreNotices(store.notices);
 const sections = [
-  ['entry', '入店・整理券'], ['news', 'お知らせ'], ['goods', 'グッズ'],
-  ['access', '地図・行き方'], ['info', '店舗情報'],
+  ['entry', '入店・整理券', '入店'], ['news', 'お知らせ', 'お知らせ'], ['goods', 'グッズ', 'グッズ'],
+  ['access', '地図・行き方', '地図'], ['info', '店舗情報', '店舗情報'],
 ];
 const description = `${store.name}の入店予約と整理券、店舗のお知らせ、限定グッズの発売日・価格、再入荷・品切れの履歴を掲載。地図と最寄り駅からの道順、営業時間、支払い方法も確認できます。`;
 ---
@@ -194,7 +194,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       <a href="#entry">入店方法を見る ↓</a>　<a href="#news">店舗のお知らせ ↓</a>
     </aside>}
     <nav class="jump" aria-label="店舗ページの目次">
-      {sections.map(([id, title]) => <a href={`#${id}`}>{title}<span aria-hidden="true">↓</span></a>)}
+      {sections.map(([id, title, shortTitle]) => <a href={`#${id}`} aria-label={title}><span class="jump-full">{title}</span><span class="jump-short" aria-hidden="true">{shortTitle}</span><span class="jump-arrow" aria-hidden="true">↓</span></a>)}
     </nav>
 
     <div class="updates">
@@ -649,11 +649,13 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .quick b { font-size: 19px; }
   .jump { position: sticky; top: var(--shop-header-height, 65px); z-index: 80; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding: 8px; background: var(--paper); border: 1px solid var(--line-color); border-radius: 12px; box-shadow: 0 3px 10px #342d2c18; }
   .jump a { flex: 1 0 auto; white-space: nowrap; }
+  .jump-short { display: none; }
   .jump a[aria-current="location"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .store-page section[id], .stock-anchor, .report-anchor, .catalog > li { scroll-margin-top: calc(var(--shop-nav-height, 58px) + 12px); }
   .jump a, button { border-radius: 12px; border: 1px solid var(--line-color); background: #fff; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 9px 12px; }
   .jump a { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 12px 4px; }
   .jump a:hover, button:hover, summary:hover { background: var(--cream); }
+  .jump a[aria-current="location"]:hover { background: var(--accent); }
   .updates { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; }
   section { margin-top: 42px; min-width: 0; }
   h2 { margin: 0 0 16px; display: flex; gap: 12px; align-items: center; font-size: clamp(20px, 2.8vw, 24px); line-height: 1.5; }
@@ -734,8 +736,10 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .quick a { padding-inline: 8px; }
     .quick small { font-size: 11px; }
     .quick b { font-size: 15px; }
-    .jump { gap: 5px; font-size: 13px; top: var(--shop-header-height, 57px); }
-    .jump a { flex: 0 0 auto; gap: 3px; padding: 9px 12px; }
+    .jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; overflow: visible; font-size: clamp(10px, 3vw, 12px); top: var(--shop-header-height, 57px); }
+    .jump a { min-width: 0; min-height: 44px; gap: 0; padding: 7px 0; }
+    .jump-full, .jump-arrow { display: none; }
+    .jump-short { display: inline; }
     section { margin-top: 30px; }
     .updates, .directions, .facts div { grid-template-columns: 1fr; gap: 4px; }
     .directions { gap: 18px; }
@@ -756,6 +760,5 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .store-hero img { display: none; }
     .store-hero h1 { max-width: none; }
     .quick a { padding-inline: 5px; }
-    .jump span { display: none; }
   }
 </style>
