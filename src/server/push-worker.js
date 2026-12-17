@@ -3,6 +3,7 @@ import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
+const ALL_TICKET_EVENTS = '*';
 const ALLOWED_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/i;
 const headers = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'Vary': 'Origin' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
@@ -21,7 +22,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/ticket-capabilities' && request.method === 'GET') {
-    return json({ events: ticketEvents.map(event => event.id) });
+    return json({ events: ticketEvents.map(event => event.id), allEvents: true });
   }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
   if (url.pathname === '/market-source' && request.method === 'GET') return json({ localSnapshotSync: 1 });
@@ -75,7 +76,10 @@ async function fetchHandler(request, env) {
     } catch { return json({ error: 'Push request failed' }, 502); }
   }
   const ticketEvent = ticketEvents.find(event => event.id === payload.eventId);
-  if (url.pathname.startsWith('/ticket-') && !ticketEvent) return json({ error: 'Invalid event' }, 400);
+  const allTickets = payload.eventId === ALL_TICKET_EVENTS
+    && (url.pathname === '/ticket-subscribe' || url.pathname === '/ticket-unsubscribe');
+  if (url.pathname.startsWith('/ticket-') && !ticketEvent && !allTickets) return json({ error: 'Invalid event' }, 400);
+  const ticketScope = allTickets ? ALL_TICKET_EVENTS : ticketEvent?.id;
   if (url.pathname === '/ticket-test') {
     const sub = await env.DB.prepare('SELECT endpoint, p256dh, auth FROM ticket_reminders_v2 WHERE event_id = ? AND id = ? AND token_hash = ?').bind(ticketEvent.id, id, tokenHash).first();
     if (!sub) return json({ error: 'Notification not registered' }, 404);
@@ -90,12 +94,24 @@ async function fetchHandler(request, env) {
     } catch { return json({ error: 'Push request failed' }, 502); }
   }
   if (url.pathname === '/ticket-unsubscribe') {
-    await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE event_id = ? AND id = ? AND token_hash = ?').bind(ticketEvent.id, id, tokenHash).run();
+    const removed = await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE event_id = ? AND id = ? AND token_hash = ?')
+      .bind(ticketScope, id, tokenHash).run();
+    if (allTickets && !removed.meta.changes && await env.DB.prepare('SELECT 1 FROM ticket_reminders_v2 WHERE event_id = ? AND id = ?')
+      .bind(ticketScope, id).first()) return json({ error: 'Subscription token mismatch' }, 409);
     return json({ ok: true });
   }
   if (url.pathname === '/ticket-subscribe') {
     if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
-    await env.DB.prepare('INSERT INTO ticket_reminders_v2 (event_id, id, endpoint, p256dh, auth, token_hash, created) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(event_id, id) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, token_hash=excluded.token_hash, created=excluded.created').bind(ticketEvent.id, id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash, Date.now()).run();
+    const saved = await env.DB.prepare(`
+      INSERT INTO ticket_reminders_v2 (event_id, id, endpoint, p256dh, auth, token_hash, created)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(event_id, id) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth,
+        token_hash=excluded.token_hash,
+        created=CASE WHEN ticket_reminders_v2.token_hash=excluded.token_hash
+          THEN ticket_reminders_v2.created ELSE excluded.created END
+      WHERE ticket_reminders_v2.event_id != ? OR ticket_reminders_v2.token_hash=excluded.token_hash
+    `).bind(ticketScope, id, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash, Date.now(), ALL_TICKET_EVENTS).run();
+    if (!saved.meta.changes) return json({ error: 'Subscription token mismatch' }, 409);
     return json({ ok: true });
   }
   if (url.pathname === '/market-unsubscribe') {
@@ -118,33 +134,127 @@ async function fetchHandler(request, env) {
   return json({ ok: true });
 }
 
-async function ticketReminders(env, scheduledTime) {
-  const date = new Date(scheduledTime + 9 * 3600000);
-  const day = date.toISOString().slice(0, 10);
-  const minute = date.getUTCHours() * 60 + date.getUTCMinutes();
-  if (Date.now() >= scheduledTime + 60000) return;
-  for (const event of ticketEvents) {
-    if (!isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)) continue;
-    const remaining = event.hour * 60 + event.minute - minute;
-    if (![10, 5].includes(remaining)) continue;
-    let cursor = '';
-    for (;;) {
-      const { results } = await env.DB.prepare('SELECT * FROM ticket_reminders_v2 WHERE event_id = ? AND id > ? AND created <= ? ORDER BY id LIMIT 100').bind(event.id, cursor, scheduledTime).all();
-      if (!results.length) break;
-      for (const sub of results) {
-        const job = `${event.id}:${day}:${remaining}`;
-        const claim = await env.DB.prepare('INSERT OR IGNORE INTO ticket_deliveries_v2 (job_id, subscription_id, created) VALUES (?, ?, ?)').bind(job, sub.id, scheduledTime).run();
-        if (!claim.meta.changes) continue;
-        try {
-          const request = await buildPushPayload({ data: JSON.stringify({ title: `整理券受付まであと${remaining}分`, body: `${event.title}：${event.description}`, url: `/tickets/${event.id}/` }), options: { ttl: 60 } }, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null }, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
-          const result = await fetch(sub.endpoint, request);
-          if (result.status === 404 || result.status === 410) await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE event_id = ? AND id = ?').bind(event.id, sub.id).run();
-          else if (!result.ok) console.error('Ticket push delivery failed', result.status);
-        } catch { console.error('Ticket push delivery failed'); }
-      }
-      cursor = results[results.length - 1].id;
-      if (results.length < 100) break;
+async function publishedTicketReceptions(env, scheduledTime) {
+  const enabled = await env.DB.prepare('SELECT 1 FROM ticket_reminders_v2 WHERE event_id = ? AND created <= ? LIMIT 1')
+    .bind(ALL_TICKET_EVENTS, scheduledTime).first();
+  if (!enabled) return [];
+  try {
+    const response = await fetch(`${ORIGIN}/ticket-notification-schedule.json`, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('Ticket schedule unavailable');
+    const { receptions } = await response.json();
+    if (!Array.isArray(receptions)) throw new Error('Invalid ticket schedule');
+    return receptions;
+  } catch {
+    console.error('Published ticket schedule unavailable');
+    return [];
+  }
+}
+
+export function dueTicketJobs(scheduledTime, receptions) {
+  const jobs = [];
+  for (const remaining of [10, 5]) {
+    const start = new Date(scheduledTime + (9 * 60 + remaining) * 60_000).toISOString();
+    const day = start.slice(0, 10);
+    const at = start.slice(11, 16);
+    const due = new Map();
+    for (const event of ticketEvents) {
+      const eventTime = [event.hour, event.minute].map(value => String(value).padStart(2, '0')).join(':');
+      if (at !== eventTime || !isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)) continue;
+      due.set(event.id, { ...event, job: `${event.id}:${day}:${remaining}`, remaining, individual: event.id, all: null });
     }
+    for (const reception of receptions) {
+      if (reception?.day !== day || reception.at !== at || typeof reception.id !== 'string'
+        || !/^[a-z0-9][a-z0-9-]{0,100}$/.test(reception.id)
+        || typeof reception.title !== 'string' || typeof reception.description !== 'string') continue;
+      const existing = due.get(reception.id);
+      if (existing) {
+        existing.all = ALL_TICKET_EVENTS;
+      } else {
+        due.set(reception.id, {
+          id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
+          job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null, all: ALL_TICKET_EVENTS,
+        });
+      }
+    }
+    jobs.push(...due.values());
+  }
+  return jobs;
+}
+
+async function sendTicketGroup(env, sub, jobs, remaining) {
+  const first = jobs[0];
+  const data = {
+    title: `整理券受付まであと${remaining}分`,
+    body: jobs.length === 1 ? `${first.title}：${first.description}`
+      : `${jobs.slice(0, 3).map(job => job.title).join('、')}${jobs.length > 3 ? `ほか${jobs.length - 3}会場` : ''}`,
+    url: jobs.length === 1 ? `/tickets/${first.id}/` : '/tickets/',
+  };
+  try {
+    const request = await buildPushPayload({ data: JSON.stringify(data), options: { ttl: 60 } },
+      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null },
+      { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
+    const response = await fetch(sub.endpoint, { ...request, signal: AbortSignal.timeout(5000) });
+    await response.body?.cancel();
+    if (response.status === 404 || response.status === 410) return false;
+    if (!response.ok) console.error('Ticket push delivery failed', response.status);
+  } catch { console.error('Ticket push delivery failed'); }
+  return true;
+}
+
+async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
+  const scopes = [...new Set(jobs.flatMap(job => [job.individual, job.all]).filter(Boolean))];
+  if (!scopes.length) return;
+  let cursor = '';
+  const pageSize = 24;
+  while (Date.now() < scheduledTime + 60_000) {
+    // SQLite returns the credentials from an eligible row with the latest creation time.
+    const { results } = await env.DB.prepare(`
+      SELECT id, endpoint, p256dh, auth, json_group_array(event_id) AS scopes, MAX(created) AS latest
+      FROM ticket_reminders_v2
+      WHERE event_id IN (SELECT value FROM json_each(?)) AND id > ? AND created <= ?
+      GROUP BY id ORDER BY id LIMIT ?
+    `).bind(JSON.stringify(scopes), cursor, scheduledTime, pageSize).all();
+    if (!results.length) break;
+    const recipients = results.map(sub => {
+      const enabled = JSON.parse(sub.scopes);
+      return { sub, enabled, jobs: jobs.filter(job => enabled.includes(job.all) || enabled.includes(job.individual)) };
+    });
+    const candidates = recipients.flatMap(({ sub, jobs }) => jobs.map(job => [job.job, sub.id]));
+    const { results: claimed } = await env.DB.prepare(`
+      INSERT OR IGNORE INTO ticket_deliveries_v2 (job_id, subscription_id, created)
+      SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), ? FROM json_each(?)
+      RETURNING job_id, subscription_id
+    `).bind(scheduledTime, JSON.stringify(candidates)).all();
+    const claimedKeys = new Set(claimed.map(row => row.subscription_id + '/' + row.job_id));
+    const invalid = [];
+    for (let index = 0; index < recipients.length; index += 5) {
+      await Promise.all(recipients.slice(index, index + 5).map(async ({ sub, enabled, jobs }) => {
+        const pending = jobs.filter(job => claimedKeys.has(sub.id + '/' + job.job));
+        if (!pending.length) return;
+        // Keep the dedicated notification for individual subscriptions.
+        const groups = enabled.includes(ALL_TICKET_EVENTS) ? [pending] : pending.map(job => [job]);
+        for (const group of groups) {
+          if (!await sendTicketGroup(env, sub, group, remaining)) {
+            invalid.push(sub.id);
+            break;
+          }
+        }
+      }));
+    }
+    if (invalid.length) {
+      await env.DB.prepare('DELETE FROM ticket_reminders_v2 WHERE id IN (SELECT value FROM json_each(?)) AND created <= ?')
+        .bind(JSON.stringify(invalid), scheduledTime).run();
+    }
+    cursor = results[results.length - 1].id;
+    if (results.length < pageSize) break;
+  }
+}
+
+async function ticketReminders(env, scheduledTime) {
+  if (Date.now() >= scheduledTime + 60_000) return;
+  const jobs = dueTicketJobs(scheduledTime, await publishedTicketReceptions(env, scheduledTime));
+  for (const remaining of [10, 5]) {
+    await deliverTicketJobs(env, jobs.filter(job => job.remaining === remaining), remaining, scheduledTime);
   }
 }
 

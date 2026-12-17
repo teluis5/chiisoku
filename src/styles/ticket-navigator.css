@@ -24,6 +24,7 @@ html:has(.ticket-navigator){--ticket-site-header:65px;scroll-padding-top:calc(va
 .ticket-calendar input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 .ticket-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}
 .ticket-calendar:focus-within{outline:2px solid #315879}
+.ticket-notification-settings{display:inline-flex;align-items:center;min-height:44px;padding-inline:16px;color:var(--pink);font-size:13px;font-weight:700}
 .ticket-chip-row{display:flex;align-items:center;gap:5px;padding:6px 11px 2px 16px;border-top:1px solid var(--line);background:var(--ticket-soft)}
 .ticket-chip-scroll{display:flex;gap:6px;flex:1;min-width:0;overflow:auto;padding:4px;scrollbar-width:none;overscroll-behavior-inline:contain}
 .ticket-chip-row button{min-height:44px;padding:0;white-space:nowrap;flex:none;font-size:13px}

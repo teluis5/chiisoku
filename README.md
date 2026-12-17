@@ -17,3 +17,5 @@ Node.js 22.12 以上で `npm ci`、`npm run dev`。公開先は Cloudflare Worke
 発売・イベント予定は `src/data/events.ts` に追加し、`category` に `発売` または `イベント` を指定する。`start` と `end` は日本時間の暦日（YYYY-MM-DD）で、終了日を含む。ニュースとイベントは `/feed.json` に出力され、通知 Worker が定期的に参照する。
 
 ブラウザ通知の購読・配信は `notify.chiisoku.com` の別 Worker（ソース: `src/server/push-worker.js`）と D1 `chiisoku-push` で処理する。サイトの静的ファイルは Workers Builds で更新されるが、通知 Worker は別途デプロイが必要。通知用の VAPID 秘密鍵を再生成すると既存購読が使えなくなるため、更新時は既存のシークレットと D1 バインディングを維持する。新着ニュースおよび翌日開始の予定を定期処理で検出する。配信の遅延やブラウザ・OS 側の制限により、通知の到着は保証されない。
+
+全会場の整理券通知をオンにした端末には、整理券ナビで開始時刻を確認できた受付・配布を通知する。サイトが生成する `/ticket-notification-schedule.json` を通知 Worker が参照するため、新しい受付をサイトに反映すると全会場の通知にも反映される。個別登録と重なる受付の重複を防ぎ、全会場設定では同時刻の受付を1件にまとめる。

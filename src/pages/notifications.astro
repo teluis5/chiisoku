@@ -18,7 +18,13 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
     <section aria-labelledby="ticket-title" class="ticket-section">
       <div class="section-heading">
         <h2 id="ticket-title">整理券の通知</h2>
-        <p>前日受付の10分前・5分前にお知らせします。</p>
+        <p>受付・配布の開始時刻が確認できた整理券を、10分前・5分前にお知らせします。</p>
+        <div class="all-ticket-notifications">
+          <h3>全会場を自動で通知</h3>
+          <p>一度オンにすると、今後追加される受付も通知されます。同時刻の受付はまとめて届きます。会場ごとの設定は、全会場の通知をオフにした後も有効です。</p>
+          <TicketReminder eventId="*" compact />
+        </div>
+        <h3>会場ごとの通知</h3>
       </div>
       <div id="active-ticket-list" class="event-list">
         {events.map(event => <article id={`reminder-${event.id}`} class="event-row" data-reminder-end={event.lastReminderDate}>
@@ -110,6 +116,8 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
   p { line-height: 1.7; }
   .page-heading > p:last-child, .section-heading p, .news-section > p, .test-section > p { margin: 0; }
   .section-heading { margin-bottom: 16px; }
+  .all-ticket-notifications { margin-block: 16px 24px; padding: 16px; background: var(--cream); border-radius: 12px; }
+  .all-ticket-notifications .ticket-reminder { margin-top: 8px; }
   .event-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto); gap: 16px 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); }
   .event-description { margin: 0 0 8px; font-size: 14px; }
   .event-link { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
