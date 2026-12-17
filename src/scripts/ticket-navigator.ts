@@ -1,7 +1,7 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
 import { createTicketPreferences } from './ticket-preferences';
-import { dateLabel, fullDateLabel, renderResults, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { dateLabel, fullDateLabel, renderResults, ticketSeriesKey, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -55,7 +55,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     if (saved) {
       const savedRegion = [...region.options].some(option => option.value === saved.region)
         ? saved.region : outingRegionFor(saved.region) ?? '';
-      filters = { day: saved.day >= today ? saved.day : today, mode: saved.mode, region: savedRegion, series: saved.series, required: saved.required };
+      filters = { day: saved.day >= today ? saved.day : today, mode: saved.mode, region: savedRegion, series: ticketSeriesKey(saved.series), required: saved.required };
       if (saved.sort === 'time') sort = 'time';
     }
   }
@@ -64,7 +64,6 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let locating = false;
   let locationRequested = false;
   let locationDenied = false;
-  const locationPermissionMessage = '位置情報の許可が必要です。「近い順」から再試行できます。ブロックしている場合は、ブラウザのサイト設定で許可してください。';
   let token = 0;
   const notificationInfo = find<HTMLElement>('#ticket-notification-info');
   const eventById = new Map(events.map(event => [event.id, event]));
@@ -271,7 +270,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       locating = false;
       locationDenied = code === 1;
       locationError = locationDenied
-        ? locationPermissionMessage
+        ? ''
         : (code === 3 ? '現在地の取得に時間がかかっています。' : '現在地を取得できませんでした。') + '「近い順」から再試行するか、地域を選べます。';
       paint();
     };
@@ -331,7 +330,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
         if (permission.state !== 'granted' && coordinates) {
           coordinates = undefined;
           locationDenied = sort === 'near' && permission.state === 'denied';
-          if (locationDenied) locationError = locationPermissionMessage;
+          locationError = '';
           paint();
         } else if (permission.state === 'granted' && locationDenied && sort === 'near') {
           locationRequested = false;

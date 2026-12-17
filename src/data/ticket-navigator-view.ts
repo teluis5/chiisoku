@@ -36,6 +36,11 @@ const chars: Record<string, string> = {
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', month: 'numeric', day: 'numeric', weekday: 'short' });
 const fullFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
 const timeFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const ticketSeriesKey = (series: string) => series === 'ちいかわPOP UP STORE' ? 'POP UP STORE' : series;
+export function ticketSeriesLabel(series: string) {
+  if (series === '冬もちいかわとワクワクしよっ！') return 'セブン‐イレブン';
+  return series.replace(/^ちいかわ(?:\s*×)?\s*|\s*×\s*ちいかわ$/g, '') || series;
+}
 export const dateLabel = (day: string) => dateFormat.format(new Date(day + 'T00:00:00Z'));
 export const fullDateLabel = (day: string) => fullFormat.format(new Date(day + 'T00:00:00Z'));
 const span = (from: string, to?: string) => to && to !== from ? `${dateLabel(from)}〜${dateLabel(to)}` : dateLabel(from);
@@ -46,10 +51,11 @@ const timestamp = (r: Reception) => {
 
 export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coordinates): Row[] {
   const rows: Row[] = [];
+  const selectedSeries = ticketSeriesKey(filters.series);
   for (const event of events) {
     const nationwideMatch = event.nationwide && filters.region !== '海外';
     if (filters.region && filters.region !== event.region && !nationwideMatch) continue;
-    if (filters.series && filters.series !== event.series) continue;
+    if (selectedSeries && selectedSeries !== ticketSeriesKey(event.series)) continue;
     if (filters.mode === 'reception') {
       for (const reception of event.receptions.filter(item => item.day === filters.day)) {
         rows.push({ event, reception, relevant: [reception], time: timestamp(reception) });
@@ -147,7 +153,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   return `<article class="ticket-card" data-event="${escape(event.id)}">
     <div class="ticket-card-top">${top}</div>
     <div class="ticket-intro">${imageMarkup(event)}
-      <div><p class="ticket-series">${escape(event.series === 'その他' ? 'イベント' : event.series)}</p>
+      <div><p class="ticket-series">${escape(event.series === 'その他' ? 'イベント' : ticketSeriesLabel(event.series))}</p>
         <h3>${escape(event.venue || event.title)}</h3>
         ${event.venue && ![event.series, event.series + ' POP UP STORE', event.series + ' ' + event.venue].includes(event.title) ? `<p class="ticket-venue">${escape(event.title)}</p>` : ''}
         <p class="ticket-region">${escape(event.prefecture || (event.nationwide ? '全国' : '地域は要確認'))}${useDistance ? ` <span>${distanceLabel(row.distance)}</span>` : ''}</p>

@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { outingRegions } from '../../data/outing-regions';
 import { getNavigatorEventsWithNotificationControls } from '../../data/ticket-notification-schedule';
-import { dateLabel, renderResults } from '../../data/ticket-navigator-view';
+import { dateLabel, renderResults, ticketSeriesKey, ticketSeriesLabel } from '../../data/ticket-navigator-view';
 import { japanDate } from '../../data/event-title';
 import { nextCalendarDate } from '../../data/ticket-reminder-dates.js';
 import { venueLocationAttribution } from '../../data/venue-locations';
@@ -14,7 +14,7 @@ const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate
 const events = getNavigatorEventsWithNotificationControls(today);
 const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
-const series = Array.from(new Set(events.map(event => event.series))).sort((a, b) =>
+const series = Array.from(new Set(events.map(event => ticketSeriesKey(event.series)))).sort((a, b) =>
   (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')
 );
 const chipSymbols: Record<string, string> = { 'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮' };
@@ -56,7 +56,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
       <button type="button" data-ticket-series="" aria-pressed="true" disabled><span>すべて</span></button>
       <div class="ticket-chip-scroll">
         {series.map(label => <button type="button" data-ticket-series={label} aria-pressed="false" disabled>
-          <span>{chipSymbols[label] && <i aria-hidden="true">{chipSymbols[label]}</i>}{label}</span>
+          <span>{chipSymbols[label] && <i aria-hidden="true">{chipSymbols[label]}</i>}{ticketSeriesLabel(label)}</span>
         </button>)}
       </div>
       <button class="ticket-chip-more" type="button" aria-label="すべてのイベントから選ぶ" aria-haspopup="dialog" data-ticket-series-open disabled>⌄</button>
@@ -65,7 +65,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
       <h2 id="ticket-series-title">イベントを選ぶ</h2>
       <div class="ticket-series-options">
         <button type="button" data-ticket-series="" aria-pressed="true" disabled>すべて</button>
-        {series.map(label => <button type="button" data-ticket-series={label} aria-pressed="false" disabled>{label}</button>)}
+        {series.map(label => <button type="button" data-ticket-series={label} aria-pressed="false" disabled>{ticketSeriesLabel(label)}</button>)}
       </div>
       <form method="dialog"><button type="submit">閉じる</button></form>
     </dialog>
