@@ -8,6 +8,24 @@ export type TimelineRow = {
   past: boolean;
 };
 
+// Same-day admissions take the place of the light sale segment. Grid intervals
+// are half-open so adjacent buttons never compete for the same tap.
+export function storeSegments(row: TimelineRow, dayIndex: (date: string) => number, days: number) {
+  const segments: { from: number; to: number; admission?: StoreEntryEvent }[] = [];
+  let cursor = dayIndex(row.start);
+  const limit = row.end ? dayIndex(row.end) + 1 : days;
+  for (const admission of [...row.periods].sort((a, b) => a.start.localeCompare(b.start))) {
+    const from = Math.max(cursor, dayIndex(admission.start));
+    const to = Math.min(limit, dayIndex(admission.end) + 1);
+    if (from >= to) continue;
+    if (cursor < from) segments.push({ from: cursor, to: from });
+    segments.push({ from, to, admission });
+    cursor = to;
+  }
+  if (cursor < limit) segments.push({ from: cursor, to: limit });
+  return segments;
+}
+
 // The last visible day is a scrolling boundary, never a substitute sales end date.
 export function clinicRange(events: TimelineEvent[], today: number) {
   const starts = events.map(event => Date.parse(event.start));

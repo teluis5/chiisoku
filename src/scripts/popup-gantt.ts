@@ -1,6 +1,6 @@
 import { formatClosedDates, getTicketStatus } from '../data/events';
 import type { StoreEntryEvent, TimelineEvent } from '../data/clinic-store-entries';
-import { clinicRange, clinicRows, periodEnded, type TimelineRow } from '../data/clinic-timeline';
+import { clinicRange, clinicRows, periodEnded, storeSegments, type TimelineRow } from '../data/clinic-timeline';
 import holidays from '../data/holidays.json';
 
 const regions = [
@@ -63,15 +63,23 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
     // A one-day bar can be narrower than its caption. Hide the text with the bar
     // when it passes behind the sticky store column, without changing row heights.
     const captionEnds = new Map<HTMLElement, number>();
+    const saleLabels = new Map<HTMLElement, { from: number; to: number; full: string; short: string }>();
     const updateCaptions = () => {
-      if (!captionEnds.size || scroll.hidden) return;
+      if (scroll.hidden || (!captionEnds.size && !saleLabels.size)) return;
       const dayWidth = dates.offsetWidth / days;
-      const left = scroll.scrollLeft + 2; // bar inset
+      const left = scroll.scrollLeft;
+      const right = left + scroll.clientWidth - label.offsetWidth;
       for (const [caption, endColumn] of captionEnds) {
-        caption.style.visibility = endColumn * dayWidth <= left ? 'hidden' : '';
+        caption.style.visibility = endColumn * dayWidth - 1 <= left ? 'hidden' : '';
+      }
+      // A long sale can have just one day visible next to an admission.
+      for (const [text, { from, to, full, short }] of saleLabels) {
+        const width = Math.min(right, to * dayWidth - 1) - Math.max(left, from * dayWidth + 1);
+        const value = width >= 148 ? full : width >= 60 ? full.slice(0, 4) : width >= 30 ? short : '';
+        if (text.textContent !== value) text.textContent = value;
       }
     };
-    const appendSale = (event: StoreEntryEvent, track: HTMLElement) => {
+    const appendSale = (event: StoreEntryEvent, track: HTMLElement, from: number, to: number) => {
       const { salesStart, salesEnd, campaign } = event.storeEntry;
       const past = !!salesEnd && salesEnd < jst;
       const product = campaign === 'dec18' ? 'トレーディング巾着ポーチ' : 'ちいかわクリニック記念商品';
@@ -80,14 +88,15 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const bar = document.createElement('button');
       bar.type = 'button';
       bar.className = 'gantt-sale-bar gantt-status-bar';
-      bar.classList.toggle('is-open-ended', !salesEnd);
+      bar.classList.toggle('is-open-ended', !salesEnd && to === days);
       bar.classList.toggle('is-ended', past);
-      bar.style.gridColumn = `${dayIndex(salesStart) + 1} / ${salesEnd ? dayIndex(salesEnd) + 2 : -1}`;
+      bar.style.gridColumn = `${from + 1} / ${to + 1}`;
       bar.setAttribute('aria-label', description);
       bar.setAttribute('aria-haspopup', 'dialog');
       const text = document.createElement('span');
       text.className = 'gantt-status-label';
-      text.textContent = past ? '販売終了' : salesEnd ? '販売期間' : '販売期間（終了日未定）';
+      const full = past ? '販売終了' : salesEnd ? '販売期間' : '販売期間（終了日未定）';
+      saleLabels.set(text, { from, to, full, short: past ? '終了' : '販売' });
       bar.append(text);
       bar.addEventListener('click', () => {
         dialogText.textContent = description;
@@ -98,7 +107,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       });
       track.append(bar);
     };
-    const appendStorePeriod = (event: StoreEntryEvent, name: HTMLElement, track: HTMLElement) => {
+    const appendStorePeriod = (event: StoreEntryEvent, name: HTMLElement, track: HTMLElement, from: number, to: number) => {
       const { scope, endTime, campaign, entryUrl, clinicPouchExcluded } = event.storeEntry;
       const past = ended(event);
       const range = event.start === event.end ? shortDate(event.start) : `${shortDate(event.start)}〜${shortDate(event.end)}`;
@@ -117,7 +126,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       bar.type = 'button';
       bar.className = 'gantt-store-bar gantt-status-bar';
       bar.classList.toggle('is-ended', past);
-      bar.style.gridColumn = `${dayIndex(event.start) + 1} / ${dayIndex(event.end) + 2}`;
+      bar.style.gridColumn = `${from + 1} / ${to + 1}`;
       bar.setAttribute('aria-label', description);
       bar.setAttribute('aria-haspopup', 'dialog');
       const barLabel = document.createElement('span');
@@ -135,7 +144,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       const caption = document.createElement('small');
       caption.className = 'gantt-store-caption';
       caption.style.gridColumn = bar.style.gridColumn;
-      captionEnds.set(caption, dayIndex(event.end) + 1);
+      captionEnds.set(caption, to);
       caption.setAttribute('aria-hidden', 'true');
       const details = document.createElement('span');
       details.textContent = scope;
@@ -147,7 +156,8 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       track.append(bar, caption);
     };
 
-    const renderRow = ({ event, periods }: TimelineRow) => {
+    const renderRow = (timelineRow: TimelineRow) => {
+      const { event, periods } = timelineRow;
       const row = document.createElement('div'); row.className = 'gantt-row';
       const name = document.createElement('div'); name.className = 'gantt-name';
       const link = document.createElement('a');
@@ -163,8 +173,10 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       row.append(name, track);
       if ('storeEntry' in event) {
         track.classList.add('gantt-store-track');
-        appendSale(event, track);
-        for (const period of periods) appendStorePeriod(period, name, track);
+        for (const { from, to, admission } of storeSegments(timelineRow, dayIndex, days)) {
+          if (admission) appendStorePeriod(admission, name, track, from, to);
+          else appendSale(event, track, from, to);
+        }
         return row;
       }
       const closedText = formatClosedDates(event);
@@ -237,12 +249,14 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       scroll.addEventListener('scroll', updateCaptions, { passive: true });
       // Keep the leftmost date on screen when switching between desktop and mobile widths.
       let width = dates.getBoundingClientRect().width;
-      new ResizeObserver(() => {
+      const observer = new ResizeObserver(() => {
         const next = dates.getBoundingClientRect().width;
         if (width && next && width !== next) scroll.scrollLeft *= next / width;
         width = next;
         updateCaptions();
-      }).observe(dates);
+      });
+      observer.observe(dates);
+      observer.observe(scroll);
     }
 
     const applyFilters = (focus: 'current' | 'past' | 'keep' = 'current') => {
@@ -270,6 +284,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
       });
       const body = document.createDocumentFragment();
       captionEnds.clear();
+      saleLabels.clear();
       let lastRegion = '';
       for (const row of rows) {
         const region = `${row.past ? '終了・' : ''}${regionFor(row.event.prefecture)}`;

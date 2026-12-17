@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clinicRange, clinicRows } from '../src/data/clinic-timeline.ts';
+import { clinicRange, clinicRows, storeSegments } from '../src/data/clinic-timeline.ts';
 
 const venue = { start: '2026-11-27', end: '2027-01-11' };
 const first = {
@@ -15,6 +15,26 @@ const umeda = {
   start: '2026-12-11', end: '2026-12-16',
   storeEntry: { shopId: 'umeda', salesStart: '2026-12-11' },
 };
+
+const dayIndex = date => (Date.parse(date) - Date.parse('2026-11-27')) / 86400000;
+
+test('admissions and sales share one continuous row in chronological order', () => {
+  const row = clinicRows([second, first], '2026-12-17', '10:00', true).rows[0];
+  assert.deepEqual(storeSegments(row, dayIndex, 46), [
+    { from: 0, to: 14 },
+    { from: 14, to: 18, admission: first },
+    { from: 18, to: 21 },
+    { from: 21, to: 24, admission: second },
+    { from: 24, to: 46 },
+  ]);
+});
+
+test('a one-day restriction takes exactly one cell and sales fill it after it ends', () => {
+  const entry = { ...second, end: second.start };
+  const segments = date => storeSegments(clinicRows([entry], date, '10:00', false).rows[0], dayIndex, 46);
+  assert.deepEqual(segments('2026-12-18'), [{ from: 21, to: 22, admission: entry }, { from: 22, to: 46 }]);
+  assert.deepEqual(segments('2026-12-19'), [{ from: 21, to: 46 }]);
+});
 
 test('one sales row per shop, independent of admission history and input order', () => {
   for (const history of [false, true]) {
