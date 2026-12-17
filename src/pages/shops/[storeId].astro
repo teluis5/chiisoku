@@ -329,8 +329,8 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; gap: 12px; }
   .catalog li { border-radius: 14px; background: #fff; padding: 16px; border: 1px solid var(--line-color); display: flex; flex-direction: column; gap: 4px; }
   .catalog li:focus-visible { outline: 2px solid var(--accent); }
-  .goods-art { margin: -8px -8px 7px; }
-  .goods-art img { display: block; width: 100%; height: auto; border-radius: 9px; }
+  .goods-art { margin: 0 0 7px; }
+  .goods-art img { display: block; width: min(100%, 160px); height: auto; margin-inline: auto; border-radius: 9px; }
   .goods-art figcaption { margin-top: 5px; color: #74524a; text-align: center; font-size: 12px; line-height: 1.6; }
   .price { justify-content: space-between; margin-top: auto; padding-top: 8px; }
   .price strong { color: var(--accent); font-size: 18px; }
