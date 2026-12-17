@@ -1,5 +1,11 @@
-// One row per product line in the store's seven announcements, not per design or size.
-type Line = [name: string, yen: number, detail?: string, release?: string];
+import type { ImageMetadata } from 'astro';
+import maikoMascot from '../assets/shops/mogumogu-fushimi/maiko-mascot-ai.png';
+import maikoAcrylic from '../assets/shops/mogumogu-fushimi/maiko-acrylic-ai.png';
+import maikoPouch from '../assets/shops/mogumogu-fushimi/maiko-pouch-ai.png';
+
+// One row per product line, with optional editorial art distinct from the product design.
+type Illustration = { src: ImageMetadata; alt: string };
+type Line = [name: string, yen: number, detail?: string, release?: string, illustration?: Illustration];
 type Collection = {
   title: string;
   date: string;
@@ -14,9 +20,12 @@ export const fushimiCollections: Collection[] = [
     date: '2026-11-13',
     source: 'https://www.chiikawamogumogu.jp/products/product-2649/',
     exclusive: [
-      ['舞妓さんなみんなのマスコット', 2530, '全3種'],
-      ['舞妓さんなみんなの3連アクリルチャーム', 1320, 'ちいかわ・ハチワレ・うさぎ'],
-      ['舞妓さんなみんなのまるい巾着', 1320],
+      ['舞妓さんなみんなのマスコット', 2530, '全3種', undefined,
+        { src: maikoMascot, alt: '花かんざしと朱色の着物をまとった舞妓人形の挿絵' }],
+      ['舞妓さんなみんなの3連アクリルチャーム', 1320, 'ちいかわ・ハチワレ・うさぎ', undefined,
+        { src: maikoAcrylic, alt: '扇、花、着物をつないだチャームの挿絵' }],
+      ['舞妓さんなみんなのまるい巾着', 1320, undefined, undefined,
+        { src: maikoPouch, alt: '梅の花と扇をあしらった青緑色の巾着の挿絵' }],
       ['舞妓さんなみんなの手触りのいいクリアファイル', 440],
       ['舞妓さんなみんなのマスキングテープ', 605],
       ['舞妓さんなみんなのパタパタふせん', 715],

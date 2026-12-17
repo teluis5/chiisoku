@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import StoreLocationMap from '../../components/StoreLocationMap.astro';
 import Layout from '../../layouts/Layout.astro';
 import { storeGuides } from '../../data/store-guides';
@@ -20,8 +21,8 @@ const stockLabels = {
 const dateLabel = (iso: string) => iso.slice(0, 10).replaceAll('-', '.');
 const products = store.collections.flatMap(collection =>
   (['exclusive', 'shared'] as const).flatMap(scope =>
-    collection[scope].map(([name, price, detail, release]) => ({
-      scope, name, price, detail, release: release ?? collection.date, series: collection.title,
+    collection[scope].map(([name, price, detail, release, illustration]) => ({
+      scope, name, price, detail, illustration, release: release ?? collection.date, series: collection.title,
     }))
   )
 ).sort((a, b) => b.release.localeCompare(a.release));
@@ -105,6 +106,11 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       </aside>
       <ul class="catalog">
         {products.map(product => <li data-group={product.scope} data-price={product.price}>
+          {product.illustration && <figure class="goods-art">
+            <Image src={product.illustration.src} alt={product.illustration.alt} width={720}
+              format="webp" quality={84} loading="lazy" decoding="async" />
+            <figcaption>AI生成イメージ（実物とは異なります）</figcaption>
+          </figure>}
           <div class="meta">
             <span class:list={['tag', { limited: product.scope === 'exclusive' }]}>{product.scope === 'exclusive' ? `${store.branch}限定` : '店舗共通'}</span>
             <span>{product.series}</span>
@@ -188,7 +194,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
   const items = [...goods.querySelectorAll<HTMLElement>('.catalog li')].map(element => ({
     element,
-    text: normalize(element.textContent ?? ''),
+    text: normalize(Array.from(element.children)
+      .filter(child => child.tagName !== 'FIGURE')
+      .map(child => child.textContent).join(' ')),
     price: Number(element.dataset.price),
   }));
   const history = document.querySelectorAll<HTMLElement>('.report');
@@ -321,6 +329,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; gap: 12px; }
   .catalog li { border-radius: 14px; background: #fff; padding: 16px; border: 1px solid var(--line-color); display: flex; flex-direction: column; gap: 4px; }
   .catalog li:focus-visible { outline: 2px solid var(--accent); }
+  .goods-art { margin: -8px -8px 7px; }
+  .goods-art img { display: block; width: 100%; height: auto; border-radius: 9px; }
+  .goods-art figcaption { margin-top: 5px; color: #74524a; text-align: center; font-size: 12px; line-height: 1.6; }
   .price { justify-content: space-between; margin-top: auto; padding-top: 8px; }
   .price strong { color: var(--accent); font-size: 18px; }
   #more-goods:not([hidden]) { display: block; margin: 16px auto 0; padding-inline: 32px; }
