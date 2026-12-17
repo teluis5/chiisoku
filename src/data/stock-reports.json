@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-14T09:00:05+09:00",
+  "updatedAt": "2026-12-17T09:00:28+09:00",
   "reports": [
+    {
+      "id": "mogumogu-fushimi-restock-confirmed-2133351587817082996",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-12-17T09:00:28+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）"
+      ],
+      "note": "京都伏見店で再入荷したと公式Xで告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133351587817082996"
+    },
     {
       "id": "mogumogu-otaru-sold-out-reported-2132249605387817306",
       "status": "sold-out-reported",
@@ -63,7 +77,7 @@
         "金平糖 きつね",
         "抹茶ゴーフレット"
       ],
-      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131734675664298340"
     },

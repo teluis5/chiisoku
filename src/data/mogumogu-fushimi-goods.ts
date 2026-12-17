@@ -167,7 +167,7 @@ export const fushimiCollections: Collection[] = [
     source: 'https://www.chiikawamogumogu.jp/products/product-1411/',
     exclusive: [
       ['カステラまんじゅう 抹茶＆チョコ', 1296, '店頭販売のみ'],
-      ['金平糖', 810, '京都伏見限定缶・店頭販売のみ'],
+      ['金平糖 きつね', 810, '京都伏見限定缶・店頭販売のみ'],
       ['マグカップ', 1540, '伏見稲荷なみんな'],
     ],
     shared: [
@@ -187,4 +187,61 @@ export const fushimiCollections: Collection[] = [
       ['ガラス爪切り', 660],
     ],
   },
+];
+
+type AdditionalGood = {
+  name: string;
+  price: number;
+  scope?: 'exclusive' | 'shared';
+  detail: string;
+  release?: string;
+  onlinePrice?: boolean;
+  onlineRelease?: boolean;
+  source: string;
+};
+
+export const fushimiAdditionalGoods: AdditionalGood[] = [
+  {
+    name: '箸 総柄 文様 生成り', scope: 'shared', price: 1100, onlinePrice: true,
+    release: '2024-11-14', onlineRelease: true, detail: '長さ21cm・天然木、和紙',
+    source: 'https://chiikawamogumogu.shop/products/cmh037-02',
+  },
+  {
+    name: '伏見店限定 稲荷だるまぬいぐるみ（うさぎ）', scope: 'exclusive', price: 2420, onlinePrice: true,
+    release: '2025-03-20', onlineRelease: true, detail: '約 高さ12.5×幅11.5×奥行13cm',
+    source: 'https://chiikawamogumogu.shop/products/chgs-0188',
+  },
+  {
+    name: '伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）', scope: 'exclusive', price: 2420, onlinePrice: true,
+    release: '2025-03-20', onlineRelease: true, detail: '約 高さ12.5×幅11.5×奥行13cm',
+    source: 'https://chiikawamogumogu.shop/products/chgs-0190',
+  },
+  {
+    name: '抹茶ゴーフレット', scope: 'exclusive', price: 1188, release: '2025-03-07',
+    detail: '祇園辻利の抹茶を使用・発売時は店頭のみ',
+    source: 'https://x.com/chiikawamgmg/status/1895272220534153496',
+  },
+  {
+    name: '伏見店限定 ミニフレームマグネット 伏見稲荷な3人', scope: 'exclusive', price: 495, onlinePrice: true,
+    release: '2025-04-25', onlineRelease: true, detail: '伏見稲荷のきつねをモチーフにしたデザイン',
+    source: 'https://chiikawamogumogu.shop/collections/new2025-04-25',
+  },
+  {
+    name: '不織布バッグ もぐもぐ', price: 880, onlinePrice: true,
+    detail: '幅40×高さ40×マチ20cm',
+    source: 'https://chiikawamogumogu.shop/products/cmh018',
+  },
+  {
+    name: 'ミニ絵馬根付け 開運招福（ラッコ）', price: 495, release: '2024-05-27',
+    detail: '木製・幅4×高さ15.5cm',
+    source: 'https://www.chiikawamogumogu.jp/2024/05/27/01/',
+  },
+];
+
+// 公式投稿で柄・キャラクターまで指定された場合は、対象をカードに併記する。
+export const fushimiStockVariants = [
+  { product: 'ふくれジャガード 舟形ポーチ', reportName: 'ふくれジャガード 舟形ポーチ（ハチワレ）', variant: 'ハチワレ' },
+  { product: '刺繍入り 今治産ハンカチタオル', reportName: '刺繍入り 今治産ハンカチタオル 和装なうさぎ', variant: '和装なうさぎ' },
+  { product: 'スマホに貼れるサイズの和紙ステッカー', reportName: 'スマホに貼れるサイズの和紙ステッカー（和装なちいかわ）', variant: '和装なちいかわ' },
+  { product: 'ピンバッジ', reportName: 'ピンバッジ（ロゴ）', variant: 'ロゴ柄' },
 ];
