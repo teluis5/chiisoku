@@ -736,7 +736,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .quick a { padding-inline: 8px; }
     .quick small { font-size: 11px; }
     .quick b { font-size: 15px; }
-    .jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; overflow: visible; font-size: clamp(10px, 3vw, 12px); top: var(--shop-header-height, 57px); }
+    .jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: calc(100% + 48px); margin-inline: -24px; gap: 3px; padding: 4px max(4px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left)); overflow: visible; border-radius: 0; border-inline: 0; font-size: clamp(10px, 3vw, 12px); top: var(--shop-header-height, 57px); }
     .jump a { min-width: 0; min-height: 44px; gap: 0; padding: 7px 0; }
     .jump-full, .jump-arrow { display: none; }
     .jump-short { display: inline; }
@@ -745,6 +745,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .directions { gap: 18px; }
     .filters { padding: 12px; gap: 8px; }
     .choices button { font-size: 13px; padding: 10px 9px; }
+  }
+  @media (max-width: 600px) {
+    .jump { width: calc(100% + 32px); margin-inline: -16px; }
   }
   @media (max-width: 520px) {
     .catalog { grid-template-columns: 1fr; gap: 8px; }
