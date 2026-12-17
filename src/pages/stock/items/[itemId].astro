@@ -1,0 +1,71 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { stockItems } from '../../../data/stock-items';
+import { getStockStatusLabel, stockStores } from '../../../data/stock-reports';
+import { storeGuides } from '../../../data/store-guides';
+
+export function getStaticPaths() {
+  return stockItems.map(item => ({ params: { itemId: item.id }, props: { item } }));
+}
+const { item } = Astro.props;
+const shownStores = stockStores.map(store => item.stores.find(entry => entry.storeId === store.id) ?? {
+  storeId: store.id, storeName: store.name, catalogListed: false, variants: [],
+});
+const when = (value: string) => value.slice(0, 16).replace('T', ' ').replaceAll('-', '.');
+const day = (value: string) => value.replaceAll('-', '.');
+const storePath = (id: string) => storeGuides.some(store => store.id === id) ? '/shops/' + id + '/#goods' : '/stock/stores/' + id + '/';
+---
+<Layout title={item.name + 'の店舗別 再入荷・品切れ情報｜ちいそく'} description={item.name + 'の各店舗における公式の品切れ・再入荷の告知履歴をまとめています。'}>
+  <main class="wrap item-page">
+    <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / <a href="/stock/items/">商品から探す</a> / {item.name}</p>
+    <h1>{item.name}</h1>
+    <p>各店舗の公式告知を新しい順にまとめています。</p>
+    <p class="notice">告知は投稿時点の情報です。実際の入荷と現在の店頭在庫は未確認です。掲載のない店舗の商品取扱い・在庫も不明です。</p>
+    <p class="note">告知を収集できた店舗を掲載しています。画像のみの告知は掲載できていない場合があります。共通商品と確認済みの情報をまとめ、種類別の告知は分けて表示します。</p>
+    <h2>店舗ごとの告知</h2>
+    <div class="stores">
+      {shownStores.map(store => <section class="store-card">
+        <h3>{store.storeName}</h3>
+        {store.variants.length === 0
+          ? <p>{store.catalogListed ? '商品情報を掲載中。再入荷・品切れの告知は未確認です。' : 'この店舗での取扱いと告知は未確認です。'}</p>
+          : store.variants.map(variant => <div class="variant">
+            {variant.name && <h4>{variant.name}</h4>}
+            <ol>{variant.events.map(event => <li>
+              <div><strong class:list={[event.status === 'sold-out-reported' ? 'sold' : 'restock']}>{getStockStatusLabel(event.status, event.announcementWording)}</strong>
+                <time datetime={event.reportedAt}>{when(event.reportedAt)} 投稿</time></div>
+              {event.status === 'sold-out-reported' && event.note.includes('日付は未定') && <p>再入荷予定・日付未定</p>}
+              {event.restockDate && <p>{event.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'} <time datetime={event.restockDate}>{day(event.restockDate)}</time></p>}
+              <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿 ↗</a>
+            </li>)}</ol>
+          </div>)}
+        <a class="store-link" href={storePath(store.storeId)}>この店舗の情報を見る →</a>
+      </section>)}
+    </div>
+    <p class="back"><a href="/stock/items/">← 商品一覧へ戻る</a>　<a href="/stock/">店舗から探す →</a></p>
+  </main>
+</Layout>
+<style>
+  .item-page { max-width: 920px; }
+  .breadcrumb,.note { color: var(--muted); font-size: 13px; }
+  .item-page a { color: var(--pink); }
+  h1 { font-size: clamp(23px, 4vw, 32px); }
+  h2 { font-size: 21px; margin-top: 32px; }
+  h2 small { color: var(--muted); font-size: 13px; }
+  .notice { background: #fff3e8; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
+  .stores { display: grid; gap: 14px; }
+  .store-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; }
+  .store-card h3 { margin: 0 0 12px; font-size: 18px; }
+  .store-card p { margin: 6px 0; font-size: 13px; }
+  .variant { padding: 10px 0; border-top: 1px solid var(--line); }
+  h4 { margin: 0 0 6px; font-size: 15px; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+  li div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  li time { font-size: 12px; color: var(--muted); }
+  li strong { padding: 3px 8px; border-radius: 6px; }
+  .sold { background: #ffebef; color: #913a50; }
+  .restock { background: #e0eee9; color: #2d6458; }
+  .store-link { display: inline-block; margin-top: 10px; font-weight: 700; }
+  .back { margin-top: 26px; }
+</style>
+

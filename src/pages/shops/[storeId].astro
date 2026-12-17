@@ -6,6 +6,7 @@ import Layout from '../../layouts/Layout.astro';
 import { storeGuides } from '../../data/store-guides';
 import { getShopCampaigns } from '../../data/shop-campaigns';
 import { getStockProductsForStore, getStockReportsForStore } from '../../data/stock-reports';
+import { getStockItemPath } from '../../data/stock-items';
 import { fushimiAdditionalGoods, fushimiStockVariants } from '../../data/mogumogu-fushimi-goods';
 import { getFushimiGoodsArt } from '../../data/mogumogu-fushimi-art';
 import { splitStoreNotices } from '../../data/store-notice-display';
@@ -299,6 +300,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
               <Image src={variant.illustration.src} alt="" width={320} format="webp" quality={75} loading="lazy" /><span>{variant.name}</span>
             </button>)}
           </div>}
+          <a class="item-cross-store" href={getStockItemPath(product.name, store.id)}>各店舗の告知を見る →</a>
           {product.history.length > 0 && <div class="item-stock">
             {product.history.map(item => <details class="item-history" data-variant={item.variant ?? item.name}>
               <summary>
@@ -715,6 +717,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .price strong { color: var(--accent); font-size: 18px; }
   .price > span { margin-inline-start: auto; }
   #more-goods:not([hidden]) { display: block; margin: 16px auto 0; padding-inline: 32px; }
+  .item-cross-store { font-size: 12px; margin-top: 5px; }
   .item-stock { margin-top: 6px; border-top: 1px solid var(--line-color); }
   .item-history + .item-history { border-top: 1px solid var(--line-color); }
   .item-history summary { position: relative; padding: 8px 24px 4px 0; color: var(--ink); list-style: none; min-height: 44px; }

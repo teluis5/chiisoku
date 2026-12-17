@@ -1,4 +1,5 @@
 ---
+import { getStockItemPath } from '../data/stock-items';
 import { getStockProductPath, getStockProductsForStore, getStockStatusLabel, hasStockHistory, type StockStatus } from '../data/stock-reports';
 
 interface Props { storeId: string }
@@ -33,6 +34,7 @@ const count = (status: StockStatus) => latestReports.filter(report => report.sta
           {latest.restockDate && <p class="product-index-date">{latest.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'}　<time datetime={latest.restockDate}>{dateFormat.format(new Date(latest.restockDate))}</time></p>}
           <p class="product-index-meta"><time datetime={latest.reportedAt}>{dateFormat.format(new Date(latest.reportedAt))} {timeFormat.format(new Date(latest.reportedAt))}</time> の投稿</p>
           <div class="product-index-link">
+            <a href={getStockItemPath(product.name, storeId)}>各店舗の告知を見る →</a>
             <a data-official href={latest.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿を見る ↗</a>
             {hasStockHistory(product) && <a href={getStockProductPath(storeId, product.name)}>過去の案内と比べる →</a>}
           </div>

@@ -1,5 +1,6 @@
 ---
-import { getStockProductPath, getStockReportsForStore, getStockStatusLabel, stockReports, stockStores, stockUpdatedAt } from '../data/stock-reports';
+import { getStockItemPath } from '../data/stock-items';
+import { getStockReportsForStore, getStockStatusLabel, stockReports, stockStores, stockUpdatedAt } from '../data/stock-reports';
 
 interface Props { mode?: 'compact' | 'full'; storeId?: string }
 const { mode = 'full', storeId } = Astro.props;
@@ -55,7 +56,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
       <h3>{storeId ? `投稿：${formatDate(report.reportedAt)}` : report.storeName}</h3>
       {!storeId && <p class="stock-reported-at">投稿：<time datetime={report.reportedAt}>{formatDate(report.reportedAt)}</time></p>}
       <ul class="stock-product-list">
-        {(compact ? report.products.slice(0, 2) : report.products).map(product => <li><a href={getStockProductPath(report.storeId, product)}>{product}</a></li>)}
+        {(compact ? report.products.slice(0, 2) : report.products).map(product => <li><a href={getStockItemPath(product, report.storeId)}>{product}</a></li>)}
       </ul>
       {compact && report.products.length > 2 && <p class="stock-more-products">ほか{report.products.length - 2}商品</p>}
       <p class="stock-note">{report.note}</p>

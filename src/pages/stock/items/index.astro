@@ -1,0 +1,59 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { stockItems } from '../../../data/stock-items';
+---
+<Layout title="商品から探す｜店舗別の再入荷・品切れ情報｜ちいそく" description="商品名から各店舗の公式の再入荷・品切れ告知を探せます。">
+  <main class="wrap item-index">
+    <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / 商品から探す</p>
+    <h1>商品から探す</h1>
+    <p>商品を選ぶと、店舗ごとの公式告知を確認できます。</p>
+    <p class="notice">掲載中の取扱商品と公式告知をもとにしています。現在の店頭在庫は未確認です。</p>
+    <label for="item-search">商品名・キャラクター名で検索</label>
+    <input id="item-search" type="search" placeholder="例：うさぎ、ポーチ" autocomplete="off" />
+    <p id="item-count" aria-live="polite">{stockItems.length}件</p>
+    <ul id="item-list">
+      {stockItems.map(item => <li data-search={[item.name, ...item.aliases].join(' ')}>
+        <a href={'/stock/items/' + item.id + '/'}><strong>{item.name}</strong><span>{item.stores.map(store => store.storeName.replace("もぐもぐ本舗 ", "")).join("・")}の情報 →</span></a>
+      </li>)}
+    </ul>
+    <button id="more-items" type="button" hidden>さらに表示</button>
+    <p class="back"><a href="/stock/">← 店舗から探す</a></p>
+  </main>
+</Layout>
+<script>
+  const search = document.querySelector<HTMLInputElement>('#item-search')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('#item-list > li')];
+  const count = document.querySelector<HTMLElement>('#item-count')!;
+  const more = document.querySelector<HTMLButtonElement>('#more-items')!;
+  const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, '').replace(/[ァ-ヶ]/gu, c => String.fromCharCode(c.charCodeAt(0) - 96));
+  let limit = 30;
+  function render() {
+    const terms = search.value.trim().split(/\s+/u).map(norm).filter(Boolean);
+    const matches = rows.filter(row => terms.every(term => norm(row.dataset.search ?? '').includes(term)));
+    const visible = new Set(matches.slice(0, limit));
+    rows.forEach(row => { row.hidden = !visible.has(row); });
+    count.textContent = matches.length ? matches.length + '件中 ' + Math.min(limit, matches.length) + '件を表示' : '該当する商品がありません。';
+    more.hidden = limit >= matches.length;
+    more.textContent = '次の' + Math.min(30, matches.length - limit) + '件を見る';
+  }
+  search.addEventListener('input', () => { limit = 30; render(); });
+  more.addEventListener('click', () => { limit += 30; render(); });
+  render();
+</script>
+<style>
+  .item-index { max-width: 820px; }
+  .breadcrumb { color: var(--muted); font-size: 13px; }
+  .item-index a { color: var(--pink); }
+  h1 { font-size: clamp(24px, 4vw, 32px); }
+  .notice { background: #fff3e8; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
+  label { display: block; margin-top: 22px; font-weight: 700; }
+  input { width: 100%; margin-top: 6px; padding: 12px; font: inherit; border: 1px solid #ae9c91; border-radius: 10px; font-size: 16px; }
+  #item-count { color: var(--muted); font-size: 13px; }
+  ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  li[hidden],button[hidden] { display: none; }
+  li a { display: flex; flex-direction: column; gap: 5px; height: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink) !important; text-decoration: none; }
+  li span { color: var(--pink); font-size: 12px; }
+  button { display: block; margin: 18px auto; border: 0; border-radius: 10px; padding: 12px 24px; color: #fff; background: var(--pink); font: inherit; cursor: pointer; }
+  @media (max-width: 600px) { ul { grid-template-columns: 1fr; } }
+</style>
+
