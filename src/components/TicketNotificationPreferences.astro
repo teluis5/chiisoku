@@ -42,6 +42,7 @@ const { groups } = getTicketNotificationSchedule(japanDate());
     const status = section.querySelector<HTMLElement>('[data-preference-status]')!;
     let preferences: Record<string, boolean> = {};
     let subscription: PushSubscription | null = null;
+    let settingsRead = 0;
     let ready = false;
     let saving = false;
     const say = (message: string) => { status.textContent = message; };
@@ -50,10 +51,10 @@ const { groups } = getTicketNotificationSchedule(japanDate());
       if (Object.keys(preferences).length > 0) localStorage.setItem(marker, '1');
       else localStorage.removeItem(marker);
     };
-    async function call(payload: { action: 'list' } | { action: 'set'; scope: string; enabled: boolean }) {
+    async function call(payload: { action: 'list' } | { action: 'set'; scope: string; enabled: boolean }, target = subscription) {
       const response = await fetch(api + '/ticket-preferences', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, subscription, token: localStorage.getItem(tokenKey) }),
+        body: JSON.stringify({ ...payload, subscription: target, token: localStorage.getItem(tokenKey) }),
         signal: AbortSignal.timeout(7000),
       });
       if (!response.ok) throw new Error(String(response.status));
@@ -137,11 +138,19 @@ const { groups } = getTicketNotificationSchedule(japanDate());
     advance.addEventListener('click', () => void save('advance', advance.getAttribute('aria-pressed') !== 'true'));
     sameDay.addEventListener('click', () => void save(day.value, sameDay.getAttribute('aria-pressed') !== 'true'));
     async function refreshSavedSettings() {
+      const read = ++settingsRead;
+      const revision = localStorage.getItem(revisionKey);
       const registration = await navigator.serviceWorker.register('/sw.js');
-      subscription = await registration.pushManager.getSubscription();
-      if (subscription && localStorage.getItem(tokenKey)) {
-        const data = await call({ action: 'list' });
-        preferences = data.preferences;
+      const current = await registration.pushManager.getSubscription();
+      const data = current && localStorage.getItem(tokenKey) ? await call({ action: 'list' }, current) : null;
+      if (read !== settingsRead) return;
+      if (revision !== localStorage.getItem(revisionKey)) {
+        await refreshSavedSettings();
+        return;
+      }
+      subscription = current;
+      preferences = data?.preferences ?? {};
+      if (data) {
         for (const { id, label } of data.savedGroups ?? []) {
           const existing = groups.get(id);
           if (existing) {
