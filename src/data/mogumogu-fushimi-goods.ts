@@ -2,6 +2,26 @@ import type { ImageMetadata } from 'astro';
 import maikoMascot from '../assets/shops/mogumogu-fushimi/maiko-mascot-compact-ai.png';
 import maikoAcrylic from '../assets/shops/mogumogu-fushimi/maiko-acrylic-compact-ai.png';
 import maikoPouch from '../assets/shops/mogumogu-fushimi/maiko-pouch-compact-ai.png';
+import thirdArt0 from '../assets/shops/mogumogu-fushimi/ai-third-clearfile.png';
+import thirdArt1 from '../assets/shops/mogumogu-fushimi/ai-third-masking-tape.png';
+import thirdArt2 from '../assets/shops/mogumogu-fushimi/ai-third-sticky-notes.png';
+import thirdArt3 from '../assets/shops/mogumogu-fushimi/ai-third-stickers.png';
+import thirdArt4 from '../assets/shops/mogumogu-fushimi/ai-third-badge.png';
+import thirdArt5 from '../assets/shops/mogumogu-fushimi/ai-third-eco-bag.png';
+import thirdArt6 from '../assets/shops/mogumogu-fushimi/ai-third-inari-shirt.png';
+import thirdArt7 from '../assets/shops/mogumogu-fushimi/ai-third-maiko-shirt.png';
+import thirdArt8 from '../assets/shops/mogumogu-fushimi/ai-third-hoodie.png';
+import thirdArt9 from '../assets/shops/mogumogu-fushimi/ai-third-shoulder.png';
+import thirdArt10 from '../assets/shops/mogumogu-fushimi/ai-third-tote.png';
+import thirdArt11 from '../assets/shops/mogumogu-fushimi/ai-third-wasou-mascot.png';
+import thirdArt12 from '../assets/shops/mogumogu-fushimi/ai-third-chirimen-purse.png';
+import thirdArt13 from '../assets/shops/mogumogu-fushimi/ai-third-chirimen-zip-pouch.png';
+import thirdArt14 from '../assets/shops/mogumogu-fushimi/ai-third-chirimen-drawstring.png';
+import thirdArt15 from '../assets/shops/mogumogu-fushimi/ai-third-jacquard-boat.png';
+import thirdArt16 from '../assets/shops/mogumogu-fushimi/ai-third-jacquard-wire.png';
+import thirdArt17 from '../assets/shops/mogumogu-fushimi/ai-third-jacquard-pochette.png';
+import thirdArt18 from '../assets/shops/mogumogu-fushimi/ai-third-frame-magnet.png';
+import thirdArt19 from '../assets/shops/mogumogu-fushimi/ai-third-lantern-magnet.png';
 
 // One row per product line, with optional editorial art distinct from the product design.
 type Illustration = { src: ImageMetadata; alt: string };
@@ -26,28 +46,48 @@ export const fushimiCollections: Collection[] = [
         { src: maikoAcrylic, alt: '金色の輪に「う」「ち」「ハ」の文字入りの和装姿が3点ついたアクリルチャームのイメージ' }],
       ['舞妓さんなみんなのまるい巾着', 1320, undefined, undefined,
         { src: maikoPouch, alt: '「う」「ち」「ハ」の文字入りの和装姿が描かれた薄ピンク色の丸い巾着のイメージ' }],
-      ['舞妓さんなみんなの手触りのいいクリアファイル', 440],
-      ['舞妓さんなみんなのマスキングテープ', 605],
-      ['舞妓さんなみんなのパタパタふせん', 715],
-      ['舞妓さんなみんなの4枚セットステッカー', 770],
-      ['舞妓さんなみんなの大きめ缶バッジ', 385],
-      ['舞妓さんなみんなのポケッタブルエコバッグ', 1650],
-      ['Tシャツ 稲荷なみんな', 3850, 'M・L・XL'],
-      ['Tシャツ 舞妓さんなみんな', 3850, 'M・L・XL'],
-      ['ジップパーカー 舞妓さんなみんな', 6600, 'M・L・XL'],
-      ['巾着ショルダーバッグ 舞妓さんなみんな', 2750],
-      ['トートバッグ 舞妓さんなみんな', 3300],
+      ['舞妓さんなみんなの手触りのいいクリアファイル', 440, undefined, undefined,
+        { src: thirdArt0, alt: '淡い紫色のクリアファイルに「う」「ち」「ハ」の和装姿が描かれたイメージ' }],
+      ['舞妓さんなみんなのマスキングテープ', 605, undefined, undefined,
+        { src: thirdArt1, alt: 'ピンク色のマスキングテープと引き出したテープのイメージ' }],
+      ['舞妓さんなみんなのパタパタふせん', 715, undefined, undefined,
+        { src: thirdArt2, alt: '淡い色の4面に開くふせん帳のイメージ' }],
+      ['舞妓さんなみんなの4枚セットステッカー', 770, undefined, undefined,
+        { src: thirdArt3, alt: '3種類の丸い柄と扇形の4枚セットステッカーのイメージ' }],
+      ['舞妓さんなみんなの大きめ缶バッジ', 385, undefined, undefined,
+        { src: thirdArt4, alt: '和装姿を描いた白い丸型缶バッジのイメージ' }],
+      ['舞妓さんなみんなのポケッタブルエコバッグ', 1650, undefined, undefined,
+        { src: thirdArt5, alt: '淡い紫色の折りたたみエコバッグのイメージ' }],
+      ['Tシャツ 稲荷なみんな', 3850, 'M・L・XL', undefined,
+        { src: thirdArt6, alt: '青い丸模様を並べた白いTシャツのイメージ' }],
+      ['Tシャツ 舞妓さんなみんな', 3850, 'M・L・XL', undefined,
+        { src: thirdArt7, alt: 'ピンクの鳥居と和装姿を描いた黒いTシャツのイメージ' }],
+      ['ジップパーカー 舞妓さんなみんな', 6600, 'M・L・XL', undefined,
+        { src: thirdArt8, alt: 'ピンクの鳥居と和装姿を描いた黒いパーカーの背面イメージ' }],
+      ['巾着ショルダーバッグ 舞妓さんなみんな', 2750, undefined, undefined,
+        { src: thirdArt9, alt: '赤い肩ひもが付いた紺色の巾着ショルダーのイメージ' }],
+      ['トートバッグ 舞妓さんなみんな', 3300, undefined, undefined,
+        { src: thirdArt10, alt: 'ピンクの鳥居と和装姿を描いたグレーのトートバッグのイメージ' }],
     ],
     shared: [
-      ['和装なみんなのマスコット', 2310, '全8種'],
-      ['ちりめんがま口', 1540, '全3種'],
-      ['ちりめんポーチ', 1430, '全3種'],
-      ['ちりめん巾着', 1870, '全3種'],
-      ['ふくれジャガード 舟形ポーチ', 1760, '全3種'],
-      ['ふくれジャガード ワイヤーポーチ', 2860, '全3種'],
-      ['ふくれジャガード ポシェット', 3630, '全3種'],
-      ['和装なみんなのミニフレームマグネット', 495],
-      ['和装なみんなのミニ提灯マグネット', 770],
+      ['和装なみんなのマスコット', 2310, '全8種', undefined,
+        { src: thirdArt11, alt: '黄色・ピンク・水色の和装を着た3体のマスコットのイメージ' }],
+      ['ちりめんがま口', 1540, '全3種', undefined,
+        { src: thirdArt12, alt: '黄色・ピンク・水色のちりめんがま口のイメージ' }],
+      ['ちりめんポーチ', 1430, '全3種', undefined,
+        { src: thirdArt13, alt: '黄色・ピンク・水色の半円形のちりめんポーチのイメージ' }],
+      ['ちりめん巾着', 1870, '全3種', undefined,
+        { src: thirdArt14, alt: '黄色・ピンク・水色のちりめん巾着のイメージ' }],
+      ['ふくれジャガード 舟形ポーチ', 1760, '全3種', undefined,
+        { src: thirdArt15, alt: '黄色・ピンク・水色の舟形ポーチのイメージ' }],
+      ['ふくれジャガード ワイヤーポーチ', 2860, '全3種', undefined,
+        { src: thirdArt16, alt: '黄色・ピンク・水色のワイヤーポーチのイメージ' }],
+      ['ふくれジャガード ポシェット', 3630, '全3種', undefined,
+        { src: thirdArt17, alt: '黄色・ピンク・水色の肩ひも付きポシェットのイメージ' }],
+      ['和装なみんなのミニフレームマグネット', 495, undefined, undefined,
+        { src: thirdArt18, alt: '和装姿を描いた白い小さなフレームのマグネットのイメージ' }],
+      ['和装なみんなのミニ提灯マグネット', 770, undefined, undefined,
+        { src: thirdArt19, alt: '鈴と赤紫の房が付いたピンクのミニ提灯マグネットのイメージ' }],
     ],
   },
   {

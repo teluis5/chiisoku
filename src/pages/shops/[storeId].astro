@@ -114,7 +114,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
           {product.illustration && <figure class="goods-art">
             <Image src={product.illustration.src} alt={product.illustration.alt} width={720}
               format="webp" quality={84} loading="lazy" decoding="async" />
-            <figcaption>AI生成イメージ（実物とは異なります）</figcaption>
+            <figcaption>AI生成イメージ</figcaption>
           </figure>}
           <div class="meta">
             <span class:list={['tag', { limited: product.scope === 'exclusive' }]}>{product.scope === 'exclusive' ? `${store.branch}限定` : '店舗共通'}</span>
