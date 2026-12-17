@@ -193,7 +193,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知 {recentTickets.map(item => dateLabel(item.date) + ' ' + item.announcedAt!.slice(11, 16)).join('・')}（告知時刻）</p>}
       <a href="#entry">入店方法を見る ↓</a>　<a href="#news">店舗のお知らせ ↓</a>
     </aside>}
-    <nav class="jump" aria-label="ページ内の案内">
+    <nav class="jump" aria-label="店舗ページの目次">
       {sections.map(([id, title]) => <a href={`#${id}`}>{title}<span aria-hidden="true">↓</span></a>)}
     </nav>
 
@@ -362,6 +362,80 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
 
 <script>
   import { splitStoreNotices } from '../../data/store-notice-display';
+
+  const shopNavigation = document.querySelector<HTMLElement>('.store-page .jump')!;
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const navigationLinks = [...shopNavigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  const navigationSections = navigationLinks.map(link => document.getElementById(link.hash.slice(1))!);
+  let currentSection = '';
+  let navigationTicking = false;
+  let clickedSection = '';
+  function updateNavigationSize() {
+    document.documentElement.style.setProperty('--shop-header-height', (header?.getBoundingClientRect().height ?? 0) + 'px');
+    document.documentElement.style.setProperty('--shop-nav-height', shopNavigation.getBoundingClientRect().height + 'px');
+    updateNavigation();
+  }
+  function setCurrentSection(id: string) {
+    if (currentSection === id) return;
+    currentSection = id;
+    for (const link of navigationLinks) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    const active = navigationLinks.find(link => link.hash === '#' + id);
+    if (active) {
+      const parent = shopNavigation.getBoundingClientRect();
+      const bounds = active.getBoundingClientRect();
+      if (bounds.left < parent.left || bounds.right > parent.right) {
+        shopNavigation.scrollTo({ left: shopNavigation.scrollLeft + bounds.left - parent.left - 8, behavior: 'smooth' });
+      }
+    }
+  }
+  function updateNavigation() {
+    navigationTicking = false;
+    const navBottom = shopNavigation.getBoundingClientRect().bottom + 28;
+    if (clickedSection) {
+      const target = document.getElementById(clickedSection);
+      const targetTop = target?.getBoundingClientRect().top ?? 0;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (Math.abs(targetTop - navBottom) < 30 || atBottom) {
+        setCurrentSection(clickedSection);
+        clickedSection = '';
+      }
+      return;
+    }
+    const reached = navigationSections.filter(section => section.getBoundingClientRect().top <= navBottom);
+    if (!reached.length) { setCurrentSection(''); return; }
+    const visible = reached.filter(section => section.getBoundingClientRect().bottom > navBottom);
+    const currentStillVisible = visible.find(section => section.id === currentSection);
+    const last = visible[visible.length - 1] ?? reached[reached.length - 1];
+    setCurrentSection((currentStillVisible ?? last).id);
+  }
+  navigationLinks.forEach(link => link.addEventListener('click', () => {
+    const id = link.hash.slice(1);
+    const targetTop = document.getElementById(id)?.getBoundingClientRect().top;
+    const threshold = shopNavigation.getBoundingClientRect().bottom + 28;
+    clickedSection = targetTop !== undefined && Math.abs(targetTop - threshold) < 30 ? '' : id;
+    setCurrentSection(id);
+  }));
+  ['wheel', 'touchstart', 'pointerdown'].forEach(eventName =>
+    window.addEventListener(eventName, event => {
+      if (!shopNavigation.contains(event.target as Node)) clickedSection = '';
+    }, { passive: true })
+  );
+  window.addEventListener('keydown', event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) clickedSection = '';
+  });
+  window.addEventListener('scroll', () => {
+    if (!navigationTicking) { navigationTicking = true; requestAnimationFrame(updateNavigation); }
+  }, { passive: true });
+  window.addEventListener('resize', updateNavigationSize);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(updateNavigationSize);
+    observer.observe(shopNavigation);
+    if (header) observer.observe(header);
+  }
+  updateNavigationSize();
 
   const noticeSection = document.querySelector<HTMLElement>('#news')!;
   const currentNotices = noticeSection.querySelector<HTMLElement>('.current-notices')!;
@@ -543,7 +617,10 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       requestAnimationFrame(() => firstMatch?.scrollIntoView({ block: 'start' }));
     }
   }
-  window.addEventListener('hashchange', followHash);
+  window.addEventListener('hashchange', () => {
+    if (!navigationLinks.some(link => link.hash === location.hash)) clickedSection = '';
+    followHash();
+  });
   render();
   filters.hidden = false;
   followHash();
@@ -570,7 +647,10 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .quick a:last-child { padding-right: 0; }
   .quick a:hover b, .back a:hover { text-decoration: underline; }
   .quick b { font-size: 19px; }
-  .jump { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .jump { position: sticky; top: var(--shop-header-height, 65px); z-index: 80; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; padding: 8px; background: var(--paper); border: 1px solid var(--line-color); border-radius: 12px; box-shadow: 0 3px 10px #342d2c18; }
+  .jump a { flex: 1 0 auto; white-space: nowrap; }
+  .jump a[aria-current="location"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .store-page section[id], .stock-anchor, .report-anchor, .catalog > li { scroll-margin-top: calc(var(--shop-nav-height, 58px) + 12px); }
   .jump a, button { border-radius: 12px; border: 1px solid var(--line-color); background: #fff; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 9px 12px; }
   .jump a { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 12px 4px; }
   .jump a:hover, button:hover, summary:hover { background: var(--cream); }
@@ -635,7 +715,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   #sources li { margin-bottom: 10px; }
   .back { justify-content: space-between; margin-top: 24px; }
   @media (max-width: 900px) {
-    .jump { grid-template-columns: repeat(3, 1fr); }
+
     .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .updates, .directions { gap: 20px; }
     .quick b { font-size: 16px; }
@@ -654,8 +734,8 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .quick a { padding-inline: 8px; }
     .quick small { font-size: 11px; }
     .quick b { font-size: 15px; }
-    .jump { gap: 5px; font-size: 13px; }
-    .jump a { gap: 3px; }
+    .jump { gap: 5px; font-size: 13px; top: var(--shop-header-height, 57px); }
+    .jump a { flex: 0 0 auto; gap: 3px; padding: 9px 12px; }
     section { margin-top: 30px; }
     .updates, .directions, .facts div { grid-template-columns: 1fr; gap: 4px; }
     .directions { gap: 18px; }
