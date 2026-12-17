@@ -60,7 +60,6 @@ const clinicAdmission = {
 };
 export const shibuyaRamenReservation = {
   eventId: 'chiikawa-ramen-buta-shibuya-closing-2027',
-  officialUrl: 'https://cafe.parco.jp/event/reservation/chiikawaramenbuta_shibuya?area=029979',
   applicationUrl: 'https://livepocket.jp/t/chiikawaramen_shibuya',
   batches: [
     { start: '2026-11-20', at: '12:00', visitStart: '2026-12-01', visitEnd: '2026-12-25' },
@@ -75,7 +74,7 @@ export const events: CalendarEvent[] = [
     start: '2026-12-01',
     end: '2027-01-31',
     url: `/news/${shibuyaRamenReservation.eventId}/`,
-    officialUrl: shibuyaRamenReservation.officialUrl,
+    officialUrl: shibuyaRamenReservation.applicationUrl + '#detail',
     prefecture: '東京都',
     venueLabel: '渋谷PARCO B1F',
     seriesLabel: 'ちいかわラーメン 豚',
