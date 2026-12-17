@@ -5,6 +5,10 @@ import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedD
 import { news } from '../data/news';
 import { clinicLandEntries, landDecember18Entries } from '../data/clinic-store-entries';
 const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
+// 12/18の入店案内には、クリニック商品を特設会場で販売する地域の常設店も含まれる。
+const clinicDecember18Entries = landDecember18Entries.filter(
+  ({ storeEntry }) => storeEntry.clinicPouchExcluded === false,
+);
 const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
 ---
 <Layout title="ちいかわクリニック｜開催期間・入店予約・グッズ・購入特典" description="ちいかわクリニックの会場別の開催期間と入店予約をタイムラインで紹介。グッズ、公式通販、購入特典も確認できます。">
@@ -15,13 +19,13 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
     <span id="venues"></span>
     <span id="ends"></span>
     <span id="stores"></span>
-    <TicketGantt items={[...clinicEvents, ...clinicLandEntries, ...landDecember18Entries]} title="開催期間・入店予約タイムライン" id="clinic-schedule" showFullPeriod />
+    <TicketGantt items={[...clinicEvents, ...clinicLandEntries, ...clinicDecember18Entries]} title="開催期間・入店予約タイムライン" id="clinic-schedule" showFullPeriod />
     {clinicEvents.filter(event => event.closedDates?.length).map(event => <p class="note">{event.venueLabel ?? event.title}の休館日　{formatClosedDates(event)}</p>)}
     <section id="ticket">
       <div class="section-head"><h2>入店予約・整理券</h2></div>
       <p>{formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}以降の入店分は、対象会場で<strong>入店希望日の前日{clinicSecondReleaseReservations.startsAt}からLINE先着受付</strong>です。タイムラインの「整理券の詳細と通知」から会場の申込方法を確認できます。顔写真を登録し、名前は本人確認書類と同じ表記で入力します。当日は書類の原本を持参してください。</p>
       <p>ちいかわらんど12店舗は、12月11日発売商品の入店制限日をタイムラインに掲載しています。販売終了日は公式発表で確認できません。店舗または新商品エリアの入店チケットが案内されています。最新の入店方法は<a href="https://x.com/chiikawa_land/status/2128400422360760582">ちいかわらんど公式案内</a>をご確認ください。</p>
-      <p>12月18日からの入店制限は、クリニック巾着ポーチを含む新商品・再販商品の案内です。TOKYO Station、名古屋パルコ、仙台パルコ、広島パルコでは巾着ポーチを催事会場で販売します。<a href="https://x.com/chiikawa_land/status/2130960525882503186">12月18日分の公式案内</a>をご確認ください。</p>
+      <p>12月18日分は「ちいかわクリニック トレーディング巾着ポーチ」を取り扱うちいかわらんど{clinicDecember18Entries.length}店舗の入店制限を掲載しています。東京駅・名古屋・仙台・広島での販売場所は、タイムラインに「特設会場」と表示した売り場です。<a href="https://x.com/chiikawa_land/status/2130960525882503186">12月18日分の公式案内</a>をご確認ください。</p>
       <div class="link-row"><a href={clinicSecondReleaseReservations.officialUrl}>期間限定会場の入店チケット案内 ↗</a><a href="https://www.jrkumamotocity.com/uploads/pdfs/jrkumamotocity/000002/000002/7724de90.pdf">熊本会場の公式案内 ↗</a></div>
     </section>
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>
