@@ -4,7 +4,16 @@ import TicketGantt from '../components/TicketGantt.astro';
 import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedDates } from '../data/events';
 import { news } from '../data/news';
 import { clinicLandEntries, landDecember18Entries } from '../data/clinic-store-entries';
+import { benefitsCheckedOn, clinicBenefitRow, clinicBenefits } from '../data/clinic-benefits';
+import { orderFor, regionFor } from '../data/event-regions';
 const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
+const benefitRows = [...clinicEvents, ...clinicLandEntries].map(clinicBenefitRow)
+  .sort((a, b) => orderFor(a.prefecture) - orderFor(b.prefecture));
+const benefitGroups = Map.groupBy(benefitRows, row => row.endedOn ? '会期終了' : regionFor(row.prefecture));
+const pastVenues = benefitGroups.get('会期終了') ?? [];
+benefitGroups.delete('会期終了');
+const noticeCount = benefitRows.filter(row => row.hasNotice && !row.endedOn).length;
+const shortDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 // 12/18の入店案内には、クリニック商品を特設会場で販売する地域の常設店も含まれる。
 const clinicDecember18Entries = landDecember18Entries.filter(
   ({ storeEntry }) => storeEntry.clinicPouchExcluded === false,
@@ -15,7 +24,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
   <main class="wrap clinic">
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
     <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月15日</p></header>
-    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">購入特典</a></nav>
+    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">ノベルティ終了状況</a></nav>
     <span id="venues"></span>
     <span id="ends"></span>
     <span id="stores"></span>
@@ -31,13 +40,88 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>
     <p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">ちいかわらんどの販売開始に関する公式発表を見る ↗</a></p>
     <p>12月11日発売商品は大阪梅田店でも取り扱いがあります。<a class="source-link" href="https://chiikawa-info.jp/p26/chiikawaclinic/" target="_blank" rel="noopener noreferrer">公式案内を見る ↗</a></p>
-    <section id="benefits"><div class="section-head"><h2>購入特典</h2></div><p>期間限定会場などでは、対象商品を税込3,300円以上でプラスチックカード、5,500円以上でボールペン、8,800円以上でぬいぐるみおかおバッジが案内されています。特典はなくなり次第終了です。</p><p>通販の特典は条件が異なります。対象商品や配布状況は、各販売先でご確認ください。</p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">会場の購入特典の公式発表を見る ↗</a></section>
+    <section id="benefits" aria-labelledby="benefits-title">
+      <div class="section-head">
+        <h2 id="benefits-title">会場別のノベルティ配布状況</h2>
+        <p><time datetime={benefitsCheckedOn}>{benefitsCheckedOn.slice(0, 4)}年{formatShortDate(benefitsCheckedOn)}</time> 確認</p>
+      </div>
+      <p class="benefit-key"><strong>「終了」</strong>をタップすると公式の配布終了のお知らせが開きます。日付は告知日です。<br />「未確認」の特典も配布が終わっている場合があります。商品の在庫状況は各店舗にご確認ください。</p>
+      <details class="benefit-terms">
+        <summary>購入特典の種類と対象商品</summary>
+        <ul>{clinicBenefits.map(item => <li>税込{item.amount}以上で{item.name}</li>)}</ul>
+        <p><a class="source-link" href="https://x.com/kiddyevent/status/2125903205158867309" target="_blank" rel="noopener noreferrer">特設会場 ↗</a>では「ちいかわクリニック」商品が対象です。</p>
+        <p><a class="source-link" href="https://x.com/chiikawa_land/status/2125902739356147905" target="_blank" rel="noopener noreferrer">ちいかわらんど ↗</a>では「ちいかわクリニック」商品を含む「ちいかわ」商品の購入金額が対象です。</p>
+        <p>カプセルトイは対象外です。各特典はなくなり次第終了します。通販は条件が異なります。</p>
+        <a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">購入特典の公式発表を見る ↗</a>
+      </details>
+      {noticeCount > 0 && <label class="notice-filter"><input type="checkbox" aria-controls="benefit-list" />終了の告知がある会場のみ表示（{noticeCount}）</label>}
+      <table id="benefit-list" aria-labelledby="benefits-title">
+        <thead>
+          <tr>
+            <th scope="col">会場・店舗<small>購入金額（税込）</small></th>
+            {clinicBenefits.map(item => <th scope="col" aria-label={`${item.name} 税込${item.amount}以上`}>{item.label}<small>{item.amount}〜</small></th>)}
+          </tr>
+        </thead>
+        {[...benefitGroups].map(([region, rows]) => (
+          <tbody class:list={{ 'no-notices': !rows.some(row => row.hasNotice) }}>
+            <tr><th class="benefit-region" scope="rowgroup" colspan="4">{region}</th></tr>
+            {rows.map(row => (
+              <tr class:list={{ 'no-notices': !row.hasNotice }}>
+                <th scope="row"><span class:list={['venue-kind', { land: row.kind === 'ちいかわらんど' }]}>{row.kind}</span>{row.name}</th>
+                {row.hasNotice ? clinicBenefits.map(item => {
+                  const notice = row.notices[item.id];
+                  return <td>{notice ? (
+                    <a href={notice.url} target="_blank" rel="noopener noreferrer" aria-label={`${row.kind} ${row.name}の${item.name} 配布終了（${formatShortDate(notice.announcedOn)}の公式告知）`}>
+                      終了 ↗<time datetime={notice.announcedOn}>{shortDay(notice.announcedOn)}</time>
+                    </a>
+                  ) : '未確認'}</td>;
+                }) : <td colspan="3">3種類とも未確認</td>}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      {pastVenues.map(row => <p class="note past-venue">{row.kind}の{row.name}は{formatShortDate(row.endedOn!)}で会期が終了しました。</p>)}
+    </section>
     <nav class="bottom-links"><a href="/guides/land/">ちいかわらんどの店舗一覧 →</a><a href="/guides/market/">公式通販の予約・再入荷情報 →</a><a href="/popup/">ポップアップ開催情報 →</a><a href="/goods/">グッズの記事 →</a></nav>
   </main>
 </Layout>
 <script>import '../scripts/event-plans';
 </script>
 <style>
+#benefits .section-head{flex-wrap:wrap;gap:6px 16px}
+.benefit-key,.benefit-terms,.notice-filter{font-size:14px}
+.benefit-key strong{color:#963549}
+.benefit-terms{padding:0 14px;border:1px solid var(--line);border-radius:10px}
+.benefit-terms[open]{padding-bottom:14px}
+.benefit-terms summary{padding:10px 0;cursor:pointer;font-weight:700}
+.benefit-terms ul{padding-left:20px;margin:4px 0}
+.benefit-terms p{margin:8px 0}
+.notice-filter{display:flex;align-items:center;gap:8px;width:fit-content;min-height:48px;cursor:pointer;font-weight:700}
+.notice-filter input{margin:0;width:18px;height:18px;accent-color:var(--pink)}
+#benefits:has(input:checked) :is(.no-notices,.past-venue){display:none}
+#benefit-list{border-spacing:0;table-layout:fixed;width:100%;line-height:1.45;font-size:14px}
+#benefit-list th,#benefit-list td{padding:7px 5px;border-bottom:1px solid var(--line)}
+#benefit-list thead th{position:sticky;top:65px;background:var(--cream);z-index:1}
+#benefit-list thead th:first-child{width:40%}
+#benefit-list th:first-child{text-align:left;padding-inline-start:10px}
+#benefit-list small{display:block;font-weight:500;font-size:12px}
+#benefit-list .benefit-region{background:#edf3f0;color:#365a4d;padding-block:5px;font-size:13px}
+.venue-kind{display:block;width:fit-content;background:#fbe5eb;color:#863047;font-size:11px;padding:1px 5px;border-radius:5px;margin-bottom:3px}
+.venue-kind.land{background:#e5f4e7;color:#285a42}
+#benefit-list td{text-align:center;color:var(--muted);font-size:13px}
+#benefit-list td a{display:block;width:100%;max-width:88px;padding:5px 0;margin:auto;color:#912841;font-weight:700;background:#fce5e9;border-radius:8px;text-decoration:none;scroll-margin-block:64px 80px}
+#benefit-list td a:is(:hover,:focus-visible){text-decoration:underline;background:#ffd3dd}
+#benefit-list time{display:block;font-size:12px;font-weight:500}
+@media(max-width:600px){
+  #benefit-list{font-size:13px}
+  #benefit-list th,#benefit-list td{padding-inline:2px;font-size:12px}
+  #benefit-list thead th{top:57px}
+  #benefit-list thead th:first-child{width:36%}
+  #benefit-list th:first-child{padding-inline-start:4px;font-size:13px}
+  #benefit-list small{font-size:11px}
+}
+@media(max-width:350px){#benefit-list thead th:not(:first-child){font-size:11px}}
 .clinic{max-width:900px}.breadcrumb{font-size:14px;color:var(--muted);margin:24px 0 12px}.clinic-hero{background:var(--cream);padding:24px;border-radius:12px}.clinic-hero h1{font-size:clamp(26px,4vw,36px);margin:4px 0 8px}.clinic-hero p{margin:8px 0}.clinic-hero .eyebrow{font-size:12px;letter-spacing:.08em}.updated,.note{font-size:13px;color:var(--muted)}.quick-links,.link-row,.bottom-links{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.quick-links a{padding:8px 16px;border:1px solid var(--line);border-radius:24px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}.clinic section{margin:36px 0}.clinic section p{line-height:1.8}.clinic .section-head h2,.intro h2{font-size:22px}.venue-list{border-top:1px solid var(--line)}.venue{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--line)}.venue>div{display:flex;align-items:center;gap:12px}.prefecture{color:var(--muted);font-size:13px;min-width:3em}.venue time{color:var(--muted);font-size:14px;white-space:nowrap}.source-link,.link-row a,.bottom-links a{color:var(--pink);font-weight:700}.article-card{display:flex;flex-direction:column;gap:4px;margin:16px 0;padding:16px;background:var(--cream);border-radius:8px;text-decoration:none;color:var(--ink)}.article-card span,.article-card small{font-size:13px;color:var(--muted)}@media(max-width:600px){.clinic-hero{padding:16px}.clinic section{margin:28px 0}.clinic .section-head h2,.intro h2{font-size:19px}.venue{align-items:flex-start;flex-direction:column;gap:2px}.venue time{padding-left:3.8em}}
 </style>
 
