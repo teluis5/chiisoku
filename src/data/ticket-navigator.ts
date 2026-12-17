@@ -1,3 +1,4 @@
+import { getCollectedTicketLinks } from './collected-ticket-links';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
 import { clinicLandEntries, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
 import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception } from './events';
@@ -50,7 +51,9 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
         }
       } else if (announcedFrom && day >= announcedFrom && day <= '2026-12-20') {
         push(eve, '19:00', day, 'LINE整理券', { slot: '12:30入場まで' });
-        push(day, '', day, 'LINE整理券', { slot: '13:00入場から', note: '各回の入場時刻の1時間前' });
+        if (!event.freeEntryFrom?.[day]) {
+          push(day, '', day, 'LINE整理券', { slot: '13:00入場から', note: '各回の入場時刻の1時間前' });
+        }
       } else if (event.seriesLabel === 'ちいかわクリニック' && event.officialUrl === clinicSecondReleaseReservations.officialUrl && day >= clinicSecondReleaseReservations.firstComeFrom) {
         push(eve, clinicSecondReleaseReservations.startsAt, day, 'LINE先着');
       }
@@ -121,8 +124,9 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
       prefecture: event.prefecture ?? '', nationwide: event.locationScope === 'national',
       coordinates, image: cardImage(event),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
+      collectedLinkPeriods: getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
       detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
-      periods, receptions: receptions(event, periods, today),
+      periods, receptions: receptions(event, periods, today), freeEntryFrom: event.freeEntryFrom,
       admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
         : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
       note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),

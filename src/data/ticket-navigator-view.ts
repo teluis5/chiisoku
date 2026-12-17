@@ -9,8 +9,9 @@ export type Reception = {
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
   prefecture: string; nationwide: boolean; coordinates?: Coordinates;
-  hasApplication: boolean; detail?: string; note?: string; admissionLabel?: string;
+  hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   image?: { src: string; credit: string; source: string };
+  freeEntryFrom?: Record<string, string>;
   periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
 };
 export type Filters = {
@@ -91,7 +92,9 @@ function receptionText(reception: Reception) {
 }
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
   const { event, reception, status } = row;
-  const href = `/tickets/${escape(event.id)}/`;
+  const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
+  const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
+  const href = `/tickets/${escape(event.id)}/${visitDay && matchingLink ? `?visit=${encodeURIComponent(visitDay)}` : ''}`;
   const relevant = reception ? [reception] : event.receptions.filter(r => r.visit && r.visit <= filters.day && (r.visitEnd ?? r.visit) >= filters.day);
   const finished = reception && reception.deadline && Date.parse(reception.deadline) <= now;
   const starts = reception ? timestamp(reception) : Infinity;
@@ -100,16 +103,17 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const badge = reception && starts === next && minutes > 0 && Number.isFinite(next)
     ? (minutes === 1 ? 'まもなく受付' : `あと${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}時間` : ''}${minutes % 60 ? `${minutes % 60}分` : ''}`)
     : reception?.label;
+  const freeEntryFrom = status === 'required' ? event.freeEntryFrom?.[filters.day] : undefined;
   const startLabel = reception?.label === '当日会場で配布' ? '配布開始' : '受付開始';
   const top = status
-    ? `<span class="ticket-state ${status}">${escape(status === 'required' ? event.admissionLabel ?? labels[status] : labels[status])}</span>`
+    ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : labels[status])}</span>`
     : `<span class="ticket-time">${reception?.at ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}` : '時刻は会場案内へ'}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
   const admissionDay = reception ? (reception.visit ? span(reception.visit, reception.visitEnd) : '一部日程（公式申込ページで確認）') : dateLabel(filters.day);
   const entry = fact('入場日', admissionDay + (reception?.slot ? ' ／ ' + reception.slot : ''));
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
-    : event.hasApplication && status !== 'unknown' ? '申込方法を見る' : '参加案内を見る';
+    : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込方法を見る' : '参加案内を見る';
   const notify = status !== 'closed' && relevant.some(r => r.notify && timestamp(r) - 5 * 60000 > now);
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
