@@ -22,21 +22,21 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
 ---
 <Layout title="ちいかわ整理券ナビ｜受付日・来場日・近くの会場を探す" description="ちいかわの整理券・入店予約を受付開始日と来場日から確認。会場ごとの申込案内、地域別の絞り込み、受付時刻順と現在地から近い順に対応。">
   <main class="wrap ticket-navigator" data-ticket-navigator>
+    <h1 class="ticket-page-heading"><img src="/home-icons/ticket.webp" width="32" height="32" alt="" /> ちいかわ整理券ナビ</h1>
     <header class="ticket-sticky-header">
-      <div class="ticket-nav-heading">
-        <h1><img src="/home-icons/ticket.webp" width="39" height="39" alt="" /> ちいかわ整理券ナビ</h1>
-        <label class="ticket-region-select">
-          <span class="ticket-sr">地域</span>
-          <select id="ticket-region" disabled>
-            <option value="">全地域</option>
-            {outingRegions.map(region => <option value={region}>{region}</option>)}
-          </select>
-        </label>
-      </div>
       <div class="ticket-controls">
-        <div class="ticket-modes" role="group" aria-label="表示基準">
-          <button type="button" data-ticket-mode="reception" aria-pressed="true" disabled>受付日で見る</button>
-          <button type="button" data-ticket-mode="visit" aria-pressed="false" disabled>来場日で見る</button>
+        <div class="ticket-mode-row">
+          <div class="ticket-modes" role="group" aria-label="表示基準">
+            <button type="button" data-ticket-mode="reception" aria-pressed="true" disabled>受付日で見る</button>
+            <button type="button" data-ticket-mode="visit" aria-pressed="false" disabled>来場日で見る</button>
+          </div>
+          <label class="ticket-region-select">
+            <span class="ticket-sr">地域</span>
+            <select id="ticket-region" disabled>
+              <option value="">全地域</option>
+              {outingRegions.map(region => <option value={region}>{region}</option>)}
+            </select>
+          </label>
         </div>
         <div class="ticket-date-row">
           <div class="ticket-tabs" role="tablist" aria-label="日付">
