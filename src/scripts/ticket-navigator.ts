@@ -52,6 +52,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let coordinates: GeolocationCoordinates | undefined;
   let locationError = '';
   let locating = false;
+  let locationRequested = false;
   let token = 0;
   const notificationInfo = find<HTMLElement>('#ticket-notification-info');
   const eventById = new Map(events.map(event => [event.id, event]));
@@ -163,7 +164,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     near.setAttribute('aria-label', locationAction);
     near.title = locationAction;
     near.lastElementChild!.textContent = locating ? '取消' : coordinates ? '近い順 ×' : '近い順';
-    const message = locating ? '現在地を取得しています。' : locationError || (coordinates
+    const message = locating ? '近い順に並べるため、現在地を取得しています。' : locationError || (coordinates
       ? '端末内で計算した直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
       : '');
     if (locationInfo.textContent !== message) locationInfo.textContent = message;
@@ -235,15 +236,10 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     setHeaderFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
     modes.find(mode => mode.dataset.ticketMode === filters.mode)?.focus();
   });
-  near.addEventListener('click', () => {
+  function requestLocation() {
+    locationRequested = true;
     const request = ++token;
     locationError = '';
-    if (coordinates || locating) {
-      coordinates = undefined;
-      locating = false;
-      paint();
-      return;
-    }
     if (!window.isSecureContext || !navigator.geolocation) {
       locationError = 'この環境では位置情報を利用できません。都道府県を選んでお探しください。';
       paint();
@@ -268,13 +264,39 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     } catch {
       fail();
     }
+  }
+  function requestLocationOnOpen() {
+    if (!locationRequested && !document.hidden) requestLocation();
+  }
+  near.addEventListener('click', () => {
+    if (!coordinates && !locating) {
+      requestLocation();
+      return;
+    }
+    token++;
+    coordinates = undefined;
+    locating = false;
+    locationError = '';
+    paint();
   });
   // Drop coordinates on navigation, including when history preserves the page.
-  window.addEventListener('pagehide', () => { token++; coordinates = undefined; locating = false; locationError = ''; });
-  window.addEventListener('pageshow', paint);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
+  window.addEventListener('pagehide', () => {
+    token++;
+    coordinates = undefined;
+    locating = false;
+    locationRequested = false;
+    locationError = '';
+  });
+  const showPage = () => {
+    if (document.hidden) return;
+    paint();
+    requestLocationOnOpen();
+  };
+  window.addEventListener('pageshow', showPage);
+  document.addEventListener('visibilitychange', showPage);
   window.setInterval(() => { if (!document.hidden) paint(); }, 15000);
   root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]:not([data-ticket-notification])').forEach(control => { control.disabled = false; });
   paint();
+  requestLocationOnOpen();
   if (events.some(event => event.notification)) void preferences.start();
 }
