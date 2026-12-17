@@ -211,6 +211,1120 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131362552273936543"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2131163510172467301",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T08:05:50+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "不織布バッグ きつね面",
+        "もぐもぐお守り（ちいかわ）",
+        "もぐもぐお守り（ハチワレ）",
+        "もぐもぐお守り（うさぎ）",
+        "もぐもぐお守り（モモンガ）",
+        "もぐもぐお守り（くりまんじゅう）",
+        "和装なみんなのミニ提灯マグネット",
+        "キラキラ琥珀糖"
+      ],
+      "note": "公式Xで2026-12-11の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163510172467301",
+      "restockDate": "2026-12-11"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2131163291007537656",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T08:04:58+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "きゅーぶかすてら（プレーン）",
+        "伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）",
+        "刺繍入り 今治産ハンカチタオル 和装なうさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163291007537656"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2130258664250655036",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-08T20:10:18+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 伏見稲荷なぬいぐるみ（モモンガ）"
+      ],
+      "note": "公式Xで2026-12-09の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258664250655036",
+      "restockDate": "2026-12-09"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2130258587532611918",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T20:10:00+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ミニフレームマグネット（きつね面）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258587532611918"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2130089036308185435",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T08:56:16+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ふくれジャガード ワイヤーポーチ（うさぎ）",
+        "ミニ絵馬根付け（心願成就 モモンガ）",
+        "和装なみんなのマスコット（ちいかわ）",
+        "ちりめんがま口（ハチワレ）",
+        "不織布バッグ もぐもぐ",
+        "Tシャツ キャラクターズ（ブラック M）",
+        "手触りのいいクリアファイル（ロゴ）",
+        "ちりめんマスコット（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130089036308185435"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2129713580027293790",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-07T08:04:20+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "和装なみんなのマスコット（古本屋）",
+        "和装なみんなのマスコット（くりまんじゅう）",
+        "巾着ショルダーバッグ 舞妓さんなみんな",
+        "ミニ絵馬根付け（心願成就 モモンガ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129713580027293790"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2129354239889834262",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-06T08:16:26+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "箸 総柄 文様 藍",
+        "不織布バッグ きつね面"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129354239889834262"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2129353965448175925",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-06T08:15:21+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "小風呂敷（あんみつ）",
+        "小風呂敷（みんなもぐもぐ）"
+      ],
+      "note": "公式Xで2026-12-06の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129353965448175925",
+      "restockDate": "2026-12-06"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2128982251706921349",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-05T07:38:18+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 伏見稲荷なマスコット（ちいかわ）",
+        "伏見店限定 伏見稲荷なマスコット（ハチワレ）",
+        "伏見店限定 伏見稲荷なマスコット（うさぎ）",
+        "伏見店限定 伏見稲荷なマスコット（モモンガ）",
+        "伏見店限定 伏見稲荷なぬいぐるみ（うさぎ）",
+        "のれん（和装なみんな）",
+        "刺繍入り 今治産ハンカチタオル 和装なうさぎ",
+        "伏見店限定 稲荷だるまぬいぐるみ（ちいかわ）",
+        "伏見店限定 稲荷だるまぬいぐるみ（ハチワレ）",
+        "伏見店限定 稲荷だるまぬいぐるみ(うさぎ)",
+        "伏見店限定 稲荷だるまぬいぐるみ（モモンガ）"
+      ],
+      "note": "公式Xで2026-12-05の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128982251706921349",
+      "restockDate": "2026-12-05"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2128982151425405005",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-05T07:37:54+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（ハチワレ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "和装なみんなのマスコット（モモンガ）",
+        "和装なみんなのマスコット（シーサー）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128982151425405005"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2128121577527292353",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-02T22:38:17+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわゼリーキャンディ",
+        "ちいかわミルクパン",
+        "ハチワレチョコパン",
+        "枡入りきんちゃくボーロ（ちいかわ）",
+        "枡入りきんちゃくボーロ（ハチワレ）",
+        "枡入りきんちゃくボーロ（うさぎ）",
+        "ふくれジャガード 舟形ポーチ（ちいかわ）",
+        "ふくれジャガード 舟形ポーチ（ハチワレ）",
+        "ふくれジャガード 舟形ポーチ（うさぎ）",
+        "ふくれジャガード ワイヤーポーチ（ちいかわ）",
+        "ふくれジャガード ワイヤーポーチ（ハチワレ）",
+        "ふくれジャガード ワイヤーポーチ（うさぎ）",
+        "ふくれジャガード ポシェット（うさぎ）"
+      ],
+      "note": "公式Xで2026-12-03の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128121577527292353",
+      "restockDate": "2026-12-03"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2128121482857660511",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T22:37:54+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわばうむ",
+        "舞妓さんなみんなの3連アクリルチャーム",
+        "和装なみんなのマスコット（ラッコ）",
+        "ちりめんポーチ（ちいかわ）",
+        "伏見店限定 稲荷なみんなのパタパタメモ",
+        "スマホに貼れるサイズの和紙ステッカー（和装なうさぎ）",
+        "ミニ絵馬根付け（必勝 うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128121482857660511"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2127905639804649589",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T08:20:13+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ミニ絵馬根付け（縁結び 古本屋）",
+        "湯呑み（どんぐり）",
+        "伏見店限定 鈴付きアクリルキーホルダー（稲荷なモモンガ）",
+        "ふくれジャガード ワイヤーポーチ（ちいかわ）",
+        "ちりめんがま口（ちいかわ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905639804649589"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2127905536289251586",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-02T08:19:49+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 稲荷だるまぬいぐるみ（シーサー）",
+        "伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）",
+        "伏見店限定 稲荷だるまぬいぐるみ（古本屋）",
+        "伏見店限定 伏見稲荷なぬいぐるみ（古本屋）"
+      ],
+      "note": "公式Xで2026-12-02の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905536289251586",
+      "restockDate": "2026-12-02"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2127545552955158731",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-01T08:29:22+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 御朱印帳（ドジっ子舞妓さん）",
+        "和装なみんなのミニフレームマグネット"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127545552955158731"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2127142450057851091",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-30T05:47:35+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "手触りのいいクリアファイル（ロゴ）",
+        "きゅーぶかすてら（いちご）",
+        "ちりめん巾着（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127142450057851091"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2126675628506349642",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-28T22:52:36+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 のれん（伏見稲荷なみんな）",
+        "さがら刺繍トートバッグ（ちいかわ）",
+        "さがら刺繍トートバッグ（ハチワレ）",
+        "さがら刺繍トートバッグ（うさぎ）",
+        "さがら刺繍ポーチ（ハチワレ）",
+        "さがら刺繍ポーチ（うさぎ）",
+        "ほどよいサイズの巾着（あんみつ）",
+        "ほどよいサイズの巾着（みんなもぐもぐ）",
+        "おみやげクッキー"
+      ],
+      "note": "公式Xで2026-11-29の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126675628506349642",
+      "restockDate": "2026-11-29"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2126451116556579316",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-28T08:00:28+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "和装なみんなのマスコット（くりまんじゅう）",
+        "和装なみんなのマスコット（シーサー）",
+        "和装なみんなのマスコット（ラッコ）",
+        "和装なみんなのマスコット（古本屋）"
+      ],
+      "note": "公式Xで2026-11-28の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126451116556579316",
+      "restockDate": "2026-11-28"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2126283160082170110",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-27T20:53:04+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ふくれジャガード ワイヤーポーチ（ハチワレ）",
+        "ガラス箸置き（古本屋）",
+        "稲荷なみんなのクリアファイル"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126283160082170110"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2126085917815566671",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-27T07:49:18+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "アクリルコーム キーホルダー（ちいかわ）",
+        "2.5丸がま口（うさぎ）",
+        "枡入りきんちゃくボーロ（ハチワレ）",
+        "和装なみんなのミニ提灯マグネット"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126085917815566671"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2126085820197310470",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-27T07:48:54+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "抹茶デニッシュ",
+        "竹炭焙煎珈琲缶",
+        "伏見店限定 稲荷だるまぬいぐるみ（シーサー）",
+        "伏見店限定 稲荷だるまぬいぐるみ（くりまんじゅう）",
+        "伏見店限定 稲荷だるまぬいぐるみ（古本屋）",
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（ハチワレ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "伏見店限定 マスキングテープ（FUSHIMIINARI）",
+        "伏見店限定 クリアファイル（FUSHIMIINARI）",
+        "クリアファイル（もぐもぐ）",
+        "伏見店限定 6連アクリルチャーム（KYOTO）",
+        "伏見店限定 アクリルクリップマグネット（FUSHIMIINARI）",
+        "伏見店限定 トレーディング アクリルスタンド",
+        "スクエアマグネット（ラーメン）",
+        "大きめトートバッグ（もぐもぐ）",
+        "伏見店限定 ランチサイズトートバッグ（FUSHIMIINARI）",
+        "フェイスタオル（もぐもぐ）",
+        "スマホに貼れるサイズのステッカー（うさぎ KYOTO）",
+        "ハンドタオル（もぐもぐ八ツ橋）",
+        "ハンドタオル（おにぎりドット）",
+        "湯呑み（どんぐり）",
+        "伏見店限定 稲荷なみんなのフレークシール",
+        "和装なみんなのフレークシール",
+        "箸 総柄 文様 藍",
+        "箸 総柄 文様 生成り",
+        "箸（ロゴ）"
+      ],
+      "note": "公式Xで2026-11-27の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126085820197310470",
+      "restockDate": "2026-11-27"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2125703845032665442",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-26T06:31:04+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "金平糖 きつね",
+        "和装なみんなのマスコット（うさぎ）",
+        "おかおポーチ"
+      ],
+      "note": "公式Xで2026-11-26の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2125703845032665442",
+      "restockDate": "2026-11-26"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2125703731455136009",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-26T06:30:37+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ふくれジャガード 舟形ポーチ（ちいかわ）",
+        "ふくれジャガード 舟形ポーチ（ハチワレ）",
+        "伏見店限定 クリアファイル（FUSHIMIINARI）",
+        "のれん（和装なみんな）",
+        "伏見店限定 稲荷だるまぬいぐるみ（モモンガ）",
+        "きゅーぶかすてら（プレーン）",
+        "抹茶ゴーフレット",
+        "ちいかわまんじゅう缶",
+        "枡入りきんちゃくボーロ（ちいかわ）",
+        "ちりめんポーチ（うさぎ）",
+        "スマホに貼れるサイズのステッカー（うさぎ KYOTO）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2125703731455136009"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2125378251069792372",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-25T08:57:17+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "抹茶クッキー",
+        "伏見店限定 稲荷だるまぬいぐるみ(うさぎ)",
+        "伏見店限定 ミニフレームマグネット 伏見稲荷な3人"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2125378251069792372"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2124801441248526408",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-23T18:45:15+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "さがら刺繍ポーチ（ちいかわ）"
+      ],
+      "note": "公式Xで2026-11-24の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2124801441248526408",
+      "restockDate": "2026-11-24"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2124801326253289668",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-23T18:44:47+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "和装なみんなのマスコット（うさぎ）",
+        "かぶせティッシュケース（ちいかわ）",
+        "舞妓さんなみんなのマスコット（ハチワレ）",
+        "伏見店限定 稲荷だるまぬいぐるみ（シーサー）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2124801326253289668"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2124451752644878488",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-22T19:35:42+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "鳥居トートバッグ",
+        "さがら刺繍ポーチ（ちいかわ）",
+        "おみやげクッキー",
+        "ちいかわミルクパン"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2124451752644878488"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2124084815217795086",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-21T19:17:38+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ハチワレチョコパン",
+        "フェイスタオル（もぐもぐ）",
+        "ふくれジャガード ポシェット（うさぎ）",
+        "和装なみんなのマスコット（くりまんじゅう）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2124084815217795086"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2124084718639665169",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-21T19:17:15+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 ボールペン（舞妓さんなみんな）"
+      ],
+      "note": "公式Xで2026-11-22の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2124084718639665169",
+      "restockDate": "2026-11-22"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2123712869938467156",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-20T18:39:39+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "かわらせんべい"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123712869938467156"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2123712776170549544",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-20T18:39:17+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "舞妓さんなみんなのマスコット（ハチワレ）",
+        "和装なみんなのマスコット（くりまんじゅう）",
+        "伏見店限定 メタルチャーム キーホルダー（きつね うさぎ）",
+        "ちいかわまんじゅう缶",
+        "クリアファイル（ラーメン）"
+      ],
+      "note": "公式Xで2026-11-21の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123712776170549544",
+      "restockDate": "2026-11-21"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2123379886824079623",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-19T20:36:30+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわばうむ",
+        "ガーゼハンドタオル（ロゴ）",
+        "伏見店限定 豆皿 伏見稲荷な3人",
+        "和装なみんなのミニ提灯マグネット",
+        "ミニ提灯マグネット（きつね面）",
+        "ミニ提灯マグネット（稲荷な3人）",
+        "舞妓さんなみんなのパタパタふせん",
+        "舞妓さんなみんなのポケッタブルエコバッグ",
+        "ミニ絵馬根付け（縁結び 古本屋）",
+        "ミニ絵馬根付け 開運招福（ラッコ）",
+        "ミニ絵馬根付け（必勝 うさぎ）",
+        "かぶせティッシュケース（うさぎ）",
+        "2.5丸がま口（うさぎ）",
+        "のれん（和装なみんな）",
+        "和装なみんなのマスキングテープ",
+        "スマホに貼れるサイズのステッカー（くりまんじゅう KYOTO）",
+        "スマホに貼れるサイズの和紙ステッカー （和装なちいかわ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なハチワレ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なうさぎ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なモモンガ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なラッコ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なシーサー）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なくりまんじゅう）",
+        "和装な みんなのパタパタメモ",
+        "ミニフレームマグネット（きつね面）",
+        "稲荷なみんなのクリアファイル"
+      ],
+      "note": "公式Xで2026-11-20の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123379886824079623",
+      "restockDate": "2026-11-20"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2123379797720252861",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-19T20:36:08+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわまんじゅう缶"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123379797720252861"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2123010467446845808",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-18T20:08:33+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 えびせんべい"
+      ],
+      "note": "公式Xで2026-11-19の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123010467446845808",
+      "restockDate": "2026-11-19"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2123010398593105965",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-18T20:08:17+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "和装なみんなのマスコット（くりまんじゅう）",
+        "ふくれジャガード ワイヤーポーチ（うさぎ）",
+        "伏見店限定 稲荷だるまぬいぐるみ（ハチワレ）",
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（ハチワレ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "和装なみんなのミニフレームマグネット",
+        "舞妓さんなみんなのポケッタブルエコバッグ",
+        "舞妓さんなみんなのパタパタふせん"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2123010398593105965"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2122634491017777161",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-17T19:14:33+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ミニ絵馬根付け（合格祈願 シーサー）"
+      ],
+      "note": "公式Xで2026-11-18の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2122634491017777161",
+      "restockDate": "2026-11-18"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2122634413632864257",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-17T19:14:15+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "金ピカお守り（和装なハチワレとラッコ）",
+        "伏見店限定 豆皿 伏見稲荷な3人",
+        "プリントえびせんべい",
+        "伏見店限定 稲荷だるまぬいぐるみ（古本屋）",
+        "ミニ絵馬根付け（縁結び 古本屋）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2122634413632864257"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2122481769815633929",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-17T09:07:42+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "舞妓さんなみんなのマスコット（うさぎ）",
+        "伏見店限定 稲荷だるまぬいぐるみ（シーサー）"
+      ],
+      "note": "公式Xで2026-11-17の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2122481769815633929",
+      "restockDate": "2026-11-17"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2122264455522505087",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-16T18:44:10+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "金ピカお守り（和装なちいかわとうさぎ）",
+        "ふくれジャガード 舟形ポーチ（うさぎ）",
+        "和装なみんなのミニ提灯マグネット",
+        "和装なみんなのマスコット（シーサー）",
+        "和装なみんなのマスコット（ラッコ）",
+        "和装なみんなのマスコット（古本屋）",
+        "御朱印帳（カラフルお弁当MIX）",
+        "てづくりもなか",
+        "伏見店限定 ミニ巾着2個セット（FUSHIMIINARI）",
+        "舞妓さんなみんなのマスコット（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2122264455522505087"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2121912668303036587",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-15T19:26:18+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "舞妓さんなみんなのマスコット（ちいかわ）",
+        "焼きかま（うさぎ）",
+        "稲荷なみんなのクリアファイル"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2121912668303036587"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2121865796095996289",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-15T16:20:02+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "さがら刺繍トートバッグ（ハチワレ）",
+        "ちいかわゼリーキャンディ",
+        "焼きかま（ちいかわ）",
+        "焼きかま（ハチワレ）",
+        "焼きかま（モモンガ）",
+        "焼きかま（くりまんじゅう）",
+        "金ピカお守り（和装なくりまんじゅうとシーサー）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2121865796095996289"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-confirmed-2121865422622609729",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-11-15T16:18:33+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "おみやげクッキー"
+      ],
+      "note": "公式Xで2026-11-15の再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2121865422622609729"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2121379816981287095",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-14T08:08:56+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわまんじゅう缶",
+        "きゅーぶかすてら（いちご）",
+        "伏見店限定 ミニフレームマグネット 伏見稲荷な3人"
+      ],
+      "note": "公式Xで2026-11-14の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2121379816981287095",
+      "restockDate": "2026-11-14"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2120852912113140131",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-12T21:15:12+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "不織布バッグ もぐもぐ",
+        "抹茶ゴーフレット",
+        "きゅーぶかすてら（抹茶）",
+        "きゅーぶかすてら（プレーン）",
+        "ガラス箸置き（古本屋）",
+        "小風呂敷（和装なくりまんじゅうとシーサー）",
+        "かわらせんべい"
+      ],
+      "note": "公式Xで2026-11-13の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120852912113140131",
+      "restockDate": "2026-11-13"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2120852709846995271",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-12T21:14:24+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 稲荷だるまぬいぐるみ(うさぎ)",
+        "ひとくちようかん",
+        "店員さんなマスコット（うさぎ）",
+        "金ピカお守り（和装なモモンガと古本屋）",
+        "ハンドタオル（もぐもぐ八ツ橋）",
+        "伏見店限定 伏見稲荷なぬいぐるみ（モモンガ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装なハチワレ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120852709846995271"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2120495115085250998",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-11T21:33:26+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわミルクパン",
+        "ハチワレチョコパン",
+        "伏見店限定 抹茶クッキー"
+      ],
+      "note": "公式Xで2026-11-12の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120495115085250998",
+      "restockDate": "2026-11-12"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2120494900823404951",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-11T21:32:35+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ちいかわまんじゅう缶"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120494900823404951"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2120292086172021096",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-11T08:06:41+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 伏見稲荷なマスコット（ラッコ）",
+        "メタルチャームきつね（ハチワレ）",
+        "トレーディングマット缶バッジ",
+        "小風呂敷（和装なモモンガと古本屋）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120292086172021096"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2120291771527909840",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-11T08:05:26+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 鈴付きアクリルキーホルダー（ちいかわ）",
+        "伏見店限定 鈴付きアクリルキーホルダー（ハチワレ）",
+        "伏見店限定 鈴付きアクリルキーホルダー（うさぎ）",
+        "伏見店限定 鈴付きアクリルキーホルダー（モモンガ）",
+        "伏見店限定 鈴付きアクリルキーホルダー（くりまんじゅう）",
+        "伏見店限定 鈴付きアクリルキーホルダー（シーサー）",
+        "稲荷なみんなの缶バッジinカプセル",
+        "伏見店限定 クリアファイル（FUSHIMIINARI）",
+        "スマホに貼れるサイズのステッカー（ちいかわ KYOTO）",
+        "スマホに貼れるサイズのステッカー（うさぎ KYOTO）",
+        "スマホに貼れるサイズのステッカー（モモンガ KYOTO）",
+        "スマホに貼れるサイズのステッカー（ラッコ KYOTO）",
+        "スマホに貼れるサイズのステッカー（あのこ KYOTO）",
+        "稲荷なみんなのクリアファイル",
+        "伏見店限定 稲荷なみんなのパタパタメモ",
+        "伏見店限定 豆皿 伏見稲荷な3人",
+        "抹茶クリーム大福",
+        "ぶぶる和紅茶"
+      ],
+      "note": "公式Xで2026-11-11の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2120291771527909840",
+      "restockDate": "2026-11-11"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2119788309698535695",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-09T22:44:51+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 稲荷だるまぬいぐるみ（ハチワレ）"
+      ],
+      "note": "公式Xで2026-11-10の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2119788309698535695",
+      "restockDate": "2026-11-10"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2119787991271186565",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-09T22:43:35+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 伏見稲荷なマスコット（ハチワレ）",
+        "伏見店限定 伏見稲荷なマスコット（うさぎ）",
+        "伏見店限定 伏見稲荷なマスコット（ちいかわ）",
+        "手触りのいい手ぬぐい（オデ）",
+        "金平糖 きつね",
+        "小風呂敷（和装なくりまんじゅうとシーサー）",
+        "もぐもぐお守り（ちいかわ）",
+        "もぐもぐお守り（ハチワレ）",
+        "大きめトートバッグ（もぐもぐ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2119787991271186565"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2119013286117359701",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-07T19:25:11+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "かわらせんべい"
+      ],
+      "note": "公式Xで2026-11-08の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2119013286117359701",
+      "restockDate": "2026-11-08"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2119012611325055452",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-07T19:22:30+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ガラス箸置き（古本屋）",
+        "伏見店限定 マグカップ（伏見稲荷なみんな）",
+        "伏見店限定 のれん（伏見稲荷なみんな）",
+        "伏見店限定 伏見稲荷なぬいぐるみ（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2119012611325055452"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2118662790328250604",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-06T20:12:26+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見店限定 鈴付きアクリルキーホルダー（ちいかわ）",
+        "手触りのいい手ぬぐい（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2118662790328250604"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2118307277522534858",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-05T20:39:45+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "やわらか竹タオル（ちいかわ）",
+        "やわらか竹タオル（ハチワレ）",
+        "さがら刺繍ポーチ（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2118307277522534858"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2118307200238309616",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-05T20:39:27+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "枡入りきんちゃくボーロ（ちいかわ）",
+        "枡入りきんちゃくボーロ（ハチワレ）",
+        "枡入りきんちゃくボーロ（うさぎ）",
+        "てづくりもなか",
+        "ちいかわまんじゅう缶",
+        "えびせんべい",
+        "金平糖 きつね",
+        "焼きかま（和装なちいかわ）",
+        "焼きかま（和装なハチワレ）",
+        "焼きかま（和装なうさぎ）",
+        "焼きかま（和装なモモンガ）",
+        "焼きかま（和装なくりまんじゅう）",
+        "ぺこりソーラー（ちいかわ）",
+        "ぺこりソーラー（ハチワレ）",
+        "ぺこりソーラー（うさぎ）",
+        "小風呂敷（和装なハチワレとラッコ）",
+        "和装なみんなカードセット",
+        "伏見店限定 鈴付きアクリルキーホルダー（稲荷なラッコ）",
+        "刺繍入り 今治産ハンカチタオル（和装なちいかわ）",
+        "刺繍入り 今治産ハンカチタオル（和装なハチワレ）",
+        "刺繍入り 今治産ハンカチタオル 和装なうさぎ",
+        "不織布バッグ きつね面",
+        "金ピカお守り（和装なちいかわとうさぎ）",
+        "金ピカお守り（和装なハチワレとラッコ）",
+        "金ピカお守り（和装なくりまんじゅうとシーサー）",
+        "金ピカお守り（和装なモモンガと古本屋）",
+        "ミニ絵馬根付け（健康 ちいかわ）",
+        "ミニ絵馬根付け（交通安全 ハチワレ）",
+        "ミニ絵馬根付け（必勝 うさぎ）",
+        "ミニ絵馬根付け（心願成就 モモンガ）",
+        "ミニ絵馬根付け（縁結び 古本屋）",
+        "ミニ絵馬根付け（金運上昇 くりまんじゅう）",
+        "ミニ絵馬根付け 開運招福（ラッコ）",
+        "ミニ絵馬根付け（合格祈願 シーサー）",
+        "クリアファイル（ちいかわ わ!!）"
+      ],
+      "note": "公式Xで2026-11-06の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2118307200238309616",
+      "restockDate": "2026-11-06"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-confirmed-2118306804354756878",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-11-05T20:37:53+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "ひとくちようかん",
+        "ちいかわゼリーキャンディ"
+      ],
+      "note": "公式Xで2026-11-05の再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2118306804354756878"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2118306443996901425",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-05T20:36:27+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "かわらせんべい",
+        "手触りのいい手ぬぐい（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2118306443996901425"
     }
   ]
 }
