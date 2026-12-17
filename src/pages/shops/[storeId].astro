@@ -61,7 +61,7 @@ const history = getStockProductsForStore(store.id).map(item => {
     latest: item.events[item.events.length - 1],
   };
 });
-const products: (Good & { history: typeof history })[] = [
+let products: (Good & { history: typeof history; variants?: { name: string; illustration?: Good['illustration'] }[] })[] = [
   ...catalog.sort((a, b) => (b.release ?? '').localeCompare(a.release ?? '')).map(product => ({
     ...product, history: history.filter(item => item.product === product),
   })),
@@ -69,12 +69,99 @@ const products: (Good & { history: typeof history })[] = [
     name: item.name, history: [item], series: '公式告知に掲載',
   })),
 ].sort((a, b) => (b.history[0]?.latest.reportedAt ?? '').localeCompare(a.history[0]?.latest.reportedAt ?? ''));
+const verifiedPrices: Record<string, [number, string]> = {
+  '伏見店限定 伏見稲荷なぬいぐるみ（モモンガ）': [2530, 'chgs-0125'],
+  '伏見店限定 伏見稲荷なぬいぐるみ（古本屋）': [2530, 'chgs-0129'],
+  '伏見店限定 伏見稲荷なぬいぐるみ（うさぎ）': [2530, 'chgs-0006'],
+  '伏見店限定 伏見稲荷なマスコット（ちいかわ）': [1760, 'chgs-0001'],
+  '伏見店限定 伏見稲荷なマスコット（ハチワレ）': [1760, 'chgs-0002'],
+  '伏見店限定 伏見稲荷なマスコット（うさぎ）': [1760, 'chgs-0003'],
+  '伏見店限定 伏見稲荷なマスコット（モモンガ）': [1760, 'chgs-0130'],
+  '伏見店限定 伏見稲荷なマスコット（ラッコ）': [1760, 'chgs-0133'],
+  '伏見店限定 御朱印帳（ドジっ子舞妓さん）': [3300, 'cmf023'],
+  '伏見店限定 6連アクリルチャーム（KYOTO）': [1540, 'chgs-0014'],
+  '伏見店限定 マスキングテープ（FUSHIMIINARI）': [605, 'chgs-0007'],
+  '伏見店限定 のれん（伏見稲荷なみんな）': [3850, 'cmf035'],
+  'ガラス箸置き（古本屋）': [550, 'chgs-0088'],
+  '伏見店限定 稲荷なみんなのフレークシール': [660, 'chgs-0116'],
+  '伏見店限定 豆皿 伏見稲荷な3人': [990, 'cmf033'],
+  '伏見店限定 ミニ巾着2個セット（FUSHIMIINARI）': [1320, 'chgs-0036'],
+  '伏見店限定 ボールペン（舞妓さんなみんな）': [825, 'cmf048'],
+  '伏見店限定 クリアファイル（FUSHIMIINARI）': [385, 'chgs-0010'],
+  '手触りのいい手ぬぐい（オデ）': [1430, 'chgs-0220'],
+  '箸 総柄 文様 藍': [1100, 'cmh037-01'],
+  'アクリルコーム キーホルダー（ちいかわ）': [990, 'chgs-0227'],
+  '湯呑み（どんぐり）': [1430, 'chgs-0107'],
+  'ミニ提灯マグネット（きつね面）': [770, 'cmf002'],
+  '不織布バッグ もぐもぐ': [880, 'cmh018'],
+  '不織布バッグ きつね面': [880, 'cmf012'],
+  'もぐもぐお守り（ちいかわ）': [935, 'chgs-0101'],
+  'もぐもぐお守り（ハチワレ）': [935, 'chgs-0102'],
+  'もぐもぐお守り（うさぎ）': [935, 'chgs-0103'],
+  'もぐもぐお守り（モモンガ）': [935, 'chgs-0104'],
+  'ミニ絵馬根付け（健康 ちいかわ）': [495, 'cmh002-01'],
+  'ミニ絵馬根付け（交通安全 ハチワレ）': [495, 'cmh002-02'],
+  'ミニ絵馬根付け（必勝 うさぎ）': [495, 'cmh002-03'],
+  'ミニ絵馬根付け（金運上昇 くりまんじゅう）': [495, 'cmh002-04'],
+  'ミニ絵馬根付け（心願成就 モモンガ）': [495, 'cmh002-06'],
+  'ミニ絵馬根付け（合格祈願 シーサー）': [495, 'cmh002-07'],
+  'ミニ絵馬根付け（縁結び 古本屋）': [495, 'cmh002-08'],
+  '伏見店限定 稲荷なみんなのパタパタメモ': [660, 'chgs-0115'],
+  '伏見店限定 鈴付きアクリルキーホルダー（ちいかわ）': [770, 'chgs-0117'],
+  '伏見店限定 鈴付きアクリルキーホルダー（うさぎ）': [770, 'chgs-0119'],
+  '伏見店限定 鈴付きアクリルキーホルダー（モモンガ）': [770, 'chgs-0120'],
+  '伏見店限定 鈴付きアクリルキーホルダー（くりまんじゅう）': [770, 'chgs-0121'],
+  '伏見店限定 稲荷だるまぬいぐるみ（モモンガ）': [2420, 'chgs-0189'],
+  '伏見店限定 稲荷だるまぬいぐるみ（シーサー）': [2420, 'chgs-0191'],
+  '伏見店限定 稲荷だるまぬいぐるみ（古本屋）': [2420, 'chgs-0193'],
+};
 if (store.id === 'mogumogu-fushimi') {
   for (const product of products) {
+    const price = verifiedPrices[product.name];
+    if (price && product.price === undefined) {
+      product.price = price[0];
+      product.onlinePrice = true;
+      product.source = 'https://chiikawamogumogu.shop/products/' + price[1];
+    }
     product.illustration ??= getFushimiGoodsArt(product.name);
   }
 }
+if (store.id === 'mogumogu-fushimi') {
+  for (const product of products) {
+    if (!product.scope && (/伏見店限定|京都伏見店限定/.test(product.name) || ['ミニ提灯マグネット（きつね面）', '不織布バッグ きつね面'].includes(product.name))) product.scope = 'exclusive';
+  }
+}
+// Group only variants explicitly identified as the same daruma product line.
+if (store.id === 'mogumogu-fushimi') {
+  const group = products.filter(item => /^伏見店限定 稲荷だるまぬいぐるみ（[^）]+）$/.test(item.name));
+  if (group.length > 1) {
+    const combinedHistory = group.flatMap(item => item.history.map(record => ({
+      ...record, variant: item.name.match(/（([^）]+)）/u)?.[1] ?? record.variant,
+    }))).sort((a, b) => b.latest.reportedAt.localeCompare(a.latest.reportedAt));
+    const first = group[0];
+    const combined = {
+      ...first, name: '伏見店限定 稲荷だるまぬいぐるみ',
+      detail: 'キャラクター別の告知を確認できます', variants: group.map(item => ({
+        name: item.name.match(/（([^）]+)）/u)?.[1] ?? item.name, illustration: item.illustration,
+      })), history: combinedHistory,
+    };
+    products = products.filter(item => !group.includes(item));
+    products.push(combined);
+    products.sort((a, b) => (b.history[0]?.latest.reportedAt ?? '').localeCompare(a.history[0]?.latest.reportedAt ?? ''));
+  }
+}
 const limited = products.filter(item => item.scope === 'exclusive').length;
+const categoryFor = (rawName: string) => {
+  const name = rawName.replaceAll('くりまんじゅう', '');
+  if (/クッキー|せんべい|ゴーフレット|カステラ|かすてら|ボーロ|まんじゅう|キャンディ|金平糖|パン|ばうむ|バウム|もなか|ようかん|大福|デニッシュ|焼きかま|琥珀糖/.test(name)) return 'お菓子';
+  if (/珈琲|コーヒー|紅茶|茶葉/.test(name)) return '食品';
+  if (/ぬいぐるみ/.test(name)) return 'ぬいぐるみ';
+  if (/マスコット/.test(name)) return 'マスコット';
+  if (/バッグ|ポーチ|ポシェット|巾着|がま口|トート/.test(name)) return 'バッグ';
+  if (/ファイル|ステッカー|シール|テープ|ふせん|メモ|ボールペン|ノート/.test(name)) return '文房具';
+  return '雑貨';
+};
+const recentTickets = store.notices.filter(item => item.title === '当日分の整理券を配布終了' && item.announcedAt).slice(0, 2);
 const noticeGroups = splitStoreNotices(store.notices);
 const sections = [
   ['entry', '入店・整理券'], ['news', 'お知らせ'], ['goods', 'グッズ'],
@@ -98,6 +185,14 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       </div>
       <img src={store.illustration} alt="" width="400" height="245" />
     </header>
+    {store.id === 'mogumogu-fushimi' && <aside class="visit-summary" aria-label="来店前の確認">
+      <strong>本日の入店方法は最新情報を確認</strong>
+      <p>土日祝は事前予約制。平日は混雑時に整理券を配布する場合があります。</p>
+      <p data-entry-until="2027-01-11" hidden={today > "2027-01-11"}>2026年12月25日〜2027年1月11日は毎日事前予約制です。</p>
+      <p>当日の入場制限は最新の店舗お知らせをご確認ください。</p>
+      {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知 {recentTickets.map(item => dateLabel(item.date) + ' ' + item.announcedAt!.slice(11, 16)).join('・')}（告知時刻）</p>}
+      <a href="#entry">入店方法を見る ↓</a>　<a href="#news">店舗のお知らせ ↓</a>
+    </aside>}
     <nav class="jump" aria-label="ページ内の案内">
       {sections.map(([id, title]) => <a href={`#${id}`}>{title}<span aria-hidden="true">↓</span></a>)}
     </nav>
@@ -152,13 +247,21 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
           <button type="button" data-scope="exclusive" aria-pressed="false">{store.branch}限定</button>
           <button type="button" data-scope="shared" aria-pressed="false">店舗共通</button>
         </div>
-        <label><input type="checkbox" /> 1,000円以内</label>
+        <div class="choices category-choices" role="group" aria-label="商品カテゴリー">
+          {['すべて', 'ぬいぐるみ', 'マスコット', '雑貨', '文房具', 'バッグ', 'お菓子', '食品'].map((label, i) => <button type="button" data-category={i ? label : 'all'} aria-pressed={i === 0}>{label}</button>)}
+        </div>
+        <div class="choices character-choices" role="group" aria-label="キャラクター">
+          {['すべて', 'ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'].map((label, i) => <button type="button" data-character={i ? label : 'all'} aria-pressed={i === 0}>{label}</button>)}
+        </div>
+        <label><input type="checkbox" class="budget" /> 1,000円以内（価格未確認を除く）</label>
+        <label><input type="checkbox" class="restocks" /> 再入荷の履歴あり</label>
+        <label>並び順 <select class="sort-order" aria-label="商品の並び順"><option value="latest">最新のお知らせ順</option><option value="release">発売日が新しい順</option><option value="price">価格が安い順</option></select></label>
         <button type="button" class="clear">条件をクリア</button>
       </div>
       <p class="result note" role="status"></p>
       <ul class="catalog">
-        {products.map(product => <li data-group={product.scope} data-price={product.price}
-          data-search={[product.name, product.series, product.detail, ...product.history.map(item => item.name)].join(' ')}>
+        {products.map(product => <li data-release={product.release} data-latest={product.history[0]?.latest.reportedAt} data-group={product.scope} data-price={product.price} data-category={categoryFor(product.name)} data-restock={product.history.some(item => item.events.some(event => event.status === 'restock-announced' || event.status === 'restock-confirmed')) ? 'yes' : 'no'}
+          data-search={[product.name, product.series, product.detail, ...(product.variants?.map(item => item.name) ?? []), categoryFor(product.name), categoryFor(product.name) === 'お菓子' ? 'お土産 おみやげ 食品' : '', ...product.history.map(item => item.name)].join(' ')}>
           {product.illustration && <figure class="goods-art">
             <Image src={product.illustration.src} alt={product.illustration.alt} width={720}
               format="webp" quality={84} loading="lazy" decoding="async" />
@@ -174,8 +277,13 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
             {product.release && <time datetime={product.release}>{dateLabel(product.release)} {product.onlineRelease ? '通販発売' : '発売'}</time>}
             {product.price !== undefined && <span>{product.onlinePrice && <small>通販参考 </small>}<strong>{product.price.toLocaleString('ja-JP')}円</strong></span>}
           </div>}
+          {product.variants && <div class="variant-images" aria-label="キャラクター別の画像">
+            {product.variants.map(variant => variant.illustration && <button type="button" class="variant-image" data-name={variant.name} aria-pressed="false" aria-label={variant.name + 'のイメージを表示'}>
+              <Image src={variant.illustration.src} alt="" width={320} format="webp" quality={75} loading="lazy" /><span>{variant.name}</span>
+            </button>)}
+          </div>}
           {product.history.length > 0 && <div class="item-stock">
-            {product.history.map(item => <details class="item-history">
+            {product.history.map(item => <details class="item-history" data-variant={item.variant ?? item.name}>
               <summary>
                 <span class="stock-meta">
                   {item.variant && <b>{item.variant}</b>}
@@ -242,6 +350,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
           {store.notices.map(item => <li><a href={item.url} data-official target="_blank" rel="noopener noreferrer">{dateLabel(item.date)}　{item.title}</a></li>)}
           {store.collections.map(item => <li><a href={item.source} data-official target="_blank" rel="noopener noreferrer">{dateLabel(item.date)} 発売　{item.title}</a></li>)}
           {additionalGoods.map(item => <li><a href={item.source} data-official target="_blank" rel="noopener noreferrer">{item.name}の公式情報</a></li>)}
+          {products.filter(item => item.source).map(item => <li><a href={item.source} data-official target="_blank" rel="noopener noreferrer">{item.name}の公式通販情報</a></li>)}
           {reports.map(item => <li><a href={item.sourceUrl} data-official target="_blank" rel="noopener noreferrer">{dateLabel(item.reportedAt)}　{stockLabels[item.status]}（{item.sourceLabel}）</a></li>)}
           {campaigns.map(item => <li><a href={item.officialUrl} data-official target="_blank" rel="noopener noreferrer">{item.title}</a></li>)}
         </ul>
@@ -275,6 +384,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   function scheduleNoticesUpdate() {
     updateNotices();
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    for (const entry of document.querySelectorAll<HTMLElement>('[data-entry-until]')) {
+      entry.hidden = Boolean(entry.dataset.entryUntil && entry.dataset.entryUntil < today);
+    }
     for (const label of document.querySelectorAll<HTMLElement>('[data-plan-date]')) {
       const plannedDate = label.dataset.planDate;
       if (plannedDate) label.textContent = plannedDate < today ? '予定日経過・入荷未確認' : '再入荷予定';
@@ -286,10 +398,26 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   scheduleNoticesUpdate();
 
   const goods = document.querySelector<HTMLElement>('#goods')!;
+  goods.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(button => button.addEventListener('click', () => {
+    const card = button.closest('li');
+    const target = card?.querySelector<HTMLImageElement>('.goods-art img');
+    const selected = button.querySelector<HTMLImageElement>('img');
+    if (target && selected && card) {
+      target.src = selected.src; target.srcset = ''; target.alt = (button.dataset.name ?? '') + 'の商品イメージ';
+      card.dataset.selectedVariant = button.dataset.name ?? '';
+      character = 'all';
+      card.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      render();
+    }
+  }));
   const filters = goods.querySelector<HTMLElement>('.filters')!;
   const search = filters.querySelector<HTMLInputElement>('input[type="search"]')!;
-  const budget = filters.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  const budget = filters.querySelector<HTMLInputElement>('.budget')!;
   const scopes = [...filters.querySelectorAll<HTMLButtonElement>('button[data-scope]')];
+  const categories = [...filters.querySelectorAll<HTMLButtonElement>('button[data-category]')];
+  const characters = [...filters.querySelectorAll<HTMLButtonElement>('button[data-character]')];
+  const restocks = filters.querySelector<HTMLInputElement>('.restocks')!;
+  const sortOrder = filters.querySelector<HTMLSelectElement>('.sort-order')!;
   const more = goods.querySelector<HTMLButtonElement>('#more-goods')!;
   const result = goods.querySelector<HTMLElement>('.result')!;
   const list = goods.querySelector<HTMLElement>('.catalog')!;
@@ -301,6 +429,8 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     price: element.dataset.price ? Number(element.dataset.price) : undefined,
   }));
   let scope = 'all';
+  let category = 'all';
+  let character = 'all';
   const pageSize = 6;
   let shown = pageSize;
 
@@ -309,13 +439,29 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     const matches = ({ element, text, price }: typeof items[number]) => (
       (scope === 'all' || element.dataset.group === scope)
       && (!budget.checked || (price !== undefined && price <= 1000))
+      && (!restocks.checked || element.dataset.restock === 'yes')
+      && (category === 'all' || element.dataset.category === category)
+      && (character === 'all' || text.includes(normalize(character)))
       && terms.every(term => text.includes(term))
     );
-    const matching = items.filter(matches);
+    const matching = items.filter(matches).sort((a, b) => {
+      if (sortOrder.value === 'price') return (a.price ?? Infinity) - (b.price ?? Infinity);
+      if (sortOrder.value === 'release') return (b.element.dataset.release ?? '').localeCompare(a.element.dataset.release ?? '');
+      return (b.element.dataset.latest ?? '').localeCompare(a.element.dataset.latest ?? '');
+    });
+    matching.forEach(item => list.append(item.element));
     const count = matching.length;
     const visible = new Set(matching.slice(0, shown));
-    for (const item of items) item.element.hidden = !visible.has(item);
+    for (const item of items) {
+      item.element.hidden = !visible.has(item);
+      const charTerm = item.element.dataset.selectedVariant || (character !== 'all' ? character : ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'].find(name => normalize(search.value).includes(normalize(name))));
+      const histories = [...item.element.querySelectorAll<HTMLElement>('.item-history')];
+      const hasMatchingVariant = charTerm && histories.some(history => normalize(history.dataset.variant ?? '').includes(normalize(charTerm)));
+      for (const history of histories) history.hidden = Boolean(hasMatchingVariant && !normalize(history.dataset.variant ?? '').includes(normalize(charTerm!)));
+    }
     for (const button of scopes) button.setAttribute('aria-pressed', String(scope === button.dataset.scope));
+    for (const button of categories) button.setAttribute('aria-pressed', String(category === button.dataset.category));
+    for (const button of characters) button.setAttribute('aria-pressed', String(character === button.dataset.character));
     const found = `${count}品目中 ${Math.min(count, shown)}品目を表示`;
     result.textContent = count ? found
       : '該当する商品はありません。キーワードや条件を変えてください。';
@@ -329,6 +475,17 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   }
   search.addEventListener('input', filter);
   budget.addEventListener('change', filter);
+  restocks.addEventListener('change', filter);
+  sortOrder.addEventListener('change', filter);
+  for (const button of categories) button.addEventListener('click', () => { category = button.dataset.category!; filter(); });
+  for (const button of characters) button.addEventListener('click', () => {
+    character = button.dataset.character!;
+    for (const item of items) {
+      delete item.element.dataset.selectedVariant;
+      item.element.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(option => option.setAttribute('aria-pressed', 'false'));
+    }
+    filter();
+  });
   for (const button of scopes) {
     button.addEventListener('click', () => {
       scope = button.dataset.scope!;
@@ -337,7 +494,15 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   }
   function resetFilters(newScope: string) {
     scope = newScope;
+    for (const item of items) {
+      delete item.element.dataset.selectedVariant;
+      item.element.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    }
     budget.checked = false;
+    restocks.checked = false;
+    sortOrder.value = 'latest';
+    category = 'all';
+    character = 'all';
     search.value = '';
     filter();
   }
@@ -391,6 +556,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .store-page p, h3, dl, dd, ul { margin: 0; }
   .breadcrumb, .note, .price time, small { color: var(--muted); font-size: 13px; line-height: 1.7; }
   .store-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; background: linear-gradient(115deg, #ffede3, #fff4d9); border-radius: 24px; padding: clamp(20px, 4vw, 38px); margin: 18px 0 14px; }
+  .visit-summary { background: #fff6ef; border: 1px solid var(--line-color); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 14px; }
+  .visit-summary p { margin: 5px 0; }
+  .category-choices, .character-choices { flex-basis: 100%; }
   .store-hero img { width: 100%; height: auto; }
   .store-hero h1 { margin: 8px 0 10px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; color: #56352f; }
   .store-hero h1 span { display: inline-block; }
@@ -437,6 +605,9 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .goods-art { margin: 0 0 7px; }
   .goods-art img { display: block; width: min(100%, 160px); height: auto; margin-inline: auto; border-radius: 9px; }
   .goods-art figcaption { margin-top: 5px; color: #74524a; text-align: center; font-size: 12px; line-height: 1.6; }
+  .variant-images { display: flex; flex-wrap: wrap; gap: 4px; }
+  .variant-image { padding: 3px; font-size: 10px; display: grid; justify-items: center; }
+  .variant-image img { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; }
   .price { justify-content: space-between; margin-top: auto; padding-top: 8px; }
   .price strong { color: var(--accent); font-size: 18px; }
   .price > span { margin-inline-start: auto; }
@@ -498,7 +669,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
     .catalog > li:has(> .goods-art) > :not(.goods-art, .item-stock) { grid-column: 2; min-width: 0; }
     .catalog > li > .goods-art { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
     .catalog > li > .goods-art figcaption { font-size: 10px; line-height: 1.4; }
-    .catalog > li > .item-stock { grid-column: 1 / -1; }
+    .catalog > li > .item-stock, .catalog > li > .variant-images { grid-column: 1 / -1 !important; }
     .price { padding-top: 0; }
   }
   @media (max-width: 370px) {
