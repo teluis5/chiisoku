@@ -7,6 +7,7 @@ import { storeGuides } from '../../data/store-guides';
 import { getShopCampaigns } from '../../data/shop-campaigns';
 import { getStockProductsForStore, getStockReportsForStore } from '../../data/stock-reports';
 import { fushimiAdditionalGoods, fushimiStockVariants } from '../../data/mogumogu-fushimi-goods';
+import { getFushimiGoodsArt } from '../../data/mogumogu-fushimi-art';
 import { splitStoreNotices } from '../../data/store-notice-display';
 
 export function getStaticPaths() {
@@ -68,6 +69,11 @@ const products: (Good & { history: typeof history })[] = [
     name: item.name, history: [item], series: '公式告知に掲載',
   })),
 ].sort((a, b) => (b.history[0]?.latest.reportedAt ?? '').localeCompare(a.history[0]?.latest.reportedAt ?? ''));
+if (store.id === 'mogumogu-fushimi') {
+  for (const product of products) {
+    product.illustration ??= getFushimiGoodsArt(product.name);
+  }
+}
 const limited = products.filter(item => item.scope === 'exclusive').length;
 const noticeGroups = splitStoreNotices(store.notices);
 const sections = [
@@ -135,6 +141,7 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
       <p>{store.goodsIntro}</p>
       <p class="note">価格は発売時または公式通販の掲載価格です。再入荷・品切れの日時は公式の投稿時刻で、現在の店頭在庫は未確認です。</p>
       <p class="note">再入荷・品切れの告知が新しい商品から表示します。告知がない商品は発売日順です。</p>
+      {store.id === 'mogumogu-fushimi' && <p class="note">同じ種類の商品には共通のAI生成イメージを使用しています。</p>}
       <div class="stock-anchor" id="stock">
         {reports.map(report => <span id={report.id} class="report-anchor"></span>)}
       </div>
