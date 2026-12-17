@@ -27,7 +27,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 
 <Layout
   title={`${product.name}の再入荷・品切れ履歴｜${store.name}｜ちいそく`}
-  description={`${store.name}での「${product.name}」の再入荷予定・品切れ報告を公式投稿の日時と出典付きで時系列にまとめています。店頭の実際の販売期間は投稿だけでは特定できません。`}
+  description={`${store.name}での「${product.name}」の再入荷・品切れの告知を公式投稿の日時と出典付きで時系列にまとめています。店頭の実際の販売期間は投稿だけでは特定できません。`}
 >
   <main class="wrap stock-product-page">
     <p class="product-breadcrumb"><a href="/">ホーム</a> / <a href="/stock/">再入荷・品切れ情報</a> / <a href={`/stock/stores/${store.id}/`}>{store.name}</a> / {product.name}</p>
@@ -40,7 +40,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 
     <section class="product-stock-summary" aria-label="報告の集計">
       <div><strong>{product.events.length}</strong><span>公式投稿</span></div>
-      <div><strong>{plannedRestocks}</strong><span>再入荷予定の告知</span></div>
+      <div><strong>{plannedRestocks}</strong><span>再入荷の告知</span></div>
       <div><strong>{confirmedRestocks}</strong><span>再入荷確認</span></div>
       <div><strong>{soldOutReports}</strong><span>品切れ報告</span></div>
     </section>
@@ -63,7 +63,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
       ) : (
         <div class="availability-unknown">
           <strong>店頭での販売期間は、今ある投稿からは特定できません。</strong>
-          <p>再入荷予定の告知は実際の入荷確認とは異なります。公式投稿にある品切れ報告や予定日を、そのまま販売開始日・終了日として扱わずに掲載しています。</p>
+          <p>再入荷の告知は実際の入荷確認とは異なります。公式投稿にある品切れ報告や告知された再入荷日を、そのまま販売開始日・終了日として扱わずに掲載しています。</p>
         </div>
       )}
     </section>
@@ -81,11 +81,11 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
             <article class="timeline-card">
               <div class="timeline-top">
                 <span class:list={['timeline-status', event.status === 'sold-out-reported' ? 'status-sold-out' : 'status-restock']}>
-                  {getStockStatusLabel(event.status)}
+                  {getStockStatusLabel(event.status, event.announcementWording)}
                 </span>
                 <time datetime={event.reportedAt}>{formatDate(event.reportedAt)}</time>
               </div>
-              {event.restockDate && <p class="timeline-restock-date">告知された再入荷予定日：<time datetime={event.restockDate}>{formatDay(event.restockDate)}</time>（入荷実績は別途未確認）</p>}
+              {event.restockDate && <p class="timeline-restock-date">{event.announcementWording === '再入荷予定' ? '告知された再入荷予定日' : '告知された再入荷日'}：<time datetime={event.restockDate}>{formatDay(event.restockDate)}</time>（入荷実績は別途未確認）</p>}
               <p class="timeline-note">{event.note}</p>
               <a data-official href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{event.sourceLabel}の投稿を確認 ↗</a>
             </article>

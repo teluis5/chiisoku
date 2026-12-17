@@ -25,7 +25,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 
   {!compact && <div class="stock-filters" aria-label="在庫情報を絞り込む">
     <label class="stock-search-label">{storeId ? '商品名' : '商品・店舗名'}<input type="search" data-stock-search placeholder={storeId ? '例：ポーチ' : '例：小樽店、ポーチ'} autocomplete="off" /></label>
-    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷予定</option><option value="restock-confirmed">再入荷確認</option><option value="sold-out-reported">品切れ報告</option></select></label>
+    <label>状態<select data-stock-status-filter><option value="">すべての状態</option><option value="restock-announced">再入荷の告知</option><option value="restock-confirmed">再入荷確認</option><option value="sold-out-reported">品切れ報告</option></select></label>
     {!storeId && <label>店舗<select data-stock-store-filter><option value="">すべての店舗</option>{storeOptions.map(([id, name]) => <option value={id}>{name}</option>)}</select></label>}
   </div>}
 
@@ -39,6 +39,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
       class="stock-card"
       data-stock-card
       data-status={report.status}
+      data-announcement-wording={report.announcementWording}
       data-store={report.storeId}
       data-reported-at={report.reportedAt}
       data-restock-date={report.restockDate}
@@ -46,7 +47,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
     >
       <div class="stock-card-top">
         <span class:list={['stock-status', report.status !== 'sold-out-reported' ? 'status-restock' : 'status-sold-out']} data-stock-label>
-          {getStockStatusLabel(report.status)}
+          {getStockStatusLabel(report.status, report.announcementWording)}
         </span>
         <span class="stock-freshness" data-stock-freshness>報告時点</span>
       </div>
@@ -64,7 +65,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
   </div>
 
   {!compact && <p class="stock-empty" data-stock-empty hidden>条件に合う報告はありません。検索語や絞り込みを変えてください。</p>}
-  {compact && <p class="stock-footnote">品切れ情報は投稿時点の報告です。再入荷予定日を過ぎた商品も、販売状況は未確認です。</p>}
+  {compact && <p class="stock-footnote">品切れ情報は投稿時点の報告です。再入荷が告知された日を過ぎた商品も、販売状況は未確認です。</p>}
 </section>
 
 <script>
@@ -97,7 +98,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
         if (label?.dataset && card.dataset.status === 'sold-out-reported') label.textContent = '過去の品切れ報告';
       }
 
-      if (card.dataset.status === 'restock-announced' && card.dataset.restockDate) {
+      if (card.dataset.status === 'restock-announced' && card.dataset.announcementWording === '再入荷予定' && card.dataset.restockDate) {
         const today = tokyoDate();
         const planned = card.dataset.restockDate;
         if (planned < today) {

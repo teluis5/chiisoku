@@ -5,6 +5,8 @@ export type StockStatus = 'restock-announced' | 'restock-confirmed' | 'sold-out-
 export interface StockReport {
   id: string;
   status: StockStatus;
+  /** 公式文面の区別。告知時点の表現であり、入荷実績を確定するものではない。 */
+  announcementWording?: '再入荷いたします' | '再入荷予定';
   reportedAt: string;
   restockDate?: string;
   storeId: string;
@@ -30,6 +32,8 @@ export interface StockStoreSummary {
 export interface StockProductEvent {
   reportId: string;
   status: StockStatus;
+  /** 公式文面の区別。告知時点の表現であり、入荷実績を確定するものではない。 */
+  announcementWording?: '再入荷いたします' | '再入荷予定';
   reportedAt: string;
   restockDate?: string;
   note: string;
@@ -129,6 +133,7 @@ const productGroups = stockReports.reduce((groups, report) => {
     group.events.push({
       reportId: report.id,
       status: report.status,
+      announcementWording: report.announcementWording,
       reportedAt: report.reportedAt,
       restockDate: report.restockDate,
       note: report.note,
@@ -174,8 +179,10 @@ export function getStockProductPath(storeId: string, productName: string): strin
   return stockHistoryPaths.has(history) ? history : `${store}#${id}`;
 }
 
-export function getStockStatusLabel(status: StockStatus): string {
-  if (status === 'restock-announced') return '再入荷予定の告知';
+export function getStockStatusLabel(status: StockStatus, wording?: StockReport['announcementWording']): string {
+  if (status === 'restock-announced' && wording === '再入荷いたします') return '再入荷の告知';
+  if (status === 'restock-announced' && wording === '再入荷予定') return '再入荷予定の告知';
+  if (status === 'restock-announced') return '再入荷の告知';
   if (status === 'restock-confirmed') return '再入荷を確認';
   return '品切れ報告';
 }

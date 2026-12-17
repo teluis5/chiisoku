@@ -29,14 +29,14 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', ye
           <span><strong>{store.soldOutCount}</strong>品切れ報告</span>
         </div>
         <p class="store-overview-date">最新投稿　<time datetime={store.latestReportedAt}>{dateFormat.format(new Date(store.latestReportedAt))}</time></p>
-        {store.latest && <p class="latest"><strong>{getStockStatusLabel(store.latest.status)}</strong>
+        {store.latest && <p class="latest"><strong>{getStockStatusLabel(store.latest.status, store.latest.announcementWording)}</strong>
           {store.latest.products.slice(0, 2).join('、')}{store.latest.products.length > 2 && ` ほか${store.latest.products.length - 2}点`}
         </p>}
         <span class="store-overview-link">店舗ページを見る <span aria-hidden="true">→</span></span>
       </a>
     ))}
   </div>
-  <p class="overview-note">状態の件数は投稿に記載された内容です。再入荷予定日を過ぎた情報も含みます。</p>
+  <p class="overview-note">状態の件数は投稿に記載された内容です。過去の再入荷の告知も含みます。</p>
 </section>
 
 <style>

@@ -8,7 +8,7 @@ const updated = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year:
 
 <Layout
   title="ちいかわグッズの再入荷・品切れ情報｜店舗別の在庫報告と更新日時"
-  description="ちいかわグッズの再入荷予定・入荷確認・品切れ報告を公式Xの投稿から店舗別に掲載。商品名や店舗名で絞り込み、報告日時と出典を確認できます。"
+  description="ちいかわグッズの再入荷の告知・入荷確認・品切れ報告を公式Xの投稿から店舗別に掲載。商品名や店舗名で絞り込み、報告日時と出典を確認できます。"
 >
   <main class="wrap stock-page">
     <p class="stock-breadcrumb"><a href="/">ホーム</a> / グッズの再入荷・品切れ情報</p>
@@ -16,8 +16,8 @@ const updated = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year:
       <p class="eyebrow">RESTOCK &amp; STOCK UPDATES</p>
       <h1>ちいかわグッズの再入荷・品切れ情報</h1>
       <p class="stock-updated">掲載データの更新（日本時間）<br /><time datetime={stockUpdatedAt}>{updated}</time></p>
-      <p>公式アカウントの案内から、どの店舗で何が再入荷予定か、どの商品が品切れと報告されたかを整理しています。</p>
-      <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷予定日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
+      <p>公式アカウントの案内から、どの店舗で何の再入荷が告知されたか、どの商品が品切れと報告されたかを整理しています。</p>
+      <p class="stock-disclaimer">販売状況は投稿時点の情報です。再入荷が告知された日を過ぎても、実際の入荷や現在の在庫は確認できていない場合があります。購入前に出典の最新案内をご確認ください。</p>
     </header>
     <nav class="channel-nav" aria-label="販売先"><a href="/official-market/">公式通販</a><a aria-current="page" href="/stock/">実店舗</a></nav>
     <nav class="stock-jump-links" aria-label="ページ内リンク">

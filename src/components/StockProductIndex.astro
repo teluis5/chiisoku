@@ -15,22 +15,22 @@ const count = (status: StockStatus) => latestReports.filter(report => report.sta
     <div>
       <p class="stock-kicker">PRODUCT HISTORY</p>
       <h2 id="stock-product-index-title">商品ごとの最新の案内</h2>
-      <p>再入荷予定の告知が{count('restock-announced')}点、再入荷の確認が{count('restock-confirmed')}点、品切れ報告が{count('sold-out-reported')}点です。</p>
+      <p>再入荷の告知が{count('restock-announced')}点、再入荷の確認が{count('restock-confirmed')}点、品切れ報告が{count('sold-out-reported')}点です。</p>
     </div>
     <a href={`#stock-reports-${storeId}`}>店舗の投稿一覧へ ↓</a>
   </header>
 
-  <p class="product-index-note">各商品の直近の投稿を集計しています。予定日を過ぎても、入荷を知らせる投稿があるまでは「予定」として扱います。来店前に、商品名と店舗名が一致するか公式投稿でご確認ください。</p>
+  <p class="product-index-note">各商品の直近の投稿を集計しています。公式の表現に沿って掲載しています。実際の入荷と現在の店頭在庫は未確認です。来店前に、商品名と店舗名が一致するか公式投稿でご確認ください。</p>
   <div class="product-index-grid">
     {products.map((product) => {
       const latest = product.events[product.events.length - 1];
       return (
         <article class="product-index-card" id={product.id}>
           <span class:list={['product-index-status', latest.status === 'sold-out-reported' ? 'status-sold-out' : 'status-restock']}>
-            {getStockStatusLabel(latest.status)}
+            {getStockStatusLabel(latest.status, latest.announcementWording)}
           </span>
           <h3>{product.name}</h3>
-          {latest.restockDate && <p class="product-index-date">再入荷予定日　<time datetime={latest.restockDate}>{dateFormat.format(new Date(latest.restockDate))}</time></p>}
+          {latest.restockDate && <p class="product-index-date">{latest.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'}　<time datetime={latest.restockDate}>{dateFormat.format(new Date(latest.restockDate))}</time></p>}
           <p class="product-index-meta"><time datetime={latest.reportedAt}>{dateFormat.format(new Date(latest.reportedAt))} {timeFormat.format(new Date(latest.reportedAt))}</time> の投稿</p>
           <div class="product-index-link">
             <a data-official href={latest.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿を見る ↗</a>
