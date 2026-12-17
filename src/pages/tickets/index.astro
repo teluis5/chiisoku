@@ -87,7 +87,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
         <button id="ticket-other-mode" type="button" disabled>来場日で見る</button>
       </div>
       <p class="ticket-footnote">日時は日本時間です。最新の受付状況は、各会場の参加案内から公式情報をご確認ください。</p>
-      <p class="ticket-footnote" id="ticket-location-credits" hidden>会場の座標 <a href="https://www.openstreetmap.org/copyright">{venueLocationAttribution}</a></p>
+      <p class="ticket-footnote" id="ticket-location-credits" hidden>会場の座標 <a href="https://www.openstreetmap.org/copyright">{venueLocationAttribution}</a>・<a href="https://maps.gsi.go.jp/">地理院地図（住所検索）</a></p>
     </section>
     <script type="application/json" id="ticket-data" set:html={json} />
   </main>

@@ -116,7 +116,11 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
     const venue = event.venueLabel ?? '';
     const shop = event.storeEntry ? shops.find(shop => shop.id === event.storeEntry?.shopId) : undefined;
     const place = shop?.place ?? venue;
-    const coordinates = event.prefecture && place ? getVenueCoordinates(event.prefecture, place) : undefined;
+    const locationOptions = { includeAddressPoints: true };
+    const coordinates = event.prefecture && place
+      ? getVenueCoordinates(event.prefecture, venue, locationOptions)
+        ?? (venue !== place ? getVenueCoordinates(event.prefecture, place, locationOptions) : undefined)
+      : undefined;
     const periods = getTicketStatusPeriods(event);
     const series = eventSeries(event);
     return {

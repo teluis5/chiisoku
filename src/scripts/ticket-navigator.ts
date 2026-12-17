@@ -53,6 +53,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let locationError = '';
   let locating = false;
   let locationRequested = false;
+  let locationDenied = false;
   let token = 0;
   const notificationInfo = find<HTMLElement>('#ticket-notification-info');
   const eventById = new Map(events.map(event => [event.id, event]));
@@ -165,7 +166,9 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     near.title = locationAction;
     near.lastElementChild!.textContent = locating ? '取消' : coordinates ? '近い順 ×' : '近い順';
     const message = locating ? '近い順に並べるため、現在地を取得しています。' : locationError || (coordinates
-      ? '端末内で計算した直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
+      ? result.count && result.missing === result.count
+        ? 'この一覧では距離を計算できる会場がありません。'
+        : '現在地から近い順に表示しています。距離は直線距離の目安です。' + (result.missing ? '距離が分からない会場は最後に表示しています。' : '')
       : '');
     if (locationInfo.textContent !== message) locationInfo.textContent = message;
     find('#ticket-location-credits').hidden = !coordinates || result.missing === result.count;
@@ -238,6 +241,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   });
   function requestLocation() {
     locationRequested = true;
+    locationDenied = false;
     const request = ++token;
     locationError = '';
     if (!window.isSecureContext || !navigator.geolocation) {
@@ -250,7 +254,10 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const fail = (code?: number) => {
       if (request !== token) return;
       locating = false;
-      locationError = (code === 1 ? '位置情報が許可されていません。' : code === 3 ? '現在地の取得がタイムアウトしました。' : '現在地を取得できませんでした。') + '都道府県を選ぶか、もう一度お試しください。';
+      locationDenied = code === 1;
+      locationError = locationDenied
+        ? '位置情報の許可が必要です。「近い順」から再試行できます。ブロックしている場合は、ブラウザのサイト設定で許可してください。'
+        : (code === 3 ? '現在地の取得に時間がかかっています。' : '現在地を取得できませんでした。') + '「近い順」から再試行するか、都道府県で探せます。';
       paint();
     };
     try {
@@ -260,7 +267,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
         locating = false;
         coordinates = position.coords;
         paint();
-      }, error => fail(error.code), { timeout: 12000, maximumAge: 0, enableHighAccuracy: false });
+      }, error => fail(error.code), { timeout: 20000, maximumAge: 120000, enableHighAccuracy: false });
     } catch {
       fail();
     }
@@ -285,6 +292,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     coordinates = undefined;
     locating = false;
     locationRequested = false;
+    locationDenied = false;
     locationError = '';
   });
   const showPage = () => {
@@ -298,5 +306,15 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]:not([data-ticket-notification])').forEach(control => { control.disabled = false; });
   paint();
   requestLocationOnOpen();
+  if (navigator.permissions) {
+    void navigator.permissions.query({ name: 'geolocation' }).then(permission => {
+      permission.addEventListener('change', () => {
+        if (permission.state === 'granted' && locationDenied) {
+          locationRequested = false;
+          requestLocationOnOpen();
+        }
+      });
+    }).catch(() => { /* The manual location control remains available. */ });
+  }
   if (events.some(event => event.notification)) void preferences.start();
 }

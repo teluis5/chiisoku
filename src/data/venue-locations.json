@@ -1,6 +1,12 @@
 {
   "attribution": "© OpenStreetMap contributors",
   "license": "ODbL-1.0",
+  "aliases": {
+    "青森県|イオンモール下田": "青森県|イオンモール下田 1階 西コート",
+    "栃木県|イオンモール佐野新都市": "栃木県|イオンモール佐野新都市 1階 セントラルコート",
+    "千葉県|イオンモール木更津": "千葉県|イオンモール木更津 1階 サウスアトリウム",
+    "京都府|京都髙島屋S.C. 7階 催会場": "京都府|京都髙島屋S.C."
+  },
   "locations": {
     "東京都|グランスタ東京 1階 POP UP GRANSTA GREEN": {
       "latitude": 35.6814648,
@@ -117,9 +123,16 @@
       "source": "OpenStreetMap Nominatim"
     },
     "東京都|ギンザミライミュージアム": {
-      "query": "ギンザミライミュージアム, 東京都, Japan",
-      "source": "OpenStreetMap Nominatim",
-      "unmatched": true
+      "latitude": 35.6743935,
+      "longitude": 139.766041,
+      "osmType": "way",
+      "osmId": 149149727,
+      "displayName": "銀座並木通りビル, 銀座二丁目, 中央区, 東京都",
+      "query": "ギンザミライミュージアム, 東京都中央区銀座2丁目3-6",
+      "source": "OpenStreetMap",
+      "matchedAlias": "銀座並木通りビル",
+      "sourceUrl": "https://www.openstreetmap.org/way/149149727",
+      "venueSourceUrl": "https://mitsui-shopping-park.com/urban/namiki/store/3599308.html"
     },
     "愛知県|名古屋PARCO 東館B1F PARCO BOX": {
       "latitude": 35.16355,
@@ -155,9 +168,14 @@
       "sourceUrl": "https://mapcarta.com/W200265107"
     },
     "熊本県|アミュプラザくまもと 2階 特設会場": {
-      "query": "アミュプラザくまもと, 熊本市西区春日3-15-26, 熊本県, Japan",
-      "source": "OpenStreetMap Nominatim",
-      "unmatched": true
+      "latitude": 32.788967,
+      "longitude": 130.688232,
+      "displayName": "アミュプラザくまもと, 熊本市西区",
+      "query": "熊本県熊本市西区春日3丁目15-26",
+      "resolvedAddress": "熊本県熊本市西区春日三丁目15番（街区代表点）",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/32.788967/130.688232/",
+      "venueSourceUrl": "https://www.jrkumamotocity.com/access/"
     },
     "宮城県|仙台PARCO1 5F PARCO FACTORY SENDAI": {
       "latitude": 38.26193,
@@ -171,9 +189,16 @@
       "sourceUrl": "https://mapcarta.com/N9312355619"
     },
     "北海道|札幌アピア B1F キデイランド POP UP SHOP": {
-      "query": "札幌アピア, 札幌市中央区北5条西3丁目, 北海道, Japan",
-      "source": "OpenStreetMap Nominatim",
-      "unmatched": true
+      "latitude": 43.0681986,
+      "longitude": 141.3525873,
+      "osmType": "way",
+      "osmId": 481384876,
+      "displayName": "JRタワー, 北5条西2, 中央区, 札幌市, 北海道",
+      "query": "札幌アピア（JRタワーの施設代表点）",
+      "source": "OpenStreetMap",
+      "matchedAlias": "JRタワー",
+      "sourceUrl": "https://www.openstreetmap.org/way/481384876",
+      "venueSourceUrl": "https://www.sapporo.travel/spot/facility/jr_tower/"
     },
     "大阪府|キデイランド大阪梅田店 POP UP SHOP 1": {
       "latitude": 34.70604,
@@ -731,6 +756,127 @@
       "query": "南京新百中心（南京市中山南路1号）, 中国・南京, China",
       "source": "OpenStreetMap Nominatim",
       "unmatched": true
+    },
+    "宮城県|イオンモール新利府": {
+      "latitude": 38.32286,
+      "longitude": 140.97225,
+      "osmType": "way",
+      "osmId": 978834173,
+      "displayName": "イオンモール新利府 南館, 利府町, 宮城県",
+      "query": "イオンモール新利府 南館",
+      "source": "OpenStreetMap",
+      "matchedAlias": "イオンモール新利府",
+      "sourceUrl": "https://mapcarta.com/ja/W978834173",
+      "venueSourceUrl": "https://chiikawa-info.jp/p26/pus_amsr/"
+    },
+    "東京都|大丸東京店 地下1階": {
+      "latitude": 35.68126,
+      "longitude": 139.76882,
+      "osmType": "node",
+      "osmId": 4646514991,
+      "displayName": "Daimaru Tokyo, Chiyoda, Tokyo",
+      "query": "大丸東京店",
+      "source": "OpenStreetMap",
+      "matchedAlias": "Daimaru Tokyo",
+      "sourceUrl": "https://mapcarta.com/N4646514991",
+      "venueSourceUrl": "https://www.daimaru.co.jp/tokyo/access.html"
+    },
+    "大阪府|天保山マーケットプレース（撮影会は3階ロタンダステージ）": {
+      "latitude": 34.65596,
+      "longitude": 135.43016,
+      "osmType": "way",
+      "osmId": 151816175,
+      "displayName": "Tempozan Market Place, Minato-ku, Osaka",
+      "query": "天保山マーケットプレース",
+      "source": "OpenStreetMap",
+      "matchedAlias": "Tempozan Market Place",
+      "sourceUrl": "https://mapcarta.com/W151816175",
+      "venueSourceUrl": "https://www.kaiyukan.com/thv/marketplace/floor.html"
+    },
+    "群馬県|高崎髙島屋": {
+      "latitude": 36.324169,
+      "longitude": 139.010864,
+      "displayName": "高崎髙島屋, 群馬県高崎市",
+      "query": "群馬県高崎市旭町45",
+      "resolvedAddress": "群馬県高崎市旭町45番地",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/36.324169/139.010864/",
+      "venueSourceUrl": "https://www.takashimaya.co.jp/takasaki/access/"
+    },
+    "神奈川県|マルイファミリー溝口": {
+      "latitude": 35.599026,
+      "longitude": 139.612564,
+      "displayName": "マルイファミリー溝口, 川崎市高津区",
+      "query": "神奈川県川崎市高津区溝口1丁目4-1",
+      "resolvedAddress": "神奈川県川崎市高津区溝口一丁目4番（街区代表点）",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.599026/139.612564/",
+      "venueSourceUrl": "https://www.0101.co.jp/078/access/"
+    },
+    "神奈川県|二の鳥居ビル1F 鎌倉店": {
+      "latitude": 35.319817,
+      "longitude": 139.552261,
+      "displayName": "二の鳥居ビル, 神奈川県鎌倉市",
+      "query": "神奈川県鎌倉市小町2丁目10-18",
+      "resolvedAddress": "神奈川県鎌倉市小町二丁目10番18号",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.319817/139.552261/",
+      "venueSourceUrl": "https://www.chiikawamogumogu.jp/stores/kamakura/",
+      "matchedAlias": "二の鳥居ビル"
+    },
+    "東京都|ちいかわらんど 原宿店": {
+      "latitude": 35.667809,
+      "longitude": 139.706512,
+      "displayName": "ちいかわらんど 原宿店, 東京都渋谷区",
+      "query": "東京都渋谷区神宮前6丁目1-9",
+      "resolvedAddress": "東京都渋谷区神宮前六丁目1番9号",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.667809/139.706512/",
+      "venueSourceUrl": "https://www.kiddyland.co.jp/shoplist/harajuku/"
+    },
+    "神奈川県|ちいかわらんど 横浜店": {
+      "latitude": 35.46455,
+      "longitude": 139.62469,
+      "osmType": "way",
+      "osmId": 90637204,
+      "displayName": "Yokohama Sky Building, Nishi-ku, Yokohama",
+      "query": "横浜スカイビル, 神奈川県横浜市西区高島2-19-12",
+      "source": "OpenStreetMap",
+      "matchedAlias": "Yokohama Sky Building",
+      "sourceUrl": "https://mapcarta.com/W90637204",
+      "venueSourceUrl": "https://www.kiddyland.co.jp/shoplist/01yokohama/"
+    },
+    "東京都|ちいかわらんど 新宿店": {
+      "latitude": 35.692833,
+      "longitude": 139.700928,
+      "displayName": "ちいかわらんど 新宿店, 東京都新宿区",
+      "query": "東京都新宿区新宿3丁目23-17",
+      "resolvedAddress": "東京都新宿区新宿三丁目23番17号",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.692833/139.700928/",
+      "venueSourceUrl": "https://www.kiddyland.co.jp/shoplist/shinjuku/"
+    },
+    "東京都|ちいかわらんど 池袋パルコ店": {
+      "latitude": 35.7308314,
+      "longitude": 139.7124039,
+      "osmType": "relation",
+      "osmId": 4853210,
+      "displayName": "池袋パルコ, 南池袋一丁目, 豊島区, 東京都",
+      "query": "池袋PARCO本館, 東京都豊島区南池袋1-28-2",
+      "source": "OpenStreetMap",
+      "matchedAlias": "池袋パルコ",
+      "sourceUrl": "https://www.openstreetmap.org/relation/4853210",
+      "venueSourceUrl": "https://ikebukuro.parco.jp/shop/detail/?cd=030627"
+    },
+    "京都府|ちいかわらんど 京都四条河原町店": {
+      "latitude": 35.005306,
+      "longitude": 135.769012,
+      "displayName": "ちいかわらんど 京都四条河原町店, 京都府京都市中京区",
+      "query": "京都府京都市中京区塩屋町344",
+      "resolvedAddress": "京都府京都市中京区塩屋町344番地",
+      "source": "地理院地図（住所検索）",
+      "sourceUrl": "https://maps.gsi.go.jp/#17/35.005306/135.769012/",
+      "venueSourceUrl": "https://www.kiddyland.co.jp/shoplist/kyoto_kawaramachi/"
     }
   }
 }
