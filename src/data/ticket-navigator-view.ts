@@ -5,6 +5,7 @@ type Coordinates = { latitude: number; longitude: number };
 export type Reception = {
   day: string; at: string; visit?: string; label: string;
   visitEnd?: string; deadline?: string; slot?: string; note?: string; notify?: boolean;
+  notification?: { scope: string; until: number };
 };
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
@@ -12,6 +13,7 @@ export type NavigatorEvent = {
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
+  notification?: { advance?: string; advanceUntil?: number; events: string[]; series: string };
   periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
 };
 export type Filters = {
@@ -90,6 +92,20 @@ function receptionText(reception: Reception) {
   const end = reception.deadline ? `（締切 ${timeFormat.format(new Date(reception.deadline))}）` : '';
   return [start + end, reception.note].filter(Boolean).join(' ／ ');
 }
+function notificationButtons(event: NavigatorEvent, relevant: Reception[], status: TicketStatus | undefined, now: number) {
+  const group = event.notification;
+  if (!group || status === 'closed' || status === 'free') return '';
+  const scopes = new Map(relevant.flatMap(reception =>
+    reception.notification ? [[reception.notification.scope, reception.notification.until] as const] : []));
+  if (status === 'required' && group.advance && group.advanceUntil) scopes.set(group.advance, group.advanceUntil);
+  return [...scopes].map(([scope, until]) => {
+    const mode = scope.split('/')[1];
+    const short = mode === 'advance' ? '事前通知' : '当日通知';
+    const label = mode === 'advance' ? '前日・事前受付の通知' : dateLabel(mode) + 'の当日受付の通知';
+    const name = [event.venue, group.series, label].join(' ');
+    return `<button class="ticket-notify" type="button" data-ticket-notification="${escape(scope)}" data-notification-until="${until}" data-notification-label="${short}" aria-label="${escape(name)}" aria-pressed="false" disabled${until <= now ? ' hidden' : ''}>${short}</button>`;
+  }).join('');
+}
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
   const { event, reception, status } = row;
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
@@ -114,7 +130,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
     : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込方法を見る' : '参加案内を見る';
-  const notify = status !== 'closed' && relevant.some(r => r.notify && timestamp(r) - 5 * 60000 > now);
+  const notifications = notificationButtons(event, relevant, status, now);
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
   ).join('') || (status === 'required' ? fact('受付', event.note ?? '受付時刻は要確認') : '');
@@ -129,9 +145,10 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     </div>
     <dl>${entry}${facts}</dl>
     <div class="ticket-actions">
-      ${notify ? `<a class="ticket-notify" href="${href}#reminder-title">通知設定</a>` : ''}
+      ${notifications}
       <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
     </div>
+    ${notifications ? `<p class="ticket-notify-status" data-ticket-notification-status role="status"></p>` : ''}
   </article>`;
 }
 

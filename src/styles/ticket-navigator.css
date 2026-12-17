@@ -69,10 +69,14 @@ html:has(.ticket-navigator){--ticket-site-header:65px;scroll-padding-top:calc(va
 .ticket-card dl div{display:grid;grid-template-columns:minmax(62px,21%) 1fr;gap:7px}
 .ticket-card dt{color:var(--ticket-muted)}
 .ticket-card dd{margin:0}
-.ticket-actions{justify-content:flex-end}
+.ticket-actions{justify-content:flex-end;flex-wrap:wrap}
 .ticket-actions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:700}
 .ticket-primary{padding:6px 12px;background:var(--pink);color:white;flex:1}
-.ticket-notify{color:var(--pink);padding:4px}
+.ticket-actions .ticket-notify{min-height:44px;padding:4px 9px;border:1px solid #dbcac9;border-radius:10px;color:var(--ink);background:white;white-space:nowrap;font-size:12px;font-weight:700}
+.ticket-notify[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:var(--ticket-tint)}
+.ticket-notify:disabled,.ticket-notify[aria-disabled=true]{opacity:.65;cursor:default}
+.ticket-notify-status{margin:6px 0 0;color:var(--ticket-muted);font-size:13px}
+.ticket-notify-status:empty{display:none}
 .ticket-empty{border:1px dashed #d9cbc7;text-align:center;border-radius:14px;background:white;padding:14px;font-size:14px}
 .ticket-empty p{margin:0}
 .ticket-empty button{padding:8px;min-height:44px;color:var(--pink);font-weight:700}

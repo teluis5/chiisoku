@@ -23,13 +23,10 @@ const { groups } = getTicketNotificationSchedule(japanDate());
 <script>
   import type { TicketPreferenceGroup } from '../data/ticket-notification-schedule';
   import { dateLabel } from '../data/ticket-navigator-view';
+  import { createTicketPreferences } from '../scripts/ticket-preferences';
+
   const section = document.querySelector<HTMLElement>('#ticket-groups');
   if (section) {
-    const api = 'https://notify.chiisoku.com';
-    const tokenKey = 'chiisoku:ticket-preferences-token:v1';
-    const revisionKey = 'chiisoku:ticket-preferences-revision:v1';
-    const prefix = 'chiisoku:ticket-reminder-enabled:v2:';
-    const marker = prefix + 'preferences';
     const groups = new Map<string, TicketPreferenceGroup>(
       (JSON.parse(section.dataset.groups!) as TicketPreferenceGroup[]).map(group => [group.id, group])
     );
@@ -40,43 +37,36 @@ const { groups } = getTicketNotificationSchedule(japanDate());
     const advance = section.querySelector<HTMLButtonElement>('[data-advance-toggle]')!;
     const sameDay = section.querySelector<HTMLButtonElement>('[data-same-day-toggle]')!;
     const status = section.querySelector<HTMLElement>('[data-preference-status]')!;
-    let preferences: Record<string, boolean> = {};
-    let subscription: PushSubscription | null = null;
-    let settingsRead = 0;
-    let ready = false;
-    let saving = false;
     const say = (message: string) => { status.textContent = message; };
     const selectedGroup = () => groups.get(pick.value);
-    const syncMarker = () => {
-      if (Object.keys(preferences).length > 0) localStorage.setItem(marker, '1');
-      else localStorage.removeItem(marker);
-    };
-    async function call(payload: { action: 'list' } | { action: 'set'; scope: string; enabled: boolean }, target = subscription) {
-      const response = await fetch(api + '/ticket-preferences', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, subscription: target, token: localStorage.getItem(tokenKey) }),
-        signal: AbortSignal.timeout(7000),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json();
-    }
+    const preferences = createTicketPreferences(render, say);
+
     function switches() {
       const group = selectedGroup();
-      advance.disabled = saving || !ready || !group?.advance;
-      sameDay.disabled = saving || !ready || !day.value;
-      pick.disabled = saving || !ready;
-      day.disabled = saving || !ready;
+      const disabled = preferences.saving || preferences.availability !== 'ready';
+      advance.disabled = disabled || !group?.advance;
+      sameDay.disabled = disabled || !day.value;
+      pick.disabled = disabled;
+      day.disabled = disabled;
       if (!group) return;
-      const all = localStorage.getItem(prefix + '*') === '1';
-      const legacy = group.events.some(eventId => localStorage.getItem(prefix + eventId) === '1');
-      const advanceOn = preferences[group.id + '/advance'] ?? (all || legacy);
-      const todayOn = preferences[group.id + '/' + day.value] === true;
+      const advanceOn = preferences.isEnabled(group.id + '/advance', group.events);
+      const todayOn = preferences.isEnabled(group.id + '/' + day.value);
       advance.setAttribute('aria-pressed', String(advanceOn));
       sameDay.setAttribute('aria-pressed', String(todayOn));
       advance.textContent = advanceOn ? 'オン' : 'オフ';
       sameDay.textContent = todayOn ? 'オン' : 'オフ';
     }
+
     function render() {
+      for (const { id, label } of preferences.savedGroups) {
+        const existing = groups.get(id);
+        if (existing) {
+          existing.advance = true;
+          continue;
+        }
+        groups.set(id, { id, venue: label, prefecture: '', series: '', advance: true, sameDays: {}, events: [] });
+        pick.add(new Option(label, id));
+      }
       const group = selectedGroup();
       const before = day.value;
       const now = Date.now();
@@ -88,96 +78,21 @@ const { groups } = getTicketNotificationSchedule(japanDate());
       sameDayRow.hidden = !days.length;
       switches();
     }
-    async function save(setting: string, enabled: boolean) {
+
+    async function save(setting: string, button: HTMLButtonElement) {
       const group = selectedGroup();
-      if (!group || !setting || saving) return;
-      const scope = group.id + '/' + setting;
-      saving = true;
-      switches();
+      if (!group || !setting) return;
       say('');
-      try {
-        if (!subscription) {
-          if (await Notification.requestPermission() !== 'granted') {
-            say('この端末で通知を許可してください。');
-            return;
-          }
-          const registration = await navigator.serviceWorker.register('/sw.js');
-          subscription = await registration.pushManager.getSubscription();
-          if (!subscription) {
-            const response = await fetch(api + '/key', { signal: AbortSignal.timeout(5000) });
-            if (!response.ok) throw new Error('key');
-            const { key } = await response.json();
-            const bytes = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - key.length % 4) % 4)), c => c.charCodeAt(0));
-            subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
-          }
-        }
-        if (!localStorage.getItem(tokenKey)) localStorage.setItem(tokenKey, crypto.randomUUID());
-        await call({ action: 'set', scope, enabled });
-        preferences[scope] = enabled;
-        syncMarker();
-        localStorage.setItem(revisionKey, crypto.randomUUID());
-        say(enabled ? '通知をオンにしました。' : '通知をオフにしました。');
-      } catch (error) {
-        say(error instanceof Error && ['404', '410'].includes(error.message)
-          ? 'この日の受付通知は終了しました。' : '設定を保存できませんでした。時間をおいてお試しください。');
-      } finally {
-        saving = false;
-        render();
-      }
+      const message = await preferences.save(group.id + '/' + setting, button.getAttribute('aria-pressed') !== 'true');
+      if (message) say(message);
     }
     pick.addEventListener('change', () => { say(''); render(); });
     day.addEventListener('change', () => { say(''); switches(); });
-    window.addEventListener('storage', event => {
-      if (event.key === revisionKey && ready) {
-        void refreshSavedSettings().catch(() => say('最新の通知設定を確認できませんでした。'));
-      } else {
-        switches();
-      }
+    advance.addEventListener('click', () => void save('advance', advance));
+    sameDay.addEventListener('click', () => void save(day.value, sameDay));
+    void preferences.start().then(() => {
+      if (preferences.availability === 'unsupported') say('このブラウザでは通知を利用できません。');
     });
-    window.addEventListener('chiisoku:ticket-notification-change', switches);
-    advance.addEventListener('click', () => void save('advance', advance.getAttribute('aria-pressed') !== 'true'));
-    sameDay.addEventListener('click', () => void save(day.value, sameDay.getAttribute('aria-pressed') !== 'true'));
-    async function refreshSavedSettings() {
-      const read = ++settingsRead;
-      const revision = localStorage.getItem(revisionKey);
-      const registration = await navigator.serviceWorker.register('/sw.js');
-      const current = await registration.pushManager.getSubscription();
-      const data = current && localStorage.getItem(tokenKey) ? await call({ action: 'list' }, current) : null;
-      if (read !== settingsRead) return;
-      if (revision !== localStorage.getItem(revisionKey)) {
-        await refreshSavedSettings();
-        return;
-      }
-      subscription = current;
-      preferences = data?.preferences ?? {};
-      if (data) {
-        for (const { id, label } of data.savedGroups ?? []) {
-          const existing = groups.get(id);
-          if (existing) {
-            existing.advance = true;
-            continue;
-          }
-          groups.set(id, { id, venue: label, prefecture: '', series: '', advance: true, sameDays: {}, events: [] });
-          pick.add(new Option(label, id));
-        }
-        syncMarker();
-      } else {
-        localStorage.removeItem(marker);
-      }
-      render();
-    }
-    const support = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
-    if (!support) {
-      say('このブラウザでは通知を利用できません。');
-    } else {
-      void (async () => {
-        const caps = await fetch(api + '/ticket-capabilities', { signal: AbortSignal.timeout(5000) });
-        if (!caps.ok || !(await caps.json()).preferences) throw new Error('availability');
-        await refreshSavedSettings();
-        ready = true;
-        render();
-      })().catch(() => say('通知設定を確認できませんでした。ページを再読み込みしてください。'));
-    }
   }
 </script>
 <style>

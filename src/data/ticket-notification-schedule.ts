@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getNavigatorEvents } from './ticket-navigator';
+import type { NavigatorEvent } from './ticket-navigator-view';
 
 export type TicketPreferenceGroup = {
   id: string;
@@ -11,9 +12,9 @@ export type TicketPreferenceGroup = {
   events: string[];
 };
 
-export function getTicketNotificationSchedule(today: string) {
+export function getTicketNotificationSchedule(today: string, events = getNavigatorEvents(today)) {
   const groups = new Map<string, TicketPreferenceGroup>();
-  const receptions = getNavigatorEvents(today).flatMap(event => {
+  const receptions = events.flatMap(event => {
     const series = event.series === '地域イベント' && /^ちいかわ\s*わーくしょっぷのじかん[（(]/.test(event.title)
       ? 'ちいかわ わーくしょっぷのじかん'
       : ['その他', '地域イベント'].includes(event.series) ? event.title : event.series;
@@ -44,4 +45,32 @@ export function getTicketNotificationSchedule(today: string) {
   });
   const options = [...groups.values()].sort((a, b) => (a.venue + a.series).localeCompare(b.venue + b.series, 'ja'));
   return { version: 2, receptions, groups: options };
+}
+
+export function getNavigatorEventsWithNotificationControls(today: string): NavigatorEvent[] {
+  const events = getNavigatorEvents(today);
+  const { receptions, groups } = getTicketNotificationSchedule(today, events);
+  const groupsByEvent = new Map(groups.flatMap(group => group.events.map(id => [id, group] as const)));
+  const slotKey = (id: string, day: string, at: string) => [id, day, at].join('/');
+  const scopes = new Map<string, string>();
+  const deadlines = new Map<string, number>();
+  for (const reception of receptions) {
+    if (!reception.scope) continue;
+    scopes.set(slotKey(reception.id, reception.day, reception.at), reception.scope);
+    const until = Date.parse(reception.day + 'T' + reception.at + ':00+09:00') - 300_000;
+    deadlines.set(reception.scope, Math.max(deadlines.get(reception.scope) ?? 0, until));
+  }
+  return events.map(event => {
+    const group = groupsByEvent.get(event.id);
+    if (!group) return event;
+    const advance = group.advance ? group.id + '/advance' : undefined;
+    return {
+      ...event,
+      notification: { advance, advanceUntil: advance ? deadlines.get(advance) : undefined, events: group.events, series: group.series },
+      receptions: event.receptions.map(reception => {
+        const scope = scopes.get(slotKey(event.id, reception.day, reception.at));
+        return scope ? { ...reception, notification: { scope, until: deadlines.get(scope)! } } : reception;
+      }),
+    };
+  });
 }

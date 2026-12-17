@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getNavigatorEvents } from '../../data/ticket-navigator';
+import { getNavigatorEventsWithNotificationControls } from '../../data/ticket-notification-schedule';
 import { dateLabel, renderResults } from '../../data/ticket-navigator-view';
 import { japanDate } from '../../data/event-title';
 import { nextCalendarDate } from '../../data/ticket-reminder-dates.js';
@@ -10,7 +10,7 @@ import '../../styles/ticket-navigator.css';
 const now = new Date();
 const today = japanDate(now);
 const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate(today))];
-const events = getNavigatorEvents(today);
+const events = getNavigatorEventsWithNotificationControls(today);
 const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
 const regions = Array.from(new Set(events.map(event => event.prefecture).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ja'));
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
@@ -78,6 +78,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
         </div>
       </div>
       <p id="ticket-location-info" role="status"></p>
+      <p id="ticket-notification-info" class="ticket-notify-status" role="status"></p>
       <p id="ticket-count" class="ticket-sr" role="status"></p>
       <div id="ticket-list" set:html={initial.markup} />
       <div class="ticket-empty" id="ticket-empty" hidden={initial.count > 0}>

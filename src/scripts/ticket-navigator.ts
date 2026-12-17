@@ -1,4 +1,5 @@
 import { japanDate } from '../data/event-title';
+import { createTicketPreferences } from './ticket-preferences';
 import { dateLabel, fullDateLabel, renderResults, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 const root = document.querySelector<HTMLElement>('[data-ticket-navigator]');
@@ -52,6 +53,53 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let locationError = '';
   let locating = false;
   let token = 0;
+  const notificationInfo = find<HTMLElement>('#ticket-notification-info');
+  const eventById = new Map(events.map(event => [event.id, event]));
+  const notificationSelector = 'button[data-ticket-notification]';
+  let savingScope: string | undefined;
+  const preferences = createTicketPreferences(updateNotificationButtons, message => { notificationInfo.textContent = message; });
+
+  function updateNotificationButtons() {
+    for (const button of list.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
+      const scope = button.dataset.ticketNotification!;
+      const eventId = button.closest<HTMLElement>('[data-event]')?.dataset.event ?? '';
+      const on = preferences.isEnabled(scope, eventById.get(eventId)?.notification?.events);
+      const expired = Number(button.dataset.notificationUntil) <= Date.now();
+      button.hidden = expired && !on;
+      button.disabled = preferences.availability !== 'ready' || button.hidden;
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
+      button.setAttribute('aria-busy', String(savingScope === scope && preferences.saving));
+      button.textContent = preferences.availability === 'unsupported' ? '通知非対応'
+        : preferences.availability === 'unavailable' ? '通知設定を確認できません'
+        : button.dataset.notificationLabel + (preferences.availability === 'ready' ? (on ? ' オン' : ' オフ') : '');
+    }
+  }
+
+  list.addEventListener('click', async event => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(notificationSelector);
+    if (!button || button.disabled || preferences.saving) return;
+    const enabled = button.getAttribute('aria-pressed') === 'true';
+    if (!enabled && Number(button.dataset.notificationUntil) <= Date.now()) {
+      updateNotificationButtons();
+      return;
+    }
+    const scope = button.dataset.ticketNotification!;
+    const card = button.closest<HTMLElement>('[data-event]')!;
+    const eventId = card.dataset.event;
+    const feedback = card.querySelector<HTMLElement>('[data-ticket-notification-status]')!;
+    feedback.textContent = '';
+    notificationInfo.textContent = '';
+    savingScope = scope;
+    const message = await preferences.save(scope, !enabled);
+    savingScope = undefined;
+    if (!message) return;
+    const current = card.isConnected ? card : [...list.querySelectorAll<HTMLElement>('[data-event]')].find(row =>
+      row.dataset.event === eventId && [...row.querySelectorAll<HTMLButtonElement>(notificationSelector)]
+        .some(control => control.dataset.ticketNotification === scope));
+    const status = current?.querySelector<HTMLElement>('[data-ticket-notification-status]');
+    if (status) status.textContent = message;
+  });
 
   function paint() {
     const now = new Date();
@@ -91,15 +139,19 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       count.textContent = countLabel;
     }
     if (listMarkup !== result.markup) {
-      const focused = list.contains(document.activeElement) ? document.activeElement as HTMLAnchorElement : undefined;
+      const focused = list.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
+      list.innerHTML = result.markup;
+      updateNotificationButtons();
       if (focused) {
         const href = focused.getAttribute('href');
+        const scope = focused.dataset.ticketNotification;
         const eventId = focused.closest<HTMLElement>('[data-event]')?.dataset.event;
-        list.innerHTML = result.markup;
-        const replacement = [...list.querySelectorAll<HTMLAnchorElement>('a')].find(link =>
-          link.getAttribute('href') === href && link.closest<HTMLElement>('[data-event]')?.dataset.event === eventId);
-        if (replacement) replacement.focus({ preventScroll: true });
-      } else list.innerHTML = result.markup;
+        const selector = scope ? notificationSelector : 'a';
+        const replacement = [...list.querySelectorAll<HTMLElement>(selector)].find(control =>
+          control.closest<HTMLElement>('[data-event]')?.dataset.event === eventId &&
+          (scope ? control.dataset.ticketNotification === scope : control.getAttribute('href') === href));
+        replacement?.focus({ preventScroll: true });
+      }
       listMarkup = result.markup;
     }
     empty.hidden = result.count > 0;
@@ -222,6 +274,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   window.addEventListener('pageshow', paint);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
   window.setInterval(() => { if (!document.hidden) paint(); }, 15000);
-  root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]').forEach(control => { control.disabled = false; });
+  root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]:not([data-ticket-notification])').forEach(control => { control.disabled = false; });
   paint();
+  if (events.some(event => event.notification)) void preferences.start();
 }
