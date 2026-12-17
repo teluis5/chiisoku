@@ -4,15 +4,16 @@ import TicketGantt from '../components/TicketGantt.astro';
 import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedDates } from '../data/events';
 import { news } from '../data/news';
 import { clinicLandEntries, landDecember18Entries } from '../data/clinic-store-entries';
-import { benefitsCheckedOn, clinicBenefitRow, clinicBenefits } from '../data/clinic-benefits';
+import { benefitsUpdatedOn, clinicBenefitRow, clinicBenefits } from '../data/clinic-benefits';
 import { orderFor, regionFor } from '../data/event-regions';
 const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
-const benefitRows = [...clinicEvents, ...clinicLandEntries].map(clinicBenefitRow)
+const benefitRows = [...clinicEvents, ...clinicLandEntries].map(event => clinicBenefitRow(event))
   .sort((a, b) => orderFor(a.prefecture) - orderFor(b.prefecture));
 const benefitGroups = Map.groupBy(benefitRows, row => row.endedOn ? '会期終了' : regionFor(row.prefecture));
 const pastVenues = benefitGroups.get('会期終了') ?? [];
 benefitGroups.delete('会期終了');
-const noticeCount = benefitRows.filter(row => row.hasNotice && !row.endedOn).length;
+const benefitSections = [...benefitGroups, ['会期終了', pastVenues] as const];
+const noticeCount = benefitRows.filter(row => row.hasNotice).length;
 const shortDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 // 12/18の入店案内には、クリニック商品を特設会場で販売する地域の常設店も含まれる。
 const clinicDecember18Entries = landDecember18Entries.filter(
@@ -43,7 +44,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
     <section id="benefits" aria-labelledby="benefits-title">
       <div class="section-head">
         <h2 id="benefits-title">会場別のノベルティ配布状況</h2>
-        <p><time datetime={benefitsCheckedOn}>{benefitsCheckedOn.slice(0, 4)}年{formatShortDate(benefitsCheckedOn)}</time> 確認</p>
+        <p><time datetime={benefitsUpdatedOn}>{benefitsUpdatedOn.slice(0, 4)}年{formatShortDate(benefitsUpdatedOn)}</time> 最新の終了告知</p>
       </div>
       <p class="benefit-key"><strong>「終了」</strong>をタップすると公式の配布終了のお知らせが開きます。日付は告知日です。<br />「未確認」の特典も配布が終わっている場合があります。商品の在庫状況は各店舗にご確認ください。</p>
       <details class="benefit-terms">
@@ -62,12 +63,16 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
             {clinicBenefits.map(item => <th scope="col" aria-label={`${item.name} 税込${item.amount}以上`}>{item.label}<small>{item.amount}〜</small></th>)}
           </tr>
         </thead>
-        {[...benefitGroups].map(([region, rows]) => (
-          <tbody class:list={{ 'no-notices': !rows.some(row => row.hasNotice) }}>
+        {benefitSections.map(([region, rows]) => (
+          <tbody id={region === '会期終了' ? 'benefit-past' : undefined}
+            data-benefit-region hidden={rows.length === 0} class:list={{ 'no-notices': !rows.some(row => row.hasNotice) }}>
             <tr><th class="benefit-region" scope="rowgroup" colspan="4">{region}</th></tr>
             {rows.map(row => (
-              <tr class:list={{ 'no-notices': !row.hasNotice }}>
-                <th scope="row"><span class:list={['venue-kind', { land: row.kind === 'ちいかわらんど' }]}>{row.kind}</span>{row.name}</th>
+              <tr data-benefit-row data-benefit-end={row.endsOn} data-has-notice={row.hasNotice ? 'true' : 'false'}
+                class:list={{ 'no-notices': !row.hasNotice }}>
+                <th scope="row"><span class:list={['venue-kind', { land: row.kind === 'ちいかわらんど' }]}>{row.kind}</span>{row.name}
+                  {row.endsOn && <small class="benefit-end" hidden={!row.endedOn}>会期終了 {formatShortDate(row.endsOn)}</small>}
+                </th>
                 {row.hasNotice ? clinicBenefits.map(item => {
                   const notice = row.notices[item.id];
                   return <td>{notice ? (
@@ -81,12 +86,33 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
           </tbody>
         ))}
       </table>
-      {pastVenues.map(row => <p class="note past-venue">{row.kind}の{row.name}は{formatShortDate(row.endedOn!)}で会期が終了しました。</p>)}
     </section>
     <nav class="bottom-links"><a href="/guides/land/">ちいかわらんどの店舗一覧 →</a><a href="/guides/market/">公式通販の予約・再入荷情報 →</a><a href="/popup/">ポップアップ開催情報 →</a><a href="/goods/">グッズの記事 →</a></nav>
   </main>
 </Layout>
-<script>import '../scripts/event-plans';
+<script>
+  import '../scripts/event-plans';
+  const updateBenefitPeriods = () => {
+    const past = document.querySelector<HTMLTableSectionElement>('#benefit-past');
+    if (!past) return;
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
+    document.querySelectorAll<HTMLTableRowElement>('#benefit-list tr[data-benefit-end]').forEach(row => {
+      const end = row.dataset.benefitEnd;
+      if (!end || end >= today || row.parentElement === past) return;
+      const label = row.querySelector<HTMLElement>('.benefit-end');
+      if (label) label.hidden = false;
+      past.append(row);
+    });
+    document.querySelectorAll<HTMLTableSectionElement>('#benefit-list tbody[data-benefit-region]').forEach(group => {
+      const rows = group.querySelectorAll<HTMLTableRowElement>('tr[data-benefit-row]');
+      group.hidden = rows.length === 0;
+      group.classList.toggle('no-notices', !Array.from(rows).some(row => row.dataset.hasNotice === 'true'));
+    });
+  };
+  updateBenefitPeriods();
+  window.setInterval(updateBenefitPeriods, 60_000);
 </script>
 <style>
 #benefits .section-head{flex-wrap:wrap;gap:6px 16px}
@@ -99,13 +125,14 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
 .benefit-terms p{margin:8px 0}
 .notice-filter{display:flex;align-items:center;gap:8px;width:fit-content;min-height:48px;cursor:pointer;font-weight:700}
 .notice-filter input{margin:0;width:18px;height:18px;accent-color:var(--pink)}
-#benefits:has(input:checked) :is(.no-notices,.past-venue){display:none}
+#benefits:has(input:checked) .no-notices{display:none}
 #benefit-list{border-spacing:0;table-layout:fixed;width:100%;line-height:1.45;font-size:14px}
 #benefit-list th,#benefit-list td{padding:7px 5px;border-bottom:1px solid var(--line)}
 #benefit-list thead th{position:sticky;top:65px;background:var(--cream);z-index:1}
 #benefit-list thead th:first-child{width:40%}
 #benefit-list th:first-child{text-align:left;padding-inline-start:10px}
 #benefit-list small{display:block;font-weight:500;font-size:12px}
+#benefit-list [hidden]{display:none}
 #benefit-list .benefit-region{background:#edf3f0;color:#365a4d;padding-block:5px;font-size:13px}
 .venue-kind{display:block;width:fit-content;background:#fbe5eb;color:#863047;font-size:11px;padding:1px 5px;border-radius:5px;margin-bottom:3px}
 .venue-kind.land{background:#e5f4e7;color:#285a42}
