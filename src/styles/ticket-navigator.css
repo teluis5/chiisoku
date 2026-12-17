@@ -1,4 +1,11 @@
-html:has(.ticket-navigator){--ticket-site-header:65px;scroll-padding-top:calc(var(--ticket-site-header) + var(--ticket-sticky-height,94px) + 6px)}
+html:has(.ticket-navigator){
+ --ticket-site-header:65px;
+ overflow-x:clip;
+ overscroll-behavior-x:none;
+ scroll-padding-top:calc(var(--ticket-site-header) + var(--ticket-sticky-height,94px) + 6px)
+}
+/* Clip horizontal overflow without making the body a scroll container for the sticky header. */
+body:has(.ticket-navigator){overflow-x:clip}
 .ticket-navigator{width:min(calc(100% - 24px),670px);margin:0 auto 52px;padding-top:0;border-radius:22px;background:white;--ticket-soft:#fcf7f4;--ticket-tint:#faeef2;--ticket-muted:#6f6064}
 .ticket-navigator [hidden]{display:none!important}
 .ticket-navigator :is(button,input,select){font:inherit;color:inherit}
