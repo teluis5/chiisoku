@@ -52,14 +52,33 @@ export function getObservedLineTickets(event: CalendarEvent, today: string): Obs
 
 export const lineTicketVenues = venues;
 
-export function getStandaloneLineTicketEvents(today: string): (CalendarEvent & { place: string })[] {
+export function getStandaloneLineTicketEvents(today: string, { includeObserved = true } = {}): (CalendarEvent & { place: string })[] {
   return venues.flatMap(venue => {
-    const days = (byEvent[venue.id] ?? []).map(ticket => ticket.day).filter(day => isDay(day) && day >= today).sort();
+    const tickets = includeObserved ? byEvent[venue.id] ?? [] : [];
+    const days = tickets.map(ticket => ticket.day).filter(day => isDay(day) && day >= today);
+    const ticketReceptions: Reception[] = [];
+    const rules = (venue.receptionRules ?? []).filter(rule => rule.last >= today);
+    for (const rule of rules) {
+      for (let stamp = Date.parse(rule.first); stamp <= Date.parse(rule.last); stamp += 86400000) {
+        const visit = new Date(stamp).toISOString().slice(0, 10);
+        if (visit < today) continue;
+        days.push(visit);
+        const at = rule.previousDayAt ?? '';
+        ticketReceptions.push({
+          day: at ? new Date(stamp - 86400000).toISOString().slice(0, 10) : visit,
+          at, visit, label: 'LINE整理券', sourceUrl: rule.source, notify: false,
+          minutesBeforeEntry: rule.minutesBeforeEntry,
+          note: rule.minutesBeforeEntry ? '各回の入場時刻の1時間前' : undefined,
+        });
+      }
+    }
+    days.sort();
     if (!days.length) return [];
     return [{
       id: venue.id, title: venue.venue, seriesLabel: venue.sourceTitle, venueLabel: venue.venue, place: venue.place,
       prefecture: venue.prefecture, officialUrl: venue.officialUrl, url: venue.officialUrl,
-      category: 'イベント' as const, start: days[0], end: days[days.length - 1],
+      category: 'イベント' as const, start: days[0], end: days[days.length - 1], ticketReceptions,
+      ticketPeriods: rules.map(rule => ({ start: rule.first < today ? today : rule.first, end: rule.last })),
     }];
   });
 }
@@ -67,12 +86,13 @@ export function getStandaloneLineTicketEvents(today: string): (CalendarEvent & {
 export function addObservedReceptions(existing: Reception[], tickets: ObservedLineTicket[]): Reception[] {
   const rows = new Map<string, Reception>();
   for (const ticket of tickets) {
-    if (existing.some(reception => reception.visit && reception.visit <= ticket.day
-      && (reception.visitEnd ?? reception.visit) >= ticket.day)) continue;
-    for (const { startsAt } of ticket.slots) {
+    for (const { startsAt, slot } of ticket.slots) {
       if (!startsAt || !startPattern.test(startsAt) || !Number.isFinite(Date.parse(startsAt))
         || !isDay(startsAt.slice(0, 10)) || startsAt.slice(0, 10) > ticket.day) continue;
       const [day, at] = [startsAt.slice(0, 10), startsAt.slice(11, 16)];
+      if (existing.some(reception => reception.day === day && reception.at === at
+        && reception.visit && reception.visit <= ticket.day && (reception.visitEnd ?? reception.visit) >= ticket.day
+        && reception.label.startsWith('LINE' + ticket.method) && (!reception.slot || reception.slot === slot))) continue;
       const key = `${day}/${at}/${ticket.day}`;
       const prior = rows.get(key);
       const label = `LINE${ticket.method}`;

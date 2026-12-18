@@ -1,6 +1,7 @@
 import type { CalendarEvent } from './events';
 import { shops } from './shops';
 import { getShopCampaigns } from './shop-campaigns';
+import type { Reception } from './ticket-navigator-view';
 
 export type StoreEntryEvent = CalendarEvent & {
   storeEntry: {
@@ -12,6 +13,7 @@ export type StoreEntryEvent = CalendarEvent & {
     entryUrl?: string;
     campaign?: 'dec18';
     clinicPouchExcluded?: boolean;
+    receptions?: Reception[];
   };
 };
 
@@ -63,6 +65,27 @@ export const clinicLandEntries: StoreEntryEvent[] = [
 // 12月18日発売の新商品・再販商品。クリニック巾着の取扱いがない店舗も含む。
 // 入店制限期間・対象範囲はちいかわらんど公式X（12月10日）の案内に基づく。
 const december18Source = 'https://x.com/chiikawa_land/status/2130960525882503186';
+// The dates and store groups are written on the official admission notice image.
+const december18SecondRound = {
+  '2026-12-14': ['sapporo', 'sendai', 'hiroshima', 'fukuoka'],
+  '2026-12-15': ['nagoya', 'kyoto', 'umeda', 'shinsaibashi', 'kanazawa'],
+  '2026-12-16': ['harajuku', 'tokyo-station', 'solamachi', 'yokohama', 'shinjuku', 'ikebukuro', 'koshigaya'],
+} as const;
+
+function december18Receptions(shopId: string, visitEnd: string): Reception[] {
+  const visit = '2026-12-18';
+  const round = Object.entries(december18SecondRound).find(([, shops]) => shops.some(shop => 'chiikawa-land-' + shop === shopId));
+  return [
+    {
+      day: '2026-12-11', at: '10:00', visit, visitEnd, label: 'LINE抽選',
+      lastReceptionDay: '2026-12-13', deadline: '2026-12-13T23:59:00+09:00', notify: false,
+    },
+    ...(round ? [{
+      day: round[0], at: '20:00', visit, visitEnd, label: 'LINE二次先着（空きが出た場合）',
+      note: '公式告知の予定時刻。空き枠が出た場合に実施。', conditional: true, notify: false,
+    }] : []),
+  ];
+}
 const december18Urls: Record<string, string> = {
   'chiikawa-land-ikebukuro': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73a9-884b-c95550cb6f7b',
   'chiikawa-land-koshigaya': 'https://miniapp.line.me/2007306327-qpN4VkXk/event/IuBZ2lm5wo7FqAMjdvUR/booth/?eventID=IuBZ2lm5wo7FqAMjdvUR&boothGroupItemID=019ddcd5-f207-73a3-8583-93a37088ddc9%3A019ddcd5-f207-73aa-8fbf-e092011d5bbf',
@@ -121,6 +144,7 @@ export const landDecember18Entries: StoreEntryEvent[] = [
       salesEnd: clinicCampaign(shopId)?.endsOn,
       entryUrl: december18Urls[shopId],
       campaign: 'dec18',
+      receptions: december18Receptions(shopId, end),
       clinicPouchExcluded: ['chiikawa-land-tokyo-station', 'chiikawa-land-nagoya', 'chiikawa-land-sendai', 'chiikawa-land-hiroshima'].includes(shopId),
     },
   };

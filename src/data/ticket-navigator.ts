@@ -10,12 +10,20 @@ import reminders from './ticket-reminders.json';
 import { isTicketReminderDay } from './ticket-reminder-dates.js';
 import type { NavigatorEvent, Reception } from './ticket-navigator-view';
 
+function storeReceptionNote(entry: StoreEntryEvent['storeEntry']) {
+  return (entry.receptions ?? []).map(reception => {
+    const start = reception.day.slice(5).replace('-', '/') + ' ' + reception.at;
+    const end = reception.deadline ? '〜' + reception.deadline.slice(5, 10).replace('-', '/') + ' ' + reception.deadline.slice(11, 16) : 'から';
+    return reception.label + 'は' + start + end + '。';
+  }).join('');
+}
+
 export const storeTicketEvents = [...clinicLandEntries, ...landDecember18Entries].map((event: StoreEntryEvent) => ({
   ...event,
   ticketApplicationUrl: event.storeEntry.entryUrl,
   relatedSeries: includesClinicPouch(event.storeEntry) ? ['ちいかわクリニック'] : undefined,
   ticketPeriods: [{ start: event.start, end: event.end }],
-  participationNote: `対象は${event.storeEntry.scope}。${event.storeEntry.endTime ? `最終日の入店制限は${event.storeEntry.endTime}まで。 ` : ''}${includesClinicPouch(event.storeEntry) ? 'クリニックのトレーディング巾着ポーチも対象です。' : ''}対象時間やフリー入場への切り替えは公式案内をご確認ください。`,
+  participationNote: `対象は${event.storeEntry.scope}。${event.storeEntry.endTime ? `最終日の入店制限は${event.storeEntry.endTime}まで。 ` : ''}${includesClinicPouch(event.storeEntry) ? 'クリニックのトレーディング巾着ポーチも対象です。' : ''}${storeReceptionNote(event.storeEntry)}対象時間やフリー入場への切り替えは公式案内をご確認ください。`,
 }));
 
 const clinicOverseasReceptions: Record<string, Reception> = {
@@ -36,7 +44,9 @@ const announcedPopups = new Map([
   ['takasaki-popup-2026', '2026-12-16'],
   ['kisarazu-popup-2026', '2026-12-16'],
   ['shinrifu-popup-2026', '2026-12-18'],
+  ['nara-popup-2026', '2026-12-18'],
 ]);
+const naraTicketSource = 'https://x.com/chiikawa_popup/status/2133054862615355424';
 const clock = (hour: number, minute: number) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 const jstDateAt = (day: string, at: string) => day + 'T' + at + ':00+09:00';
 function previousDay(day: string, days = 1) {
@@ -63,9 +73,13 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
           }
         }
       } else if (announcedFrom && day >= announcedFrom && day <= '2026-12-20') {
-        push(eve, '19:00', day, 'LINE整理券', { slot: '12:30入場まで' });
+        const sourceUrl = event.id === 'nara-popup-2026' ? naraTicketSource : undefined;
+        const notify = sourceUrl ? false : undefined;
+        push(eve, '19:00', day, 'LINE整理券', { slot: '12:30入場まで', sourceUrl, notify });
         if (!event.freeEntryFrom?.[day]) {
-          push(day, '', day, 'LINE整理券', { slot: '13:00入場から', note: '各回の入場時刻の1時間前' });
+          push(day, '', day, 'LINE整理券', {
+            slot: '13:00入場から', note: '各回の入場時刻の1時間前', sourceUrl, minutesBeforeEntry: 60, notify,
+          });
         }
       } else if (isClinicDailyReceptionVenue(event) && day >= clinicSecondReleaseReservations.firstComeFrom) {
         push(eve, clinicSecondReleaseReservations.startsAt, day, 'LINE先着');
@@ -133,8 +147,8 @@ function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
   return undefined;
 }
 
-export function getNavigatorEvents(today: string): NavigatorEvent[] {
-  const standalone = getStandaloneLineTicketEvents(today);
+export function getNavigatorEvents(today: string, { includeObserved = true } = {}): NavigatorEvent[] {
+  const standalone = getStandaloneLineTicketEvents(today, { includeObserved });
   const standaloneIds = new Set(standalone.map(event => event.id));
   const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[]; place?: string })[] =
     [...venueEvents, ...storeTicketEvents, ...standalone];
@@ -151,12 +165,14 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
       : undefined;
     const periods = getTicketStatusPeriods(event);
     const series = eventSeries(event);
-    const observed = getObservedLineTickets(event, today);
+    const observed = includeObserved ? getObservedLineTickets(event, today) : [];
     const observedVisitDays = [...new Set(observed.map(ticket => ticket.day))];
     return {
       id: event.id, title: event.title, venue, series, relatedSeries: event.relatedSeries, start: event.start, end: event.end,
       prefecture: event.prefecture ?? '', region: outingRegionFor(event.prefecture), nationwide: event.locationScope === 'national',
       coordinates, image: cardImage(event),
+      officialUrl: event.officialUrl ?? reminderById.get(event.id)?.lineUrl
+        ?? (event.url.startsWith('https://') ? event.url : event.ticketApplicationUrl),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
       collectedLinkPeriods: [
         ...getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
@@ -165,7 +181,9 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
       observedVisitDays,
       observedOnly: standaloneIds.has(event.id),
       detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
-      periods, receptions: addObservedReceptions(receptions(event, periods, today), observed), freeEntryFrom: event.freeEntryFrom,
+      periods, receptions: addObservedReceptions([
+        ...receptions(event, periods, today), ...(event.storeEntry?.receptions ?? []),
+      ], observed), freeEntryFrom: event.freeEntryFrom,
       admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
         : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
       note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),

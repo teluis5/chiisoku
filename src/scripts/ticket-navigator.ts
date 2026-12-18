@@ -50,13 +50,19 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     new Date(Date.parse(value + 'T00:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
   let today = japanDate();
   let filters: Filters = { day: today, mode: 'reception', region: '', series: '', required: false };
+  const firstDay = (mode: Filters['mode']) => mode === 'visit' ? today : events.reduce((earliest, event) => {
+    if (event.end < today) return earliest;
+    return event.receptions.reduce((first, item) => item.day < first ? item.day : first, earliest);
+  }, today);
+  const inQuickDates = (day: string) => today <= day && day <= addDays(today, 2);
   let sort: SortOrder = 'near';
   if (performance.getEntriesByType('navigation').some(entry => (entry as PerformanceNavigationTiming).type === 'back_forward')) {
     const saved = history.state?.ticketNavigator as (Filters & { sort?: SortOrder }) | undefined;
     if (saved) {
       const savedRegion = [...region.options].some(option => option.value === saved.region)
         ? saved.region : outingRegionFor(saved.region) ?? '';
-      filters = { day: saved.day >= today ? saved.day : today, mode: saved.mode, region: savedRegion, series: ticketSeriesKey(saved.series), required: saved.required };
+      const minimum = firstDay(saved.mode);
+      filters = { day: saved.day >= minimum ? saved.day : today, mode: saved.mode, region: savedRegion, series: ticketSeriesKey(saved.series), required: saved.required };
       if (saved.sort === 'time') sort = 'time';
     }
   }
@@ -118,11 +124,13 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const now = new Date();
     const latestDay = japanDate(now);
     if (latestDay !== today) {
+      if (filters.day === today) filters.day = latestDay;
       today = latestDay;
-      if (filters.day < today) filters.day = today;
     }
-    const immediate = filters.day <= addDays(today, 2);
-    date.min = today;
+    const minimum = firstDay(filters.mode);
+    if (filters.day < minimum) filters.day = today;
+    const immediate = inQuickDates(filters.day);
+    date.min = minimum;
     date.value = filters.day;
     region.value = filters.region;
     only.checked = filters.required;
@@ -132,6 +140,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       const day = immediate ? addDays(today, index) : addDays(filters.day, index - 1);
       tab.dataset.ticketDay = day;
       const active = filters.day === day;
+      tab.disabled = day < minimum;
       tab.tabIndex = active ? 0 : -1;
       tab.setAttribute('aria-selected', String(active));
       tab.setAttribute('aria-label', (immediate ? dayNames[index] + ' ' : '') + fullDateLabel(day));
@@ -210,7 +219,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     }
   };
   const selectDay = (day: string, keyboard = false) => {
-    if (!day || day < today) return;
+    if (!day || day < firstDay(filters.mode)) return;
     setHeaderFilters({ day });
     if (keyboard) tabs.find(tab => tab.dataset.ticketDay === day)?.focus({ preventScroll: true });
   };
@@ -235,7 +244,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     finger = undefined;
     if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
     if (event.cancelable) event.preventDefault();
-    const forward = filters.day <= addDays(today, 2) ? addDays(today, 3) : addDays(filters.day, 1);
+    const forward = inQuickDates(filters.day) ? addDays(today, 3) : addDays(filters.day, 1);
     selectDay(dx < 0 ? forward : addDays(filters.day, -1));
   }, { passive: false });
 

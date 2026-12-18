@@ -5,12 +5,14 @@ type Coordinates = { latitude: number; longitude: number };
 export type Reception = {
   day: string; at: string; visit?: string; label: string;
   visitEnd?: string; deadline?: string; lastReceptionDay?: string; slot?: string; note?: string; notify?: boolean; conditional?: boolean;
+  sourceUrl?: string; minutesBeforeEntry?: number;
   notification?: { scope: string; until: number };
 };
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
   relatedSeries?: string[];
   prefecture: string; region?: string; nationwide: boolean; coordinates?: Coordinates;
+  officialUrl?: string;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   observedVisitDays?: string[]; observedOnly?: boolean;
   image?: { src: string; credit: string; source: string };
@@ -83,7 +85,7 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coo
     if (day < event.start || day > event.end) continue;
     const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
     const hasObservedSlot = event.observedVisitDays?.includes(day);
-    if (event.observedOnly && !hasObservedSlot) continue;
+    if (event.observedOnly && status === 'unknown' && !hasObservedSlot) continue;
     if (filters.required && status !== 'required' && status !== 'reservation-priority' && !hasObservedSlot) continue;
     const relevant = status === 'closed' || status === 'free' ? [] : event.receptions.filter(reception =>
       reception.visit && reception.visit <= day && (reception.visitEnd ?? reception.visit) >= day);
