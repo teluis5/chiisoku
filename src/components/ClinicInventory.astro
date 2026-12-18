@@ -22,7 +22,7 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
 ---
 <section id="clinic-stock" aria-labelledby="clinic-stock-title">
   <h2 id="clinic-stock-title">グッズ在庫の公式案内</h2>
-  <p class="stock-note">品切れは公式投稿の時点の情報です。現在の店頭在庫は各会場の案内をご確認ください。</p>
+  <p class="stock-note">品切れは公式投稿の時点の情報です。複数の種類がある商品では、一部の種類のみの報告も含みます。種類は公式画像を、現在の店頭在庫は各会場の案内をご確認ください。</p>
   <ClinicProductCatalog venues={venues} />
   <h3 id="clinic-stock-venues">会場から見る</h3>
   {groups.length ? groups.map(([region, entries]) => (
