@@ -1,37 +1,78 @@
+import { Image } from 'astro:assets';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
+import shop from './shop.webp';
+import entrance from './entrance.webp';
+import interior from './interior.webp';
+import bread from './bread.webp';
+import goods from './goods.webp';
+import rusk from './rusk.webp';
 
-export const articleIntro = "大丸東京店の地下1階に開く「ちいかわベーカリー mini」。初日の整理券は12月18日8時から発行予定です。限定セットの中身と来店前の確認先を紹介します。";
-export const guideMenu = [{ href: "#shop", label: "店舗とアクセス" }, { href: "#ticket", label: "初日の整理券" }, { href: "#set", label: "mini限定セット" }, { href: "#faq", label: "来店前の注意" }];
+export const articleIntro = '2026年12月18日にオープンした「ちいかわベーカリー mini」大丸東京店を初日に訪問。ピンク色の店内やパン、グッズ売り場を写真で紹介します。';
+export const guideMenu = [{ href: '#shop', label: '初日の店内' }, { href: '#bread', label: 'パンと食品' }, { href: '#goods', label: 'グッズ売り場' }, { href: '#ticket', label: '整理券とアクセス' }];
 
 <PopupGuide>
 
 <PopupContents items={guideMenu} />
 
-<h2 id="shop">店舗とアクセス</h2>
+2026年12月18日（金）、東京駅直結の大丸東京店に「ちいかわベーカリー mini」がオープンしました。初日に訪れた際の写真と、来店前に知っておきたい店舗情報を紹介します。
 
-2026年12月18日（金）、大丸東京店の地下1階にオープン予定です。住所は東京都千代田区丸の内1-9-1。営業時間は10:00〜20:00で、支払いは現金、クレジットカード、電子マネーに対応すると公式が案内しています。
+写真はすべてオープン初日の様子です。商品や在庫は訪問時点のもので、来店時の販売を保証するものではありません。
 
-東京駅から向かう場合は、八重洲側の大丸東京店へ。館内では地下1階を目指してください。[店舗情報と地図](https://chiikawabakery.jp/information-mini/)で所在地と設備の案内を確認できます。
+<h2 id="shop">初日の店内はピンク色！壁にはパン屋さん姿のちいかわたち</h2>
 
-<h2 id="ticket">初日のデジタル整理券</h2>
+<figure>
+  <Image src={shop} alt="ピンク色の壁に描かれたベーカリー姿のハチワレ、ちいかわ、うさぎ" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>店内の壁に描かれたハチワレ、ちいかわ、うさぎ</figcaption>
+</figure>
 
-公式Xでは12月18日8:00から当日分の発行を案内しています。発券後の日程変更はできません。入店予定時刻は目安で、混雑状況により前後します。
+店内はピンク色を基調にした空間。木目の棚にパンや食品、グッズが並び、壁にはベーカリーの制服姿のちいかわたちが描かれています。
 
-オープンから当面はデジタル整理券で案内する予定です。実施日は前日までに[ちいかわベーカリー POP UP CARAVAN公式X](https://x.com/chiikawabakeryC)で告知され、受付は当日8:00から始まります。発券状況は専用ページの公式案内から確認できます。
+<figure>
+  <Image src={interior} alt="ピンク色の壁に描かれたベーカリー姿のキャラクター" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>パンを手にしたキャラクターたちの姿も</figcaption>
+</figure>
 
-[大丸東京店 mini の整理券・公式案内を見る](/tickets/chiikawa-bakery-mini-daimaru-tokyo-2026/)
+<figure>
+  <Image src={entrance} alt="窓から顔をのぞかせるうさぎなどが描かれた店頭の壁" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>窓からのぞく姿が描かれた店頭の装飾</figcaption>
+</figure>
 
-<h2 id="set">mini限定のお顔パン3種セット</h2>
+<h2 id="bread">食パンやジャムなど、初日に見かけた食品</h2>
 
-税込1,770円の「ちいかわベーカリー mini set」は、ちいかわのカスタードクリーム、ハチワレのチョコレートクリーム、うさぎのキャラメルクリームのパンをオリジナルBOXに詰めたセットです。
+<figure>
+  <Image src={bread} alt="ちいかわ食パンの箱が並ぶ売り場" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>キャラクターが描かれた箱入りの食パン</figcaption>
+</figure>
 
-miniではお顔パンの単品販売はありません。食パンやジャムなどの一部食品、グッズも取り扱う予定ですが、商品ごとに数量には限りがあります。
+食パンは、ちいかわたちがパン作りをするイラスト入りの箱に入っています。棚にはジャムやコーヒー入り巾着、ラスクも並んでいました。
 
-<h2 id="faq">来店前の注意</h2>
+<figure>
+  <Image src={goods} alt="ジャムやコーヒー入り巾着、マスコットが並ぶ商品棚" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>ジャムやコーヒー入り巾着、マスコットが並ぶ棚</figcaption>
+</figure>
 
-1,000円分のお買い物券付き優先入場券は販売しません。営業時間前は敷地内に入れず、夜間や早朝の整列・場所取りも控えるよう公式が案内しています。荷物の預かりもありません。
+<figure>
+  <Image src={rusk} alt="ちいかわたちが描かれた袋入りのラスクが並ぶ様子" width={900} loading="lazy" decoding="async" style={{ maxWidth: '100%', height: 'auto' }} />
+  <figcaption>イラスト入りの袋に入ったラスク</figcaption>
+</figure>
 
-問い合わせは店舗への直接連絡を避け、公式サイトのメール窓口を利用してください。ベビーカーや車いすでの利用に関する案内も[店舗情報](https://chiikawabakery.jp/information-mini/)に掲載されています。
+miniでは、ちいかわ・ハチワレ・うさぎのお顔パンをオリジナルBOXに詰めた「ちいかわベーカリー mini set」も販売。公式によると、クリームはそれぞれカスタード、チョコレート、キャラメルです。税込1,770円で、お顔パンの単品販売はありません。写真の箱入り食パンとは別の商品です。
+
+<h2 id="goods">パンをモチーフにしたグッズも</h2>
+
+食品の棚の下には、パンに入ったキャラクターのマスコットも並んでいました。miniでは一部のベーカリーグッズを取り扱っています。商品の種類や数量は変わるため、お目当てがある場合も最新の案内を確認してください。
+
+<h2 id="ticket">整理券と大丸東京店へのアクセス</h2>
+
+初日の12月18日は、公式Xでデジタル整理券を当日8時から発行すると案内されていました。発券後の日程変更はできず、入店時刻は混雑により前後する場合があります。
+
+公式サイトによると、オープンから当面はデジタル整理券で案内予定。実施する日は前日までに[POP UP CARAVAN公式X](https://x.com/chiikawabakeryC)で告知され、当日8時から受付が始まります。最新の運用を確認してから出かけましょう。
+
+[オープン初日の整理券・公式案内を見る](/tickets/chiikawa-bakery-mini-daimaru-tokyo-2026/)
+
+店舗は大丸東京店の地階、住所は東京都千代田区丸の内1-9-1です。営業時間は10:00〜20:00。公式サイトでは現金、クレジットカード、電子マネー決済に対応すると案内しています。東京駅からは八重洲側の大丸東京店を目指し、館内の地階へ向かいましょう。
+
+営業時間前は敷地内に入れず、夜間や早朝の整列・場所取りは控えるよう公式が案内しています。営業時間や入場方法は変更される場合があるため、来店前に[店舗公式情報](https://chiikawabakery.jp/information-mini/)をご確認ください。
 
 </PopupGuide>

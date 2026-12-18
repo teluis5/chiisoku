@@ -63,10 +63,10 @@ const newsItems: NewsInput[] = [
     ],
   },
   {
-    slug: 'chiikawa-bakery-mini-daimaru-tokyo-2026', category: '店舗・カフェ', date: '2026-12-17', updatedDate: '2026-12-17',
+    slug: 'chiikawa-bakery-mini-daimaru-tokyo-2026', category: '店舗・カフェ', date: '2026-12-17', updatedDate: '2026-12-18',
     share: true,
-    title: 'ちいかわベーカリー mini が大丸東京店に12月18日オープン｜初日はデジタル整理券',
-    summary: '大丸東京店地下1階にちいかわベーカリー mini が12月18日開店。初日の整理券発行時刻、限定セット、営業時間を整理しました。',
+    title: 'ちいかわベーカリー mini 大丸東京店に初日訪問！店内・パン・グッズを写真で紹介',
+    summary: '12月18日にオープンしたちいかわベーカリー mini を初日訪問。ピンク色の店内や食品・グッズ売り場を写真で紹介します。',
     source: 'https://chiikawabakery.jp/information-mini/', sourceLabel: 'ちいかわベーカリー公式｜mini 店舗・整理券案内',
     extraSources: [
       { label: 'ちいかわベーカリー公式｜オープン告知', url: 'https://chiikawabakery.jp/topics/20261127/' },
@@ -77,7 +77,7 @@ const newsItems: NewsInput[] = [
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ'],
     relatedSlugs: ['chiikawa-bakery-nagoya-2026', 'chiikawa-permanent-shops-guide-2026'],
     sections: [
-      { heading: '大丸東京店の地下1階にオープン', paragraphs: ['ちいかわベーカリー mini は2026年12月18日（金）、大丸東京店の地下1階「ほっぺタウン」内にオープン予定です。住所は東京都千代田区丸の内1-9-1。営業時間は10時〜20時で、休業日は施設に準じます。'] },
+      { heading: '大丸東京店の地下1階にオープン', paragraphs: ['ちいかわベーカリー mini は2026年12月18日（金）、大丸東京店の地下1階「ほっぺタウン」内にオープンしました。住所は東京都千代田区丸の内1-9-1。営業時間は10時〜20時で、休業日は施設に準じます。'] },
       { heading: '初日の整理券は8時から発行可能', paragraphs: ['公式ページでは、オープンから当面はデジタル整理券で案内するとしています。公式Xによると、12月18日の整理券は当日8時から発行可能で、発券後の日程変更は受け付けないと案内されています。最新の発券方法は公式Xでご確認ください。'] },
       { heading: 'mini 限定の3種セット', paragraphs: ['「ちいかわベーカリー mini set」は税込1,770円。ちいかわ、ハチワレ、うさぎのお顔パンがオリジナルBOXに入ったセットです。公式案内では、お顔パンの単品販売はなく、3種セットのみの販売です。'] },
     ],
