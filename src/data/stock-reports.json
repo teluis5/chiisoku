@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T09:00:07+09:00",
+  "updatedAt": "2026-12-18T14:03:06+09:00",
   "reports": [
     {
       "id": "mogumogu-kawagoe-restock-announced-2133700943191634412",
@@ -1508,14 +1508,22 @@
       "timing": "開店前",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133724500818903344",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）"
+      ]
     },
     "chiikawa-clinic-nagoya-2026": {
       "reportedAt": "2026-12-18T09:38:28+09:00",
       "timing": "開店前",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133723538372899066",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-yokohama": {
       "reportedAt": "2026-12-17T21:01:56+09:00",
@@ -1538,14 +1546,27 @@
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133530643099533737",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-fukuoka": {
       "reportedAt": "2026-12-17T20:45:26+09:00",
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133528998282183115",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-clinic-ginza-2026": {
       "reportedAt": "2026-12-17T20:15:35+09:00",
@@ -1559,49 +1580,96 @@
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133519407465066986",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ラッコ）"
+      ]
     },
     "chiikawa-land-ikebukuro": {
       "reportedAt": "2026-12-16T21:46:17+09:00",
       "timing": "閉店後",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133181921995940350",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）"
+      ]
     },
     "chiikawa-land-solamachi": {
       "reportedAt": "2026-12-16T21:42:58+09:00",
       "timing": "閉店時",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133181087505629194",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-umeda": {
       "reportedAt": "2026-12-16T21:23:51+09:00",
       "timing": "閉店後",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133176276014051553",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-shinjuku": {
       "reportedAt": "2026-12-16T21:11:50+09:00",
       "timing": "閉店後",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133173252877087183",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）",
+        "歯なみんなのマスコット（ポシェットの鎧さん）"
+      ]
     },
     "chiikawa-land-kanazawa": {
       "reportedAt": "2026-12-16T20:38:51+09:00",
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133164953532260524",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（古本屋）",
+        "歯なみんなのマスコット（ポシェットの鎧さん）"
+      ]
     },
     "chiikawa-land-sapporo": {
       "reportedAt": "2026-12-15T20:30:34+09:00",
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/chiikawa_land/status/2132800478576853376",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-koshigaya": {
       "reportedAt": "2026-12-14T21:14:15+09:00",
@@ -1615,21 +1683,35 @@
       "timing": "閉店後",
       "edition": "",
       "sourceUrl": "https://x.com/chiikawa_land/status/2132091218859557140",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（古本屋）",
+        "歯なみんなのマスコット（ポシェットの鎧さん）"
+      ]
     },
     "chiikawa-land-kyoto": {
       "reportedAt": "2026-12-13T21:21:05+09:00",
       "timing": "閉店後",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2132088415156162566",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ラッコ）"
+      ]
     },
     "chiikawa-land-harajuku": {
       "reportedAt": "2026-12-12T22:13:06+09:00",
       "timing": "閉店後",
       "edition": "第2弾",
       "sourceUrl": "https://x.com/chiikawa_land/status/2131739119386825195",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（ラッコ）"
+      ]
     }
   },
   "clinicInventoryHistory": {
