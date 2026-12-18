@@ -1,0 +1,167 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import source from '../../data/stock-reports.json';
+import { shops } from '../../data/shops';
+import { events } from '../../data/events';
+
+type Status = 'selling-reported' | 'available-reported' | 'limited-reported' | 'sold-out-reported' | 'sale-ended' | 'restock-announced' | 'restock-confirmed';
+type Snapshot = {
+  id: string;
+  storeId: string;
+  storeName: string;
+  region: string;
+  channel: 'store' | 'online';
+  reportedAt: string;
+  sourceUrl: string;
+  sourceLabel: string;
+  legacyClinic?: boolean;
+  keywords?: string[];
+  items: { name: string; status: Status }[];
+};
+const labels: Record<Status, string> = {
+  'selling-reported': '販売中',
+  'available-reported': '在庫あり',
+  'limited-reported': '残りわずか',
+  'sold-out-reported': '品切れ報告',
+  'sale-ended': '販売終了',
+  'restock-announced': '再入荷予定・告知',
+  'restock-confirmed': '再入荷の報告',
+};
+type ClinicReport = { reportedAt: string; sourceUrl: string; soldOutProducts: string[] };
+const data = source as unknown as {
+  imageStockSnapshots?: Snapshot[];
+  clinicInventory?: Record<string, ClinicReport>;
+  clinicInventoryHistory?: Record<string, ClinicReport[]>;
+};
+const snapshots: Snapshot[] = (data.imageStockSnapshots ?? []).map(item => ({ ...item, items: [...item.items] }))
+  .filter(item => /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/.test(item.sourceUrl));
+const regionsByPrefecture: Record<string, string> = {
+  '北海道': '北海道・東北', '青森県': '北海道・東北', '岩手県': '北海道・東北', '宮城県': '北海道・東北',
+  '秋田県': '北海道・東北', '山形県': '北海道・東北', '福島県': '北海道・東北',
+  '東京都': '関東', '神奈川県': '関東', '埼玉県': '関東', '千葉県': '関東',
+  '茨城県': '関東', '栃木県': '関東', '群馬県': '関東',
+  '新潟県': '北陸・東海', '富山県': '北陸・東海', '石川県': '北陸・東海', '福井県': '北陸・東海',
+  '山梨県': '北陸・東海', '長野県': '北陸・東海', '岐阜県': '北陸・東海', '静岡県': '北陸・東海',
+  '愛知県': '北陸・東海', '三重県': '関西', '滋賀県': '関西', '京都府': '関西',
+  '大阪府': '関西', '兵庫県': '関西', '奈良県': '関西', '和歌山県': '関西',
+  '広島県': '中国・九州・沖縄', '熊本県': '中国・九州・沖縄', '福岡県': '中国・九州・沖縄',
+};
+const existing = new Map(snapshots.map(item => [item.storeId + '|' + item.sourceUrl, item]));
+const productKey = (name: string) => name.normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase('ja-JP');
+for (const [storeId, latest] of Object.entries(data.clinicInventory ?? {})) {
+  const shop = shops.find(item => item.id === storeId);
+  const event = events.find(item => item.id === storeId);
+  const storeName = shop?.name ?? event?.venueLabel;
+  if (!storeName) continue;
+  const region = shop?.area ?? regionsByPrefecture[event?.prefecture ?? ''] ?? '地域未確認';
+  for (const report of [latest, ...(data.clinicInventoryHistory?.[storeId] ?? [])]) {
+    const identity = storeId + '|' + report.sourceUrl;
+    const match = /^https:\/\/x\.com\/(chiikawa_land|kiddyevent)\/status\/\d+$/.exec(report.sourceUrl);
+    if (!match || !report.soldOutProducts?.length) continue;
+    const items = [...new Set(report.soldOutProducts)].filter(name => typeof name === 'string' && name.trim())
+      .map(name => ({ name, status: 'sold-out-reported' as const }));
+    if (!items.length) continue;
+    const prior = existing.get(identity);
+    if (prior) {
+      // Keep the independently confirmed status when the two sources disagree.
+      const names = new Set(prior.items.map(item => productKey(item.name)));
+      for (const item of items) {
+        if (!names.has(productKey(item.name))) {
+          prior.items.push(item);
+          names.add(productKey(item.name));
+        }
+      }
+      prior.legacyClinic = true;
+      continue;
+    }
+    const snapshot: Snapshot = {
+      id: identity, storeId, storeName, region, channel: 'store', reportedAt: report.reportedAt,
+      sourceUrl: report.sourceUrl, sourceLabel: match[1] === 'chiikawa_land' ? 'ちいかわらんど 公式X' : 'キデイランド催事 公式X',
+      items, legacyClinic: true,
+    };
+    snapshots.push(snapshot);
+    existing.set(identity, snapshot);
+  }
+}
+snapshots.sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
+const dateFormat = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+const regions = [...new Set(snapshots.map(item => item.region))];
+---
+<Layout title="ちいかわグッズの画像在庫情報｜公式投稿の報告" description="公式Xの画像に明記されたちいかわグッズの販売状況を、店舗と告知日時ごとに整理しています。">
+  <main class="image-stock">
+    <p class="breadcrumb"><a href="/stock/">再入荷・品切れ情報</a> / 画像の在庫情報</p>
+    <header>
+      <p class="eyebrow">OFFICIAL STOCK REPORTS</p>
+      <h1>画像の在庫情報</h1>
+      <p>公式投稿の画像に明記された商品ごとの販売状況を紹介します。既存のクリニック品切れ報告も掲載しています。掲載内容は投稿時点の情報です。現在の在庫や来店時の購入を保証するものではありません。</p>
+    </header>
+    <nav class="links" aria-label="在庫情報のページ">
+      <a href="/stock/">再入荷・品切れ情報</a>
+      <a href="/stock/items/">商品から探す</a>
+    </nav>
+    {snapshots.length === 0 ? <p class="empty">画像から確認できた情報はまだありません。確認できた告知から順次掲載します。</p> : <>
+      <div class="filters">
+        <label>店舗・商品を検索 <input type="search" data-search-input placeholder="店舗名・商品名" /></label>
+        <label>地域 <select data-region-filter><option value="">すべて</option>{regions.map(region => <option value={region}>{region}</option>)}</select></label>
+      </div>
+      <p data-count aria-live="polite">{snapshots.length}件の告知</p>
+      <div class="cards">
+        {snapshots.map(snapshot => <article data-card data-region={snapshot.region}
+          data-search={[snapshot.storeName, ...(snapshot.keywords ?? []), ...(snapshot.legacyClinic ? ['ちいかわクリニック', 'クリニック'] : []), ...snapshot.items.map(item => item.name)].join(' ')}>
+          <div class="card-meta"><span>{snapshot.channel === 'online' ? '公式通販' : '店舗・会場'}</span><span>{snapshot.region}</span>{snapshot.legacyClinic && <span>既存クリニック報告</span>}</div>
+          <h2>{snapshot.storeName}</h2>
+          <p class="date"><time datetime={snapshot.reportedAt}>{dateFormat.format(new Date(snapshot.reportedAt))}</time> の投稿</p>
+          <ul>{snapshot.items.map(item => <li>
+            <span class:list={['status', item.status]}>{labels[item.status] ?? '状態未確認'}</span>
+            <span>{item.name}</span>
+          </li>)}</ul>
+          <a href={snapshot.sourceUrl} target="_blank" rel="noopener noreferrer">{snapshot.sourceLabel}を確認 ↗</a>
+        </article>)}
+      </div>
+    </>}
+  </main>
+</Layout>
+<script>
+  const search = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const region = document.querySelector<HTMLSelectElement>('[data-region-filter]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  function filter() {
+    const query = (search?.value ?? '').trim().normalize('NFKC').toLocaleLowerCase('ja-JP');
+    let visible = 0;
+    for (const card of cards) {
+      const match = (!query || (card.dataset.search ?? '').normalize('NFKC').toLocaleLowerCase('ja-JP').includes(query))
+        && (!region?.value || card.dataset.region === region.value);
+      card.hidden = !match;
+      if (match) visible++;
+    }
+    if (count) count.textContent = String(visible) + '件の告知';
+  }
+  search?.addEventListener('input', filter);
+  region?.addEventListener('change', filter);
+</script>
+<style>
+  .image-stock { max-width: 1080px; margin: 0 auto; padding: 0 18px 70px; }
+  .breadcrumb, .date, .card-meta { color: var(--muted); font-size: 13px; }
+  header, .empty { background: var(--cream); border-radius: 16px; padding: 24px; }
+  h1 { font-size: clamp(28px, 5vw, 42px); margin: 4px 0 12px; }
+  header p { line-height: 1.75; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+  .links, .filters, .card-meta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .links { margin: 18px 0; }
+  .links a, .card-meta span { border: 1px solid var(--line); border-radius: 20px; padding: 7px 12px; background: white; }
+  .filters { margin: 20px 0; }
+  label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+  input, select { padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  article { border: 1px solid var(--line); border-radius: 14px; background: white; padding: 18px; }
+  article[hidden] { display: none; }
+  h2 { font-size: 20px; margin: 10px 0 4px; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+  .status { flex: none; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 6px; background: #e6f4e9; color: #28543c; }
+  .sold-out-reported, .sale-ended { background: #f8e1e3; color: #823e48; }
+  .restock-announced, .limited-reported { background: #fff0d5; color: #74531c; }
+</style>
