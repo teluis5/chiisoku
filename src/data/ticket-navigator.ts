@@ -1,4 +1,5 @@
 import { getCollectedTicketLinks } from './collected-ticket-links';
+import { addObservedReceptions, getObservedLineTickets, getStandaloneLineTicketEvents } from './line-ticket-observations';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
 import { outingRegionFor } from './outing-regions';
 import { clinicLandEntries, includesClinicPouch, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
@@ -133,12 +134,15 @@ function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
 }
 
 export function getNavigatorEvents(today: string): NavigatorEvent[] {
-  const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[] })[] = [...venueEvents, ...storeTicketEvents];
+  const standalone = getStandaloneLineTicketEvents(today);
+  const standaloneIds = new Set(standalone.map(event => event.id));
+  const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[]; place?: string })[] =
+    [...venueEvents, ...storeTicketEvents, ...standalone];
   return records.filter(event => event.end >= today).map(event => {
     const community = event.communityDetails;
     const venue = event.venueLabel ?? '';
     const shop = event.storeEntry ? shops.find(shop => shop.id === event.storeEntry?.shopId) : undefined;
-    const place = shop?.place ?? venue;
+    const place = shop?.place ?? event.place ?? venue;
     const locationOptions = { includeAddressPoints: true };
     const coordinates = event.prefecture && place
       ? getVenueCoordinates(event.prefecture, venue, locationOptions)
@@ -146,14 +150,21 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
       : undefined;
     const periods = getTicketStatusPeriods(event);
     const series = eventSeries(event);
+    const observed = getObservedLineTickets(event, today);
+    const observedVisitDays = [...new Set(observed.map(ticket => ticket.day))];
     return {
       id: event.id, title: event.title, venue, series, relatedSeries: event.relatedSeries, start: event.start, end: event.end,
       prefecture: event.prefecture ?? '', region: outingRegionFor(event.prefecture), nationwide: event.locationScope === 'national',
       coordinates, image: cardImage(event),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
-      collectedLinkPeriods: getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
+      collectedLinkPeriods: [
+        ...getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
+        ...observedVisitDays.map(day => ({ start: day, end: day })),
+      ],
+      observedVisitDays,
+      observedOnly: standaloneIds.has(event.id),
       detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
-      periods, receptions: receptions(event, periods, today), freeEntryFrom: event.freeEntryFrom,
+      periods, receptions: addObservedReceptions(receptions(event, periods, today), observed), freeEntryFrom: event.freeEntryFrom,
       admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
         : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
       note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),

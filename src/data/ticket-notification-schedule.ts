@@ -20,7 +20,8 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
       : ['その他', '地域イベント'].includes(event.series) ? event.title : event.series;
     const key = [event.prefecture, event.venue, series].map(value => value.normalize('NFKC').trim().replace(/\s+/g, ' '));
     const groupId = key[0] && key[1] && key[2] ? createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 32) : null;
-    const rows = event.receptions.filter(reception => reception.day >= today && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reception.at));
+    const rows = event.receptions.filter(reception => reception.notify !== false && reception.day >= today
+      && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reception.at));
     return rows.map(reception => {
       const advance = reception.day < (reception.visit ?? event.start);
       if (groupId) {
@@ -68,6 +69,7 @@ export function getNavigatorEventsWithNotificationControls(today: string): Navig
       ...event,
       notification: { advance, advanceUntil: advance ? deadlines.get(advance) : undefined, events: group.events, series: group.series },
       receptions: event.receptions.map(reception => {
+        if (reception.notify === false) return reception;
         const scope = scopes.get(slotKey(event.id, reception.day, reception.at));
         return scope ? { ...reception, notification: { scope, until: deadlines.get(scope)! } } : reception;
       }),

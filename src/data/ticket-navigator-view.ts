@@ -12,6 +12,7 @@ export type NavigatorEvent = {
   relatedSeries?: string[];
   prefecture: string; region?: string; nationwide: boolean; coordinates?: Coordinates;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
+  observedVisitDays?: string[]; observedOnly?: boolean;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
   notification?: { advance?: string; advanceUntil?: number; events: string[]; series: string };
@@ -23,6 +24,7 @@ export type Filters = {
 type Row = {
   event: NavigatorEvent; status?: TicketStatus; reception?: Reception;
   relevant: Reception[]; time: number; distance?: number;
+  hasObservedSlot?: boolean;
 };
 
 const labels: Record<TicketStatus, string> = {
@@ -80,10 +82,12 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coo
     const day = filters.day;
     if (day < event.start || day > event.end) continue;
     const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
-    if (filters.required && status !== 'required' && status !== 'reservation-priority') continue;
+    const hasObservedSlot = event.observedVisitDays?.includes(day);
+    if (event.observedOnly && !hasObservedSlot) continue;
+    if (filters.required && status !== 'required' && status !== 'reservation-priority' && !hasObservedSlot) continue;
     const relevant = status === 'closed' || status === 'free' ? [] : event.receptions.filter(reception =>
       reception.visit && reception.visit <= day && (reception.visitEnd ?? reception.visit) >= day);
-    rows.push({ event, status, relevant, time: Math.min(...relevant.map(timestamp)) });
+    rows.push({ event, status, relevant, hasObservedSlot, time: Math.min(...relevant.map(timestamp)) });
   }
   if (origin) {
     for (const row of rows) {
@@ -158,7 +162,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}`
     : '時刻は会場案内へ';
   const top = status
-    ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : labels[status])}</span>`
+    ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : status === 'unknown' && row.hasObservedSlot ? 'LINEで入場枠を確認' : labels[status])}</span>`
     : `<span class="ticket-time">${receptionHeading}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
   const admissionDay = reception ? (reception.visit ? span(reception.visit, reception.visitEnd) : '一部日程（公式申込ページで確認）') : dateLabel(filters.day);
   const entry = fact('入場日', admissionDay + (reception?.slot ? ' ／ ' + reception.slot : ''));
@@ -169,7 +173,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const notifications = notificationButtons(event, relevant, status, now);
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
-  ).join('') || (status === 'required' ? fact('受付', event.note ?? '受付時刻は要確認') : '');
+  ).join('') || (status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
   return `<article class="ticket-card" data-event="${escape(event.id)}">
     <div class="ticket-card-top">${top}</div>
     <div class="ticket-intro">${imageMarkup(event)}

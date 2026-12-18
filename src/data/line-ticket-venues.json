@@ -1,0 +1,7 @@
+[
+  {"id":"line-park-store-osaka","sourceTitle":"ちいかわパークストア","sourceVenue":"ちいかわパークストア【12/1～】","venue":"LUCUA SOUTH 11階 ちいかわパークストア","place":"ルクア大阪","prefecture":"大阪府","officialUrl":"https://store.chiikawapark.jp/osaka/"},
+  {"id":"line-nagano-ginza","sourceTitle":"ナガノマーケット","sourceVenue":"ナガノマーケットGINZA","venue":"ナガノマーケット GINZA","place":"マロニエゲート銀座1","prefecture":"東京都","officialUrl":"https://nagano-info.jp/tenpo_nm/ginza/"},
+  {"id":"line-nagano-sapporo","sourceTitle":"ナガノマーケット","sourceVenue":"ナガノマーケットSAPPORO","venue":"ナガノマーケット SAPPORO","place":"札幌PARCO","prefecture":"北海道","officialUrl":"https://nagano-info.jp/tenpo_nm/sapporo/"},
+  {"id":"line-nagano-shinsaibashi","sourceTitle":"ナガノマーケット","sourceVenue":"ナガノマーケットSHINSAIBASHI","venue":"ナガノマーケット SHINSAIBASHI","place":"心斎橋PARCO","prefecture":"大阪府","officialUrl":"https://nagano-info.jp/tenpo_nm/shinsaibashi/"},
+  {"id":"line-nagano-umeda","sourceTitle":"ナガノマーケット","sourceVenue":"ナガノマーケットUMEDA","venue":"ナガノマーケット UMEDA","place":"ルクア大阪","prefecture":"大阪府","officialUrl":"https://nagano-info.jp/tenpo_nm/umeda/"}
+]
