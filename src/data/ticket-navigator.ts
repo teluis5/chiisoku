@@ -1,8 +1,8 @@
 import { getCollectedTicketLinks } from './collected-ticket-links';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
 import { outingRegionFor } from './outing-regions';
-import { clinicLandEntries, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
-import { clinicSecondReleaseReservations, getTicketStatusPeriods, nineZeroNineZeroSecondReception, shibuyaRamenReservation } from './events';
+import { clinicLandEntries, includesClinicPouch, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
+import { clinicSecondReleaseReservations, getTicketStatusPeriods, isClinicDailyReceptionVenue, nineZeroNineZeroSecondReception, shibuyaRamenReservation } from './events';
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 import reminders from './ticket-reminders.json';
@@ -12,10 +12,21 @@ import type { NavigatorEvent, Reception } from './ticket-navigator-view';
 export const storeTicketEvents = [...clinicLandEntries, ...landDecember18Entries].map((event: StoreEntryEvent) => ({
   ...event,
   ticketApplicationUrl: event.storeEntry.entryUrl,
+  relatedSeries: includesClinicPouch(event.storeEntry) ? ['ちいかわクリニック'] : undefined,
   ticketPeriods: [{ start: event.start, end: event.end }],
-  participationNote: `対象は${event.storeEntry.scope}。${event.storeEntry.endTime ? `最終日の入店制限は${event.storeEntry.endTime}まで。 ` : ''}対象時間やフリー入場への切り替えは公式案内をご確認ください。`,
+  participationNote: `対象は${event.storeEntry.scope}。${event.storeEntry.endTime ? `最終日の入店制限は${event.storeEntry.endTime}まで。 ` : ''}${includesClinicPouch(event.storeEntry) ? 'クリニックのトレーディング巾着ポーチも対象です。' : ''}対象時間やフリー入場への切り替えは公式案内をご確認ください。`,
 }));
 
+const clinicOverseasReceptions: Record<string, Reception> = {
+  'chiikawa-clinic-taipei-2026': {
+    day: '2026-12-16', at: '19:00', visit: '2026-12-18', visitEnd: '2026-12-20',
+    label: 'LINE整理券', note: '台湾時間18:00。3日分を一括受付',
+  },
+  'chiikawa-clinic-seoul-2026': {
+    day: '2026-12-07', at: '14:00', visit: '2026-12-11', visitEnd: '2027-01-10',
+    label: '2次事前予約', note: 'POPcondPLAYで受付。1月1日は休業',
+  },
+};
 const reminderById = new Map(reminders.map(reminder => [reminder.id, reminder]));
 // The venue notices below confirm these hours for these specific admission dates.
 const announcedPopups = new Map([
@@ -55,7 +66,7 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
         if (!event.freeEntryFrom?.[day]) {
           push(day, '', day, 'LINE整理券', { slot: '13:00入場から', note: '各回の入場時刻の1時間前' });
         }
-      } else if (event.seriesLabel === 'ちいかわクリニック' && event.officialUrl === clinicSecondReleaseReservations.officialUrl && day >= clinicSecondReleaseReservations.firstComeFrom) {
+      } else if (isClinicDailyReceptionVenue(event) && day >= clinicSecondReleaseReservations.firstComeFrom) {
         push(eve, clinicSecondReleaseReservations.startsAt, day, 'LINE先着');
       }
       if (event.communityDetails?.admission.ticket === 'same-day') {
@@ -92,6 +103,8 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
     const second = nineZeroNineZeroSecondReception;
     if (event.id === second.eventId) push(second.day, second.at, undefined, '2次先着', { note: second.note });
   }
+  const overseas = clinicOverseasReceptions[event.id];
+  if (overseas) result.push(overseas);
   return result;
 }
 
@@ -120,7 +133,7 @@ function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
 }
 
 export function getNavigatorEvents(today: string): NavigatorEvent[] {
-  const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry'] })[] = [...venueEvents, ...storeTicketEvents];
+  const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[] })[] = [...venueEvents, ...storeTicketEvents];
   return records.filter(event => event.end >= today).map(event => {
     const community = event.communityDetails;
     const venue = event.venueLabel ?? '';
@@ -134,7 +147,7 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
     const periods = getTicketStatusPeriods(event);
     const series = eventSeries(event);
     return {
-      id: event.id, title: event.title, venue, series, start: event.start, end: event.end,
+      id: event.id, title: event.title, venue, series, relatedSeries: event.relatedSeries, start: event.start, end: event.end,
       prefecture: event.prefecture ?? '', region: outingRegionFor(event.prefecture), nationwide: event.locationScope === 'national',
       coordinates, image: cardImage(event),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),

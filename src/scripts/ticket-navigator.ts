@@ -1,7 +1,7 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
 import { createTicketPreferences } from './ticket-preferences';
-import { dateLabel, fullDateLabel, renderResults, ticketSeriesKey, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -37,6 +37,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const empty = find<HTMLElement>('#ticket-empty');
   const clear = find<HTMLButtonElement>('#ticket-clear');
   const otherMode = find<HTMLButtonElement>('#ticket-other-mode');
+  const visitPreview = find<HTMLButtonElement>('#ticket-visit-preview');
   const near = find<HTMLButtonElement>('#ticket-near');
   const timeOrder = find<HTMLButtonElement>('#ticket-time-order');
   const locationInfo = find<HTMLElement>('#ticket-location-info');
@@ -170,7 +171,12 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     empty.hidden = result.count > 0;
     empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。' : 'この日に該当する受付開始予定の掲載はありません。';
     clear.hidden = !filters.region && !filters.series && !(visit && filters.required);
-    otherMode.textContent = visit ? '受付日で見る' : '来場日で見る';
+    const visitCount = !visit && filters.series === 'ちいかわクリニック'
+      ? rowsFor(events, { ...filters, mode: 'visit' }).length : 0;
+    const visitLabel = visitCount ? '来場日で見る（' + visitCount + '会場）' : '来場日で見る';
+    otherMode.textContent = visit ? '受付日で見る' : visitLabel;
+    visitPreview.hidden = !result.count || visitCount <= result.count;
+    if (!visitPreview.hidden) visitPreview.textContent = visitLabel;
     near.setAttribute('aria-pressed', String(Boolean(origin)));
     timeOrder.setAttribute('aria-pressed', String(!origin));
     near.setAttribute('aria-busy', String(locating));
@@ -249,10 +255,12 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     setFilters({ region: '', series: '', required: false });
     find<HTMLButtonElement>('.ticket-chip-row [data-ticket-series=""]').focus();
   });
-  otherMode.addEventListener('click', () => {
+  const switchView = () => {
     setHeaderFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
     modes.find(mode => mode.dataset.ticketMode === filters.mode)?.focus();
-  });
+  };
+  otherMode.addEventListener('click', switchView);
+  visitPreview.addEventListener('click', switchView);
   function requestLocation() {
     locationRequested = true;
     locationDenied = false;

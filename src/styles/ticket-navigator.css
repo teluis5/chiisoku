@@ -51,6 +51,7 @@ body:has(.ticket-navigator){overflow-x:clip}
 .ticket-sort input{accent-color:var(--pink)}
 .ticket-sort button{padding:5px 10px;border:1px solid #dbcac9;border-radius:99px;background:white;color:var(--pink);font-size:13px;font-weight:700;min-height:44px;white-space:nowrap}
 .ticket-sort button[aria-pressed=true]{background:var(--pink);color:white;border-color:var(--pink)}
+#ticket-visit-preview{min-height:44px;padding:0;color:var(--pink);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:.18em}
 #ticket-location-info:empty{display:none}
 #ticket-location-info,.ticket-footnote{margin:8px 0 11px;color:var(--ticket-muted);font-size:12px}
 .ticket-card{padding:14px 16px;margin-bottom:12px;border:1px solid #e9ddda;border-radius:17px;background:white}

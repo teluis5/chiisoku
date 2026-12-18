@@ -6,7 +6,7 @@ const regions = [
   ['中国', '鳥取県', '島根県', '岡山県', '広島県', '山口県'],
   ['四国', '徳島県', '香川県', '愛媛県', '高知県'],
   ['九州・沖縄', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'],
-  ['海外', '台湾'],
+  ['海外', '台湾', '台湾・台北', '韓国・ソウル'],
 ];
 const prefectures = regions.flatMap(region => region.slice(1));
 export const regionFor = (prefecture?: string) => regions.find(region => region.slice(1).includes(prefecture || ''))?.[0] || '地域未登録';

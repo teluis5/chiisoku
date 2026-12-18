@@ -3,11 +3,14 @@ import Layout from '../layouts/Layout.astro';
 import TicketGantt from '../components/TicketGantt.astro';
 import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedDates } from '../data/events';
 import { news } from '../data/news';
-import { clinicLandEntries, landDecember18Entries } from '../data/clinic-store-entries';
+import { clinicLandEntries, includesClinicPouch, landDecember18Entries } from '../data/clinic-store-entries';
 import { benefitsUpdatedOn, clinicBenefitRow, clinicBenefits } from '../data/clinic-benefits';
 import { orderFor, regionFor } from '../data/event-regions';
+import { outingRegionFor } from '../data/outing-regions';
 const clinicEvents = events.filter(event => event.seriesLabel === 'ちいかわクリニック');
-const benefitRows = [...clinicEvents, ...clinicLandEntries].map(event => clinicBenefitRow(event))
+const domesticClinicEvents = clinicEvents.filter(event => outingRegionFor(event.prefecture) !== '海外');
+const overseasClinicEvents = clinicEvents.filter(event => outingRegionFor(event.prefecture) === '海外');
+const benefitRows = [...domesticClinicEvents, ...clinicLandEntries].map(event => clinicBenefitRow(event))
   .sort((a, b) => orderFor(a.prefecture) - orderFor(b.prefecture));
 const benefitGroups = Map.groupBy(benefitRows, row => row.endedOn ? '会期終了' : regionFor(row.prefecture));
 const pastVenues = benefitGroups.get('会期終了') ?? [];
@@ -15,27 +18,30 @@ benefitGroups.delete('会期終了');
 const benefitSections = [...benefitGroups, ['会期終了', pastVenues] as const];
 const noticeCount = benefitRows.filter(row => row.hasNotice).length;
 const shortDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
-// 12/18の入店案内には、クリニック商品を特設会場で販売する地域の常設店も含まれる。
-const clinicDecember18Entries = landDecember18Entries.filter(
-  ({ storeEntry }) => storeEntry.clinicPouchExcluded === false,
-);
+const clinicDecember18Entries = landDecember18Entries.filter(({ storeEntry }) => includesClinicPouch(storeEntry));
 const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
 ---
 <Layout title="ちいかわクリニック｜開催期間・入店予約・グッズ・購入特典" description="ちいかわクリニックの会場別の開催期間と入店予約をタイムラインで紹介。グッズ、公式通販、購入特典も確認できます。">
   <main class="wrap clinic">
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
-    <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月15日</p></header>
+    <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月18日</p></header>
     <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#benefits">ノベルティ終了状況</a></nav>
     <span id="venues"></span>
     <span id="ends"></span>
     <span id="stores"></span>
     <TicketGantt items={[...clinicEvents, ...clinicLandEntries, ...clinicDecember18Entries]} title="開催期間・入店予約タイムライン" id="clinic-schedule" showFullPeriod />
-    {clinicEvents.filter(event => event.closedDates?.length).map(event => <p class="note">{event.venueLabel ?? event.title}の休館日　{formatClosedDates(event)}</p>)}
+    {clinicEvents.filter(event => event.closedDates?.length).map(event => <p class="note">{event.venueLabel ?? event.title}の休館日　{formatClosedDates(event)}
+      {event.id === 'chiikawa-clinic-sapporo-2026' && <> · <a href="https://www.jr-tower.jp/topics/20261109_02.html">JRタワーの休業案内</a></>}
+      {event.id === 'chiikawa-clinic-hiroshima-2026' && <> · <a href="https://www.ripotrentaanni.com/news/IF000067/">広島PARCO館内店舗の休館案内</a></>}
+    </p>)}
     <section id="ticket">
       <div class="section-head"><h2>入店予約・整理券</h2></div>
-      <p>{formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}以降の入店分は、対象会場で<strong>入店希望日の前日{clinicSecondReleaseReservations.startsAt}からLINE先着受付</strong>です。タイムラインの「整理券の詳細と通知」から会場の申込方法を確認できます。顔写真を登録し、名前は本人確認書類と同じ表記で入力します。当日は書類の原本を持参してください。</p>
+      <p>国内の特設7会場では、{formatShortDate(clinicSecondReleaseReservations.firstComeFrom)}以降の入店分を<strong>入店希望日の前日{clinicSecondReleaseReservations.startsAt}からLINEで先着受付</strong>します。タイムラインの「整理券の詳細と通知」から会場の申込方法を確認できます。顔写真を登録し、名前は本人確認書類と同じ表記で入力します。当日は書類の原本を持参してください。</p>
       <p>ちいかわらんど12店舗は、12月11日発売商品の入店制限日をタイムラインに掲載しています。販売終了日は公式発表で確認できません。店舗または新商品エリアの入店チケットが案内されています。最新の入店方法は<a href="https://x.com/chiikawa_land/status/2128400422360760582">ちいかわらんど公式案内</a>をご確認ください。</p>
       <p>12月18日分は「ちいかわクリニック トレーディング巾着ポーチ」を取り扱うちいかわらんど{clinicDecember18Entries.length}店舗の入店制限を掲載しています。東京駅・名古屋・仙台・広島での販売場所は、タイムラインに「特設会場」と表示した売り場です。<a href="https://x.com/chiikawa_land/status/2130960525882503186">12月18日分の公式案内</a>をご確認ください。</p>
+      <p><a href="/tickets/">整理券ナビ</a>では「来場日で見る」を選び、「クリニック」で絞り込むと、特設会場と巾着ポーチの取扱店を日付ごとに確認できます。</p>
+      <p>海外会場の整理券は現地主催者が受け付けます。</p>
+      <div class="link-row">{overseasClinicEvents.map(event => <a href={'/tickets/' + event.id + '/'}>{event.venueLabel}の入店案内 ↗</a>)}</div>
       <div class="link-row"><a href={clinicSecondReleaseReservations.officialUrl}>期間限定会場の入店チケット案内 ↗</a><a href="https://www.jrkumamotocity.com/uploads/pdfs/jrkumamotocity/000002/000002/7724de90.pdf">熊本会場の公式案内 ↗</a></div>
     </section>
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>

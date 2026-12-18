@@ -665,6 +665,26 @@
       "matchedAlias": "Chiikawa Park",
       "sourceUrl": "https://mapcarta.com/N13321786436"
     },
+    "台湾・台北|華山1914文化創意産業園区 中2館": {
+      "latitude": 25.0446089,
+      "longitude": 121.5291829,
+      "osmType": "relation",
+      "osmId": 5177809,
+      "displayName": "Huashan 1914 Creative Park, 1, Section 1, Bade Road, Zhongzheng District, Taipei, Taiwan",
+      "matchedAlias": "Huashan 1914 Creative Park",
+      "query": "Huashan 1914 Creative Park, Taipei, Taiwan",
+      "source": "OpenStreetMap Nominatim"
+    },
+    "韓国・ソウル|ザ・現代ソウル 5階 WAVE SEOUL": {
+      "latitude": 37.5259638,
+      "longitude": 126.9284184,
+      "osmType": "way",
+      "osmId": 874639191,
+      "displayName": "THE HYUNDAI SEOUL, 108, Yeoui-daero, Yeongdeungpo-gu, Seoul, South Korea",
+      "matchedAlias": "THE HYUNDAI SEOUL",
+      "query": "The Hyundai Seoul, Seoul, South Korea",
+      "source": "OpenStreetMap Nominatim"
+    },
     "台湾|臺中驛鐵道文化園區 A2": {
       "query": "臺中驛鐵道文化園區, 臺灣大道一段1號, 中區, 臺中市, Taiwan",
       "source": "OpenStreetMap Nominatim",

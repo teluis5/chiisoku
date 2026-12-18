@@ -9,6 +9,7 @@ export type Reception = {
 };
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
+  relatedSeries?: string[];
   prefecture: string; region?: string; nationwide: boolean; coordinates?: Coordinates;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   image?: { src: string; credit: string; source: string };
@@ -66,7 +67,8 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coo
   for (const event of events) {
     const nationwideMatch = event.nationwide && filters.region !== '海外';
     if (filters.region && filters.region !== event.region && !nationwideMatch) continue;
-    if (selectedSeries && selectedSeries !== ticketSeriesKey(event.series)) continue;
+    if (selectedSeries && selectedSeries !== ticketSeriesKey(event.series)
+      && !event.relatedSeries?.some(series => ticketSeriesKey(series) === selectedSeries)) continue;
     if (filters.mode === 'reception') {
       for (const reception of event.receptions.filter(item => item.day === filters.day
         || (item.lastReceptionDay && item.day < filters.day && filters.day <= item.lastReceptionDay))) {

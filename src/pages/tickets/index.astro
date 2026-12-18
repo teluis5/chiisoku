@@ -14,7 +14,7 @@ const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate
 const events = getNavigatorEventsWithNotificationControls(today);
 const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
-const series = Array.from(new Set(events.map(event => ticketSeriesKey(event.series)))).sort((a, b) =>
+const series = Array.from(new Set(events.flatMap(event => [event.series, ...(event.relatedSeries ?? [])].map(ticketSeriesKey)))).sort((a, b) =>
   (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')
 );
 const chipSymbols: Record<string, string> = { 'ちいかわクリニック': '＋', 'ちいかわ寿司': '🍣', '撮影会': '📷', 'ちいぽけ': '🎮' };
@@ -80,6 +80,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
           </div>
         </div>
       </div>
+      <button id="ticket-visit-preview" type="button" hidden disabled>来場日で見る</button>
       <p id="ticket-location-info" role="status"></p>
       <p id="ticket-notification-info" class="ticket-notify-status" role="status"></p>
       <p id="ticket-count" class="ticket-sr" role="status"></p>

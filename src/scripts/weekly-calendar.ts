@@ -1,7 +1,7 @@
 import { calendarEvents } from '../data/event-catalog';
 import reminders from '../data/ticket-reminders.json';
 import { isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
-import { events, getTicketStatus, clinicSecondReleaseReservations } from '../data/events';
+import { events, getTicketStatus, clinicSecondReleaseReservations, isClinicDailyReceptionVenue } from '../data/events';
 const root=document.querySelector<HTMLElement>('[data-week]');
 if(root){
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -16,7 +16,7 @@ if(root){
   root!.querySelectorAll<HTMLButtonElement>('[data-week-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weekFilter===kind)));
   list.replaceChildren();const heading=document.createElement('h3');heading.textContent=`${Number(selected.slice(5,7))}月${Number(selected.slice(8))}日の予定`;list.append(heading); if(kind==='ticket'){const note=document.createElement('p');note.textContent='一部の整理券受付を掲載しています。会場別の詳細は各案内をご確認ください。';list.append(note);}
   const items:{title:string;href:string;label:string}[]=[];
-  if(kind!=='release' && nextCalendarDate(selected) >= clinicSecondReleaseReservations.firstComeFrom && events.some(e=>e.seriesLabel==='ちいかわクリニック' && e.start<=nextCalendarDate(selected) && e.end>=nextCalendarDate(selected) && getTicketStatus(e,nextCalendarDate(selected))==='required')) items.push({title:'ちいかわクリニックの会場別入店案内',href:'/clinic/#venues',label:`入店予約 ${clinicSecondReleaseReservations.startsAt}〜`});
+  if(kind!=='release' && nextCalendarDate(selected) >= clinicSecondReleaseReservations.firstComeFrom && events.some(e=>isClinicDailyReceptionVenue(e) && e.start<=nextCalendarDate(selected) && e.end>=nextCalendarDate(selected) && getTicketStatus(e,nextCalendarDate(selected))==='required')) items.push({title:'ちいかわクリニックの会場別入店案内',href:'/clinic/#venues',label:`入店予約 ${clinicSecondReleaseReservations.startsAt}〜`});
   if(kind!=='release')for(const r of reminders){if(isTicketReminderDay(r.id,selected,r.firstReminderDate,r.lastReminderDate))items.push({title:r.title,href:`/tickets/${r.id}/`,label:`翌日 ${r.entryRules.slots.find(slot => slot.useReminderTime)?.entry || '入場分'} 受付 ${String(r.hour).padStart(2,'0')}:${String(r.minute).padStart(2,'0')}〜`})}
   if(kind!=='ticket') for(const e of calendarEvents){if(kind==='release'&&e.category!=='発売')continue;if(e.category==='イベント' && e.closedDates?.includes(selected))continue;if(e.category==='発売' ? e.start===selected : e.start<=selected&&e.end>=selected)items.push({title:e.venueLabel && !e.title.includes(e.venueLabel) ? `${e.title}（${e.venueLabel}）` : e.title,href:e.category === 'イベント' ? `/tickets/${e.id}/` : e.url,label:e.category==='発売' ? e.dateLabel || '発売' : '開催中'})}
   if(!items.length){const p=document.createElement('p');p.textContent='この日の掲載予定はありません。';list.append(p)}

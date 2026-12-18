@@ -1,11 +1,11 @@
 ---
-import { clinicSecondReleaseReservations, events, getTicketStatusPeriods } from '../data/events';
+import { clinicSecondReleaseReservations, events, getTicketStatusPeriods, isClinicDailyReceptionVenue } from '../data/events';
 import { upcomingEvents } from '../data/event-catalog';
 import reminders from '../data/ticket-reminders.json';
 import { marketAnnouncements } from '../data/market-announcements';
 const starts = upcomingEvents.filter(event => event.category === 'イベント');
 const releases = events.filter(event => event.category === '発売');
-const clinicReceptionDays = events.filter(event => event.seriesLabel === 'ちいかわクリニック' && event.ticketPeriods?.length)
+const clinicReceptionDays = events.filter(event => isClinicDailyReceptionVenue(event))
   .flatMap(event => getTicketStatusPeriods(event).filter(period => period.status === 'required'));
 ---
 <section id="today" class="daily" aria-labelledby="daily-title" data-daily>

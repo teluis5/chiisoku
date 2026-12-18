@@ -17,6 +17,10 @@ export type StoreEntryEvent = CalendarEvent & {
 
 export type TimelineEvent = CalendarEvent | StoreEntryEvent;
 
+export function includesClinicPouch(entry?: StoreEntryEvent['storeEntry']) {
+  return entry?.campaign === 'dec18' && entry.clinicPouchExcluded === false;
+}
+
 const clinicCampaign = (shopId: string) => getShopCampaigns(shopId).find(item =>
   item.id === (shopId === 'chiikawa-land-umeda' ? 'chiikawa-clinic-umeda-2026' : 'chiikawa-clinic-2026')
 );
