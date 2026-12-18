@@ -1,0 +1,73 @@
+---
+import { clinicInventoryReports } from '../data/stock-reports';
+import { regionFor } from '../data/event-regions';
+import type { clinicBenefitRow } from '../data/clinic-benefits';
+
+interface Props {
+  venues: Array<Pick<ReturnType<typeof clinicBenefitRow>, 'id' | 'name' | 'prefecture' | 'kind' | 'endedOn'>>;
+}
+
+const { venues } = Astro.props;
+const rows = venues.flatMap(venue => {
+  const report = clinicInventoryReports[venue.id];
+  return report ? [{ ...venue, report }] : [];
+});
+const active = Map.groupBy(rows.filter(row => !row.endedOn), row => regionFor(row.prefecture));
+const ended = rows.filter(row => row.endedOn);
+const groups = [...active, ...(ended.length ? [['会期終了', ended] as const] : [])];
+const formatTime = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+---
+<section id="clinic-stock" aria-labelledby="clinic-stock-title">
+  <h2 id="clinic-stock-title">会場別のグッズ在庫</h2>
+  <p class="stock-note">確認できた公式案内を会場別に掲載しています。品切れは案内時点の情報です。掲載のない商品や会場は未確認です。</p>
+  {groups.length ? groups.map(([region, entries]) => (
+    <div class="stock-group">
+      <h3>{region}</h3>
+      {entries.map(({ name, kind, report }) => (
+        <details>
+          <summary>
+            <span class:list={['stock-kind', { land: kind === 'ちいかわらんど' }]}>{kind}</span>
+            <strong>{name}</strong>
+            <span class="stock-time">
+              <time datetime={report.reportedAt}>{formatTime.format(new Date(report.reportedAt))}</time><span>投稿</span>
+              {report.timing && <span>{report.timing}</span>}
+            </span>
+          </summary>
+          <div class="stock-details">
+            {report.edition && <p class="stock-note">{report.edition}の在庫案内</p>}
+            {report.soldOutProducts.length ? (
+              <>
+                <p class="stock-status">品切れを確認した商品</p>
+                <ul>{report.soldOutProducts.map(product => <li>{product}</li>)}</ul>
+              </>
+            ) : <p class="stock-note">商品別の状況は公式画像をご確認ください。</p>}
+            <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">公式の在庫案内を見る ↗</a>
+          </div>
+        </details>
+      ))}
+    </div>
+  )) : <p>掲載できる公式の在庫案内を確認中です。</p>}
+</section>
+
+<style>
+  section{margin:36px 0;scroll-margin-top:80px}
+  h2{font-size:22px;margin-bottom:8px}
+  .stock-note,.stock-time{font-size:13px;color:var(--muted)}
+  .stock-group{margin-top:18px}
+  h3{padding:7px 10px;margin:0;background:#edf3f0;color:#365a4d;font-size:14px;border-radius:7px}
+  details{border-bottom:1px solid var(--line)}
+  summary{padding:10px;min-height:44px;cursor:pointer}
+  .stock-kind{display:inline-block;border-radius:5px;background:#fbe5eb;color:#863047;padding:2px 5px;margin:0 7px 0 4px;font-size:11px;font-weight:700}
+  .stock-kind.land{background:#e5f4e7;color:#285a42}
+  .stock-time{display:inline-flex;flex-wrap:wrap;gap:5px;padding-left:8px}
+  .stock-details{padding:0 14px 12px}
+  .stock-details p{margin:2px 0 6px}
+  .stock-details ul{margin:0 0 10px;padding-left:21px}
+  .stock-details a,.stock-status{color:#912841;font-weight:700}
+  @media(max-width:600px){
+    h2{font-size:19px}
+    .stock-time{display:flex;padding-left:17px;margin-top:3px}
+  }
+</style>

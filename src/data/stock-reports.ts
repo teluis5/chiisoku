@@ -58,7 +58,21 @@ export interface StockProductHistory {
   latestReportedAt: string;
 }
 
-const source = stockData as { updatedAt: string; reports: StockReport[] };
+export interface ClinicInventoryReport {
+  reportedAt: string;
+  timing: string;
+  edition: string;
+  sourceUrl: string;
+  soldOutProducts: string[];
+}
+
+const source = stockData as {
+  updatedAt: string;
+  reports: StockReport[];
+  clinicInventory?: Record<string, ClinicInventoryReport>;
+};
+
+export const clinicInventoryReports = source.clinicInventory ?? {};
 
 export const stockUpdatedAt = source.updatedAt;
 export const stockReports = [...source.reports].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
