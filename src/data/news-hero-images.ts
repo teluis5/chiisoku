@@ -3,7 +3,7 @@ import { downloadedNewsPressImages } from './news-press-image-files';
 import sushiPost from './x-posts/2121171933580705825.json';
 
 export type NewsHero = {
-  kind: 'press' | 'illustration' | 'x';
+  kind: 'press' | 'illustration' | 'photo' | 'x';
   url: string;
   alt: string;
   credit?: string;
@@ -11,7 +11,13 @@ export type NewsHero = {
   caption?: string;
 };
 
-const illustrations: Record<string, NewsHero> = {
+const customHeroes: Record<string, NewsHero> = {
+  'chiikawa-bakery-mini-daimaru-tokyo-2026': {
+    kind: 'photo',
+    url: '/news-heroes/bakery-mini-daimaru-visit.webp',
+    alt: 'ちいかわベーカリー mini の店内。映り込みを削除するためAIで補完・合成した写真',
+    caption: 'オープン初日の店内。映り込みの削除にあたり、AIによる補完・合成を行っています。',
+  },
   'chiikawa-simple-series-december-2026': {
     kind: 'illustration',
     url: '/news-heroes/simple-series.webp',
@@ -34,7 +40,7 @@ export function newsHeroFor(item: { slug: string; articleImage?: PressReleaseIma
       credit: image.credit === 'そごう・西武' ? 'そごう・西武／©nagano' : image.credit,
     };
   }
-  if (illustrations[item.slug]) return illustrations[item.slug];
+  if (customHeroes[item.slug]) return customHeroes[item.slug];
   if (item.slug === 'chiikawa-sushi-chitose-2026') {
     const photo = sushiPost.media.find(media => media.type === 'photo');
     if (photo) return {

@@ -81,7 +81,7 @@ const related = relatedArticles(item, today, nearbySlugs);
     {hero && hero.kind !== 'x' && <figure class="article-release-image">
       <img src={hero.url} alt={hero.alt} loading="lazy" decoding="async" />
       <figcaption>
-        {hero.kind === 'illustration' ? 'イメージ画像' : <>
+        {hero.kind === 'illustration' ? 'イメージ画像' : hero.kind === 'photo' ? hero.caption : <>
           {hero.caption && <>{hero.caption}　</>}画像提供：<a href={hero.creditUrl} target="_blank" rel="noopener noreferrer">{hero.credit}（PR TIMES）</a>　<a href="/about/#copyright">画像の取り扱い</a>
         </>}
       </figcaption>
