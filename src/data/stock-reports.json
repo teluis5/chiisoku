@@ -1,6 +1,76 @@
 {
-  "updatedAt": "2026-12-18T17:41:46+09:00",
+  "updatedAt": "2026-12-18T18:00:05+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-solamachi-sold-out-reported-2133847314628509897",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T17:50:19+09:00",
+      "storeId": "chiikawa-land-solamachi",
+      "storeName": "ちいかわらんど 東京スカイツリータウン・ソラマチ店",
+      "region": "関東",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133847314628509897"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2133845643819131127",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T17:43:41+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133845643819131127"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2133843182337311012",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T17:33:54+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133843182337311012"
+    },
+    {
+      "id": "chiikawa-land-fukuoka-sold-out-reported-2133842994646388913",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T17:33:09+09:00",
+      "storeId": "chiikawa-land-fukuoka",
+      "storeName": "ちいかわらんど 福岡パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133842994646388913"
+    },
+    {
+      "id": "chiikawa-land-sapporo-sold-out-reported-2133832904346341543",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T16:53:03+09:00",
+      "storeId": "chiikawa-land-sapporo",
+      "storeName": "ちいかわらんど 札幌パルコ店",
+      "region": "北海道・東北",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133832904346341543"
+    },
     {
       "id": "mogumogu-kawagoe-restock-announced-2133700943191634412",
       "status": "restock-announced",
@@ -1487,11 +1557,25 @@
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133727890906960373",
       "soldOutProducts": [
+        "3枚セットタオル",
+        "ないぞういろいろチャームマーカー",
+        "みんなでみがこう 歯なみんなのマルチスタンド",
+        "アクリルチャームセット",
+        "シャカシャカキーホルダー",
+        "ダイカットマスキングテープ",
+        "ナースなビーズストラップ",
+        "ネックストラップ",
+        "ペン＆歯ブラシポーチ",
+        "ボンボンドロップシール",
+        "ポケッタブルエコバッグ",
+        "リール付きキーケース",
+        "レントゲンだもん！ 光る3Dマグネット",
+        "レントゲンなレンチキュラーキーホルダー",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
         "歯なみんなのマスコット（ちいかわ）",
         "歯なみんなのマスコット（ハチワレ）",
-        "歯なみんなのマスコット（うさぎ）",
         "歯なみんなのマスコット（モモンガ）",
-        "歯なみんなのマスコット（くりまんじゅう）",
         "歯なみんなのマスコット（ラッコ）",
         "歯なみんなのマスコット（古本屋）"
       ]
