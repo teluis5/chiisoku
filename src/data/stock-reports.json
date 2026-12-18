@@ -1,6 +1,23 @@
 {
-  "updatedAt": "2026-12-17T23:00:06+09:00",
+  "updatedAt": "2026-12-18T09:00:07+09:00",
   "reports": [
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2133700943191634412",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-18T08:08:41+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "金ピカお守り（和装なちいかわとうさぎ）",
+        "焼きかま(モモンガ)"
+      ],
+      "note": "公式Xで2026-12-18の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133700943191634412",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-18"
+    },
     {
       "id": "mogumogu-fushimi-restock-announced-2133352004173140350",
       "status": "restock-announced",
