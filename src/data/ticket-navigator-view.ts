@@ -4,7 +4,7 @@ import type { TicketStatus } from './events';
 type Coordinates = { latitude: number; longitude: number };
 export type Reception = {
   day: string; at: string; visit?: string; label: string;
-  visitEnd?: string; deadline?: string; lastReceptionDay?: string; slot?: string; note?: string; notify?: boolean;
+  visitEnd?: string; deadline?: string; lastReceptionDay?: string; slot?: string; note?: string; notify?: boolean; conditional?: boolean;
   notification?: { scope: string; until: number };
 };
 export type NavigatorEvent = {
@@ -153,14 +153,18 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const starts = reception ? timestamp(reception) : Infinity;
   const started = starts <= now;
   const minutes = Math.ceil((starts - now) / 60000);
-  const badge = reception && starts === next && minutes > 0 && Number.isFinite(next)
+  const badge = reception && !reception.conditional && starts === next && minutes > 0 && Number.isFinite(next)
     ? (minutes === 1 ? 'まもなく受付' : `あと${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)}時間` : ''}${minutes % 60 ? `${minutes % 60}分` : ''}`)
     : reception?.label;
   const freeEntryFrom = status === 'required' ? event.freeEntryFrom?.[filters.day] : undefined;
   const startLabel = reception?.label === '当日会場で配布' ? '配布開始' : '受付開始';
-  const receptionHeading = ongoing ? '事前受付期間' : reception?.at
+  const windowHeading = reception?.lastReceptionDay && reception.deadline && started
+    ? finished ? '受付終了' : '受付中'
+    : undefined;
+  const receptionHeading = reception?.conditional && reception.at ? `<b>${reception.at}</b> 受付予定`
+    : windowHeading ?? (ongoing ? '事前受付期間' : reception?.at
     ? `<b>${reception.at}</b> ${finished ? '締切時刻を経過' : started ? '開始時刻を経過' : startLabel}`
-    : '時刻は会場案内へ';
+    : '時刻は会場案内へ');
   const top = status
     ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : status === 'unknown' && row.hasObservedSlot ? 'LINEで入場枠を確認' : labels[status])}</span>`
     : `<span class="ticket-time">${receptionHeading}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
@@ -195,7 +199,8 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
 export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates) {
   const rows = rowsFor(events, filters, origin);
   const next = filters.mode === 'reception' && filters.day === today
-    ? Math.min(...rows.flatMap(row => row.reception && timestamp(row.reception) > now ? [timestamp(row.reception)] : []))
+    ? Math.min(...rows.flatMap(row => row.reception && !row.reception.conditional && timestamp(row.reception) > now
+      ? [timestamp(row.reception)] : []))
     : Infinity;
   return {
     count: rows.length,

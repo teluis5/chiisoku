@@ -44,7 +44,7 @@ function previousDay(day: string, days = 1) {
 }
 
 function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicketStatusPeriods>, today: string): Reception[] {
-  const result: Reception[] = [];
+  const result: Reception[] = [...(event.ticketReceptions ?? [])];
   const push = (day: string, at: string, visit: string | undefined, label: string, options: Partial<Reception> = {}) => {
     result.push({ day, at, visit, label, ...options });
   };
@@ -141,7 +141,8 @@ export function getNavigatorEvents(today: string): NavigatorEvent[] {
   return records.filter(event => event.end >= today).map(event => {
     const community = event.communityDetails;
     const venue = event.venueLabel ?? '';
-    const shop = event.storeEntry ? shops.find(shop => shop.id === event.storeEntry?.shopId) : undefined;
+    const shop = shops.find(shop => event.storeEntry ? shop.id === event.storeEntry.shopId
+      : shop.name === venue && shop.prefecture === event.prefecture);
     const place = shop?.place ?? event.place ?? venue;
     const locationOptions = { includeAddressPoints: true };
     const coordinates = event.prefecture && place

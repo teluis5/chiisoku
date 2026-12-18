@@ -1,9 +1,11 @@
 import { ticketAdmissionClosedDates } from './ticket-reminder-dates.js';
+import { landNewYearTicketEvents } from './land-new-year-tickets.ts';
+import type { Reception } from './ticket-navigator-view';
 
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
 export type TicketStatus = 'required' | 'reservation-priority' | 'entry-required' | 'free' | 'closed' | 'unknown';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string; ticketReceptions?: Reception[] };
 
 export function getTicketStatus(event: CalendarEvent, date: string): TicketStatus {
   if (event.closedDates?.includes(date)) return 'closed';
@@ -70,6 +72,7 @@ export const shibuyaRamenReservation = {
   ],
 };
 export const events: CalendarEvent[] = [
+  ...landNewYearTicketEvents,
   {
     id: shibuyaRamenReservation.eventId,
     title: 'ちいかわラーメン 豚 待機列整理券',
