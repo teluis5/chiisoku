@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-18T18:00:05+09:00",
+  "updatedAt": "2026-12-18T19:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-harajuku-sold-out-reported-2133860507182579797",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T18:42:44+09:00",
+      "storeId": "chiikawa-land-harajuku",
+      "storeName": "ちいかわらんど 原宿店",
+      "region": "関東",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133860507182579797"
+    },
     {
       "id": "chiikawa-land-solamachi-sold-out-reported-2133847314628509897",
       "status": "sold-out-reported",
@@ -1618,6 +1632,10 @@
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2133724500818903344",
       "soldOutProducts": [
+        "3枚セットタオル",
+        "GPSBOX ナースになっちゃった・・・！お助けフィギュアコレクションvol.1",
+        "ダイカットマスキングテープ",
+        "リール付きキーケース",
         "歯なみんなのマスコット（うさぎ）",
         "歯なみんなのマスコット（モモンガ）",
         "歯なみんなのマスコット（ラッコ）"
