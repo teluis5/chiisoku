@@ -70,9 +70,11 @@ const source = stockData as {
   updatedAt: string;
   reports: StockReport[];
   clinicInventory?: Record<string, ClinicInventoryReport>;
+  clinicInventoryHistory?: Record<string, ClinicInventoryReport[]>;
 };
 
 export const clinicInventoryReports = source.clinicInventory ?? {};
+export const clinicInventoryHistory = source.clinicInventoryHistory ?? {};
 
 export const stockUpdatedAt = source.updatedAt;
 export const stockReports = [...source.reports].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));

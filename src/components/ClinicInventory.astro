@@ -1,5 +1,6 @@
 ---
 import { clinicInventoryReports } from '../data/stock-reports';
+import ClinicProductCatalog from './ClinicProductCatalog.astro';
 import { regionFor } from '../data/event-regions';
 import type { clinicBenefitRow } from '../data/clinic-benefits';
 
@@ -20,11 +21,13 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
 });
 ---
 <section id="clinic-stock" aria-labelledby="clinic-stock-title">
-  <h2 id="clinic-stock-title">会場別のグッズ在庫</h2>
-  <p class="stock-note">確認できた公式案内を会場別に掲載しています。品切れは案内時点の情報です。掲載のない商品や会場は未確認です。</p>
+  <h2 id="clinic-stock-title">グッズ在庫の公式案内</h2>
+  <p class="stock-note">品切れは公式投稿の時点の情報です。現在の店頭在庫は各会場の案内をご確認ください。</p>
+  <ClinicProductCatalog venues={venues} />
+  <h3 id="clinic-stock-venues">会場から見る</h3>
   {groups.length ? groups.map(([region, entries]) => (
     <div class="stock-group">
-      <h3>{region}</h3>
+      <h4>{region}</h4>
       {entries.map(({ name, kind, report }) => (
         <details>
           <summary>
@@ -56,7 +59,8 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
   h2{font-size:22px;margin-bottom:8px}
   .stock-note,.stock-time{font-size:13px;color:var(--muted)}
   .stock-group{margin-top:18px}
-  h3{padding:7px 10px;margin:0;background:#edf3f0;color:#365a4d;font-size:14px;border-radius:7px}
+  h3{margin:24px 0 0;font-size:18px;scroll-margin-top:80px}
+  h4{padding:7px 10px;margin:0;background:#edf3f0;color:#365a4d;font-size:14px;border-radius:7px}
   details{border-bottom:1px solid var(--line)}
   summary{padding:10px;min-height:44px;cursor:pointer}
   .stock-kind{display:inline-block;border-radius:5px;background:#fbe5eb;color:#863047;padding:2px 5px;margin:0 7px 0 4px;font-size:11px;font-weight:700}

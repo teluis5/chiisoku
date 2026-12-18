@@ -1,0 +1,205 @@
+---
+import { clinicProducts, clinicProductSource, type ClinicProduct } from '../data/clinic-products';
+import { clinicInventoryHistory, clinicInventoryReports, type ClinicInventoryReport } from '../data/stock-reports';
+import type { clinicBenefitRow } from '../data/clinic-benefits';
+
+type Venue = Pick<ReturnType<typeof clinicBenefitRow>, 'id' | 'name' | 'kind' | 'endedOn'>;
+interface Props {
+  venues: Venue[];
+}
+type Notice = { venue: Venue; report: ClinicInventoryReport; variants: string[] };
+
+const { venues } = Astro.props;
+const products = clinicProducts.map(product => ({ ...product, notices: [] as Notice[] }));
+type ProductCard = ClinicProduct & { notices: Notice[] };
+const normalize = (value: string) => value.normalize('NFKC').replace(/\s+/gu, '').toLowerCase();
+const names = new Map<string, { product: ProductCard; variant: string }>();
+for (const product of products) {
+  names.set(normalize(product.name), { product, variant: '' });
+  for (const variant of product.variants ?? []) {
+    names.set(normalize(`${product.name}（${variant}）`), { product, variant });
+  }
+}
+for (const venue of venues) {
+  const current = clinicInventoryReports[venue.id];
+  const all = [...(current ? [current] : []), ...(clinicInventoryHistory[venue.id] ?? [])];
+  const seen = new Set<string>();
+  for (const report of all) {
+    if (seen.has(report.sourceUrl)) continue;
+    seen.add(report.sourceUrl);
+    const found = new Map<ProductCard, Set<string>>();
+    for (const label of report.soldOutProducts) {
+      const key = normalize(label);
+      let match = names.get(key);
+      if (!match) {
+        const product = { name: label, category: 'その他', notices: [] as Notice[] };
+        products.push(product);
+        match = { product, variant: '' };
+        names.set(key, match);
+      }
+      const variants = found.get(match.product) ?? new Set<string>();
+      if (match.variant) variants.add(match.variant);
+      found.set(match.product, variants);
+    }
+    for (const [product, variants] of found) {
+      product.notices.push({ venue, report, variants: [...variants] });
+    }
+  }
+}
+for (const product of products) {
+  product.notices.sort((a, b) => b.report.reportedAt.localeCompare(a.report.reportedAt));
+}
+products.sort((a, b) => (b.notices[0]?.report.reportedAt ?? '').localeCompare(a.notices[0]?.report.reportedAt ?? ''));
+const categories = [...new Set(products.map(product => product.category))];
+const characters = [...new Set(products.flatMap(product => [...(product.variants ?? [])]))];
+const withReports = new Set(products.flatMap(product => product.notices.map(notice => notice.venue.id)));
+const formatTime = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+---
+<div id="clinic-products">
+  <div class="catalog-head">
+    <div>
+      <h3>商品から探す</h3>
+      <p>店頭の品切れ報告を、商品・種類ごとに確認できます。</p>
+    </div>
+    <a href="#clinic-stock-venues">会場から見る ↓</a>
+  </div>
+  <form data-clinic-filters role="search" aria-label="クリニックの商品を絞り込む" hidden>
+    <label class="search">商品名・キャラクター名
+      <input type="search" name="query" placeholder="例　ハチワレ、ポーチ" />
+    </label>
+    <label>カテゴリー
+      <select name="category"><option value="">すべて</option>{categories.map(category => <option>{category}</option>)}</select>
+    </label>
+    <label>キャラクター
+      <select name="character"><option value="">すべて</option>{characters.map(character => <option>{character}</option>)}</select>
+    </label>
+    <label>品切れ報告の会場
+      <select name="venue"><option value="">すべて</option>{venues.filter(venue => withReports.has(venue.id)).map(venue => (
+        <option value={venue.id}>{venue.kind} {venue.name}</option>
+      ))}</select>
+    </label>
+    <label class="check"><input type="checkbox" name="reported" /> 品切れ報告あり</label>
+    <button type="reset">絞り込みを解除</button>
+  </form>
+  <p class="result" data-clinic-result role="status">{products.length}品目</p>
+  <p class="empty" data-clinic-empty hidden>条件に合う商品が見つかりませんでした。</p>
+  <ul class="catalog">
+    {products.map(product => (
+      <li class="card" data-clinic-product data-category={product.category}
+        data-search={normalize([product.name, product.category, ...(product.variants ?? [])].join(' '))}
+        data-characters={product.variants?.join('|') ?? ''}>
+        <p class="category">{product.category}</p>
+        <h4>{product.name}</h4>
+        {product.variants?.length && <p class="variants">{product.variants.join('、')}</p>}
+        {product.infoUrl && <a class="product-info" href={product.infoUrl}>商品情報を見る ↗</a>}
+        <details data-clinic-notices hidden={!product.notices.length}>
+          <summary><span class="sold">品切れ報告</span> <span data-clinic-count>{product.notices.length}件</span></summary>
+          <ul class="notices">
+            {product.notices.map(({ venue, report, variants }) => (
+              <li data-clinic-notice data-venue={venue.id} data-variants={variants.join('|')}>
+                <p class="notice-title">{venue.kind} {venue.name}{venue.endedOn && <small>会期終了</small>}</p>
+                {variants.length > 0 && <p class="notice-variants">{variants.map(variant => <span data-clinic-variant={variant}>{variant}</span>)}</p>}
+                <p class="notice-source">
+                  <time datetime={report.reportedAt}>{formatTime.format(new Date(report.reportedAt))} 投稿</time>
+                  {report.timing && <span>{report.timing}</span>}
+                  <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿 ↗</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <p class="unknown" data-clinic-unknown hidden={product.notices.length > 0}>品切れ報告は未確認</p>
+      </li>
+    ))}
+  </ul>
+  <a class="catalog-source" href={clinicProductSource}>ちいかわマーケットの商品一覧 ↗</a>
+</div>
+
+<script>
+  const catalog = document.getElementById('clinic-products');
+  const filters = catalog?.querySelector<HTMLFormElement>('[data-clinic-filters]');
+  if (catalog && filters) {
+    const cards = [...catalog.querySelectorAll<HTMLElement>('[data-clinic-product]')];
+    const result = catalog.querySelector<HTMLElement>('[data-clinic-result]');
+    const empty = catalog.querySelector<HTMLElement>('[data-clinic-empty]');
+    const applyFilters = () => {
+      const form = new FormData(filters);
+      const terms = String(form.get('query') ?? '').normalize('NFKC').toLowerCase().trim().split(/\s+/u).filter(Boolean);
+      const category = form.get('category');
+      const character = String(form.get('character') ?? '');
+      const venue = form.get('venue');
+      let visible = 0;
+      for (const card of cards) {
+        let count = 0;
+        card.querySelectorAll<HTMLElement>('[data-clinic-notice]').forEach(notice => {
+          const matches = (!venue || notice.dataset.venue === venue) &&
+            (!character || notice.dataset.variants?.split('|').includes(character));
+          notice.hidden = !matches;
+          if (matches) count++;
+          notice.querySelectorAll<HTMLElement>('[data-clinic-variant]').forEach(variant => {
+            variant.hidden = Boolean(character && variant.dataset.clinicVariant !== character);
+          });
+        });
+        const reports = card.querySelector<HTMLElement>('[data-clinic-notices]');
+        const countLabel = card.querySelector<HTMLElement>('[data-clinic-count]');
+        const unknown = card.querySelector<HTMLElement>('[data-clinic-unknown]');
+        if (reports) reports.hidden = count === 0;
+        if (countLabel) countLabel.textContent = `${count}件`;
+        if (unknown) unknown.hidden = count > 0;
+        card.hidden = !terms.every(term => card.dataset.search?.includes(term)) ||
+          Boolean(category && card.dataset.category !== category) ||
+          Boolean(character && !card.dataset.characters?.split('|').includes(character)) ||
+          Boolean((venue || form.has('reported')) && count === 0);
+        if (!card.hidden) visible++;
+      }
+      if (result) result.textContent = `${visible}品目`;
+      if (empty) empty.hidden = visible > 0;
+    };
+    filters.addEventListener('input', applyFilters);
+    filters.addEventListener('submit', event => event.preventDefault());
+    filters.addEventListener('reset', () => requestAnimationFrame(applyFilters));
+    filters.hidden = false;
+    applyFilters();
+  }
+</script>
+
+<style>
+  [hidden]{display:none!important}
+  #clinic-products{margin-top:18px}
+  .catalog-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 18px}
+  h3{font-size:18px;margin:0}
+  .catalog-head p,.result,.empty,.unknown,.category,.variants{color:var(--muted);font-size:13px;margin:4px 0}
+  .catalog-head a,.product-info,.notice-source a,.catalog-source{color:var(--pink);font-size:13px;font-weight:700}
+  form{margin:10px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;background:#f8f5f1;border-radius:12px;padding:12px}
+  form label{font-size:13px;font-weight:700;min-width:0}
+  form .search{grid-column:1/-1}
+  input[type=search],select{display:block;width:100%;max-width:100%;min-height:42px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);font:inherit}
+  input[type=search]{font-size:16px}
+  .check{display:flex;align-items:center;gap:5px;min-height:40px;grid-column:1/span 2}
+  .check input{accent-color:var(--pink);width:17px;height:17px}
+  form button{justify-self:end;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+  .catalog,.notices{list-style:none;margin:0;padding:0}
+  .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+  .card{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;min-width:0}
+  h4{font-size:16px;line-height:1.5;margin:3px 0}
+  .variants,.notice-variants{overflow-wrap:anywhere}
+  .product-info,.catalog-source{display:inline-block;margin:3px 0}
+  .catalog-source{margin-top:12px}
+  details,.unknown{border-top:1px solid var(--line);margin-top:8px}
+  .unknown{padding-top:8px}
+  summary{min-height:42px;padding:9px 0;font-size:13px;cursor:pointer}
+  .sold{display:inline-block;background:#fbe5eb;color:#863047;font-weight:700;border-radius:5px;padding:2px 6px;margin-right:4px}
+  .notices li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .notice-title{font-weight:700;margin:0}
+  .notice-title small{font-weight:400;color:var(--muted);margin-left:6px}
+  .notice-variants,.notice-source{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin:3px 0}
+  .notice-source{color:var(--muted);font-size:12px}
+  @media(max-width:620px){
+    form{grid-template-columns:repeat(2,minmax(0,1fr))}
+    form label:has([name=venue]){grid-column:1/-1}
+    .check{grid-column:auto}
+    .catalog{grid-template-columns:1fr}
+  }
+</style>
