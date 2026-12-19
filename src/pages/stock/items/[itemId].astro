@@ -15,7 +15,7 @@ const when = (value: string) => value.slice(0, 16).replace('T', ' ').replaceAll(
 const day = (value: string) => value.replaceAll('-', '.');
 const storePath = (id: string) => storeGuides.some(store => store.id === id) ? '/shops/' + id + '/#goods' : '/stock/stores/' + id + '/';
 ---
-<Layout title={item.name + 'の店舗別 再入荷・品切れ情報｜ちいそく'} description={item.name + 'の各店舗における公式の品切れ・再入荷の告知履歴をまとめています。'}>
+<Layout title={item.name + 'の店舗別 再入荷・品切れ情報｜ちいそく'} description={item.name + 'の各店舗における公式の品切れ・再入荷の告知履歴をまとめています。'} noindex>
   <main class="wrap item-page">
     <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / <a href="/stock/items/">商品から探す</a> / {item.name}</p>
     <h1>{item.name}</h1>

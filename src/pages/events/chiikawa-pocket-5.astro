@@ -1,7 +1,7 @@
 ﻿---
 import Layout from '../../layouts/Layout.astro';
 import TicketGantt from '../../components/TicketGantt.astro';
-import CachedXPost from '../../components/CachedXPost.astro';
+import XEmbed from '../../components/XEmbed.astro';
 import CharacterIcon, { CHARACTERS, type CharacterId } from '../../components/CharacterIcon.astro';
 import GuideVenues from '../../components/GuideVenues.astro';
 import { events } from '../../data/events';
@@ -267,8 +267,8 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
 
     <section id="goods">
       <div class="section-head"><h2>公式グッズ第5弾（白雪姫・サーカス）</h2></div>
-      <p>2026年12月19日（土）より登場する第5弾グッズのラインナップです。画像をクリック（タップ）すると拡大して細部を確認できます。登場キャラクターは<strong>ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー</strong>の7キャラクターです。</p>
-      <CachedXPost url="https://x.com/chiikawa_pt_jp/status/2129773010378952962" label="ちいかわぽけっと公式Xの公式グッズ第5弾のお知らせ" mediaLayout="stack" />
+      <p>2026年12月19日（土）より登場する第5弾グッズのラインナップです。公式X投稿と下の早見表で仕様や価格を確認できます。登場キャラクターは<strong>ちいかわ・ハチワレ・うさぎ・モモンガ・くりまんじゅう・ラッコ・シーサー</strong>の7キャラクターです。</p>
+      <XEmbed url="https://x.com/chiikawa_pt_jp/status/2129773010378952962" label="ちいかわぽけっと公式Xの公式グッズ第5弾のお知らせ" mediaLayout="stack" />
 
       <div class="goods-toolbar">
         <div class="filter-group" role="group" aria-label="キャラクターで絞り込み">

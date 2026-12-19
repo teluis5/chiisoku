@@ -28,6 +28,7 @@ const formatDay = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 <Layout
   title={`${product.name}の再入荷・品切れ履歴｜${store.name}｜ちいそく`}
   description={`${store.name}での「${product.name}」の再入荷・品切れの告知を公式投稿の日時と出典付きで時系列にまとめています。店頭の実際の販売期間は投稿だけでは特定できません。`}
+  noindex
 >
   <main class="wrap stock-product-page">
     <p class="product-breadcrumb"><a href="/">ホーム</a> / <a href="/stock/">再入荷・品切れ情報</a> / <a href={`/stock/stores/${store.id}/`}>{store.name}</a> / {product.name}</p>

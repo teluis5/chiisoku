@@ -1,0 +1,112 @@
+---
+import CachedXPost from './CachedXPost.astro';
+import XPost from './XPost.astro';
+import { getXEmbedMode, type XEmbedMode } from '../data/x-embed-config';
+
+interface Props {
+  url: string;
+  label: string;
+  variant?: 'hero' | 'body';
+  mediaLayout?: 'gallery' | 'stack';
+  mode?: XEmbedMode;
+}
+
+const { url, label, variant = 'body', mediaLayout = 'gallery', mode } = Astro.props;
+
+const ALLOWED_HOSTS = new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com']);
+let safeUrl: string | undefined;
+let postId: string | undefined;
+try {
+  const parsed = new URL(url);
+  if (
+    parsed.protocol === 'https:'
+    && ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())
+    && !parsed.username
+    && !parsed.password
+    && !parsed.port
+  ) {
+    safeUrl = parsed.toString();
+    postId = parsed.pathname.match(/\/status\/(\d+)(?:\/|$)/)?.[1];
+  }
+} catch {
+  safeUrl = undefined;
+  postId = undefined;
+}
+
+const cachedFiles = import.meta.glob('../data/x-posts/*.json', { eager: false });
+const hasCachedJson = Boolean(postId && `../data/x-posts/${postId}.json` in cachedFiles);
+
+const requestedMode = getXEmbedMode(mode);
+// cached 指定でもJSON未登録の投稿は official へフォールバックする
+const resolvedMode: XEmbedMode =
+  requestedMode === 'cached' && !hasCachedJson ? 'official' : requestedMode;
+---
+
+{safeUrl && resolvedMode === 'cached' && (
+  <CachedXPost url={safeUrl} label={label} variant={variant} mediaLayout={mediaLayout} />
+)}
+
+{safeUrl && resolvedMode === 'official' && (
+  <XPost url={safeUrl} label={label} variant={variant} />
+)}
+
+{safeUrl && resolvedMode === 'link' && (
+  <aside class:list={['x-link-card', `x-link-card--${variant}`]} aria-label={`${label}（Xの公式投稿リンク）`}>
+    <span class="x-link-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933zm-1.29 19.49h2.039L6.487 3.24H4.3z" /></svg>
+    </span>
+    <a class="x-link-card__link" href={safeUrl} target="_blank" rel="noopener noreferrer">
+      <strong>{label}</strong>
+      <span>Xで元の投稿を確認する ↗</span>
+    </a>
+  </aside>
+)}
+
+<style>
+  .x-link-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 550px;
+    margin: 24px auto;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .x-link-card--hero {
+    max-width: none;
+    margin: 8px 0 0;
+  }
+  .x-link-card__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .x-link-card__link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .x-link-card__link strong {
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .x-link-card__link span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pink);
+  }
+  .x-link-card__link:hover strong {
+    text-decoration: underline;
+  }
+</style>

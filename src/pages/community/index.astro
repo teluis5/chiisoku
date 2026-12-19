@@ -7,7 +7,7 @@ const products = (goodsData as { items?: { id: string; title: string; shopName?:
 const apiBase = communityApi;
 const productMap = Object.fromEntries(products.map(item => [item.id, { title: item.title, shopName: item.shopName ?? '' }]));
 ---
-<Layout title="みんなのグッズ投稿｜ちいそく" description="買ったちいかわグッズの写真や感想、お店で見た在庫状況を共有できます。">
+<Layout title="みんなのグッズ投稿｜ちいそく" description="買ったちいかわグッズの写真や感想、お店で見た在庫状況を共有できます。" noindex>
   <main class="wrap article community-page" data-community-list data-api={apiBase} data-products={JSON.stringify(productMap)}>
     <p class="eyebrow">COMMUNITY</p>
     <h1>みんなのグッズ投稿</h1>

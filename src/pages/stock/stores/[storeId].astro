@@ -16,6 +16,7 @@ const productCount = new Set(reports.flatMap((report) => report.products)).size;
 <Layout
   title={`${store.name}の再入荷・品切れ情報｜ちいそく`}
   description={`${store.name}の公式X投稿から、ちいかわグッズの再入荷案内・品切れ報告をまとめています。掲載情報は投稿時点のものです。`}
+  noindex
 >
   <main class="wrap store-stock-page">
     <p class="stock-breadcrumb"><a href="/">ホーム</a> / <a href="/stock/">再入荷・品切れ情報</a> / {store.name}</p>

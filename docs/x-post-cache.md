@@ -1,6 +1,6 @@
 # X投稿キャッシュ
 
-新千歳記事は `CachedXPost.astro` から `src/data/x-posts/<元ID>.json` を静的表示する。本文は省略せず、投稿者・公式Xロゴ・日時・Xで見るリンクを表示する。画像・動画はXのURLを直接参照する。記事表示とビルドから有料APIは呼ばない。登録時に作業用コピーとして公開リポジトリ外の `5_script/data/chiisoku_x_cache/media/<元ID>/` へ画像をローカル保存し、元投稿削除を検知した際は公開JSONと同時に削除する。
+各記事のX投稿表示は `XEmbed.astro` に統一し、`src/data/x-embed-config.ts` の `DEFAULT_X_EMBED_MODE`（またはビルド時環境変数 `X_EMBED_MODE`）で `official` / `cached` / `link` を一括切替する（既定値は `official`）。`cached` 選択時は `CachedXPost.astro` から `src/data/x-posts/<元ID>.json` を静的表示する。本文は省略せず、投稿者・公式Xロゴ・日時・Xで見るリンクを表示する。画像・動画はXのURLを直接参照する。記事表示とビルドから有料APIは呼ばない。登録時に作業用コピーとして公開リポジトリ外の `5_script/data/chiisoku_x_cache/media/<元ID>/` へ画像をローカル保存し、元投稿削除を検知した際は公開JSONと同時に削除する。
 
 ワークスペースルートで実行：
 
@@ -20,4 +20,4 @@ python 5_script/check_chiisoku_x_posts.py --publish
 
 --publishは対象JSONの削除のみコミットしmainへpushする。別のステージ済み変更やローカル/リモート履歴の差分があれば停止する。変更日時だけではコミットしない。公開記事から対象IDが消えたことを確認する（Cloudflare BuildsのAPI監視とは別）。失敗はタスク終了コードとchecks.logで確認し、次回再試行する。削除後もGit履歴には元データが残るため、履歴を含む削除依頼は別途対応が必要。
 
-他記事の従来のXPostは公式ウィジェットのまま。CachedXPostでJSONが欠けた投稿は表示しない。
+`XEmbed.astro` で `cached` 選択時にJSONが欠けた投稿は `official`（公式ウィジェット `XPost.astro`）へフォールバックする。`CachedXPost.astro` を直接呼んでJSONが欠けた場合は表示しない。

@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Layout from '../../layouts/Layout.astro';
-import CachedXPost from '../../components/CachedXPost.astro';
+import XEmbed from '../../components/XEmbed.astro';
 import PopupGuide from '../../components/PopupGuide.astro';
 import TicketSchedule from '../../components/TicketSchedule.astro';
 import PopupContents from '../../components/PopupContents.astro';
@@ -71,7 +71,7 @@ const related = relatedArticles(item, today, nearbySlugs);
     <p class="article-breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category && <a href={`/${category.slug}/`}>{item.category}</a>}{item.slug === 'clinic-nurse-mascot-2026' && <> / <a href="/clinic/">ちいかわクリニック</a></>}</p>
     <p class="meta">公開日 <time datetime={item.date}>{item.date.replaceAll('-', '.')}</time>{item.updatedDate && <>　最終更新日 <time datetime={item.updatedDate}>{item.updatedDate.replaceAll('-', '.')}</time></>}　{item.category}</p>
     <h1 class="article-title">{item.title}</h1>
-    {mdxArticle?.heroPost && <div class="article-hero"><CachedXPost {...mdxArticle.heroPost} variant="hero" /></div>}
+    {mdxArticle?.heroPost && <div class="article-hero"><XEmbed {...mdxArticle.heroPost} variant="hero" /></div>}
     </div>
     <div class:list={["article-body-layout", { "with-menu": Boolean(menu.length) }]}>
       {menu.length > 0 && <aside class="article-sidebar"><nav aria-label="記事の目次"><p>この記事の目次</p>{menu.map(link => <a href={link.href}>{link.label}<span aria-hidden="true">↓</span></a>)}</nav></aside>}
@@ -143,7 +143,9 @@ const related = relatedArticles(item, today, nearbySlugs);
   .article-heading > .meta { grid-area: meta; margin: 0 0 8px; }
   .article-title { grid-area: title; margin: 0; }
   .article-hero { grid-area: hero; min-width: 0; }
-  .article-hero :global(.cached-x) { margin-top: 8px; }
+  .article-hero :global(.cached-x),
+  .article-hero :global(.x-post),
+  .article-hero :global(.x-link-card) { margin: 8px 0 0; max-width: none; }
   .article-main-body { min-width: 0; }
   .article-sidebar { display: none; }
   @media(min-width:768px) {
@@ -163,7 +165,9 @@ const related = relatedArticles(item, today, nearbySlugs);
     .has-hero .article-breadcrumb { display: none; }
     .has-hero .article-title { margin: 8px 0 12px; }
     .has-hero .article-heading > .meta { margin: 0 0 16px; }
-    .has-hero .article-hero :global(.cached-x) { margin: 0; }
+    .has-hero .article-hero :global(.cached-x),
+    .has-hero .article-hero :global(.x-post),
+    .has-hero .article-hero :global(.x-link-card) { margin: 0; max-width: none; }
   }
   .article-intro { margin: 0 0 16px; }
   .article-release-image { margin: 20px 0 24px; }
