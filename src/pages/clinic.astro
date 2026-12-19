@@ -22,7 +22,14 @@ const shortDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.sl
 const clinicDecember18Entries = landDecember18Entries.filter(({ storeEntry }) => includesClinicPouch(storeEntry));
 const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
 ---
-<Layout title="ちいかわクリニック｜開催期間・入店予約・グッズ・購入特典" description="ちいかわクリニックの会場別の開催期間と入店予約をタイムラインで紹介。グッズ、公式通販、購入特典も確認できます。">
+<Layout
+  title="ちいかわクリニック整理券・抽選・入店予約まとめ｜東京駅・名古屋ほか全国会場・巾着・ノベルティ"
+  description="ちいかわクリニック（東京駅・名古屋ほか国内会場）の入場整理券・事前抽選・入店予約方法と開催期間をタイムラインで解説。お薬手帳風・レントゲン風巾着ポーチや臓器マスコットなどのグッズ在庫、ノベルティ終了状況も確認できます。"
+  breadcrumbs={[
+    { name: 'ホーム', path: '/' },
+    { name: 'ちいかわクリニック', path: '/clinic/' },
+  ]}
+>
   <main class="wrap clinic">
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
     <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月18日</p></header>

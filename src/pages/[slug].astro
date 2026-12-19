@@ -17,9 +17,9 @@ const schedule = events.filter(event => ids.has(event.id)).sort((a, b) => a.star
 const labels: Record<string, { title: string; seoTitle: string; intro: string; seoDescription: string; schedule: string }> = {
   popup: {
     title: 'ポップアップストア',
-    seoTitle: 'ちいかわポップアップストア全国一覧｜今週末の開催場所・整理券',
+    seoTitle: 'ちいかわポップアップストア全国一覧【2026〜2027最新】開催場所・いつまで・整理券',
     intro: '期間限定ショップの開催日や会場、グッズ・購入特典をチェック。',
-    seoDescription: '今週末の土曜・日曜を選び、全国のちいかわポップアップストア会場と整理券の対象日、休館日を比較できます。都道府県や任意の来場日でも絞り込め、会場ごとの申込案内や特集にも移れます。',
+    seoDescription: '2026年〜2027年最新のちいかわポップアップストア全国開催一覧。今週末や希望日を選んで開催場所・いつまで開催か・休館日・LINE整理券対象日を一覧比較できます。地域別イベントや常設店案内にも移動できます。',
     schedule: '開催中・これからのポップアップ',
   },
   goods: {
@@ -66,7 +66,15 @@ const pageIntro = category.slug === 'popup'
   ? '来場日を選んで全国のちいかわPOP UP STOREの会場・休館日・整理券を比較できます。直近の一覧には、開催中と7日以内に始まる会場を表示します。'
   : page.intro;
 ---
-<Layout title={pageTitle} description={pageDescription} noindex={isThinCategory}>
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  noindex={isThinCategory}
+  breadcrumbs={[
+    { name: 'ホーム', path: '/' },
+    { name: pageHeading, path: `/${category.slug}/` },
+  ]}
+>
   <main class="wrap category-page">
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
     <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{pageHeading}</h1><p>{pageIntro}</p>{category.slug === 'popup' && <a href="#guide-links">地域・特集から探す ↓</a>}<a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>

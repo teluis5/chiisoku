@@ -64,7 +64,18 @@ const nearby = showOutingSection && venue ? nearbyOutings(venue, today) : [];
 const nearbySlugs = nearby.flatMap(outing => outing.articleSlug ? [outing.articleSlug] : []);
 const related = relatedArticles(item, today, nearbySlugs);
 ---
-<Layout title={`${item.title}｜ちいそく`} description={item.summary} image={socialImage} imageAlt={item.title} noindex={Boolean(item.noindex)}>
+<Layout
+  title={`${item.title}｜ちいそく`}
+  description={item.summary}
+  image={socialImage}
+  imageAlt={item.title}
+  noindex={Boolean(item.noindex)}
+  breadcrumbs={[
+    { name: 'ホーム', path: '/' },
+    ...(category ? [{ name: item.category, path: `/${category.slug}/` }] : []),
+    { name: item.title, path: `/news/${item.slug}/` },
+  ]}
+>
   {articleSchema && <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />}
   <main class:list={["wrap", "article", { "has-hero": Boolean(mdxArticle?.heroPost), "has-popup": isPopup }]}>
     <div class="article-heading">
@@ -118,7 +129,7 @@ const related = relatedArticles(item, today, nearbySlugs);
     <ul data-official><li><a href={item.source} target="_blank" rel="noopener noreferrer">{item.sourceLabel}</a></li>{item.extraSources?.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul>
     <p>掲載内容は公式情報の確認時点のものです。最新の状況は公式案内をご確認ください。</p>
     {(isPopup || footerArea || feature || showStock) && <nav class="guide-links" aria-label="関連ガイド">
-      {isPopup && <a href="/popup/">ちいかわポップアップストア一覧</a>}
+      {isPopup && <a href="/popup/">ちいかわポップアップストア全国一覧</a>}
       {feature && <a href={feature.url}>{feature.label}特集</a>}
       {footerArea && <a href={footerArea.url}>{footerArea.label}のイベント・常設店</a>}
       {showStock && <a href="/stock/">常設店の再入荷・品切れ報告</a>}

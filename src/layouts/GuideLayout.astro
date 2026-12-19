@@ -4,7 +4,16 @@ import GuideNav from '../components/GuideNav.astro';
 interface Props { title: string; intro: string; kind: string; noindex?: boolean }
 const { title, intro, kind, noindex = false } = Astro.props;
 ---
-<Layout title={title} description={intro} noindex={noindex}>
+<Layout
+  title={title}
+  description={intro}
+  noindex={noindex}
+  breadcrumbs={[
+    { name: 'ホーム', path: '/' },
+    { name: 'おでかけ先', path: '/events/' },
+    { name: title.split('｜')[0], path: Astro.url.pathname },
+  ]}
+>
   <main class="wrap guide">
     <p class="crumb"><a href="/">ホーム</a> / <a href="/events/">おでかけ先</a> / {kind}</p>
     <header>
