@@ -11,6 +11,7 @@ export function getStaticPaths() {
   return guides.filter(guide => guide.slug !== 'releases').map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
 }
 const { guide } = Astro.props;
+const thinGuide = ['restaurant', 'trip'].includes(guide.slug);
 const venues = venueEvents.filter(e => e.seriesLabel === guide.label);
 const land = shops.filter(shop => shop.brand === 'ちいかわらんど');
 const regions = [...new Set(land.map(shop => shop.area))];
@@ -26,7 +27,7 @@ const market = [
   { name: '再入荷商品', date: '2026-12-10', path: 're20261210', text: 'ちいかわレストランのランチョンマット、映画ちいかわのメモなど。再入荷後に売り切れる場合があります。' },
 ];
 ---
-<GuideLayout kind="特集" title={guide.title} intro={guide.intro}>
+<GuideLayout kind="特集" title={guide.title} intro={guide.intro} noindex={thinGuide}>
   {guide.slug === 'sushi' && <>
     <GuideVenues items={venues} title="ちいかわ寿司はどこで開催？ 会場別の入場方法" />
     <section>

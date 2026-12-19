@@ -11,7 +11,7 @@ const { item } = Astro.props;
 const monthTitle = `${item.year}年${item.month}月`;
 ---
 
-<Layout title={`${monthTitle}のちいかわ地域イベント｜ちいそく`} description={`${monthTitle}に開催されるちいかわの撮影会・ワークショップ・地域イベント${item.events.length}件。日程、会場、参加方法を公式案内とあわせて確認できます。`}>
+<Layout title={`${monthTitle}のちいかわ地域イベント｜ちいそく`} description={`${monthTitle}に開催されるちいかわの撮影会・ワークショップ・地域イベント${item.events.length}件。日程、会場、参加方法を公式案内とあわせて確認できます。`} noindex>
   <main class="wrap monthly-page">
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/events/">イベント</a> / <a href="/events/monthly/">月別まとめ</a> / {monthTitle}</p>
     <p class="eyebrow">LOCAL EVENTS</p>

@@ -11,6 +11,7 @@ import { storeGuides } from '../data/store-guides';
 export function getStaticPaths() { return categories.filter(category => news.some(item => item.category === category.name)).map(category => ({ params: { slug: category.slug }, props: { category } })); }
 const { category } = Astro.props;
 const articles = news.filter(item => item.category === category.name);
+const isThinCategory = articles.length < 2;
 const ids = new Set(articles.map(item => item.slug));
 const schedule = events.filter(event => ids.has(event.id)).sort((a, b) => a.start.localeCompare(b.start));
 const labels: Record<string, { title: string; seoTitle: string; intro: string; seoDescription: string; schedule: string }> = {
@@ -65,7 +66,7 @@ const pageIntro = category.slug === 'popup'
   ? '来場日を選んで全国のちいかわPOP UP STOREの会場・休館日・整理券を比較できます。直近の一覧には、開催中と7日以内に始まる会場を表示します。'
   : page.intro;
 ---
-<Layout title={pageTitle} description={pageDescription}>
+<Layout title={pageTitle} description={pageDescription} noindex={isThinCategory}>
   <main class="wrap category-page">
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
     <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{pageHeading}</h1><p>{pageIntro}</p>{category.slug === 'popup' && <a href="#guide-links">地域・特集から探す ↓</a>}<a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>

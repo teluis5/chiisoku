@@ -11,7 +11,7 @@ const { product } = Astro.props;
 const image = releaseImages[product.id];
 const series = releaseSeries[product.series];
 ---
-<Layout title={`${product.name}｜ちいかわ新商品`} description={`${product.description} 発売日と販売先を確認できます。`}>
+<Layout title={`${product.name}｜ちいかわ新商品`} description={`${product.description} 発売日と販売先を確認できます。`} noindex>
   <main class="wrap release-detail">
     <a class="release-back" href={`${releaseCatalogPath}#catalog`} data-release-back>← 新商品一覧に戻る</a>
     <article>
