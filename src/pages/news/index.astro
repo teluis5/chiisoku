@@ -9,7 +9,7 @@ const articles = [...news].filter(item => !item.noindex)
   .sort((a,b) => (b.updatedDate || b.date).localeCompare(a.updatedDate || a.date) || b.date.localeCompare(a.date))
   .map(item => ({ item, hero: newsHeroFor(item) }));
 ---
-<Layout title="新着ニュース｜ちいそく">
+<Layout title="ちいかわ最新ニュース一覧｜ポップアップ・新商品・コラボ速報｜ちいそく" description="ちいかわのポップアップストア開催予定、LINE入場整理券の受付情報、新商品グッズ発売日、コラボイベントの最新ニュースを新着順で一覧確認できます。">
   <main class="wrap updates">
     <h1>新着ニュース</h1>
     <p>新しく公開した記事と、内容が更新された記事をまとめています。</p>

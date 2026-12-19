@@ -13,21 +13,53 @@ const { category } = Astro.props;
 const articles = news.filter(item => item.category === category.name);
 const ids = new Set(articles.map(item => item.slug));
 const schedule = events.filter(event => ids.has(event.id)).sort((a, b) => a.start.localeCompare(b.start));
-const labels: Record<string, { title: string; intro: string; schedule: string }> = {
-  popup: { title: 'ポップアップストア', intro: '期間限定ショップの開催日や会場、グッズ・購入特典をチェック。', schedule: '開催中・これからのポップアップ' },
-  goods: { title: 'グッズ', intro: '新商品の発売日や価格、予約・購入情報をチェック。', schedule: 'これからの発売予定' },
-  shops: { title: '店舗・カフェ', intro: 'ちいかわのお店やカフェ、飲食店の情報をチェック。', schedule: '店舗・カフェの予定' },
-  collaboration: { title: 'コラボ', intro: '企業や施設とのコラボ情報をチェック。', schedule: 'コラボの予定' },
-  'anime-movie': { title: 'アニメ・映画', intro: 'アニメの放送や映画に関する情報をチェック。', schedule: 'アニメ・映画の予定' },
-  games: { title: 'ゲーム', intro: 'ゲームやアプリに関する情報をチェック。', schedule: 'ゲームの予定' },
+const labels: Record<string, { title: string; seoTitle: string; intro: string; seoDescription: string; schedule: string }> = {
+  popup: {
+    title: 'ポップアップストア',
+    seoTitle: 'ちいかわポップアップストア全国一覧｜今週末の開催場所・整理券',
+    intro: '期間限定ショップの開催日や会場、グッズ・購入特典をチェック。',
+    seoDescription: '今週末の土曜・日曜を選び、全国のちいかわポップアップストア会場と整理券の対象日、休館日を比較できます。都道府県や任意の来場日でも絞り込め、会場ごとの申込案内や特集にも移れます。',
+    schedule: '開催中・これからのポップアップ',
+  },
+  goods: {
+    title: 'グッズ',
+    seoTitle: 'ちいかわグッズ・新商品一覧｜発売日・価格・予約情報をチェック｜ちいそく',
+    intro: '新商品の発売日や価格、予約・購入情報をチェック。',
+    seoDescription: 'ちいかわの新作グッズ、食玩、ガチャ、マスコットなどの発売日・税込価格・予約条件・取扱店舗の最新情報をまとめています。発売予定や店舗の再入荷報告もあわせて確認できます。',
+    schedule: 'これからの発売予定',
+  },
+  shops: {
+    title: '店舗・カフェ',
+    seoTitle: 'ちいかわ常設店・カフェ一覧｜ちいかわらんど・レストラン情報｜ちいそく',
+    intro: 'ちいかわのお店やカフェ、飲食店の情報をチェック。',
+    seoDescription: '全国のちいかわらんど、ちいかわレストラン、ちいかわベーカリーなど常設店・カフェの店舗情報や入店予約、限定グッズ・再入荷に関する最新ニュースをエリア別にまとめています。',
+    schedule: '店舗・カフェの予定',
+  },
+  collaboration: {
+    title: 'コラボ',
+    seoTitle: 'ちいかわコラボ最新情報一覧｜コンビニ・企業・施設コラボまとめ｜ちいそく',
+    intro: '企業や施設とのコラボ情報をチェック。',
+    seoDescription: 'コンビニ、飲食店、ファッションブランド、商業施設などとのちいかわコラボ最新情報をまとめています。開催期間、対象商品、先着特典やキャンペーンの参加条件を確認できます。',
+    schedule: 'コラボの予定',
+  },
+  'anime-movie': {
+    title: 'アニメ・映画',
+    seoTitle: 'ちいかわアニメ・映画情報一覧｜放送予定・見逃し配信・最新ニュース｜ちいそく',
+    intro: 'アニメの放送や映画に関する情報をチェック。',
+    seoDescription: 'アニメ『ちいかわ』の放送スケジュール、無料見逃し配信・全話配信サービス、映画や関連グッズの最新ニュースをまとめています。放送日時や視聴方法の確認にご活用ください。',
+    schedule: 'アニメ・映画の予定',
+  },
+  games: {
+    title: 'ゲーム',
+    seoTitle: 'ちいかわゲーム・アプリ情報一覧｜ちいかわぽけっと最新イベント｜ちいそく',
+    intro: 'ゲームやアプリに関する情報をチェック。',
+    seoDescription: 'スマホゲーム『ちいかわぽけっと』をはじめ、ちいかわ関連ゲーム・アプリの最新アップデート、連動ポップアップストア、シリアルコードやキャンペーン情報をまとめています。',
+    schedule: 'ゲームの予定',
+  },
 };
 const page = labels[category.slug];
-const pageTitle = category.slug === 'popup'
-  ? 'ちいかわポップアップストア全国一覧｜今週末の開催場所・整理券'
-  : `${page.title}の情報｜ちいそく`;
-const pageDescription = category.slug === 'popup'
-  ? '今週末の土曜・日曜を選び、全国の会場と整理券の対象日、休館日を比較できます。都道府県や任意の来場日でも絞り込めます。'
-  : page.intro;
+const pageTitle = page.seoTitle;
+const pageDescription = page.seoDescription;
 const pageHeading = category.slug === 'popup' ? 'ちいかわポップアップストア一覧' : page.title;
 const pageIntro = category.slug === 'popup'
   ? '来場日を選んで全国のちいかわPOP UP STOREの会場・休館日・整理券を比較できます。直近の一覧には、開催中と7日以内に始まる会場を表示します。'

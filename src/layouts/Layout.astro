@@ -1,6 +1,6 @@
 ---
 interface Props { title?: string; description?: string; image?: string; imageAlt?: string; noindex?: boolean }
-const { title = 'ちいそく｜ちいかわのニュースを、さっと。', description = 'ちいかわのグッズやイベント、コラボ情報をまとめてチェック。', image = '/og/default.png', imageAlt = 'ちいそく｜ちいかわのニュース・イベント情報', noindex = false } = Astro.props;
+const { title = 'ちいそく｜ちいかわポップアップ・整理券・新商品・イベント速報', description = 'ちいかわのポップアップストア開催予定、LINE入場整理券の受付情報、新商品グッズ発売日、常設店やコラボイベントの最新ニュースを地域・日付別にわかりやすくまとめています。', image = '/og/default.png', imageAlt = 'ちいそく｜ちいかわのニュース・イベント情報', noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const currentPath = Astro.url.pathname;
