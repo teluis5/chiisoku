@@ -1,6 +1,37 @@
 {
-  "updatedAt": "2026-12-19T06:00:05+09:00",
+  "updatedAt": "2026-12-19T09:00:04+09:00",
   "reports": [
+    {
+      "id": "mogumogu-otaru-restock-announced-2134068418999730197",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-19T08:28:54+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "保冷エコバッグ和装なみんなネイビー"
+      ],
+      "note": "公式Xで2026-12-19の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134068418999730197",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-19"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2134068126115586075",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T08:27:44+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "きゅーぶかすてら 抹茶",
+        "和装なみんなマスコット ハチワレ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134068126115586075"
+    },
     {
       "id": "chiikawa-land-harajuku-sold-out-reported-2133860507182579797",
       "status": "sold-out-reported",
