@@ -1,6 +1,36 @@
 {
-  "updatedAt": "2026-12-19T22:00:04+09:00",
+  "updatedAt": "2026-12-20T07:00:04+09:00",
   "reports": [
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2134281406163607805",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-19T22:35:14+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "もぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "川越店限定 ポケット付きミニ小銭入れ 総柄 鯛だらけ"
+      ],
+      "note": "公式Xで2026-12-20の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134281406163607805",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-20"
+    },
+    {
+      "id": "chiikawa-land-solamachi-sold-out-reported-2134256485869965353",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T20:56:13+09:00",
+      "storeId": "chiikawa-land-solamachi",
+      "storeName": "ちいかわらんど 東京スカイツリータウン・ソラマチ店",
+      "region": "関東",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134256485869965353"
+    },
     {
       "id": "chiikawa-land-shinsaibashi-sold-out-reported-2134252681187443050",
       "status": "sold-out-reported",
@@ -84,6 +114,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134233603911631043"
+    },
+    {
+      "id": "chiikawa-land-koshigaya-sold-out-reported-2134228503839252906",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T19:05:02+09:00",
+      "storeId": "chiikawa-land-koshigaya",
+      "storeName": "ちいかわらんど 越谷レイクタウン店",
+      "region": "関東",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134228503839252906"
     },
     {
       "id": "chiikawa-land-shinsaibashi-sold-out-reported-2134228026208768244",
@@ -2073,21 +2117,11 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-18T20:41:51+09:00",
+      "reportedAt": "2026-12-19T21:08:20+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133890481314808090",
-      "soldOutProducts": [
-        "4枚入りマイナンバーカードケース",
-        "ほどよく飲酒する時のステンレスタンブラー",
-        "みんなでみがこう 歯なみんなのマルチスタンド",
-        "アクリルチャームセット",
-        "ダイカットマスキングテープ",
-        "ナースなみんなのショルダーポケットポーチ",
-        "ペン＆歯ブラシポーチ",
-        "ボンボンドロップシール",
-        "紙コップみたいなメラミンカップ"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2134259536387256748",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
       "reportedAt": "2026-12-18T22:02:12+09:00",
@@ -2326,6 +2360,23 @@
   },
   "clinicInventoryHistory": {
     "chiikawa-clinic-hiroshima-2026": [
+      {
+        "reportedAt": "2026-12-18T20:41:51+09:00",
+        "timing": "閉店時",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2133890481314808090",
+        "soldOutProducts": [
+          "4枚入りマイナンバーカードケース",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "みんなでみがこう 歯なみんなのマルチスタンド",
+          "アクリルチャームセット",
+          "ダイカットマスキングテープ",
+          "ナースなみんなのショルダーポケットポーチ",
+          "ペン＆歯ブラシポーチ",
+          "ボンボンドロップシール",
+          "紙コップみたいなメラミンカップ"
+        ]
+      },
       {
         "reportedAt": "2026-12-18T09:55:46+09:00",
         "timing": "開店時",
