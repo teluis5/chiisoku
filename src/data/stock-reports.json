@@ -1,6 +1,90 @@
 {
-  "updatedAt": "2026-12-19T11:00:04+09:00",
+  "updatedAt": "2026-12-19T14:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-hiroshima-sold-out-reported-2134149110429278424",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T13:49:33+09:00",
+      "storeId": "chiikawa-land-hiroshima",
+      "storeName": "ちいかわらんど 広島パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134149110429278424"
+    },
+    {
+      "id": "chiikawa-land-nagoya-sold-out-reported-2134145166919508107",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T13:33:52+09:00",
+      "storeId": "chiikawa-land-nagoya",
+      "storeName": "ちいかわらんど 名古屋パルコ店",
+      "region": "北陸・東海",
+      "products": [
+        "クリスマスの精マスコット(ちいかわ)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134145166919508107"
+    },
+    {
+      "id": "chiikawa-land-umeda-sold-out-reported-2134139281153364112",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T13:10:29+09:00",
+      "storeId": "chiikawa-land-umeda",
+      "storeName": "ちいかわらんど 大阪梅田店",
+      "region": "関西",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134139281153364112"
+    },
+    {
+      "id": "chiikawa-land-nagoya-sold-out-reported-2134130241069318579",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T12:34:34+09:00",
+      "storeId": "chiikawa-land-nagoya",
+      "storeName": "ちいかわらんど 名古屋パルコ店",
+      "region": "北陸・東海",
+      "products": [
+        "クリスマスの精マスコット(ハチワレ)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134130241069318579"
+    },
+    {
+      "id": "chiikawa-land-kyoto-sold-out-reported-2134128218798170327",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T12:26:32+09:00",
+      "storeId": "chiikawa-land-kyoto",
+      "storeName": "ちいかわらんど 京都四条河原町店",
+      "region": "関西",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134128218798170327"
+    },
+    {
+      "id": "chiikawa-land-nagoya-sold-out-reported-2134115295677858139",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T11:35:11+09:00",
+      "storeId": "chiikawa-land-nagoya",
+      "storeName": "ちいかわらんど 名古屋パルコ店",
+      "region": "北陸・東海",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134115295677858139"
+    },
     {
       "id": "chiikawa-land-hiroshima-sold-out-reported-2134093964508864934",
       "status": "sold-out-reported",
