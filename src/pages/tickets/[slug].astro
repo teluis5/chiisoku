@@ -9,7 +9,7 @@ import { getCollectedTicketLinks } from '../../data/collected-ticket-links';
 import { getObservedLineTickets, getStandaloneLineTicketEvents, lineTicketVenues, publicLineTicketKey,
   type ObservedLineTicket } from '../../data/line-ticket-observations';
 import { japanDate } from '../../data/event-title';
-import { events, formatClosedDates, formatShortDate } from '../../data/events';
+import { events, formatClosedDates, formatShortDate, getEventXTicketNotices } from '../../data/events';
 import { storeTicketEvents } from '../../data/ticket-navigator';
 import { communityEvents } from '../../data/community-events';
 import CommunityEventParticipation from '../../components/CommunityEventParticipation.astro';
@@ -43,6 +43,7 @@ export function getStaticPaths() {
           : reminderDescription(page.id),
       applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl,
       collectedLinks,
+      xNotices: calendarEvent ? getEventXTicketNotices(calendarEvent, today) : [],
       isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,
@@ -77,6 +78,13 @@ const { officialUrl } = event;
     {!event.communityEvent && <p>受付開始時刻や入場条件は変更される場合があります。来場前に最新の案内をご確認ください。</p>}
     {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
     {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
+    {event.xNotices.length > 0 && <section aria-labelledby="x-ticket-notices-title">
+      <h2 id="x-ticket-notices-title">公式Xの整理券案内</h2>
+      <ul>{event.xNotices.map(notice => <li>
+        {formatShortDate(notice.visitOn)}入場分 ／ 整理券が必要
+        {' '}<a href={notice.sourceUrl} target="_blank" rel="noopener noreferrer">公式Xの告知を見る ↗</a>
+      </li>)}</ul>
+    </section>}
     {event.collectedLinks.length > 0 && <section class="collected-links" aria-labelledby="line-links-title">
       <h2 id="line-links-title">日程別の整理券申込先</h2>
       <ul>

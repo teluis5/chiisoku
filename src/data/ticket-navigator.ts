@@ -3,7 +3,7 @@ import { addObservedReceptions, getObservedLineTickets, getStandaloneLineTicketE
 import { venueEvents, type VenueEventRecord } from './event-catalog';
 import { outingRegionFor } from './outing-regions';
 import { clinicLandEntries, includesClinicPouch, landDecember18Entries, type StoreEntryEvent } from './clinic-store-entries';
-import { clinicSecondReleaseReservations, getTicketStatusPeriods, isClinicDailyReceptionVenue, nineZeroNineZeroSecondReception, shibuyaRamenReservation } from './events';
+import { clinicSecondReleaseReservations, getEventXTicketNotices, getTicketStatusPeriods, isClinicDailyReceptionVenue, nineZeroNineZeroSecondReception, shibuyaRamenReservation } from './events';
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 import reminders from './ticket-reminders.json';
@@ -167,6 +167,24 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
     const series = eventSeries(event);
     const observed = includeObserved ? getObservedLineTickets(event, today) : [];
     const observedVisitDays = [...new Set(observed.map(ticket => ticket.day))];
+    // Authored rules and LINE slots retain precedence. X notices do not create reminders.
+    const knownReceptions = addObservedReceptions([
+      ...receptions(event, getTicketStatusPeriods(event, false), today), ...(event.storeEntry?.receptions ?? []),
+    ], observed);
+    const xReceptions = getEventXTicketNotices(event, today).flatMap((notice): Reception[] => {
+      const visit = notice.visitOn;
+      if (!notice.previousDayAt || event.freeEntryFrom?.[visit] || observedVisitDays.includes(visit)
+        || knownReceptions.some(reception => reception.visit
+          ? reception.visit <= visit && (reception.visitEnd ?? reception.visit) >= visit
+          : reception.day <= visit)) return [];
+      const sourceUrl = notice.sourceUrl;
+      return [
+        { day: previousDay(visit), at: notice.previousDayAt, visit, label: 'LINE整理券', slot: '12:30入場まで',
+          sourceUrl, notify: false },
+        { day: visit, at: '', visit, label: 'LINE整理券', slot: '13:00入場から',
+          sourceUrl, minutesBeforeEntry: notice.laterSlotMinutes, note: '各回の入場時刻の1時間前', notify: false },
+      ];
+    });
     return {
       id: event.id, title: event.title, venue, series, relatedSeries: event.relatedSeries, start: event.start, end: event.end,
       prefecture: event.prefecture ?? '', region: outingRegionFor(event.prefecture), nationwide: event.locationScope === 'national',
@@ -181,9 +199,7 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
       observedVisitDays,
       observedOnly: standaloneIds.has(event.id),
       detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
-      periods, receptions: addObservedReceptions([
-        ...receptions(event, periods, today), ...(event.storeEntry?.receptions ?? []),
-      ], observed), freeEntryFrom: event.freeEntryFrom,
+      periods, receptions: [...knownReceptions, ...xReceptions], freeEntryFrom: event.freeEntryFrom,
       admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
         : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
       note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),

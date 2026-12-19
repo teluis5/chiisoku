@@ -1,13 +1,14 @@
 import { ticketAdmissionClosedDates } from './ticket-reminder-dates.js';
 import { landNewYearTicketEvents } from './land-new-year-tickets.ts';
 import type { Reception } from './ticket-navigator-view';
+import { getXTicketNotice, getXTicketNotices } from './x-ticket-notices.ts';
 
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
 export type TicketStatus = 'required' | 'reservation-priority' | 'entry-required' | 'free' | 'closed' | 'unknown';
 export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string; ticketReceptions?: Reception[] };
 
-export function getTicketStatus(event: CalendarEvent, date: string): TicketStatus {
+function getBaseTicketStatus(event: CalendarEvent, date: string): TicketStatus {
   if (event.closedDates?.includes(date)) return 'closed';
   const required = event.ticketPeriods || [];
   const contains = (periods: { start: string; end: string }[]) => periods.some(period => period.start <= date && date <= period.end);
@@ -18,6 +19,20 @@ export function getTicketStatus(event: CalendarEvent, date: string): TicketStatu
   return 'unknown';
 }
 
+export function getTicketStatus(event: CalendarEvent, date: string, includeX = true): TicketStatus {
+  const status = getBaseTicketStatus(event, date);
+  if (!includeX || status !== 'unknown' || event.category !== 'イベント' || date < event.start || date > event.end) return status;
+  return getXTicketNotice(event.id, date)?.status ?? status;
+}
+
+export function getEventXTicketNotices(event: CalendarEvent, today: string) {
+  return getXTicketNotices(event.id).filter(notice => {
+    if (event.category !== 'イベント' || notice.visitOn < today || notice.visitOn < event.start || notice.visitOn > event.end) return false;
+    const status = getBaseTicketStatus(event, notice.visitOn);
+    return status === 'unknown' || status === notice.status;
+  });
+}
+
 export function formatShortDate(date: string): string {
   return `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
 }
@@ -26,12 +41,12 @@ export function formatClosedDates(event?: Pick<CalendarEvent, 'closedDates'>): s
   if (!event?.closedDates?.length) return '';
   return event.closedDates.map(formatShortDate).join('・');
 }
-export function getTicketStatusPeriods(event: CalendarEvent): { start: string; end: string; status: TicketStatus }[] {
+export function getTicketStatusPeriods(event: CalendarEvent, includeX = true): { start: string; end: string; status: TicketStatus }[] {
   const periods: { start: string; end: string; status: TicketStatus }[] = [];
   const end = Date.parse(`${event.end}T00:00:00Z`);
   for (let day = Date.parse(`${event.start}T00:00:00Z`); day <= end; day += 86400000) {
     const date = new Date(day).toISOString().slice(0, 10);
-    const status = getTicketStatus(event, date);
+    const status = getTicketStatus(event, date, includeX);
     const last = periods[periods.length - 1];
     if (last && last.status === status) last.end = date;
     else periods.push({ start: date, end: date, status });
