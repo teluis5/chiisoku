@@ -18,6 +18,20 @@
       "restockDate": "2026-12-20"
     },
     {
+      "id": "mogumogu-otaru-sold-out-reported-2134281165335126333",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T22:34:17+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "ポケット付きトートバッグ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134281165335126333"
+    },
+    {
       "id": "chiikawa-land-solamachi-sold-out-reported-2134256485869965353",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-19T20:56:13+09:00",
