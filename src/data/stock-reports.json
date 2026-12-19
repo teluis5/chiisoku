@@ -1,6 +1,34 @@
 {
-  "updatedAt": "2026-12-19T09:00:04+09:00",
+  "updatedAt": "2026-12-19T11:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-hiroshima-sold-out-reported-2134093964508864934",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T10:10:25+09:00",
+      "storeId": "chiikawa-land-hiroshima",
+      "storeName": "ちいかわらんど 広島パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134093964508864934"
+    },
+    {
+      "id": "chiikawa-land-nagoya-sold-out-reported-2134091459657908465",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T10:00:28+09:00",
+      "storeId": "chiikawa-land-nagoya",
+      "storeName": "ちいかわらんど 名古屋パルコ店",
+      "region": "北陸・東海",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134091459657908465"
+    },
     {
       "id": "mogumogu-otaru-restock-announced-2134068418999730197",
       "status": "restock-announced",
@@ -115,6 +143,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133832904346341543"
+    },
+    {
+      "id": "chiikawa-land-hiroshima-sold-out-reported-2133822877887770729",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T16:13:13+09:00",
+      "storeId": "chiikawa-land-hiroshima",
+      "storeName": "ちいかわらんど 広島パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133822877887770729"
     },
     {
       "id": "mogumogu-kawagoe-restock-announced-2133700943191634412",
@@ -1636,15 +1678,11 @@
       ]
     },
     "chiikawa-clinic-nagoya-2026": {
-      "reportedAt": "2026-12-18T09:38:28+09:00",
+      "reportedAt": "2026-12-19T09:50:44+09:00",
       "timing": "開店前",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133723538372899066",
-      "soldOutProducts": [
-        "歯なみんなのマスコット（モモンガ）",
-        "歯なみんなのマスコット（ラッコ）",
-        "歯なみんなのマスコット（古本屋）"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2134089013741158434",
+      "soldOutProducts": []
     },
     "chiikawa-land-yokohama": {
       "reportedAt": "2026-12-17T21:01:56+09:00",
@@ -2032,6 +2070,19 @@
           "血行促進リラクシングウェア おだいじにね。 ピンク",
           "血行促進リラクシングウェア もしかして・・・食べ過ぎ？ グレー",
           "食べるのが楽しいお茶碗とレンゲセット"
+        ]
+      }
+    ],
+    "chiikawa-clinic-nagoya-2026": [
+      {
+        "reportedAt": "2026-12-18T09:38:28+09:00",
+        "timing": "開店前",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2133723538372899066",
+        "soldOutProducts": [
+          "歯なみんなのマスコット（モモンガ）",
+          "歯なみんなのマスコット（ラッコ）",
+          "歯なみんなのマスコット（古本屋）"
         ]
       }
     ]
