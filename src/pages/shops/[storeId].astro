@@ -322,12 +322,11 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
                   {[...item.events].reverse().map(event => <li data-report-id={event.reportId} class:list={['history-event', event.status]}>
                     <div class="history-event-top">
                       <span class="history-status">{stockStatusLabel(event)}</span>
-                      <time datetime={event.reportedAt}>{postTime(event.reportedAt)} 投稿</time>
+                      <a class="history-post-link" href={event.sourceUrl} data-official target="_blank" rel="noopener noreferrer" aria-label={postTime(event.reportedAt) + ' 投稿の公式情報を開く'}><time datetime={event.reportedAt}>{postTime(event.reportedAt)} 投稿</time></a>
                     </div>
                     {event.restockDate && <p class="history-detail">{event.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'} <time datetime={event.restockDate}>{dateLabel(event.restockDate)}</time></p>}
                     {event.status === 'sold-out-reported' && event.note === '品切れとして告知。再入荷予定ですが、日付は未定です。' && <p class="history-detail">再入荷予定・日付未定</p>}
                     {stockNoteDetails(event.note, event.reportedAt, event.restockDate) && <p class="history-detail">{stockNoteDetails(event.note, event.reportedAt, event.restockDate)}</p>}
-                    <a class="history-source" href={event.sourceUrl} data-official target="_blank" rel="noopener noreferrer" aria-label={postTime(event.reportedAt) + ' 投稿の公式情報を開く'}>公式投稿 ↗</a>
                   </li>)}
                 </ol>
               </div>
@@ -737,11 +736,10 @@ const description = `${store.name}の入店予約と整理券、店舗のお知�
   .history-event::before { content: ''; position: absolute; left: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .history-event.restock-announced::before, .history-event.restock-confirmed::before { background: #397968; }
   .history-event-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-  .history-event-top > time { color: var(--muted); font-size: 12px; }
+  .history-post-link { color: var(--accent); font-size: 12px; padding: 4px 2px; text-decoration: underline; text-underline-offset: 2px; }
   .history-status { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #ffebef; color: #913a50; font-weight: 700; line-height: 1.5; }
   .restock-announced .history-status, .restock-confirmed .history-status { background: #e0eee9; color: #2d6458; }
   .history-detail { margin-top: 3px !important; color: var(--ink); line-height: 1.6; }
-  .history-source { display: inline-block; margin-top: 3px; font-weight: 700; }
   .directions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; margin-top: 16px; }
   .directions dl > div:first-child { padding-top: 0; }
   .facts div { display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
