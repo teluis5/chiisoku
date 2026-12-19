@@ -1,3 +1,4 @@
+import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -11,7 +12,7 @@ const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item
 export default defineConfig({
   site: 'https://chiisoku.com',
   trailingSlash: 'always',
-  integrations: [rakutenAffiliateIds(), 
+  integrations: [mdxSanitize(), rakutenAffiliateIds(), 
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
