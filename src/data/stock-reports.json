@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-12-19T20:00:05+09:00",
+  "updatedAt": "2026-12-19T22:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-shinsaibashi-sold-out-reported-2134252681187443050",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T20:41:06+09:00",
+      "storeId": "chiikawa-land-shinsaibashi",
+      "storeName": "ちいかわらんど 心斎橋パルコ店",
+      "region": "関西",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134252681187443050"
+    },
+    {
+      "id": "chiikawa-land-solamachi-sold-out-reported-2134251013645512884",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T20:34:28+09:00",
+      "storeId": "chiikawa-land-solamachi",
+      "storeName": "ちいかわらんど 東京スカイツリータウン・ソラマチ店",
+      "region": "関東",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134251013645512884"
+    },
+    {
+      "id": "chiikawa-land-umeda-sold-out-reported-2134243611244171595",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T20:05:03+09:00",
+      "storeId": "chiikawa-land-umeda",
+      "storeName": "ちいかわらんど 大阪梅田店",
+      "region": "関西",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134243611244171595"
+    },
     {
       "id": "chiikawa-land-umeda-sold-out-reported-2134239865990770710",
       "status": "sold-out-reported",
@@ -238,6 +280,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134167909442408561"
+    },
+    {
+      "id": "chiikawa-land-kyoto-sold-out-reported-2134167318918025463",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T15:01:54+09:00",
+      "storeId": "chiikawa-land-kyoto",
+      "storeName": "ちいかわらんど 京都四条河原町店",
+      "region": "関西",
+      "products": [
+        "ちいかわマスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134167318918025463"
     },
     {
       "id": "chiikawa-land-hiroshima-sold-out-reported-2134165735446593567",
@@ -2110,17 +2166,17 @@
       ]
     },
     "chiikawa-clinic-ginza-2026": {
-      "reportedAt": "2026-12-18T20:24:33+09:00",
+      "reportedAt": "2026-12-19T20:52:15+09:00",
       "timing": "閉店後",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133886127182639115",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134255488187728207",
       "soldOutProducts": []
     },
     "chiikawa-clinic-sendai-2026": {
-      "reportedAt": "2026-12-18T20:22:23+09:00",
+      "reportedAt": "2026-12-19T20:09:57+09:00",
       "timing": "閉店後",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133885584347484317",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134244843723628756",
       "soldOutProducts": []
     },
     "chiikawa-land-ikebukuro": {
