@@ -1,6 +1,62 @@
 {
-  "updatedAt": "2026-12-20T13:00:04+09:00",
+  "updatedAt": "2026-12-20T15:00:03+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-ikebukuro-sold-out-reported-2134528671994245450",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T14:57:47+09:00",
+      "storeId": "chiikawa-land-ikebukuro",
+      "storeName": "ちいかわらんど 池袋パルコ店",
+      "region": "関東",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134528671994245450"
+    },
+    {
+      "id": "chiikawa-land-koshigaya-sold-out-reported-2134527668154692074",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T14:53:48+09:00",
+      "storeId": "chiikawa-land-koshigaya",
+      "storeName": "ちいかわらんど 越谷レイクタウン店",
+      "region": "関東",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134527668154692074"
+    },
+    {
+      "id": "chiikawa-land-umeda-sold-out-reported-2134515749884674450",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T14:06:26+09:00",
+      "storeId": "chiikawa-land-umeda",
+      "storeName": "ちいかわらんど 大阪梅田店",
+      "region": "関西",
+      "products": [
+        "ちいかわクリニック 巾着ポーチ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134515749884674450"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2134501813244350765",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T13:11:04+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134501813244350765"
+    },
     {
       "id": "chiikawa-land-ikebukuro-sold-out-reported-2134494763672109430",
       "status": "sold-out-reported",
@@ -14,6 +70,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134494763672109430"
+    },
+    {
+      "id": "chiikawa-land-ikebukuro-sold-out-reported-2134484465816879360",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T12:02:08+09:00",
+      "storeId": "chiikawa-land-ikebukuro",
+      "storeName": "ちいかわらんど 池袋パルコ店",
+      "region": "関東",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134484465816879360"
     },
     {
       "id": "chiikawa-land-sapporo-sold-out-reported-2134468169582707049",
