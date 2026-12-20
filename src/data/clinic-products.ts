@@ -25,6 +25,11 @@ const baseProducts: ClinicProduct[] = [
     name: '歯なみんなのマスコット', category: 'マスコット', variants: mascotCharacters,
     infoUrl: market + '/collections/chiikawaclinic-toothgroup-mascot',
   },
+  {
+    name: 'お薬手帳＆診察券カバー', category: '雑貨',
+    variants: ['ナースなみんな', 'まけるもんか～！！！'],
+    infoUrl: market + '/collections/chiikawaclinic-medicinenotebook-cover',
+  },
   ...releaseProducts.filter(product => product.series === 'clinic').map(product => ({
     name: product.name, category: product.category, infoUrl: '/guides/releases/' + product.id + '/',
     variants: product.id === 'clinic-mascot' ? [...mascotCharacters, 'オデ', 'カブトムシ', 'あのこ'] : undefined,
