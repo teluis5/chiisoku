@@ -1,6 +1,35 @@
 {
-  "updatedAt": "2026-12-20T17:00:03+09:00",
+  "updatedAt": "2026-12-20T18:00:05+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-sendai-sold-out-reported-2134573397913039355",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T17:55:31+09:00",
+      "storeId": "chiikawa-land-sendai",
+      "storeName": "ちいかわらんど 仙台パルコ店",
+      "region": "北海道・東北",
+      "products": [
+        "ツリーなうさぎマスコット",
+        "ラバーストラップキーホルダー(くりまんじゅう)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134573397913039355"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2134569871287693812",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T17:41:30+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "ラバーストラップキーホルダー（くりまんじゅう）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134569871287693812"
+    },
     {
       "id": "chiikawa-land-hiroshima-sold-out-reported-2134558391775498718",
       "status": "sold-out-reported",
@@ -28,6 +57,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134537518330876191"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2134531815792853352",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T15:10:17+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134531815792853352"
     },
     {
       "id": "chiikawa-land-ikebukuro-sold-out-reported-2134528671994245450",
@@ -112,6 +155,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134484465816879360"
+    },
+    {
+      "id": "chiikawa-land-sendai-sold-out-reported-2134478354212610096",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T11:37:50+09:00",
+      "storeId": "chiikawa-land-sendai",
+      "storeName": "ちいかわらんど 仙台パルコ店",
+      "region": "北海道・東北",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134478354212610096"
     },
     {
       "id": "chiikawa-land-sapporo-sold-out-reported-2134468169582707049",
