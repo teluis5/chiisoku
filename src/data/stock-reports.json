@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-20T18:00:05+09:00",
+  "updatedAt": "2026-12-20T21:00:03+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-fukuoka-sold-out-reported-2134602843101561156",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T19:52:31+09:00",
+      "storeId": "chiikawa-land-fukuoka",
+      "storeName": "ちいかわらんど 福岡パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134602843101561156"
+    },
     {
       "id": "chiikawa-land-sendai-sold-out-reported-2134573397913039355",
       "status": "sold-out-reported",
@@ -2371,10 +2385,10 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-19T21:08:20+09:00",
+      "reportedAt": "2026-12-20T20:56:45+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2134259536387256748",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820",
       "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
