@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import TicketGantt from '../components/TicketGantt.astro';
 import ClinicInventory from '../components/ClinicInventory.astro';
+import ClinicStockObservations from '../components/ClinicStockObservations.astro';
 import { clinicSecondReleaseReservations, events, formatShortDate, formatClosedDates } from '../data/events';
 import { news } from '../data/news';
 import { clinicLandEntries, includesClinicPouch, landDecember18Entries } from '../data/clinic-store-entries';
@@ -33,7 +34,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
   <main class="wrap clinic">
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
     <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月18日</p></header>
-    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#clinic-stock">グッズ在庫</a><a href="#benefits">ノベルティ終了状況</a></nav>
+    <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#clinic-stock-observations">グッズ在庫</a><a href="#benefits">ノベルティ終了状況</a></nav>
     <span id="venues"></span>
     <span id="ends"></span>
     <span id="stores"></span>
@@ -55,6 +56,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>
     <p><a class="source-link" href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" target="_blank" rel="noopener noreferrer">ちいかわらんどの販売開始に関する公式発表を見る ↗</a></p>
     <p>12月11日発売商品は大阪梅田店でも取り扱いがあります。<a class="source-link" href="https://chiikawa-info.jp/p26/chiikawaclinic/" target="_blank" rel="noopener noreferrer">公式案内を見る ↗</a></p>
+    <ClinicStockObservations venues={benefitRows} />
     <ClinicInventory venues={benefitRows} />
     <section id="benefits" aria-labelledby="benefits-title">
       <div class="section-head">

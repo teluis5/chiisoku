@@ -1,0 +1,72 @@
+---
+import stockData from '../data/stock-reports.json';
+import catalog from '../data/clinic-stock-catalog.json';
+import { clinicProducts } from '../data/clinic-products';
+import {
+  clinicObservationGroups, clinicStatusLabels, formatClinicObservationTime,
+  type ClinicStockData, type ClinicVenue,
+} from '../data/clinic-stock-observations';
+
+interface Props { venues: ClinicVenue[] }
+const { venues } = Astro.props;
+const knownNames = [...catalog.map(item => item.name), ...clinicProducts.map(item => item.name)];
+const groups = clinicObservationGroups(stockData as unknown as ClinicStockData, venues, knownNames);
+---
+<section id="clinic-stock-observations" aria-labelledby="clinic-observations-title">
+  <h2 id="clinic-observations-title">商品別の在庫確認履歴</h2>
+  <p class="note">公式報告を新しい順に表示します。日時は公式投稿時刻です。来店時の在庫は各会場でご確認ください。札のない商品を在庫ありとは判断していません。</p>
+  {groups.length ? (
+    <ul class="observations">
+      {groups.map(group => (
+        <li>
+          <details>
+            <summary>
+              <strong>{group.name}</strong>
+              <span class="latest">
+                {group.latestStatuses.map(status => (
+                  <span class:list={['status', status]}>{clinicStatusLabels[status]}</span>
+                ))}
+                <time datetime={group.latest.reportedAt}>{formatClinicObservationTime(group.latest.reportedAt)} 投稿時点</time>
+              </span>
+              <span class="venue">{group.latest.venue.kind} {group.latest.venue.name} · {group.venueCount}会場</span>
+            </summary>
+            <ul class="venues">
+              {group.observations.map(row => (
+                <li>
+                  <strong>{row.venue.kind} {row.venue.name}</strong>
+                  <span class:list={['status', row.status]}>{clinicStatusLabels[row.status]}</span>
+                  <span><time datetime={row.reportedAt}>{formatClinicObservationTime(row.reportedAt)} 投稿時点</time>
+                    {row.timing && <span> · {row.timing}</span>}</span>
+                  {(row.sources ?? [row.sourceUrl]).map((url, index) => (
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      公式投稿{row.sources && row.sources.length > 1 ? ` ${index + 1}` : ''} ↗
+                    </a>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}
+    </ul>
+  ) : <p>確認できた公式報告はまだありません。</p>}
+</section>
+<style>
+  section{margin:36px 0;scroll-margin-top:80px}
+  h2{font-size:22px;margin:0 0 8px}
+  .note,.venue,time{font-size:13px;color:var(--muted);line-height:1.65}
+  .observations,.venues{list-style:none;padding:0;margin:0}
+  .observations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+  .observations>li{border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+  summary{cursor:pointer;padding:12px;overflow-wrap:anywhere}
+  summary strong{font-size:16px}
+  .latest,.venue{display:block;margin-top:5px}
+  .status{display:inline-block;padding:2px 6px;border-radius:5px;background:#f1efec;color:#53483e;font-size:12px;font-weight:700;margin-right:5px}
+  .available-reported,.selling-reported,.limited-reported{background:#e5f4e7;color:#285a42}
+  .sold-out-reported,.sale-ended{background:#fbe5eb;color:#863047}
+  .venues{padding:0 12px 12px}
+  .venues li{border-top:1px solid var(--line);padding:8px 0;font-size:13px;overflow-wrap:anywhere}
+  .venues li>span:not(.status),.venues a{display:block;margin-top:3px}
+  .venues a{color:var(--pink);font-weight:700}
+  @media(max-width:620px){.observations{grid-template-columns:1fr}h2{font-size:19px}section{margin:28px 0}}
+</style>
