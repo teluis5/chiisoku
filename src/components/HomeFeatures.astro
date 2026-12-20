@@ -3,13 +3,16 @@ import { homeFeatures, featureReminders } from '../data/home-features';
 ---
 <section class="feature-carousel" aria-label="注目の特集。自動切り替えは操作すると停止します" aria-roledescription="カルーセル"
   data-feature-carousel data-features={JSON.stringify(homeFeatures)} data-reminders={JSON.stringify(featureReminders)}>
-  <div class="feature-track" data-feature-track tabindex="0" aria-label="特集一覧。左右の矢印キー、スワイプ、スクロールバーで切り替えられます">
+  <div id="home-feature-track" class="feature-track" data-feature-track tabindex="0" aria-label="特集一覧。左右の矢印キー、スワイプ、インジケーターで切り替えられます">
     <div class="feature-slide">
       <a class="feature-banner" data-layout="illustration" href="/events/" data-navigation-type="home_feature" data-link-position="home_feature">
         <div class="copy"><i aria-hidden="true">Pick up</i><strong>イベント・おでかけ先を探す</strong></div>
         <div class="visual"><img class="feature-art" src="/home-feature-illustration.webp" alt="" width="1000" height="512" /></div>
       </a>
     </div>
+  </div>
+  <div class="feature-indicators" data-feature-indicators role="group" aria-label="特集の切り替え">
+    <span class="feature-indicator-placeholder" aria-hidden="true"></span>
   </div>
   <template>
     <div class="feature-slide">
@@ -39,11 +42,39 @@ if (carousel) {
   const all: Feature[] = JSON.parse(carousel.dataset.features!);
   const reminders: typeof featureReminders = JSON.parse(carousel.dataset.reminders!);
   const track = carousel.querySelector<HTMLElement>('[data-feature-track]')!;
+  const indicators = carousel.querySelector<HTMLElement>('[data-feature-indicators]')!;
   const fallback = track.firstElementChild!;
   const template = carousel.querySelector('template')!;
   const announcement = carousel.querySelector<HTMLElement>('[data-feature-announcement]')!;
   const slideStep = () => track.clientWidth + (Number.parseFloat(getComputedStyle(track).columnGap) || 0);
   let lastDay = '';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const updateIndicators = () => {
+    const current = Math.max(0, Math.min(indicators.children.length - 1, Math.round(track.scrollLeft / Math.max(slideStep(), 1))));
+    Array.from(indicators.children).forEach((button, index) => {
+      if (index === current) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+  };
+
+  const renderIndicators = (items: Feature[]) => {
+    const labels = items.length ? items.map(item => item.title.replaceAll('\n', '、')) : ['イベント・おでかけ先を探す'];
+    indicators.replaceChildren(...labels.map((label, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', '特集 ' + (index + 1) + ' / ' + labels.length + '、' + label);
+      button.setAttribute('aria-controls', 'home-feature-track');
+      button.addEventListener('click', () => {
+        userPaused = true;
+        announcement.textContent = button.getAttribute('aria-label');
+        track.scrollTo({ left: index * slideStep(), behavior: motion.matches ? 'instant' : 'smooth' });
+      });
+      return button;
+    }));
+    updateIndicators();
+  };
+  track.addEventListener('scroll', updateIndicators, { passive: true });
 
   const renderFeatures = () => {
     const today = japanDate();
@@ -52,6 +83,8 @@ if (carousel) {
     const items = selectFeatures(all, reminders, today);
     if (!items.length) {
       track.replaceChildren(fallback);
+      track.scrollLeft = 0;
+      renderIndicators(items);
       return;
     }
     track.replaceChildren(...items.map((item, index) => {
@@ -120,10 +153,10 @@ if (carousel) {
       return slide;
     }));
     track.scrollLeft = 0;
+    renderIndicators(items);
   };
   let userPaused = false;
   let hovering = false;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const pauseOnInteraction = () => { userPaused = true; };
   carousel.addEventListener('pointerdown',pauseOnInteraction,{passive:true});
   carousel.addEventListener('wheel',pauseOnInteraction,{passive:true});
@@ -164,6 +197,18 @@ if (carousel) {
   }
   .feature-track:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px }
   .feature-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0 }
+  .feature-indicators { display: flex; justify-content: center; align-items: center; min-height: 30px; gap: 2px }
+  .feature-indicators :global(button) {
+    display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+    border: 0; border-radius: 15px; background: transparent; cursor: pointer;
+  }
+  .feature-indicators :global(button)::before,.feature-indicator-placeholder {
+    content: ''; display: block; width: 8px; height: 8px; border-radius: 8px; background: #97756e;
+  }
+  .feature-indicators :global(button[aria-current=true])::before,.feature-indicator-placeholder {
+    width: 20px; background: #a84355;
+  }
+  .feature-indicators :global(button:focus-visible) { outline: 2px solid #a84355; outline-offset: 1px }
   .feature-banner {
     position: relative; display: grid; grid-template-columns: 48% 52%; align-items: center;
     min-height: var(--hero-height); text-decoration: none; color: #493037;
