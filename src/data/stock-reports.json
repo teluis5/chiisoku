@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-20T11:00:03+09:00",
+  "updatedAt": "2026-12-20T13:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-ikebukuro-sold-out-reported-2134494763672109430",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T12:43:03+09:00",
+      "storeId": "chiikawa-land-ikebukuro",
+      "storeName": "ちいかわらんど 池袋パルコ店",
+      "region": "関東",
+      "products": [
+        "ラバーストラップキーホルダー　くりまんじゅう"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134494763672109430"
+    },
     {
       "id": "chiikawa-land-sapporo-sold-out-reported-2134468169582707049",
       "status": "sold-out-reported",
