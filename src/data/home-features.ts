@@ -16,6 +16,10 @@ function homeCover(image?: PressReleaseImage): PressReleaseImage | undefined {
   return image ? { ...image, ...downloadedCovers.get(image.url) } : undefined;
 }
 
+const clinicFeatureEnd = venueEvents
+  .filter(event => event.seriesLabel === 'ちいかわクリニック')
+  .reduce((latest, event) => event.end > latest ? event.end : latest, '2026-12-20');
+
 export type Feature = {
   title: string;
   url: string;
@@ -34,10 +38,10 @@ export type Feature = {
 // Editorial cover dates control placement only, not event dates or availability (inclusive JST).
 export const featuredOverrides: Omit<Feature, 'override' | 'reminderIds'>[] = [
   {
-    title: 'ちいかわクリニック\nマスコット全12種',
-    headline: 'ナース姿に、\nひと目ぼれ。',
-    url: '/news/clinic-nurse-mascot-2026/',
-    start: '2026-12-13', end: '2026-12-20', priority: 1,
+    title: 'ちいかわクリニック',
+    headline: '開催・整理券を\nチェック',
+    url: '/clinic/',
+    start: '2026-12-13', end: clinicFeatureEnd, priority: 1,
     image: homeCover(pressReleaseImages['clinic-nurse-mascot-2026']),
   },
   {
@@ -56,6 +60,8 @@ for (const event of venueEvents) {
   const guide = featureForSeries(event.seriesLabel);
   const sharedArticle = event.url.startsWith('/news/') && (articleCounts.get(event.url) ?? 0) > 1;
   const url = guide?.url ?? (sharedArticle ? event.url : `/tickets/${event.id}/`);
+  // The curated clinic cover already represents these events.
+  if (url === '/clinic/') continue;
   const title = guide?.label ?? (sharedArticle ? event.title : event.venueLabel && !event.title.includes(event.venueLabel) ? `${event.title}（${event.venueLabel}）` : event.title);
   const articleSlug = event.url.match(/^\/news\/([^/]+)\//)?.[1];
   const candidate = pressReleaseImages[event.id] ?? (articleSlug ? pressReleaseImages[articleSlug] : undefined);
