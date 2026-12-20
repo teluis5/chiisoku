@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-20T07:00:04+09:00",
+  "updatedAt": "2026-12-20T09:00:04+09:00",
   "reports": [
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2134281506784997616",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T22:35:38+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "もぐもぐ本舗 京都伏見店",
+      "region": "近畿",
+      "products": [
+        "伏見稲荷 トートバッグ 舞妓なみんなブルーONE",
+        "伏見店限定 舞妓さんなみんなの4枚セット ステッカー"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134281506784997616"
+    },
     {
       "id": "mogumogu-kawagoe-restock-announced-2134281406163607805",
       "status": "restock-announced",
@@ -30,6 +45,20 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134281165335126333"
+    },
+    {
+      "id": "chiikawa-land-solamachi-sold-out-reported-2134259808589230236",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T21:09:25+09:00",
+      "storeId": "chiikawa-land-solamachi",
+      "storeName": "ちいかわらんど 東京スカイツリータウン・ソラマチ店",
+      "region": "関東",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134259808589230236"
     },
     {
       "id": "chiikawa-land-solamachi-sold-out-reported-2134256485869965353",
@@ -536,6 +565,20 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134068418999730197",
       "announcementWording": "再入荷いたします",
       "restockDate": "2026-12-19"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2134068331267363058",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T08:28:33+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "もぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "ミニフレームマグネット 和装なちいかわ・ハチワレ・うさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134068331267363058"
     },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2134068126115586075",
