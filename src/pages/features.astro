@@ -1,0 +1,111 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '@fontsource/shippori-mincho/700.css';
+
+const title = 'ちいそくの機能紹介';
+const breadcrumbs = [{ name: 'ホーム', path: '/' }, { name: title, path: '/features/' }];
+const groups = [
+  {
+    id: 'outing', title: 'おでかけの予定を立てる', icon: '/home-icons/ticket.webp',
+    features: [
+      { name: '整理券ナビ', href: '/tickets/', text: '受付日と来場日を切り替えて、行きたい会場の整理券や入店予約の案内を確認できます。' },
+      { name: 'イベント・おでかけ先を探す', href: '/events/', text: '地域や開催月から、近くのポップアップストアや旅先で立ち寄れる常設店を探せます。' },
+      { name: '発売・イベントカレンダー', href: '/calendar/', text: '新商品の発売日とイベントの日程がひとつのカレンダーに。週末の予定を決めたいときにどうぞ。' },
+      { name: 'ちい活おでかけ計画', href: '/planner/', text: '日付を決めたら、行きたい会場やお店を選んで一日の予定に。持ち物もチェックできます。' },
+    ],
+  },
+  {
+    id: 'goods', title: 'ほしいグッズを探す', icon: '/home-icons/release.webp',
+    features: [
+      { name: 'ちいかわ新商品', href: '/guides/releases/', text: '気になるシリーズや販売場所で絞り込んで、グッズの写真や発売日、価格を見られます。' },
+      { name: '公式通販の再入荷・予約情報', href: '/official-market/', text: 'ちいかわマーケットの再入荷・予約商品を名前で検索。気になる商品は公式の販売ページで確認できます。' },
+      { name: '実店舗の再入荷・品切れ情報', href: '/stock/', text: 'お店や商品を選ぶと、店舗の公式アカウントがいつ、どんな入荷や品切れを知らせたかをたどれます。' },
+      { name: '楽天市場・Amazonのグッズ一覧', href: '/items/', text: '文房具やぬいぐるみなど、欲しいものの種類から探して、それぞれの通販サイトへ進めます。' },
+    ],
+  },
+  {
+    id: 'follow', title: '好きな情報を追いかける', icon: '/home-icons/favorite.webp',
+    features: [
+      { name: '推しキャラで探す', href: '/oshi/', text: '好きなキャラクターを選ぶと、その子が登場するグッズやイベントの記事をまとめて読めます。' },
+      { name: '保存リスト', href: '/favorites/', text: '保存したニュースや「行きたい」に追加した会場を、同じブラウザで見返せます。' },
+      { name: '通知の設定', href: '/notifications/', text: '対応する端末で、整理券の受付や新着ニュースのお知らせを受け取る設定ができます。' },
+      { name: 'みんなのグッズ投稿', href: '/community/', text: '買ったグッズの写真や感想、お店で見かけた在庫の報告を読んだり、自分で投稿したりできます。' },
+    ],
+  },
+];
+---
+<Layout title={`${title}｜整理券・グッズ・おでかけの使い方`} description="ちいそくでできることを目的別に紹介します。整理券の受付日を調べる、グッズの再入荷を探す、行きたいお店を保存するなど、使いたい機能へ直接進めます。" breadcrumbs={breadcrumbs}>
+  <main class="wrap feature-guide">
+    <p class="crumb"><a href="/">ホーム</a><span aria-hidden="true"> / </span>機能紹介</p>
+    <header class="guide-intro">
+      <div>
+        <h1>{title}</h1>
+        <p>次のお休みはどこに行こう？<br />整理券の受付日も、気になるグッズの発売日も、<wbr />ここから調べられます。</p>
+      </div>
+      <img src="/home-feature-illustration.webp" alt="" width="1000" height="512" fetchpriority="high" />
+    </header>
+    <nav class="guide-index" aria-label="目的別の機能紹介">
+      {groups.map(group => <a href={`#${group.id}`}>{group.title}<span aria-hidden="true">↓</span></a>)}
+    </nav>
+    {groups.map(group => (
+      <section id={group.id} aria-labelledby={`${group.id}-title`}>
+        <div class="group-heading">
+          <img src={group.icon} alt="" width="54" height="54" loading="lazy" />
+          <h2 id={`${group.id}-title`}>{group.title}</h2>
+        </div>
+        <ul class="guide-links">
+          {group.features.map(feature => (
+            <li><a href={feature.href}>
+              <strong>{feature.name}</strong>
+              <span class="arrow" aria-hidden="true">→</span>
+              <span class="detail">{feature.text}</span>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="search-link"><a href="/search/">キーワードでサイト内を検索する <span aria-hidden="true">→</span></a></p>
+  </main>
+</Layout>
+<style>
+  .feature-guide { max-width: 1000px; --rose: #903e51; --rule: #e8dad5; }
+  .crumb { margin: 0 0 14px; color: #695954; font-size: 13px; }
+  .crumb span { margin-inline: 6px; }
+  .guide-intro {
+    display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 16px;
+    padding: 30px clamp(20px, 5vw, 60px); background: #fcf2e7;
+    border: 1px solid #ecd9c8; border-radius: 20px;
+  }
+  h1 { margin: 0; font: 700 clamp(30px, 4.6vw, 50px)/1.35 'Shippori Mincho', 'Yu Mincho', serif; color: #512f35; }
+  .guide-intro p { margin: 14px 0 0; line-height: 1.85; }
+  .guide-intro img { display: block; width: 100%; height: auto; }
+  .guide-index { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .guide-index a, .search-link a { padding-block: 8px; color: var(--rose); font-size: 14px; font-weight: 700; }
+  .guide-index span { margin-inline-start: 8px; }
+  .feature-guide section { margin-top: clamp(32px, 5vw, 54px); }
+  .group-heading { display: flex; gap: 12px; align-items: center; }
+  .group-heading::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
+  .group-heading img { border-radius: 50%; background: #f9eee9; }
+  #goods .group-heading img { background: #f6efdc; }
+  #follow .group-heading img { background: #eaf2ee; }
+  h2 { margin: 0; font: 700 clamp(21px, 3vw, 29px)/1.45 'Shippori Mincho', 'Yu Mincho', serif; }
+  .guide-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; list-style: none; padding: 0; margin: 6px 0 0; }
+  .guide-links li { display: flex; border-bottom: 1px solid var(--rule); }
+  .guide-links a { flex: 1; display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; gap: 5px 12px; padding: 18px 4px; text-decoration: none; }
+  .guide-links strong { color: var(--rose); font-size: 17px; }
+  .arrow { color: var(--rose); }
+  .detail { grid-column: 1 / -1; color: #594e4b; font-size: 15px; line-height: 1.75; }
+  .guide-links a:hover strong, .guide-index a:hover { text-decoration: underline; }
+  .feature-guide a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .search-link { margin: 28px 0 0; text-align: right; }
+  @media (max-width: 640px) {
+    .guide-intro { grid-template-columns: 1fr; gap: 12px; padding: 22px 18px 16px; text-align: center; }
+    .guide-intro p { font-size: 14px; margin-top: 8px; }
+    .guide-intro img { width: min(66%, 230px); justify-self: center; }
+    .guide-index { justify-content: flex-start; gap: 0 16px; }
+    .guide-index a { font-size: 13px; }
+    .guide-links { grid-template-columns: 1fr; }
+    .group-heading img { width: 43px; height: 43px; }
+    .guide-links a { padding-block: 15px; }
+  }
+</style>

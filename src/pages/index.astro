@@ -31,6 +31,7 @@ const discovery = [
           <strong>{x.label}</strong>
         </a>)}
       </nav>
+      <p class="feature-guide-link"><a href="/features/">ちいそくの機能紹介 <span aria-hidden="true">→</span></a></p>
     </section>
     <WeeklyOutings />
   </div>
@@ -55,6 +56,8 @@ const discovery = [
   .home-page :global(.sr-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .home-lead { display: grid; grid-template-columns: minmax(0,3fr) minmax(330px,2fr); grid-template-areas: "hero week" "menu menu"; gap: 20px 24px }
   .directions { grid-area: menu }
+  .feature-guide-link { margin: 12px 0 0; text-align: right; font-size: 14px }
+  .feature-guide-link a { color: #903e51; font-weight: 700 }
   .discovery { display: grid; grid-template-columns: repeat(6,1fr); gap: 14px 6px }
   .discovery a {
     display: flex; flex-direction: column; align-items: center; gap: 6px;
