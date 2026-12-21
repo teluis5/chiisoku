@@ -1,12 +1,15 @@
 ---
 import TicketDetails from './TicketDetails.astro';
+import type { NavigatorEvent } from '../data/ticket-navigator-view';
+interface Props { events: NavigatorEvent[] }
+const untilByEvent = new Map(Astro.props.events.map(event => [event.id, event.watchUntil]));
 import { ticketDetails } from '../data/ticket-details';
 ---
 <dialog class="ticket-viewer" data-ticket-viewer aria-labelledby="ticket-viewer-title">
   <header><button type="button" data-close>閉じる ×</button></header>
   <div class="ticket-body"></div>
 </dialog>
-{ticketDetails().map(event => <TicketDetails event={event} />)}
+{ticketDetails().map(event => <TicketDetails event={event} watchUntil={untilByEvent.get(event.id)} />)}
 
 <script>
   import { japanDate } from '../data/event-title';
@@ -88,6 +91,7 @@ import { ticketDetails } from '../data/ticket-details';
       body.append(title, '整理券ナビで会場を選び直してください。');
     }
     if (!viewer.open) viewer.showModal();
+    viewer.dispatchEvent(new Event('ticket-detail-opened', { bubbles: true }));
     viewer.scrollTop = 0;
     body.querySelector<HTMLElement>('#ticket-viewer-title')?.focus({ preventScroll: true });
   }

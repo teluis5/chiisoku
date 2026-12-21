@@ -7,6 +7,7 @@ const marker = prefix + 'preferences';
 type Settings = {
   preferences: Record<string, boolean>;
   savedGroups: { id: string; label: string }[];
+  savedTickets?: { scope: string; label: string }[];
 };
 
 type PreferenceRequest = { action: 'list' } | { action: 'set'; scope: string; enabled: boolean };
@@ -35,6 +36,7 @@ export function createTicketPreferences(changed: () => void, report: (message: s
   let subscription: PushSubscription | null = null;
   let availability: Availability = 'loading';
   let saving = false;
+  let supportsWatches = false;
   let settingsRead = 0;
   let loadedRevision: string | null = null;
   let registration: Promise<ServiceWorkerRegistration> | undefined;
@@ -85,7 +87,10 @@ export function createTicketPreferences(changed: () => void, report: (message: s
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIfChanged(); });
     try {
       const caps = await fetch(api + '/ticket-capabilities', { signal: AbortSignal.timeout(5000) });
-      if (!caps.ok || !(await caps.json()).preferences) throw new Error('availability');
+      if (!caps.ok) throw new Error('availability');
+      const features = await caps.json();
+      if (!features.preferences) throw new Error('availability');
+      supportsWatches = features.eventWatches === true;
       await refresh();
       availability = 'ready';
     } catch {
@@ -116,7 +121,12 @@ export function createTicketPreferences(changed: () => void, report: (message: s
       await request({ action: 'set', scope, enabled }, subscription);
       const changedElsewhere = loadedRevision !== localStorage.getItem(revisionKey);
       settingsRead++;
-      settings.preferences[scope] = enabled;
+      if (scope.startsWith('event/') && !enabled) {
+        delete settings.preferences[scope];
+        settings.savedTickets = settings.savedTickets?.filter(ticket => ticket.scope !== scope);
+      } else {
+        settings.preferences[scope] = enabled;
+      }
       syncMarker();
       const revision = crypto.randomUUID();
       localStorage.setItem(revisionKey, revision);
@@ -136,6 +146,8 @@ export function createTicketPreferences(changed: () => void, report: (message: s
   }
 
   return {
+    get supportsWatches() { return supportsWatches; },
+    get savedTickets() { return settings.savedTickets ?? []; },
     get availability() { return availability; },
     get saving() { return saving; },
     get savedGroups() { return settings.savedGroups; },

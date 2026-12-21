@@ -4,6 +4,7 @@ import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
 const ALL_TICKET_EVENTS = '*';
+const EVENT_WATCH = /^event\/[a-z0-9][a-z0-9-]{0,100}$/;
 const PREFERENCE_SCOPE = /^[0-9a-f]{32}\/(?:advance|\d{4}-\d{2}-\d{2})$/;
 const ALLOWED_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/i;
 const headers = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'Vary': 'Origin' };
@@ -23,7 +24,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/ticket-capabilities' && request.method === 'GET') {
-    return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true });
+    return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true, eventWatches: true });
   }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
   if (url.pathname === '/market-source' && request.method === 'GET') return json({ localSnapshotSync: 1 });
@@ -153,19 +154,37 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
       .bind(id, tokenHash, Date.now()).all();
     return json({
       preferences: Object.fromEntries(results.map(row => [row.scope, Boolean(row.enabled)])),
+      savedTickets: results.filter(row => EVENT_WATCH.test(row.scope) && row.enabled).map(row => ({ scope: row.scope, label: row.label })),
       savedGroups: results.filter(row => row.scope.endsWith('/advance')).map(row => ({ id: row.scope.split('/')[0], label: row.label })),
     });
   }
-  if (payload.action !== 'set' || typeof payload.enabled !== 'boolean' || typeof payload.scope !== 'string' || !PREFERENCE_SCOPE.test(payload.scope)) return json({ error: 'Invalid setting' }, 400);
+  const watch = typeof payload.scope === 'string' && EVENT_WATCH.test(payload.scope);
+  if (payload.action !== 'set' || typeof payload.enabled !== 'boolean' || typeof payload.scope !== 'string' || (!watch && !PREFERENCE_SCOPE.test(payload.scope))) return json({ error: 'Invalid setting' }, 400);
   if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
   const now = Date.now();
+  if (watch && !payload.enabled) {
+    await env.DB.prepare('DELETE FROM ticket_notification_preferences WHERE scope = ? AND id = ? AND token_hash = ?')
+      .bind(payload.scope, id, tokenHash).run();
+    return json({ ok: true });
+  }
   const endDay = payload.scope.split('/')[1];
-  const expires = endDay === 'advance' ? null : Date.parse(endDay + 'T23:59:59.999+09:00') + 1;
+  const expires = watch || endDay === 'advance' ? null : Date.parse(endDay + 'T23:59:59.999+09:00') + 1;
   if (expires !== null && (!Number.isFinite(expires) || expires <= now)) return json({ error: 'Setting expired' }, 410);
   const existing = await env.DB.prepare('SELECT label FROM ticket_notification_preferences WHERE scope = ? AND id = ? AND token_hash = ?')
     .bind(payload.scope, id, tokenHash).first();
   let label = existing?.label;
-  if (!label || (expires !== null && payload.enabled)) {
+  if (watch) {
+    try {
+      const { tickets } = await readTicketSchedule();
+      const ticket = tickets?.find(ticket => ticket.id === endDay);
+      if (!ticket || typeof ticket.title !== 'string') return json({ error: 'Unknown ticket' }, 404);
+      const end = Date.parse(ticket.end + 'T23:59:59.999+09:00') + 1;
+      if (!Number.isFinite(end) || end <= now) return json({ error: 'Ticket ended' }, 410);
+      label = ticket.title.slice(0, 240);
+    } catch {
+      return json({ error: 'Ticket schedule unavailable' }, 503);
+    }
+  } else if (!label || (expires !== null && payload.enabled)) {
     try {
       const { receptions, groups } = await readTicketSchedule();
       const group = groups.find(group => group.id === payload.scope.split('/')[0]);
@@ -182,7 +201,7 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
     INSERT INTO ticket_notification_preferences (scope, id, label, endpoint, p256dh, auth, token_hash, enabled, created, expires_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     WHERE NOT EXISTS (SELECT 1 FROM ticket_notification_preferences WHERE id = ? AND token_hash != ?)
-    ON CONFLICT(scope, id) DO UPDATE SET enabled=excluded.enabled, created=excluded.created,
+    ON CONFLICT(scope, id) DO UPDATE SET enabled=excluded.enabled, created=excluded.created, expires_at=excluded.expires_at, label=excluded.label,
       p256dh=excluded.p256dh, auth=excluded.auth
     WHERE ticket_notification_preferences.token_hash = excluded.token_hash
   `).bind(payload.scope, id, label, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash,
@@ -193,20 +212,25 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
 async function publishedTicketReceptions(env, scheduledTime) {
   const state = await env.DB.prepare(`
     SELECT EXISTS(SELECT 1 FROM ticket_reminders_v2 WHERE event_id = ? AND created <= ?) AS all_subscribed,
-      EXISTS(SELECT 1 FROM ticket_notification_preferences WHERE (enabled = 0 OR created <= ?)
-        AND (expires_at IS NULL OR expires_at > ?)) AS group_configured
-  `).bind(ALL_TICKET_EVENTS, scheduledTime, scheduledTime, scheduledTime).first();
-  if (!state?.all_subscribed && !state?.group_configured) return null;
+      EXISTS(SELECT 1 FROM ticket_notification_preferences WHERE scope NOT LIKE 'event/%' AND (enabled = 0 OR created <= ?)
+        AND (expires_at IS NULL OR expires_at > ?)) AS group_configured,
+      EXISTS(SELECT 1 FROM ticket_notification_preferences WHERE scope LIKE 'event/%' AND enabled = 1
+        AND created <= ? AND (expires_at IS NULL OR expires_at > ?)) AS individual_watches
+  `).bind(ALL_TICKET_EVENTS, scheduledTime, scheduledTime, scheduledTime, scheduledTime, scheduledTime).first();
+  const useGroupFeed = Boolean(state?.all_subscribed || state?.group_configured);
+  if (!useGroupFeed && !state?.individual_watches) return { receptions: null };
   try {
-    return (await readTicketSchedule()).receptions;
+    const { receptions, individualReceptions = [] } = await readTicketSchedule();
+    const watches = state.individual_watches ? individualReceptions.map(row => ({ ...row, individualOnly: true })) : [];
+    return { receptions: [...(useGroupFeed ? receptions : []), ...watches], preserveLegacy: !useGroupFeed };
   } catch {
     console.error('Published ticket schedule unavailable');
     // Honor group opt-outs when the schedule cannot be read.
-    return state.group_configured ? [] : null;
+    return { receptions: state.group_configured ? [] : null };
   }
 }
 
-export function dueTicketJobs(scheduledTime, receptions) {
+export function dueTicketJobs(scheduledTime, receptions, preserveLegacy = false) {
   const jobs = [];
   for (const remaining of [10, 5]) {
     const start = new Date(scheduledTime + (9 * 60 + remaining) * 60_000).toISOString();
@@ -222,11 +246,23 @@ export function dueTicketJobs(scheduledTime, receptions) {
       jobs.push(...due.values());
       continue;
     }
-    const published = new Map();
+    const published = preserveLegacy ? new Map(due) : new Map();
     for (const reception of receptions) {
       if (reception?.day !== day || reception.at !== at || typeof reception.id !== 'string'
         || !/^[a-z0-9][a-z0-9-]{0,100}$/.test(reception.id)
         || typeof reception.title !== 'string' || typeof reception.description !== 'string') continue;
+      if (reception.individualOnly) {
+        const prior = published.get(reception.id);
+        if (prior) {
+          prior.watch = 'event/' + reception.id;
+        } else {
+          published.set(reception.id, {
+            id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
+            job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null, all: null, scope: null, watch: 'event/' + reception.id,
+          });
+        }
+        continue;
+      }
       const existing = due.get(reception.id);
       const scope = typeof reception.scope === 'string' && PREFERENCE_SCOPE.test(reception.scope)
         && reception.scope.endsWith('/' + (reception.advance === true ? 'advance' : day)) ? reception.scope : null;
@@ -264,7 +300,7 @@ async function sendTicketGroup(env, sub, jobs, remaining) {
 
 async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
   const scopes = [...new Set(jobs.flatMap(job => [job.individual, job.all]).filter(Boolean))];
-  const preferenceScopes = [...new Set(jobs.map(job => job.scope).filter(Boolean))];
+  const preferenceScopes = [...new Set(jobs.flatMap(job => [job.scope, job.watch]).filter(Boolean))];
   if (!scopes.length && !preferenceScopes.length) return;
   let cursor = '';
   const pageSize = 24;
@@ -289,9 +325,9 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
     const recipients = results.map(sub => {
       const enabled = JSON.parse(sub.scopes);
       return { sub, enabled, jobs: jobs.filter(job =>
-        job.scope && Object.hasOwn(enabled, job.scope)
+        (job.watch && enabled[job.watch] === 1) || (job.scope && Object.hasOwn(enabled, job.scope)
           ? enabled[job.scope] === 1
-          : enabled[job.all] === 1 || enabled[job.individual] === 1) };
+          : enabled[job.all] === 1 || enabled[job.individual] === 1)) };
     });
     const candidates = recipients.flatMap(({ sub, jobs }) => jobs.map(job => [job.job, sub.id]));
     const { results: claimed } = await env.DB.prepare(`
@@ -329,7 +365,8 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
 
 async function ticketReminders(env, scheduledTime) {
   if (Date.now() >= scheduledTime + 60_000) return;
-  const jobs = dueTicketJobs(scheduledTime, await publishedTicketReceptions(env, scheduledTime));
+  const { receptions, preserveLegacy } = await publishedTicketReceptions(env, scheduledTime);
+  const jobs = dueTicketJobs(scheduledTime, receptions, preserveLegacy);
   for (const remaining of [10, 5]) {
     await deliverTicketJobs(env, jobs.filter(job => job.remaining === remaining), remaining, scheduledTime);
   }

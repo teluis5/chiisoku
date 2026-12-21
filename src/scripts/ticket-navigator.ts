@@ -79,23 +79,25 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const preferences = createTicketPreferences(updateNotificationButtons, message => { notificationInfo.textContent = message; });
 
   function updateNotificationButtons() {
-    for (const button of list.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
+    for (const button of root.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
       const scope = button.dataset.ticketNotification!;
       const eventId = button.closest<HTMLElement>('[data-event]')?.dataset.event ?? '';
       const on = preferences.isEnabled(scope, eventById.get(eventId)?.notification?.events);
       const expired = Number(button.dataset.notificationUntil) <= Date.now();
       button.hidden = expired && !on;
-      button.disabled = preferences.availability !== 'ready' || button.hidden;
+      const unsupportedWatch = scope.startsWith('event/') && preferences.availability === 'ready' && !preferences.supportsWatches;
+      button.disabled = preferences.availability !== 'ready' || unsupportedWatch || button.hidden;
       button.setAttribute('aria-pressed', String(on));
       button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
       button.setAttribute('aria-busy', String(savingScope === scope && preferences.saving));
       button.textContent = preferences.availability === 'unsupported' ? '通知非対応'
-        : preferences.availability === 'unavailable' ? '通知設定を確認できません'
+        : preferences.availability === 'unavailable' || unsupportedWatch ? '通知設定を確認できません'
         : button.dataset.notificationLabel + (preferences.availability === 'ready' ? (on ? ' オン' : ' オフ') : '');
     }
   }
 
-  list.addEventListener('click', async event => {
+  root.addEventListener('ticket-detail-opened', updateNotificationButtons);
+  root.addEventListener('click', async event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>(notificationSelector);
     if (!button || button.disabled || preferences.saving) return;
     const enabled = button.getAttribute('aria-pressed') === 'true';

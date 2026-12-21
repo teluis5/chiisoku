@@ -26,10 +26,10 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
           <TicketReminder eventId="*" compact />
         </div>
         <TicketNotificationPreferences />
-        <h3>従来の個別通知</h3>
+        <h3>この端末に登録済みの従来の事前受付通知</h3>
       </div>
       <div id="active-ticket-list" class="event-list">
-        {events.map(event => <article id={`reminder-${event.id}`} class="event-row" data-reminder-end={event.lastReminderDate}>
+        {events.map(event => <article id={`reminder-${event.id}`} class="event-row" data-legacy-id={event.id} data-reminder-end={event.lastReminderDate} hidden>
           <div class="event-info">
             <h3><a class="event-link" href={`${event.articleUrl}#ticket`}>{event.title}</a></h3>
             <p class="event-description">{ticketDates(event.id) && <><strong>要整理券</strong>　{ticketDates(event.id)}　</>}{reminderDescription(event.id)}</p>
@@ -37,7 +37,7 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
           <TicketReminder eventId={event.id} description={event.description} compact />
         </article>)}
       </div>
-      <p id="no-active-events" hidden>現在、受付予定の整理券通知はありません。</p>
+      <p id="no-active-events" hidden>この端末に登録済みの従来の事前受付通知はありません。</p>
       <details id="past-events" hidden>
         <summary>通知期間が終了した会場 <span id="past-events-count"></span></summary>
         <p class="past-note">登録済みの通知は、ここから解除できます。</p>
@@ -68,19 +68,29 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
   const past = document.querySelector('#past-ticket-list');
   const pastDetails = document.querySelector<HTMLDetailsElement>('#past-events');
   if (active && past && pastDetails) {
-    active.querySelectorAll<HTMLElement>('[data-reminder-end]').forEach(row => {
-      if ((row.dataset.reminderEnd || '') < today) {
-        past.append(row);
-        const enable = row.querySelector<HTMLButtonElement>('[data-ticket-enable]');
-        if (enable) { enable.disabled = true; enable.textContent = '通知期間は終了しました'; }
+    const rows = [...active.querySelectorAll<HTMLElement>('[data-legacy-id]')];
+    const refreshLegacy = () => {
+      let ended = 0;
+      let registered = 0;
+      for (const row of rows) {
+        const enabled = localStorage.getItem('chiisoku:ticket-reminder-enabled:v2:' + row.dataset.legacyId) === '1';
+        row.hidden = !enabled;
+        if (!enabled) continue;
+        registered++;
+        if ((row.dataset.reminderEnd || '') < today) {
+          if (row.parentElement !== past) past.append(row);
+          ended++;
+        }
       }
-    });
-    const count = past.children.length;
-    pastDetails.hidden = count === 0;
-    const countLabel = document.querySelector('#past-events-count');
-    if (countLabel) countLabel.textContent = `（${count}件）`;
-    const empty = document.querySelector<HTMLElement>('#no-active-events');
-    if (empty) empty.hidden = active.children.length > 0;
+      pastDetails.hidden = ended === 0;
+      const countLabel = document.querySelector('#past-events-count');
+      if (countLabel) countLabel.textContent = `（${ended}件）`;
+      const empty = document.querySelector<HTMLElement>('#no-active-events');
+      if (empty) empty.hidden = registered > 0;
+    };
+    refreshLegacy();
+    window.addEventListener('chiisoku:ticket-notification-change', refreshLegacy);
+    window.addEventListener('storage', refreshLegacy);
   }
   const test = document.querySelector<HTMLButtonElement>('#test-push');
   const testStatus = document.querySelector<HTMLElement>('#test-status');
@@ -121,6 +131,7 @@ const ticketDates = (id: string) => calendarEvents.find(event => event.id === id
   .all-ticket-notifications { margin-block: 16px 24px; padding: 16px; background: var(--cream); border-radius: 12px; }
   .all-ticket-notifications .ticket-reminder { margin-top: 8px; }
   .event-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, auto); gap: 16px 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); }
+  .event-row[hidden] { display: none; }
   .event-description { margin: 0 0 8px; font-size: 14px; }
   .event-link { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   details { border-top: 1px solid var(--line); padding-top: 16px; }

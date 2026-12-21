@@ -194,3 +194,114 @@ test('group opt-out overrides automatic and individual delivery; a same-day opt-
   assert.equal((await set(advanceScope, false)).status, 200);
   assert.equal((await set(otherDayScope, true)).status, 503);
 });
+
+test('individual ticket watches can wait for a published time, send once per lead time and be removed', async t => {
+  const { db, env } = environment(t);
+  const keyPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const publicKey = Buffer.from(await crypto.subtle.exportKey('raw', keyPair.publicKey)).toString('base64url');
+  env.VAPID_PUBLIC = publicKey;
+  env.VAPID_PRIVATE = (await crypto.subtle.exportKey('jwk', keyPair.privateKey)).d;
+  const subscription = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/local-test',
+    keys: { p256dh: publicKey, auth: Buffer.alloc(16, 1).toString('base64url') },
+  };
+  const token = crypto.randomUUID();
+  const id = 'pending-ticket';
+  const scope = 'event/' + id;
+  const ticket = { id, title: '受付時刻未発表の整理券', end: '2026-12-18' };
+  const feed = { version: 2, groups, receptions: [], tickets: [ticket], individualReceptions: [] };
+  let now = schedule - 60_000;
+  t.mock.method(Date, 'now', () => now);
+  const sends = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url === 'https://chiisoku.com/ticket-notification-schedule.json') return Response.json(feed);
+    sends.push(url);
+    return new Response(null, { status: 201 });
+  });
+  const prefs = (payload, deviceToken = token) => worker.fetch(new Request('https://notify.chiisoku.com/ticket-preferences', {
+    method: 'POST', headers: { Origin: 'https://chiisoku.com', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, subscription, token: deviceToken }),
+  }), env);
+  const set = (enabled, selected = scope) => prefs({ action: 'set', scope: selected, enabled });
+  async function tick() {
+    let promise;
+    worker.scheduled({ cron: '* * * * *', scheduledTime: now }, env, { waitUntil(p) { promise = p; } });
+    await promise;
+  }
+  assert.equal((await set(true, 'event/missing')).status, 404);
+  assert.equal((await set(true)).status, 200);
+  assert.equal((await prefs({ action: 'set', scope, enabled: false }, crypto.randomUUID())).status, 409);
+  const settings = await (await prefs({ action: 'list' })).json();
+  assert.deepEqual(settings.savedTickets, [{ scope, label: ticket.title }]);
+  await tick();
+  assert.deepEqual(sends, []);
+  const globalOnly = { ...subscription, endpoint: subscription.endpoint + '-global' };
+  assert.equal((await worker.fetch(request('*', globalOnly, crypto.randomUUID()), env)).status, 200);
+  const row = { id, title: ticket.title, day: '2026-12-18', at: '19:00', description: '当日整理券' };
+  feed.individualReceptions.push(row, { ...row });
+  now = schedule;
+  await tick();
+  await tick();
+  assert.deepEqual(sends, [subscription.endpoint]);
+  // Both opt-ins on one device must share the five-minute delivery.
+  assert.equal((await worker.fetch(request('*', subscription, token), env)).status, 200);
+  feed.receptions.push({ ...row, advance: true, scope: advanceScope });
+  now += 5 * 60_000;
+  await tick();
+  await tick();
+  assert.equal(sends.filter(url => url === subscription.endpoint).length, 2);
+  assert.equal(sends.filter(url => url === globalOnly.endpoint).length, 1);
+  // A venue can publish new dates under the same ticket ID after the first schedule ends.
+  now = Date.parse('2026-12-19T18:50:00+09:00');
+  assert.equal((await set(true)).status, 410);
+  ticket.end = '2026-12-20';
+  feed.individualReceptions.push({ ...row, day: '2026-12-19' });
+  await tick();
+  assert.equal(sends.filter(url => url === subscription.endpoint).length, 3);
+  assert.equal(sends.filter(url => url === globalOnly.endpoint).length, 1);
+  assert.equal(db.prepare('SELECT expires_at FROM ticket_notification_preferences WHERE scope=?').get(scope).expires_at, null);
+  assert.equal((await set(false)).status, 200);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM ticket_notification_preferences WHERE scope=?').get(scope).n, 0);
+  now = Date.parse('2026-12-22T00:00:00+09:00');
+  assert.equal((await set(true)).status, 410);
+});
+
+test('an unrelated ticket watch preserves legacy timed deliveries when the feed omits them or is unavailable', async t => {
+  const { db, env } = environment(t);
+  const keyPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const publicKey = Buffer.from(await crypto.subtle.exportKey('raw', keyPair.publicKey)).toString('base64url');
+  env.VAPID_PUBLIC = publicKey;
+  env.VAPID_PRIVATE = (await crypto.subtle.exportKey('jwk', keyPair.privateKey)).d;
+  const subscription = {
+    endpoint: 'https://fcm.googleapis.com/fcm/send/local-test',
+    keys: { p256dh: publicKey, auth: Buffer.alloc(16, 1).toString('base64url') },
+  };
+  let now = schedule - 60_000;
+  t.mock.method(Date, 'now', () => now);
+  const token = crypto.randomUUID();
+  assert.equal((await worker.fetch(request(existingEvent, subscription, token), env)).status, 200);
+  const watched = { ...subscription, endpoint: subscription.endpoint + '-watched' };
+  let online = true;
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url === 'https://chiisoku.com/ticket-notification-schedule.json') {
+      return online ? Response.json({ version: 2, groups: [], receptions: [], individualReceptions: [],
+        tickets: [{ id: 'unrelated', title: '別会場', end: '2026-12-20' }] }) : new Response(null, { status: 503 });
+    }
+    sent.push(url);
+    return new Response(null, { status: 201 });
+  });
+  const res = await worker.fetch(new Request('https://notify.chiisoku.com/ticket-preferences', {
+    method: 'POST', headers: { Origin: 'https://chiisoku.com', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'set', scope: 'event/unrelated', enabled: true, subscription: watched, token }),
+  }), env);
+  assert.equal(res.status, 200);
+  for (now of [schedule, schedule + 5 * 60_000]) {
+    online = now === schedule;
+    let done;
+    worker.scheduled({ cron: '* * * * *', scheduledTime: now }, env, { waitUntil(p) { done = p; } });
+    await done;
+  }
+  assert.deepEqual(sent, [subscription.endpoint, subscription.endpoint]);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM ticket_deliveries_v2').get().n, 2);
+});

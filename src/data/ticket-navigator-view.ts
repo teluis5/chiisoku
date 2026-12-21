@@ -14,6 +14,7 @@ export type NavigatorEvent = {
   prefecture: string; region?: string; nationwide: boolean; coordinates?: Coordinates;
   officialUrl?: string;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
+  watchUntil?: number;
   observedVisitDays?: string[]; observedOnly?: boolean;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
@@ -130,13 +131,19 @@ function receptionText(reception: Reception) {
   const end = reception.deadline ? `（締切 ${timeFormat.format(new Date(reception.deadline))}）` : '';
   return [start + end, reception.note].filter(Boolean).join(' ／ ');
 }
+export function ticketWatchButton(id: string, until: number, title: string) {
+  return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" data-notification-label="プッシュ通知" aria-label="${escape(title)}の個別プッシュ通知" aria-pressed="false" disabled>プッシュ通知</button>`;
+}
+
 function notificationButtons(event: NavigatorEvent, relevant: Reception[], status: TicketStatus | undefined, now: number) {
   const group = event.notification;
-  if (!group || status === 'closed' || status === 'free') return '';
+  if (status === 'closed' || status === 'free') return '';
+  const individual = event.watchUntil && event.watchUntil > now ? ticketWatchButton(event.id, event.watchUntil, event.title) : '';
+  if (!group) return individual;
   const scopes = new Map(relevant.flatMap(reception =>
     reception.notification ? [[reception.notification.scope, reception.notification.until] as const] : []));
   if (status === 'required' && group.advance && group.advanceUntil) scopes.set(group.advance, group.advanceUntil);
-  return [...scopes].map(([scope, until]) => {
+  return individual + [...scopes].map(([scope, until]) => {
     const mode = scope.split('/')[1];
     const short = mode === 'advance' ? '事前通知' : '当日通知';
     const label = mode === 'advance' ? '前日・事前受付の通知' : dateLabel(mode) + 'の当日受付の通知';

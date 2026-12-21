@@ -13,6 +13,27 @@ export type TicketPreferenceGroup = {
 };
 
 export function getTicketNotificationSchedule(today: string, events = getNavigatorEvents(today)) {
+  const tickets = events.filter(event => !event.periods.length || event.periods.some(period =>
+    period.end >= today && period.status !== 'free' && period.status !== 'closed'
+  ) || event.receptions.some(row => row.day >= today)).map(event => ({
+    id: event.id, end: event.end,
+    title: event.venue && !event.title.includes(event.venue) ? event.title + ' ' + event.venue : event.title,
+  }));
+  const titles = new Map(tickets.map(ticket => [ticket.id, ticket.title]));
+  // Individual opt-ins also cover confirmed LINE/X and on-site times. Keep the existing
+  // group/global feed separate so expanding coverage never opts another subscriber in.
+  const individualReceptions = events.flatMap(event => {
+    const title = titles.get(event.id);
+    if (!title) return [];
+    return event.receptions.filter(row => !row.conditional && row.day >= today
+      && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.at)
+      && !(row.visit && row.visit === (row.visitEnd ?? row.visit) && event.periods.some(period =>
+        period.start <= row.visit! && row.visit! <= period.end && (period.status === 'free' || period.status === 'closed')
+      ))).map(row => ({
+        id: event.id, title, day: row.day, at: row.at,
+        description: [row.label, row.slot].filter(Boolean).join('・'),
+      }));
+  });
   const groups = new Map<string, TicketPreferenceGroup>();
   const receptions = events.flatMap(event => {
     const series = event.series === '地域イベント' && /^ちいかわ\s*わーくしょっぷのじかん[（(]/.test(event.title)
@@ -45,12 +66,13 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
     });
   });
   const options = [...groups.values()].sort((a, b) => (a.venue + a.series).localeCompare(b.venue + b.series, 'ja'));
-  return { version: 2, receptions, groups: options };
+  return { version: 2, receptions, groups: options, tickets, individualReceptions };
 }
 
 export function getNavigatorEventsWithNotificationControls(today: string): NavigatorEvent[] {
   const events = getNavigatorEvents(today);
-  const { receptions, groups } = getTicketNotificationSchedule(today, events);
+  const { receptions, groups, tickets } = getTicketNotificationSchedule(today, events);
+  const untilByEvent = new Map(tickets.map(ticket => [ticket.id, Date.parse(ticket.end + 'T23:59:59.999+09:00')]));
   const groupsByEvent = new Map(groups.flatMap(group => group.events.map(id => [id, group] as const)));
   const slotKey = (id: string, day: string, at: string) => [id, day, at].join('/');
   const scopes = new Map<string, string>();
@@ -63,10 +85,11 @@ export function getNavigatorEventsWithNotificationControls(today: string): Navig
   }
   return events.map(event => {
     const group = groupsByEvent.get(event.id);
-    if (!group) return event;
+    const watchUntil = untilByEvent.get(event.id);
+    if (!group) return { ...event, watchUntil };
     const advance = group.advance ? group.id + '/advance' : undefined;
     return {
-      ...event,
+      ...event, watchUntil,
       notification: { advance, advanceUntil: advance ? deadlines.get(advance) : undefined, events: group.events, series: group.series },
       receptions: event.receptions.map(reception => {
         if (reception.notify === false) return reception;

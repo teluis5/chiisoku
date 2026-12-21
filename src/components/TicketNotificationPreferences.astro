@@ -1,9 +1,19 @@
 ---
 import { japanDate } from '../data/event-title';
 import { getTicketNotificationSchedule } from '../data/ticket-notification-schedule';
-const { groups } = getTicketNotificationSchedule(japanDate());
+const { groups, tickets } = getTicketNotificationSchedule(japanDate());
 ---
 <section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)}>
+  <h3>整理券ごとのプッシュ通知</h3>
+  <p>時刻未発表でも登録できます。確定した受付・配布の10分前と5分前に通知します。同じ整理券に日程が追加されると、その分も通知します。個別通知と会場・シリーズの通知は別々に解除できます。</p>
+  <label class="select-label" for="ticket-watch-select">整理券を選択</label>
+  <select id="ticket-watch-select" disabled>
+    <option value="">選んでください</option>
+    {tickets.map(ticket => <option value={'event/' + ticket.id}>{ticket.title}</option>)}
+  </select>
+  <div class="preference-row" data-watch-row hidden><strong>この整理券の個別通知</strong>
+    <button type="button" aria-label="個別プッシュ通知" aria-pressed="false" data-watch-toggle>オフ</button>
+  </div>
   <h3 id="ticket-groups-title">会場とシリーズで通知を設定</h3>
   <label class="select-label" for="ticket-group">会場とシリーズ</label>
   <select id="ticket-group" disabled>
@@ -36,6 +46,9 @@ const { groups } = getTicketNotificationSchedule(japanDate());
     const sameDayRow = section.querySelector<HTMLElement>('[data-same-day]')!;
     const advance = section.querySelector<HTMLButtonElement>('[data-advance-toggle]')!;
     const sameDay = section.querySelector<HTMLButtonElement>('[data-same-day-toggle]')!;
+    const watch = section.querySelector<HTMLSelectElement>('#ticket-watch-select')!;
+    const watchRow = section.querySelector<HTMLElement>('[data-watch-row]')!;
+    const watchButton = section.querySelector<HTMLButtonElement>('[data-watch-toggle]')!;
     const status = section.querySelector<HTMLElement>('[data-preference-status]')!;
     const say = (message: string) => { status.textContent = message; };
     const selectedGroup = () => groups.get(pick.value);
@@ -58,6 +71,22 @@ const { groups } = getTicketNotificationSchedule(japanDate());
     }
 
     function render() {
+      const saved = new Map(preferences.savedTickets.map(ticket => [ticket.scope, ticket.label]));
+      for (const option of [...watch.options]) {
+        if (option.hasAttribute('data-saved-only') && !saved.has(option.value)) option.remove();
+        else saved.delete(option.value);
+      }
+      for (const [scope, label] of saved) {
+        const option = new Option(label + '（現在の受付予定なし）', scope);
+        option.setAttribute('data-saved-only', '');
+        watch.add(option);
+      }
+      watch.disabled = preferences.saving || preferences.availability !== 'ready' || !preferences.supportsWatches;
+      watchRow.hidden = !watch.value;
+      watchButton.disabled = watch.disabled || !watch.value;
+      const on = preferences.isEnabled(watch.value);
+      watchButton.textContent = on ? 'オン' : 'オフ';
+      watchButton.setAttribute('aria-pressed', String(on));
       for (const { id, label } of preferences.savedGroups) {
         const existing = groups.get(id);
         if (existing) {
@@ -86,6 +115,11 @@ const { groups } = getTicketNotificationSchedule(japanDate());
       const message = await preferences.save(group.id + '/' + setting, button.getAttribute('aria-pressed') !== 'true');
       if (message) say(message);
     }
+    watch.addEventListener('change', () => { say(''); render(); });
+    watchButton.addEventListener('click', async () => {
+      const message = await preferences.save(watch.value, !preferences.isEnabled(watch.value));
+      if (message) say(message);
+    });
     pick.addEventListener('change', () => { say(''); render(); });
     day.addEventListener('change', () => { say(''); switches(); });
     advance.addEventListener('click', () => void save('advance', advance));
@@ -100,7 +134,8 @@ const { groups } = getTicketNotificationSchedule(japanDate());
   .ticket-preferences h3 { margin: 0 0 12px; font-size: 18px; }
   .select-label { display: block; margin-bottom: 4px; }
   select { min-height: 44px; max-width: 100%; font: inherit; }
-  #ticket-group { width: 100%; }
+  #ticket-group, #ticket-watch-select { width: 100%; }
+  #ticket-groups-title { margin-top: 24px; }
   .preference-row:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .preference-row p { font-size: 13px; margin: 0 0 4px; }
   .preference-row button { min-width: 64px; min-height: 44px; border: 1px solid var(--line); border-radius: 24px; background: var(--cream); color: var(--ink); font: inherit; font-weight: 700; }

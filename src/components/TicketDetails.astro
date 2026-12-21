@@ -4,9 +4,10 @@ import TicketReminder from './TicketReminder.astro';
 import CommunityEventParticipation from './CommunityEventParticipation.astro';
 import { formatShortDate } from '../data/events';
 import { publicLineTicketKey } from '../data/line-ticket-observations';
+import { ticketWatchButton } from '../data/ticket-navigator-view';
 import type { TicketDetail } from '../data/ticket-details';
-interface Props { event: TicketDetail }
-const { event } = Astro.props;
+interface Props { event: TicketDetail; watchUntil?: number }
+const { event, watchUntil } = Astro.props;
 const { officialUrl } = event;
 // The update monitor compares venue data, so presentation-only edits do not announce a new update.
 const revision = createHash('sha256').update(JSON.stringify(event)).digest('hex');
@@ -62,6 +63,11 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
       {event.showOfficialConfirmation && '来場前に受付条件をご確認ください。'}
       <a href={officialUrl}>公式の注意事項・入場案内</a>
     </p>}
+    {watchUntil && <section class="ticket-watch" data-event={event.id} aria-label="この整理券のプッシュ通知">
+      <Fragment set:html={ticketWatchButton(event.id, watchUntil, event.title)} />
+      <p>この整理券の受付・配布時刻が確定した分を10分前・5分前に通知します。時刻未発表でも登録できます。</p>
+      <p data-ticket-notification-status role="status"></p>
+    </section>}
     <p class="lead">{event.description}</p>
     {event.communityEvent && <>
       <p class="event-venue">会場：{event.communityEvent.venueLabel}</p>
@@ -83,12 +89,11 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
     </section>}
     <p><a href={event.communityEvent || !event.hasArticle ? '/events/#venues' : `${event.articleUrl}`}>{event.communityEvent || !event.hasArticle ? 'イベント一覧へ戻る' : '会場の記事で詳しく確認する'}</a></p>
     {!event.communityEvent && event.reminder && <section aria-labelledby="reminder-title">
-      <h3 id="reminder-title">整理券の通知設定</h3>
-      <TicketReminder eventId={event.id} />
+      <h3 id="reminder-title">受付日をカレンダーに追加</h3>
+      <TicketReminder eventId={event.id} showWatchLink={false} />
       <p><a href="/notifications/">通知の設定を管理する</a></p>
     </section>}
-    {!event.communityEvent && !event.reminder && (event.applicationUrl || event.collectedLinks.length > 0) && <p class="notification-note">この会場はちいそくの整理券通知の対象外です。受付方法は公式案内をご確認ください。</p>}
-    {event.communityEvent && <p class="notification-note">当日会場で整理券を配布する催事は、オンライン受付開始のプッシュ通知対象外です。</p>}
+
   </div>
 </template>
 <style>
@@ -114,6 +119,8 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
   .event-venue { font-size: 14px; }
   .hint { margin: 4px 0 10px; color: var(--muted); font-size: 13px; }
   .event-time { font-weight: 700; }
+  .ticket-watch { margin: 12px 0; font-size: 14px; }
+  .ticket-watch p { margin: 4px 0; }
   .notification-note { color: var(--muted); font-size: 14px; }
   .official-note { margin: 12px 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
   .official-note a { display: inline-block; text-underline-offset: 3px; }
