@@ -190,11 +190,6 @@ if (carousel) {
     scrollbar-width: none; overscroll-behavior-x: contain;
   }
   .feature-track::-webkit-scrollbar { display: none }
-  @media(hover:hover) and (pointer:fine) {
-    .feature-track:is(:hover,:focus-within) { scrollbar-width: thin; scrollbar-color: #d9a3ad transparent }
-    .feature-track:is(:hover,:focus-within)::-webkit-scrollbar { display: block; height: 6px }
-    .feature-track::-webkit-scrollbar-thumb { background: #d9a3ad; border-radius: 6px }
-  }
   .feature-track:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px }
   .feature-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0 }
   .feature-indicators { display: flex; justify-content: center; align-items: center; min-height: 30px; gap: 2px }
