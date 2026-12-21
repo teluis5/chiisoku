@@ -175,7 +175,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
-    : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込方法を見る' : '参加案内を見る';
+    : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込先を見る' : '参加案内を見る';
   const notifications = notificationButtons(event, relevant, status, now);
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
@@ -191,8 +191,8 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     </div>
     <dl>${entry}${facts}</dl>
     <div class="ticket-actions">
-      ${notifications}
       <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
+      ${notifications}
     </div>
     ${notifications ? `<p class="ticket-notify-status" data-ticket-notification-status role="status"></p>` : ''}
   </article>`;

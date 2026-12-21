@@ -17,11 +17,6 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
   <p data-ticket-visit hidden></p>
   <div data-ticket-content>
     <p data-ticket-ended hidden></p>
-    {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
-    {officialUrl && <p class="official-note">
-      {event.showOfficialConfirmation && '来場前に受付条件をご確認ください。'}
-      <a href={officialUrl}>公式の注意事項・入場案内</a>
-    </p>}
     <div data-ticket-applications>
     {event.collectedLinks.length > 0 && <section class="collected-links" aria-labelledby="line-links-title">
       <h3 id="line-links-title">日程別の整理券申込先</h3>
@@ -29,8 +24,12 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
         {event.collectedLinks.map(({ start, end, url, observed }) => (
           <li data-ticket-visit-start={start} data-ticket-visit-end={end} data-observed-visit={observed ? '' : undefined}
             data-line-key={publicLineTicketKey(url)}>
-            <a href={url}>
-              {formatShortDate(start)}{start !== end && `〜${formatShortDate(end)}`}入場分{observed && observed.method !== '整理券' ? `（${observed.method}）` : ''}をLINEで申し込む
+            <a class="apply-button" href={url}>
+              <span>
+                <small class="apply-date">{formatShortDate(start)}{start !== end && `〜${formatShortDate(end)}`}入場分{observed && observed.method !== '整理券' ? `（${observed.method}）` : ''}</small>
+                LINEで申し込む
+              </span>
+              <span aria-hidden="true">›</span>
             </a>
             {observed && <details>
               <summary>LINEで確認した入場枠</summary>
@@ -44,8 +43,25 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
       <button class="all-ticket-dates" type="button" hidden>すべての対象日を表示</button>
       <p class="hint">公式LINEで空き状況と受付条件をご確認ください。</p>
     </section>}
-    {event.applicationUrl && !event.collectedLinks.some(link => link.url === event.applicationUrl) ? <div data-direct-ticket-fallback={event.isLineFriendUrl ? undefined : ''}><a class="ticket-link" href={event.applicationUrl}>{event.isLineFriendUrl ? '公式LINEで申込案内を開く' : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEで整理券を申し込む' : '整理券を申し込む'}</a><p class="hint">{event.isLineFriendUrl ? 'LINEの友だち追加後、トーク画面から希望会場・日時を選んで応募します。友だち追加だけでは応募完了になりません。' : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></div> : event.collectedLinks.length ? null : event.communityEvent ? <p>{event.communityEvent.admission.ticket === 'none' ? '事前申込は不要です。会場での参加方法は公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'same-day' ? '受付は当日会場で行われます。配布場所や定員は変更される場合があるため、来場前に公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'required-entry' ? 'パークへの入場チケットが必要です。営業時間・販売状況・入場条件は来場前に公式案内をご確認ください。' : '事前申込や当日受付の有無は確認できていません。参加方法を公式案内でご確認ください。'}</p> : event.hasArticle ? <p>申込方法や入場条件は記事と公式案内をご確認ください。</p> : <p>参加方法や入場条件は公式案内をご確認ください。</p>}
+    {event.applicationUrl && !event.collectedLinks.some(link => link.url === event.applicationUrl) ? (
+      <div data-direct-ticket-fallback={event.isLineFriendUrl ? undefined : ''}>
+        <a class:list={['ticket-link', event.collectedLinks.length ? 'alternate-link' : 'apply-button']} href={event.applicationUrl}>
+          <span>{event.isLineFriendUrl
+            ? (event.collectedLinks.length ? '公式LINEアカウントを開く' : '公式LINEで申込案内を開く')
+            : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEで整理券を申し込む' : '整理券を申し込む'}</span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <p class="hint">{event.isLineFriendUrl
+          ? '友だち追加後、公式LINEのトーク画面で希望の会場・日時を選んで応募します。'
+          : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が開きます。' : '公式の申込画面が開きます。'}</p>
+      </div>
+    ) : event.collectedLinks.length ? null : event.communityEvent ? <p>{event.communityEvent.admission.ticket === 'none' ? '事前申込は不要です。会場での参加方法は公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'same-day' ? '受付は当日会場で行われます。配布場所や定員は変更される場合があるため、来場前に公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'required-entry' ? 'パークへの入場チケットが必要です。営業時間・販売状況・入場条件は来場前に公式案内をご確認ください。' : '事前申込や当日受付の有無は確認できていません。参加方法を公式案内でご確認ください。'}</p> : event.hasArticle ? <p>申込方法や入場条件は記事と公式案内をご確認ください。</p> : <p>参加方法や入場条件は公式案内をご確認ください。</p>}
     </div>
+    {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
+    {officialUrl && <p class="official-note">
+      {event.showOfficialConfirmation && '来場前に受付条件をご確認ください。'}
+      <a href={officialUrl}>公式の注意事項・入場案内</a>
+    </p>}
     <p class="lead">{event.description}</p>
     {event.communityEvent && <>
       <p class="event-venue">会場：{event.communityEvent.venueLabel}</p>
@@ -76,21 +92,28 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
   </div>
 </template>
 <style>
-  .collected-links { margin-block: 20px; padding: 12px 16px; background: var(--cream); border-radius: 12px; }
-  .collected-links h3 { margin: 0; font-size: 18px; }
-  .collected-links ul { margin: 4px 0; padding: 0; list-style: none; }
-  .collected-links a, .all-ticket-dates { display: inline-flex; align-items: center; min-height: 44px; color: var(--pink); }
-  .all-ticket-dates { border: none; background: none; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
-  .all-ticket-dates[hidden] { display: none; }
+  #ticket-viewer-title { margin: 12px 0 4px; font-size: clamp(21px, 4vw, 28px); line-height: 1.4; }
+  [data-ticket-visit] { margin: 0 0 12px; font-weight: 700; }
+  .collected-links { margin: 12px 0; }
+  .collected-links h3 { margin: 0 0 8px; font-size: 16px; }
+  .collected-links ul { margin: 0; padding: 0; list-style: none; }
+  .collected-links li[data-ticket-visit-start] { margin-bottom: 8px; }
+  .apply-button { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 10px; background: var(--pink); color: white; font-weight: 700; line-height: 1.45; text-decoration: none; }
+  .apply-date { display: block; margin-bottom: 2px; font-size: 13px; }
+  .apply-button > [aria-hidden] { font-size: 20px; line-height: 1; }
+  .apply-button:hover { text-decoration: underline; }
+  .apply-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .collected-links summary, .all-ticket-dates, .alternate-link { min-height: 44px; align-content: center; font-size: 14px; cursor: pointer; }
+  .alternate-link, .all-ticket-dates { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .all-ticket-dates { border: 0; padding: 0; background: none; }
+  .collected-links details { padding: 0 8px; }
   .collected-links .hint { margin: 4px 0 0; }
   .line-notice { padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 6px; font-size: 14px; line-height: 1.7; }
-  #ticket-viewer-title { font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
   .lead { font-weight: 700; }
   .event-venue { font-size: 14px; }
-  .ticket-link { display: block; width: fit-content; margin: 12px 0 6px; padding: 14px 24px; border-radius: 28px; background: var(--pink); color: white; font-weight: 700; text-decoration: none; text-align: center; }
-  .hint { text-align: center; color: var(--muted); font-size: 13px; }
+  .hint { margin: 4px 0 10px; color: var(--muted); font-size: 13px; }
   .event-time { font-weight: 700; }
   .notification-note { color: var(--muted); font-size: 14px; }
-  .official-note { margin-block: 8px; font-size: 14px; }
+  .official-note { margin: 12px 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
   .official-note a { display: inline-block; text-underline-offset: 3px; }
 </style>
