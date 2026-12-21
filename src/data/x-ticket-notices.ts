@@ -6,6 +6,7 @@ export type XTicketNotice = {
   status: 'required';
   sourceUrl: string;
   postedAt: string;
+  officialPage?: string;
   previousDayAt?: '19:00';
   laterSlotMinutes?: 60;
 };
@@ -18,6 +19,8 @@ function isNotice(value: unknown): value is XTicketNotice {
     && item.status === 'required'
     && typeof item.sourceUrl === 'string' && /^https:\/\/x\.com\/chiikawa_popup\/status\/\d{1,25}$/.test(item.sourceUrl)
     && typeof item.postedAt === 'string' && Number.isFinite(Date.parse(item.postedAt))
+    && (item.officialPage === undefined || typeof item.officialPage === 'string'
+      && /^https:\/\/chiikawa-info\.jp\/p2\d\/(?:pus_[a-z0-9_]+|muchauma-chiikawasushi\/[a-z0-9_]+)\/index\.html$/.test(item.officialPage))
     && ((item.previousDayAt === undefined && item.laterSlotMinutes === undefined)
       || (item.status === 'required' && item.previousDayAt === '19:00' && item.laterSlotMinutes === 60));
 }
