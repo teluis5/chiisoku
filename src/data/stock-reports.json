@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T12:46:05+09:00",
+  "updatedAt": "2026-12-21T15:00:15+09:00",
   "reports": [
     {
       "id": "mogumogu-otaru-sold-out-reported-2134638427589267942",
@@ -2651,7 +2651,11 @@
       "timing": "閉店時",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "4枚入りマイナンバーカードケース",
+        "ジェットストリーム",
+        "マルチケース"
+      ]
     },
     "chiikawa-clinic-tokyo-2026": {
       "reportedAt": "2026-12-18T22:02:12+09:00",
