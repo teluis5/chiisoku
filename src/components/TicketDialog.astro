@@ -74,26 +74,11 @@ import { ticketDetails } from '../data/ticket-details';
       if (visit && /^\d{4}-\d{2}-\d{2}$/.test(visit)) selectVisit(visit);
       const ended = template.dataset.end && template.dataset.end < japanDate();
       const archived = template.hasAttribute('data-archived');
-      const panel = body.querySelector<HTMLElement>('[data-ticket-content]')!;
       if (ended || archived) {
         const message = body.querySelector<HTMLElement>('[data-ticket-ended]')!;
         message.textContent = ended ? 'このイベントの開催期間は終了しました。' : '現在、この会場の受付情報は掲載されていません。';
         message.hidden = false;
         body.querySelector<HTMLElement>('[data-ticket-applications]')!.hidden = true;
-      }
-      const confirm = body.querySelector<HTMLElement>('[data-ticket-confirm]');
-      if (confirm && !ended && !archived) {
-        const key = 'chiisoku:ticket-confirmed:v1:' + id;
-        let saved = false;
-        try { saved = localStorage.getItem(key) === '1'; } catch {}
-        confirm.hidden = saved;
-        panel.hidden = !saved;
-        confirm.querySelector<HTMLButtonElement>('[data-confirm]')!.onclick = () => {
-          try { localStorage.setItem(key, '1'); } catch {}
-          confirm.hidden = true;
-          panel.hidden = false;
-          body.querySelector<HTMLElement>('#ticket-viewer-title')?.focus();
-        };
       }
     } else {
       const title = document.createElement('h2');
