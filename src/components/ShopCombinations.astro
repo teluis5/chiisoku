@@ -1,0 +1,21 @@
+---
+import { getShopPath, shopIndex } from '../data/shops';
+
+const visits = ['chiikawa-land-ikebukuro', 'chiikawa-land-nagoya', 'chiikawa-restaurant-okinawa', 'chiikawa-land-tokyo-station']
+  .map(id => shopIndex.get(id)!)
+  .map(first => [first, ...first.visit!.nearby!.map(id => shopIndex.get(id)!)]);
+---
+<div class="shop-combinations">
+  {visits.map(shops => <ul>
+    {shops.map(shop => <li>
+      <a href={getShopPath(shop.id)}>{shop.name}</a>
+      <span>{shop.place}</span>
+    </li>)}
+  </ul>)}
+</div>
+<style>
+  .shop-combinations ul { padding: 14px 17px; list-style: none; background: var(--cream); border-radius: 14px; }
+  li { display: grid; gap: 4px; }
+  li + li { padding-top: 12px; margin-top: 12px; border-top: 1px dashed var(--line); }
+  span { font-size: 14px; }
+</style>

@@ -1,4 +1,4 @@
-import { releaseImages } from './release-catalog-images';
+import { releaseImages } from './release-catalog-images.ts';
 
 export const releaseCatalogPath = '/guides/releases/';
 export const releaseCatalogChecked = '2026-12-17';

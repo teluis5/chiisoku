@@ -178,23 +178,6 @@ export function getStockProductsForStore(storeId: string): StockProductHistory[]
   return stockProducts.filter((product) => product.storeId === storeId);
 }
 
-// 同じ告知の再掲は履歴に数えない。状態か再入荷予定日の変化を比較できる場合だけ独立させる。
-export function hasStockHistory(product: StockProductHistory): boolean {
-  const sources = new Set(product.events.map(event => event.sourceUrl));
-  const updates = new Set(product.events.map(event => [event.status, event.restockDate ?? ''].join(':')));
-  return sources.size > 1 && updates.size > 1;
-}
-
-export const stockHistoryPaths = new Set(stockProducts.filter(hasStockHistory)
-  .map(product => `/stock/stores/${product.storeId}/products/${product.id}/`));
-
-export function getStockProductPath(storeId: string, productName: string): string {
-  const id = productRouteId(storeId, productName);
-  const store = `/stock/stores/${storeId}/`;
-  const history = `${store}products/${id}/`;
-  return stockHistoryPaths.has(history) ? history : `${store}#${id}`;
-}
-
 export function getStockStatusLabel(status: StockStatus, wording?: StockReport['announcementWording']): string {
   if (status === 'restock-announced' && wording === '再入荷いたします') return '再入荷の告知';
   if (status === 'restock-announced' && wording === '再入荷予定') return '再入荷予定の告知';

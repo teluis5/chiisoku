@@ -5,7 +5,7 @@ import NearbySort from './NearbySort.astro';
 import OdekakeMap from './OdekakeMap.astro';
 import StoreCampaignNotice from './StoreCampaignNotice.astro';
 import { venueEvents } from '../data/event-catalog';
-import { shops } from '../data/shops';
+import { getShopMap, getShopPath, shops } from '../data/shops';
 import { getShopCampaigns } from '../data/shop-campaigns';
 import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
 import { stockReports } from '../data/stock-reports';
@@ -81,11 +81,10 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
     })}
 
     {shopsByRegion.map(shop => {
-      const coordinates = getVenueCoordinates(shop.prefecture, shop.place);
-      const mapQuery = encodeURIComponent(`${shop.name} ${shop.place} ${shop.prefecture}`);
+      const coordinates = getVenueCoordinates(shop.prefecture, shop.locationKey ?? shop.place);
       const campaignSearch = getShopCampaigns(shop.id).map(campaign => campaign.title).join(' ');
       return <article class="directory-card directory-shop" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-kind="shop" data-region={shop.region} data-search={`${shop.name} ${shop.place} ${shop.prefecture} ${shop.brand} ${shop.openedOn ?? ''} ${shop.openingHours ?? ''} ${shop.note ?? ''} ${campaignSearch}`.toLocaleLowerCase('ja-JP')}>
-        <div class="card-meta"><span class="kind-badge shop-kind">常設店・カフェ</span><span>{shop.prefecture}</span><span>{shop.brand}</span></div>
+        <div class="card-meta"><span class="kind-badge shop-kind">{shop.temporary ? '期間限定カフェ' : '常設店・カフェ'}</span><span>{shop.prefecture}</span><span>{shop.brand}</span></div>
         <h3>{shop.name}</h3>
         <p class="place-name">{shop.place}</p>
         {coordinates && <p class="distance-line" data-nearby-distance hidden></p>}
@@ -96,8 +95,8 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
         <EventPlanButton planId={shop.id} />
         {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/stores/${shop.id}/`}>再入荷・品切れ情報を見る →</a>}
         {shop.officialUrl && <a class="map-link" data-official href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
-        {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
-        <a class="map-link" href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>
+        {getShopPath(shop.id) && <p><a href={getShopPath(shop.id)}>行き方・入店案内を見る →</a></p>}
+        <a class="map-link" href={getShopMap(shop)} target="_blank" rel="noopener noreferrer">地図 ↗</a>
       </article>;
     })}
   </div>

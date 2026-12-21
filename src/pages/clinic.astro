@@ -1,4 +1,6 @@
 ---
+import EditorialUpdates from '../components/EditorialUpdates.astro';
+import ReleaseLinks from '../components/ReleaseLinks.astro';
 import Layout from '../layouts/Layout.astro';
 import TicketGantt from '../components/TicketGantt.astro';
 import ClinicInventory from '../components/ClinicInventory.astro';
@@ -35,6 +37,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
     <p class="breadcrumb"><a href="/">ホーム</a> / ちいかわクリニック</p>
     <header class="clinic-hero"><p class="eyebrow">CHIIKAWA CLINIC</p><h1>ちいかわクリニック</h1><p>ナースやお医者さん姿のちいかわたちが登場。開催場所、入店予約、グッズと購入特典をまとめました。</p><p class="updated">会期・入店方法の確認日　2026年12月18日</p></header>
     <nav class="quick-links" aria-label="ページ内メニュー"><a href="#clinic-schedule">開催期間タイムライン</a><a href="#ticket">入店予約</a><a href="#goods">グッズ</a><a href="#clinic-stock-observations">グッズ在庫</a><a href="#benefits">ノベルティ終了状況</a></nav>
+    <EditorialUpdates />
     <span id="venues"></span>
     <span id="ends"></span>
     <span id="stores"></span>
@@ -105,6 +108,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
       </table>
     </section>
     <nav class="bottom-links"><a href="/guides/land/">ちいかわらんどの店舗一覧 →</a><a href="/guides/market/">公式通販の予約・再入荷情報 →</a><a href="/popup/">ポップアップ開催情報 →</a><a href="/goods/">グッズの記事 →</a></nav>
+    <ReleaseLinks guide={Astro.url.pathname} />
   </main>
 </Layout>
 <script>

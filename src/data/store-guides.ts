@@ -7,11 +7,10 @@ if (!fushimi) throw new Error('Missing Kyoto Fushimi shop record');
 export const storeGuides = [{
   ...fushimi,
   checkedAt: '2026-12-17',
-  place: '伏見稲荷大社の参道',
   intro: '舞妓さんやきつねに扮したちいかわたちのグッズを扱うお店。京都伏見店限定のお菓子や雑貨のほか、記念撮影を楽しめるスポットもあります。',
   illustration: '/mogumogu-fushimi.svg',
-  address: '〒612-0807 京都府京都市伏見区深草稲荷中之町46-1',
-  hours: '9:30〜17:30',
+  address: '〒612-0807 ' + fushimi.visit!.address,
+  hours: fushimi.openingHours!,
   phone: '075-643-0050',
   servicePhone: '0120-975-316',
   serviceHours: '平日10:00〜17:00',
@@ -29,7 +28,7 @@ export const storeGuides = [{
     { line: '京阪本線', stop: '伏見稲荷駅', minutes: 10, directions: '伏見稲荷大社方面に向かい、稲荷橋とJRの踏切を渡ります。本町通を越えてすぐ左手です。' },
     { line: '京都市バス 南5系統', stop: '稲荷大社前', minutes: 5, directions: 'バス停から伏見稲荷大社方面へ。京阪の線路を越えたら、稲荷橋の方向へ進みます。' },
   ],
-  officialUrl: 'https://www.chiikawamogumogu.jp/stores/fushimi/',
+  officialUrl: fushimi.officialUrl!,
   faqUrl: 'https://www.chiikawamogumogu.jp/contact/',
   entry: [
     { when: '土・日・祝日', rule: '事前予約が必要', detail: '2026年10月31日からのルールです。予定枚数に達すると受付終了。予約したスマホを持参してください。' },
@@ -53,5 +52,3 @@ export const storeGuides = [{
   goodsIntro: '「舞妓さんなみんな」のマスコットは全3種で各2,530円。1,000円以内のおみやげなら、京都伏見店限定の缶バッジやマスキングテープもあります。',
   collections: fushimiCollections,
 }];
-
-export const storeGuideIds = new Set(storeGuides.map(shop => shop.id));

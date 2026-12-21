@@ -1,0 +1,29 @@
+---
+import { updatesFor } from '../data/editorial-updates';
+import { japanDate } from '../data/event-title';
+
+interface Props { target?: string }
+const { target = Astro.url.pathname } = Astro.props;
+const today = japanDate();
+const entries = updatesFor(target).filter(entry => !entry.validThrough || entry.validThrough >= today);
+---
+{entries.map(entry => <section class="editorial-update" data-valid-through={entry.validThrough}>
+  <time datetime={entry.date}>{entry.date.replaceAll('-', '.')} 更新</time>
+  <h2>{entry.title}</h2>
+  {entry.paragraphs.map(text => <p>{text}</p>)}
+  <a href={entry.source} data-official target="_blank" rel="noopener noreferrer">{entry.sourceLabel} ↗</a>
+</section>)}
+<script>
+  import { japanDate } from '../data/event-title';
+  const today = japanDate();
+  document.querySelectorAll<HTMLElement>('.editorial-update[data-valid-through]').forEach(row => {
+    row.hidden = row.dataset.validThrough! < today;
+  });
+</script>
+<style>
+  .editorial-update { margin: 16px 0; padding: 16px 20px; border: 1px solid #f5d6cd; border-radius: 16px; background: #fff9f1; font-size: 15px; line-height: 1.8; }
+  .editorial-update[hidden] { display: none; }
+  .editorial-update h2 { margin: 3px 0 10px; font-size: 18px; line-height: 1.5; }
+  time, a { color: var(--pink); font-weight: 700; font-size: 13px; }
+  p { margin: 8px 0; }
+</style>

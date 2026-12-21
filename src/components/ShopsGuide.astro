@@ -1,5 +1,5 @@
 ---
-import { shops } from '../data/shops';
+import { getShopMap, getShopPath, shops } from '../data/shops';
 import NearbySort from './NearbySort.astro';
 import StoreCampaignNotice from './StoreCampaignNotice.astro';
 import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
@@ -10,7 +10,7 @@ const areas = ['すべて', '北海道・東北', '関東', '北陸・東海', '
 const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'もぐもぐ本舗', 'まじかるちいかわ', 'その他公式店', '海外公式店'] as const;
 ---
 
-<section class="shops-guide" aria-labelledby="shops-directory-title">
+<section class="shops-guide" id="store-guides" aria-labelledby="shops-directory-title">
   <div class="section-head">
     <h2 id="shops-directory-title">全国の公式常設店・テーマカフェ一覧</h2>
     <p>{shops.length}スポット掲載</p>
@@ -45,14 +45,15 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
 
   <div class="shops-grid" id="shops-grid">
     {shops.map(shop => {
-      const coordinates = getVenueCoordinates(shop.prefecture, shop.place);
+      const coordinates = getVenueCoordinates(shop.prefecture, shop.locationKey ?? shop.place);
       const campaignSearch = getShopCampaigns(shop.id).map(campaign => campaign.title).join(' ');
       return <article class="shop-card" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-area={shop.area} data-brand={shop.brand} data-search={`${shop.name} ${shop.place} ${shop.prefecture} ${shop.brand} ${shop.openedOn ?? ''} ${shop.openingHours ?? ''} ${shop.note ?? ''} ${campaignSearch}`.toLocaleLowerCase('ja-JP')}>
         <div class="shop-badges">
           <span class="badge-pref">{shop.prefecture}</span>
           <span class="badge-brand">{shop.brand}</span>
+          {shop.temporary && <span class="badge-brand">期間限定</span>}
         </div>
-        <h3>{shop.name}</h3>
+        <h3>{getShopPath(shop.id) ? <a href={getShopPath(shop.id)}>{shop.name}</a> : shop.name}</h3>
         <p class="shop-place">{shop.place}</p>
         {coordinates && <p class="shop-distance" data-nearby-distance hidden></p>}
         {shop.openedOn && <p class="shop-note"><time datetime={shop.openedOn}>開店日：{shop.openedOn.replaceAll('-', '/')}</time></p>}
@@ -60,10 +61,10 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
         {shop.note && <p class="shop-note">{shop.note}</p>}
         <StoreCampaignNotice shopId={shop.id} />
         <EventPlanButton planId={shop.id} />
-        {shop.name === 'ちいかわパーク' && <p><a href="/chiikawa-park/">来場ガイドを見る →</a></p>}
+        {getShopPath(shop.id) && <p><a class="shop-guide-link" href={getShopPath(shop.id)}>行き方・入店案内を見る →</a></p>}
         <a
           class="shop-map-link"
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.place} ${shop.prefecture}`)}`}
+          href={getShopMap(shop)}
           target="_blank"
           rel="noopener noreferrer"
         >Googleマップで見る ↗</a>
@@ -131,6 +132,7 @@ const brands = ['すべて', 'ちいかわらんど', 'カフェ・飲食', 'も
 </script>
 
 <style>
+  .shop-guide-link { color: var(--pink); font-size: 14px; font-weight: 700; }
   .shops-guide { margin: 24px 0 40px; }
   .shops-note { margin: 14px 0 20px; padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 8px; font-size: 14px; line-height: 1.7; }
   .shops-search-label { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 700; }

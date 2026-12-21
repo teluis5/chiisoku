@@ -1,4 +1,5 @@
 ---
+import ReleaseLinks from '../components/ReleaseLinks.astro';
 import GuideNav from '../components/GuideNav.astro';
 import Layout from '../layouts/Layout.astro';
 import { categories } from '../data/categories';
@@ -7,7 +8,6 @@ import { events } from '../data/events';
 import TicketGantt from '../components/TicketGantt.astro';
 import PopupUpcoming from '../components/PopupUpcoming.astro';
 import ShopsGuide from '../components/ShopsGuide.astro';
-import { storeGuides } from '../data/store-guides';
 export function getStaticPaths() { return categories.filter(category => news.some(item => item.category === category.name)).map(category => ({ params: { slug: category.slug }, props: { category } })); }
 const { category } = Astro.props;
 const articles = news.filter(item => item.category === category.name);
@@ -79,12 +79,12 @@ const pageIntro = category.slug === 'popup'
     <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/categories/">カテゴリ</a> / {category.name}</p>
     <header class:list={['category-hero', { 'popup-hero': category.slug === 'popup' }]}>{category.slug !== 'popup' && <p class="eyebrow">{category.slug.toUpperCase()}</p>}<h1>{pageHeading}</h1><p>{pageIntro}</p>{category.slug === 'popup' && <a href="#guide-links">地域・特集から探す ↓</a>}<a href="#category-news">記事一覧を見る ↓</a>{schedule.length > 0 && category.slug !== 'popup' && <a href="#category-schedule">予定を見る ↓</a>}</header>
     {category.slug === 'goods' && <nav class="goods-entrances" aria-label="グッズを探す"><a href="/guides/releases/">🎁 新商品・発売日</a><a href="/oshi/">♡ 推しキャラ</a><a href="/official-market/">公式通販の再入荷</a><a href="/items/">楽天市場・Amazonで探す</a></nav>}
+    {category.slug === 'goods' && <ReleaseLinks />}
     {category.slug === 'popup' && <PopupUpcoming />}
     {['popup', 'goods', 'shops'].includes(category.slug) && <div id="guide-links"><GuideNav /></div>}
     {category.slug === 'popup' && <TicketGantt items={events.filter(event => event.category === 'イベント' && (ids.has(event.id) || /POP\s*UP\s*STORE/i.test(event.title)))} title="ポップアップ開催期間と整理券情報" />}
     {schedule.length > 0 && category.slug !== 'popup' && <section class="category-section" id="category-schedule" aria-labelledby="schedule-title"><div class="section-head"><h2 id="schedule-title">{page.schedule}</h2><a href="/calendar/">カレンダー →</a></div><p class="category-description">掲載中の予定を開始日順に表示します。最新情報は各記事の公式案内をご確認ください。</p><div>{schedule.map(event => <article class="category-event" data-category-end={event.end}><p><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <> 〜 <time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p><a href={event.url}>{event.title}</a></article>)}</div><p id="category-schedule-empty" hidden>開催中・これからの登録予定はありません。</p><noscript>終了した予定も含めて表示しています。</noscript></section>}
     {['goods', 'shops'].includes(category.slug) && <p><a href="/stock/">店舗ごとの再入荷・品切れ報告を見る →</a></p>}
-    {category.slug === 'shops' && <section id="store-guides" class="category-section"><h2>店舗別ガイド</h2><p>お店ごとの地図、営業時間、入店方法、限定グッズや再入荷のお知らせをまとめています。</p><ul>{storeGuides.map(store => <li><a href={`/shops/${store.id}/`}>{store.name}</a>（{store.place}）</li>)}</ul></section>}
     {category.slug === 'shops' && <ShopsGuide />}
     <section class="category-section" id="category-news" aria-labelledby="category-news-title"><div class="section-head"><h2 id="category-news-title">{category.name}の記事</h2><p>{articles.length}件</p></div>
       {articles.length ? articles.map(item => <article class="news-row"><div class="meta"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time></div><div><h3><a href={`/news/${item.slug}/`}>{item.title}</a></h3><p>{item.summary}</p></div><button class="favorite" data-favorite={item.slug} aria-pressed="false">♡ 保存</button></article>) : <p class="category-empty">このカテゴリの記事はまだありません。新しい情報をお届けするまで、ほかのカテゴリもご覧ください。</p>}

@@ -1,4 +1,5 @@
 ---
+import EditorialUpdates from '../components/EditorialUpdates.astro';
 import Layout from '../layouts/Layout.astro';
 import ChiikawaParkTicketRelease from '../components/ChiikawaParkTicketRelease.astro';
 const official = 'https://chiikawapark-tokyo.jp/';
@@ -12,6 +13,7 @@ const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponen
   <main class="wrap park-guide">
     <p class="eyebrow">VISIT GUIDE</p>
     <h1>ちいかわパーク 来場ガイド</h1>
+    <EditorialUpdates />
     <p class="lead">チケットの購入方法や来場前に確認したいことをまとめました。営業時間・販売状況は日によって変わるため、お出かけ前に必ず公式サイトで最新情報をご確認ください。</p>
 
     <section class="quick-facts" aria-label="施設概要">

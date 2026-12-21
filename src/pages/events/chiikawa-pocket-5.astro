@@ -1,4 +1,6 @@
 ﻿---
+import EditorialUpdates from '../../components/EditorialUpdates.astro';
+import ReleaseLinks from '../../components/ReleaseLinks.astro';
 import Layout from '../../layouts/Layout.astro';
 import TicketGantt from '../../components/TicketGantt.astro';
 import XEmbed from '../../components/XEmbed.astro';
@@ -238,6 +240,7 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
       <p>「白雪姫衣装」と「サーカス衣装」をモチーフにした第5弾グッズが登場。全国5会場の開催スケジュール、LINE入場整理券の対象日、グッズ・購入特典をまとめています。</p>
       <p class="updated">情報確認日：2026年12月7日</p>
     </header>
+    <EditorialUpdates />
 
     <nav class="quick-links" aria-label="ページ内メニュー">
       <a href="#pocket-schedule">開催カレンダー</a>
@@ -400,6 +403,7 @@ const circusGoods = pocketGoods.filter(item => item.series === 'circus');
       <a href="/popup/">ポップアップ開催情報一覧 →</a>
       <a href="/calendar/">イベントカレンダー →</a>
     </nav>
+    <ReleaseLinks guide={Astro.url.pathname} />
   </main>
 </Layout>
 

@@ -1,5 +1,5 @@
 ---
-import type { ShopItem } from '../data/shops';
+import { getShopPath, type ShopItem } from '../data/shops';
 import { stockStores } from '../data/stock-reports';
 import { areas } from '../data/guides';
 import { getShopCampaigns } from '../data/shop-campaigns';
@@ -16,12 +16,12 @@ const { items } = Astro.props;
       <div>
         {area && area.url !== Astro.url.pathname && <a href={area.url}>{area.prefecture}のイベント →</a>}
         <h3>{shop.name}</h3>
-        <p>{shop.place}</p>
+        <p>{shop.place}{shop.temporary && '（期間限定）'}</p>
         {getShopCampaigns(shop.id).map(campaign => <p>{campaign.title}　<a data-official href={campaign.officialUrl} target="_blank" rel="noopener noreferrer">{campaign.startsOn}開始の告知 ↗</a></p>)}
         {stock && <a href={`/stock/stores/${stock.id}/`}>この店舗の再入荷・品切れ報告 →</a>}
       </div>
       <div class="actions">
-        <a href={`/shops/?q=${encodeURIComponent(shop.name)}`}>地図・店舗情報</a>
+        <a href={getShopPath(shop.id) ?? `/shops/?q=${encodeURIComponent(shop.name)}`}>地図・店舗情報</a>
         <EventPlanButton planId={shop.id} />
       </div>
     </article>;

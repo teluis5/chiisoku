@@ -1,0 +1,30 @@
+---
+import { getStockStatusLabel, type StockProductEvent } from '../data/stock-reports';
+
+interface Props { events: StockProductEvent[] }
+const { events } = Astro.props;
+const when = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short',
+});
+---
+<ol class="stock-timeline">
+  {events.map(event => <li>
+    <strong class:list={{ sold: event.status === 'sold-out-reported' }}>
+      {getStockStatusLabel(event.status, event.announcementWording)}
+    </strong>
+    <time datetime={event.reportedAt}>{when.format(new Date(event.reportedAt))} 投稿</time>
+    {event.restockDate && <p>{event.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'}　
+      <time datetime={event.restockDate}>{event.restockDate.replaceAll('-', '.')}</time></p>}
+    {event.note && <p>{event.note}</p>}
+    <a data-official href={event.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿を見る ↗</a>
+  </li>)}
+</ol>
+<style>
+  .stock-timeline { list-style: none; padding: 0; margin: 0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+  li { border-left: 3px solid var(--line); padding-left: 12px; margin-block: 14px; }
+  strong { color: #27643b; }
+  strong.sold { color: #9a4136; }
+  li > time { display: block; color: var(--muted); font-size: 12px; }
+  p { margin: 4px 0; }
+  a { color: var(--pink); font-weight: 700; }
+</style>

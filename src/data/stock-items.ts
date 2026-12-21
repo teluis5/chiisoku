@@ -83,4 +83,4 @@ for (const product of stockProducts) {
 }
 export const stockItems = [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
 if (new Set(stockItems.map(item => item.id)).size !== stockItems.length) throw new Error('Stock item ID collision');
-export const getStockItemPath = (name: string, storeId: string) => '/stock/items/' + itemId(itemKey(name, storeId)) + '/';
+export const getStockItemPath = (name: string, storeId: string) => '/stock/items/#' + itemId(itemKey(name, storeId));

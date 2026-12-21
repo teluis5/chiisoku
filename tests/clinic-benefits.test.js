@@ -5,13 +5,24 @@ import { events } from '../src/data/events.ts';
 
 test('a restriction ending does not end sales or imply a benefit has run out', () => {
   const row = clinicBenefitRow({
-    id: 'clinic-entry-chiikawa-land-harajuku', end: '2026-12-12',
-    storeEntry: { shopId: 'chiikawa-land-harajuku' },
-    venueLabel: 'ちいかわらんど 原宿店',
+    id: 'clinic-entry-test-no-notice', end: '2026-12-12',
+    storeEntry: { shopId: 'test-no-notice' },
+    venueLabel: '告知がない店舗',
   });
   assert.equal(row.endedOn, undefined);
   assert.equal(row.hasNotice, false);
   assert.deepEqual(row.notices, {});
+});
+
+test('a later shop notice stays separate from the end of the entry restriction', () => {
+  const shop = clinicBenefitRow({
+    id: 'clinic-entry-chiikawa-land-harajuku', end: '2026-12-12',
+    storeEntry: { shopId: 'chiikawa-land-harajuku' }, venueLabel: 'ちいかわらんど 原宿店',
+  });
+  assert.equal(shop.endedOn, undefined);
+  assert.equal(shop.hasNotice, true);
+  assert.equal(shop.notices.pen.announcedOn, '2026-12-19');
+  assert.equal(shop.notices.pen.url, 'https://x.com/chiikawa_land/status/2134141272554340792');
 });
 
 test('a notice applies only to that benefit and venue, including when two venues share a city', () => {

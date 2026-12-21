@@ -1,8 +1,7 @@
 import { areas, features } from '../data/guides';
 import { news } from '../data/news';
 import { venueEvents } from '../data/event-catalog';
-import { shops } from '../data/shops';
-import { storeGuides, storeGuideIds } from '../data/store-guides';
+import { getShopPath, shops } from '../data/shops';
 import goodsData from '../data/goods.json';
 
 type GoodsSearchData = { items?: { title: string; category: string; characters: string[]; shopName?: string; price?: number }[] };
@@ -32,14 +31,13 @@ export async function GET() {
     characters: item.characters ?? [],
     url: `/items/?q=${encodeURIComponent(item.title)}`,
   }));
-  const searchShops = [...shops, ...storeGuides.filter(guide => !shops.some(shop => shop.id === guide.id))];
-  const shopEntries = searchShops.map(shop => ({
+  const shopEntries = shops.map(shop => ({
     title: shop.name,
     summary: `${shop.area} ${shop.prefecture} ${shop.place} ${shop.brand} ${shop.openedOn ?? ''} ${shop.openingHours ?? ''} ${shop.note ?? ''}`.trim(),
-    category: '常設店・カフェ',
+    category: shop.temporary ? '期間限定カフェ' : '常設店・カフェ',
     date: '',
     characters: [],
-    url: storeGuideIds.has(shop.id) ? `/shops/${shop.id}/` : shop.name === 'ちいかわパーク' ? '/chiikawa-park/' : `/shops/?q=${encodeURIComponent(shop.name)}`,
+    url: getShopPath(shop.id) ?? `/shops/?q=${encodeURIComponent(shop.name)}`,
   }));
   const guideEntries = [
     ...areas, ...features,

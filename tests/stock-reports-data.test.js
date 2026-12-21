@@ -21,7 +21,13 @@ test('stock reports have unique IDs, sources and product names within each repor
 
 test('only planned restocks have a scheduled date', () => {
   for (const report of reports) {
-    assert.equal(Boolean(report.restockDate), report.status === 'restock-announced', report.id);
+    if (report.restockDate) {
+      assert.equal(report.status, 'restock-announced', report.id);
+      assert.match(report.restockDate, /^\d{4}-\d{2}-\d{2}$/, report.id);
+    } else if (report.status === 'restock-announced') {
+      // A post may announce a restock without specifying its date.
+      assert.match(report.note, /実際の入荷.*未確認/, report.id);
+    }
   }
 });
 

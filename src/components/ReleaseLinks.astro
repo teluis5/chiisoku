@@ -1,0 +1,29 @@
+---
+import { releaseCatalogPath, releaseDateLabel, releaseProducts, releaseSeries } from '../data/release-catalog';
+
+interface Props { guide?: string }
+const { guide } = Astro.props;
+const groups = Object.entries(releaseSeries).filter(([, entry]) => !guide || entry.guide === guide)
+  .map(([id, entry]) => {
+    const products = releaseProducts.filter(product => product.series === id);
+    const dates = [...new Set(products.map(product => product.date))].sort();
+    return { id, entry, products, dates };
+  }).filter(group => group.products.length);
+---
+{groups.length > 0 && <section class="series-links">
+  <h2>{guide ? '関連商品の価格・販売場所' : 'シリーズ別の新商品'}</h2>
+  <div>
+    {groups.map(({ id, entry, products, dates }) => <a href={releaseCatalogPath + '?series=' + id}>
+      <strong>{entry.title}</strong>
+      <span>{dates.map(releaseDateLabel).join('・')}　{products.length}商品 →</span>
+    </a>)}
+  </div>
+</section>}
+<style>
+  .series-links { margin-block: 28px; }
+  h2 { font-size: 19px; }
+  div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+  a { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font-size: 15px; text-decoration: none; }
+  a:hover { border-color: var(--pink); }
+  span { color: var(--pink); font-size: 13px; font-weight: 700; }
+</style>

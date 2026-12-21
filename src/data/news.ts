@@ -1,8 +1,9 @@
-import { events } from './events';
-import automatedNews from './automated-news.json';
-import { formatEventArticleTitle, type EventTitleTemplate } from './event-title';
+import { events } from './events.ts';
+import { updatesFor } from './editorial-updates.ts';
+import automatedNews from './automated-news.json' with { type: 'json' };
+import { formatEventArticleTitle, type EventTitleTemplate } from './event-title.ts';
 import type { NewsCategory } from './categories';
-import { pressReleaseImages, type PressReleaseImage } from './press-release-images';
+import { pressReleaseImages, type PressReleaseImage } from './press-release-images.ts';
 export type NewsItem = {
   slug: string; category: NewsCategory; date: string; title: string; summary: string;
   source: string; sourceLabel: string; characters: string[];
@@ -194,10 +195,10 @@ const newsItems: NewsInput[] = [
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ'], sections: [],
   },
   {
-    slug: 'chiikawa-permanent-shops-guide-2026', category: '店舗・カフェ', date: '2026-12-08',
+    slug: 'chiikawa-permanent-shops-guide-2026', category: '店舗・カフェ', date: '2026-12-08', updatedDate: '2026-12-21',
     share: true,
-    title: 'ちいかわ常設店・カフェまとめ｜ちいかわらんど・レストラン・もぐもぐ本舗の予約と店舗',
-    summary: 'ちいかわらんど、ちいかわレストラン、ちいかわラーメン 豚、ちいかわベーカリー、ちいかわもぐもぐ本舗など、全国の公式常設店・カフェの店舗情報と入店予約の方法を一覧で整理。お出かけ前の事前確認に役立ちます。',
+    title: 'ちいかわ常設店・カフェの選び方｜グッズだけの入場と近くの2軒を回るコツ',
+    summary: 'ちいかわレストランの物販と食事の予約の違い、おみやげや新作グッズに合うお店、近くの2軒を一緒に回れる組み合わせを紹介します。',
     source: 'https://chiikawa-info.jp/', sourceLabel: 'ちいかわインフォ｜公式サイト',
     characters: ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'シーサー', 'ラッコ'], sections: [],
   },
@@ -478,6 +479,8 @@ const newsItems: NewsInput[] = [
 const allNewsItems: NewsInput[] = [...newsItems, ...(automatedNews as NewsInput[])].map(item => ({
   ...item,
   articleImage: item.articleImage ?? pressReleaseImages[item.slug],
+  updatedDate: [item.updatedDate, updatesFor('/news/' + item.slug + '/')[0]?.date]
+    .filter((date): date is string => Boolean(date)).sort().at(-1),
 }));
 
 export const news: NewsItem[] = allNewsItems.map(item => {

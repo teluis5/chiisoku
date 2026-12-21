@@ -1,9 +1,10 @@
 ---
+import EditorialUpdates from '../../../components/EditorialUpdates.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { guides } from '../../../data/guides';
 import { marketAnnouncements } from '../../../data/market-announcements';
 import { releaseImages } from '../../../data/release-catalog-images';
-import { releaseCatalogChecked, releaseCatalogPath, releaseDateLabel, releaseProducts, releaseSeries, salesChannels } from '../../../data/release-catalog';
+import { releaseCatalogChecked, releaseDateLabel, releaseProducts, releaseSeries, salesChannels } from '../../../data/release-catalog';
 
 const guide = guides.find(entry => entry.slug === 'releases')!;
 const seriesEntries = Object.entries(releaseSeries);
@@ -34,11 +35,6 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
       <p class="release-series-credits">シリーズ画像出典　{seriesCredits.map(([source, credit], index) =>
         <>{index > 0 && ' ／ '}<a href={source} data-official>{credit}</a></>
       )}</p>
-      {seriesEntries.map(([id, series]) => <div class="release-feature" data-feature={id} hidden>
-        <h3>{series.title}</h3>
-        <p>{series.description}</p>
-        <a href={series.guide}>{series.guideLabel} <span aria-hidden="true">→</span></a>
-      </div>)}
     </section>
 
     <div class="release-channels" role="group" aria-label="販売場所の絞り込み" hidden>
@@ -58,24 +54,44 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
           </select>
         </label>
       </div>
-      <ul id="release-products" class="release-grid">
-        {products.map((product, index) => {
-          const image = releaseImages[product.id];
-          const series = releaseSeries[product.series];
-          return <li data-product data-series-id={product.series} data-sale-channels={product.sales.map(listing => listing.channel).join(' ')} data-release-date={product.date}>
-            <a class="release-card" data-product-link href={`${releaseCatalogPath}${product.id}/`}>
+      <div id="release-products">
+        {seriesEntries.map(([id, series]) => <section class="release-group" data-group={id}>
+          <header class="release-feature">
+            <h3>{series.title}</h3>
+            <p>{series.description}</p>
+            <a href={series.guide}>{series.guideLabel} <span aria-hidden="true">→</span></a>
+          </header>
+          <EditorialUpdates target={'/guides/releases/?series=' + id} />
+          <ul class="release-grid">
+          {products.filter(product => product.series === id).map(product => {
+            const image = releaseImages[product.id];
+            return <li data-product data-sale-channels={product.sales.map(listing => listing.channel).join(' ')} data-release-date={product.date}>
+            <details id={product.id}>
+              <summary class="release-card">
               <span class="release-picture">
-                <img src={image.src} width={image.width} height={image.height} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
+                <img src={image.src} width={image.width} height={image.height} alt="" loading={products.indexOf(product) < 3 ? 'eager' : 'lazy'} decoding="async" />
               </span>
               <span class="release-card-meta"><span>{series.label}</span> <time datetime={product.date}>{releaseDateLabel(product.date)} {product.dateLabel ?? '発売'}</time></span>
               <strong>{product.name}</strong>
               <span class="release-price">{product.price}<span>（税込）</span></span>
               <span class="release-tags">{product.sales.map(listing => <span>{salesChannels[listing.channel]}</span>)}</span>
-            </a>
+                <span class="release-open">販売場所・詳しい情報</span>
+              </summary>
+              <div class="release-detail">
+                <p>{product.category}　{product.description}</p>
+                {product.sales.map(listing => <div>
+                  <strong>{salesChannels[listing.channel]}</strong>
+                  <a href={listing.url} data-official>{listing.name} ↗</a>
+                  {listing.timing && <p>{listing.timing}</p>}
+                </div>)}
+              </div>
+            </details>
             <small class="release-credit">画像出典　<a href={series.source} data-official>{series.credit}</a></small>
           </li>;
-        })}
-      </ul>
+          })}
+          </ul>
+        </section>)}
+      </div>
       <div class="release-empty" data-release-empty hidden>
         <p>この条件に一致する掲載商品はありません。</p>
         <button type="button" data-clear-filters>絞り込みを解除する</button>
@@ -135,7 +151,21 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
   .release-products h2 small { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 3px; }
   .release-heading label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
   .release-heading select { max-width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; color: var(--ink); }
-  .release-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
+  .release-group { margin-top: 18px; }
+  .release-grid details { scroll-margin-top: 92px; }
+  .release-grid li:has(details[open]) { border-color: var(--pink); grid-column: 1 / -1; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .release-open { font-size: 12px; color: var(--pink); font-weight: 700; }
+  .release-open::after { content: ' ＋'; }
+  [open] .release-open::after { content: ' −'; }
+  .release-grid [open] .release-card { padding: 14px; }
+  .release-grid [open] .release-picture { max-height: 260px; width: 100%; margin: 0; }
+  .release-detail { padding: 0 14px 12px; font-size: 14px; }
+  .release-detail div { padding: 10px 0; border-top: 1px dashed var(--line); }
+  .release-detail a { display: block; color: var(--pink); font-weight: 700; }
+  .release-detail p { margin: 0 0 8px; }
+  .release-grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
   .release-grid li { border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0 10px 8px; gap: 5px; flex-grow: 1; text-decoration: none; line-height: 1.45; }
   .release-card .release-picture { align-self: stretch; margin: 0 -10px 3px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }

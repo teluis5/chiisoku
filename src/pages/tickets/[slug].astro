@@ -164,6 +164,11 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
 </script>
 <style>
   .ticket-page { max-width: 720px; }
+  :global(.ticket-embedded body) { padding: 0; overscroll-behavior: contain; }
+  :global(.ticket-embedded .site-header), :global(.ticket-embedded body > footer), :global(.ticket-embedded .mobile-bar),
+  :global(.ticket-embedded) .ticket-page > p:first-child { display: none !important; }
+  :global(.ticket-embedded) .ticket-page { padding-block: 18px 28px; }
+  :global(.ticket-embedded) h1 { font-size: clamp(21px, 4vw, 28px); margin: 0 0 12px; }
   .collected-links { margin-block: 20px; padding: 12px 16px; background: var(--cream); border-radius: 12px; }
   .collected-links h2 { margin: 0; font-size: 18px; }
   .collected-links ul { margin: 4px 0; padding: 0; list-style: none; }

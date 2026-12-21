@@ -1,6 +1,7 @@
 ---
 import { getStockItemPath } from '../data/stock-items';
-import { getStockProductPath, getStockProductsForStore, getStockStatusLabel, hasStockHistory, type StockStatus } from '../data/stock-reports';
+import StockTimeline from './StockTimeline.astro';
+import { getStockProductsForStore, getStockStatusLabel, type StockStatus } from '../data/stock-reports';
 
 interface Props { storeId: string }
 const { storeId } = Astro.props;
@@ -36,15 +37,35 @@ const count = (status: StockStatus) => latestReports.filter(report => report.sta
           <div class="product-index-link">
             <a href={getStockItemPath(product.name, storeId)}>各店舗の告知を見る →</a>
             <a data-official href={latest.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿を見る ↗</a>
-            {hasStockHistory(product) && <a href={getStockProductPath(storeId, product.name)}>過去の案内と比べる →</a>}
           </div>
+          {product.events.length > 1 && <details>
+            <summary>投稿履歴を比べる（{product.events.length}件）</summary>
+            <StockTimeline events={[...product.events].reverse()} />
+            {product.availabilityRecords.map(({ from, to }) => <p class="product-index-meta">
+              {dateFormat.format(new Date(from.reportedAt))} に再入荷を確認。
+              {to ? dateFormat.format(new Date(to.reportedAt)) + ' に品切れの報告がありました。' : 'その後の品切れ報告は未確認です。'}
+            </p>)}
+            <p class="product-index-meta">記載の日付は投稿日です。店頭で販売していた期間は未確認です。</p>
+          </details>}
         </article>
       );
     })}
   </div>
 </section>
 
+<script>
+  function showStockHistory() {
+    const card = document.getElementById(location.hash.slice(1));
+    const history = card?.querySelector<HTMLDetailsElement>('.product-index-card > details');
+    if (history) history.open = true;
+  }
+  window.addEventListener('hashchange', showStockHistory);
+  showStockHistory();
+</script>
 <style>
+  .product-index-grid { align-items: start; }
+  details { margin-top: 10px; }
+  summary { color: var(--pink); font-weight: 700; cursor: pointer; font-size: 14px; padding: 6px 0; }
   .stock-product-index { margin: 36px 0 42px; scroll-margin-top: 96px; }
   .product-index-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
   .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }

@@ -31,7 +31,7 @@ const baseProducts: ClinicProduct[] = [
     infoUrl: market + '/collections/chiikawaclinic-medicinenotebook-cover',
   },
   ...releaseProducts.filter(product => product.series === 'clinic').map(product => ({
-    name: product.name, category: product.category, infoUrl: '/guides/releases/' + product.id + '/',
+    name: product.name, category: product.category, infoUrl: '/guides/releases/#' + product.id,
     variants: product.id === 'clinic-mascot' ? [...mascotCharacters, 'オデ', 'カブトムシ', 'あのこ'] : undefined,
   })),
   {

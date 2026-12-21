@@ -1,7 +1,7 @@
 import { events, getTicketStatusPeriods, type CalendarEvent } from './events';
 import { communityEvents, describeParticipation, type CommunityEvent } from './community-events';
 import { marketAnnouncements } from './market-announcements';
-import { shops } from './shops';
+import { getShopMap, getShopPath, shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 import { outingRegionFor } from './outing-regions';
 
@@ -242,21 +242,21 @@ export const plannedOutings: PlannedOuting[] = [
     };
   }),
   ...shops.map(shop => {
-    const coordinates = getVenueCoordinates(shop.prefecture, shop.place);
+    const coordinates = getVenueCoordinates(shop.prefecture, shop.locationKey ?? shop.place);
     return {
       id: shop.id,
       title: shop.name,
       start: undefined as string | undefined,
       end: undefined as string | undefined,
-      href: `/events/?q=${encodeURIComponent(shop.name)}#venues`,
+      href: getShopPath(shop.id) ?? `/events/?q=${encodeURIComponent(shop.name)}#venues`,
       external: false,
-      kindLabel: '常設店・カフェ',
+      kindLabel: shop.temporary ? '期間限定カフェ' : '常設店・カフェ',
       place: shop.place,
       prefecture: shop.prefecture,
       region: outingRegionFor(shop.prefecture) ?? '海外',
       openingHours: shop.openingHours,
       officialUrl: shop.officialUrl,
-      mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([shop.name, shop.place, shop.prefecture].filter(Boolean).join(' '))}`,
+      mapUrl: getShopMap(shop),
       latitude: coordinates?.latitude,
       longitude: coordinates?.longitude,
     };
