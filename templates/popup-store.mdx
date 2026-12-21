@@ -9,7 +9,7 @@ news.ts に同じ slug、日付、summary、source、sections: [] を登録。ev
 heroPost は登録済みXキャッシュがある場合のみ export。未登録・不要なら export 自体を削除する。
 XEmbed は src/data/x-embed-config.ts の DEFAULT_X_EMBED_MODE（または環境変数 X_EMBED_MODE）で 'official' / 'cached' / 'link' を一括切替できる。cached 時は登録済みキャッシュがない投稿は official へフォールバックする。キャッシュ登録は docs/x-post-cache.md を参照。
 整理券通知は src/data/ticket-reminders.json の正確な日程・受付時刻・申込先を登録し通知Workerへ反映した会場のみ使用。
-整理券対象日を events.ts の ticketPeriods に登録し、申込導線は /tickets/<slug>/ を経由する。申込先は確認済みの場合のみ ticketApplicationUrl に登録。
+整理券対象日を events.ts の ticketPeriods に登録し、申込導線は /tickets/#event=<slug> を経由する。申込先は確認済みの場合のみ ticketApplicationUrl に登録。
 詳細はワークスペースの .agents/skills/chiisoku-ticket-events/SKILL.md を参照。
 確認できない情報を「なし」「不要」「限定」と断定しない。X投稿は利用条件を確認する。 */}
 
@@ -57,7 +57,7 @@ export const articleMenu = [
 
 ［配布日、受付開始時刻、入場条件、有効期限を会場公式情報に基づき記載。未確認ならその旨を明記。］
 
-<PopupAction href="/tickets/［slug］/" label="整理券の申込ページへ" note="※次のページで公式の注意事項を確認してから申し込めます。" />
+<PopupAction href="/tickets/#event=［slug］" label="整理券の申込案内を見る" note="会場案内で公式の注意事項を確認してから申し込めます。" />
 
 <ArticleNote title="入場前に確認">
 

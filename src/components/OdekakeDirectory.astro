@@ -64,7 +64,7 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
       const mapQuery = encodeURIComponent([event.venueLabel || event.title, event.prefecture].filter(Boolean).join(' '));
       return <article class="directory-card directory-event" data-nearby-card data-latitude={coordinates?.latitude} data-longitude={coordinates?.longitude} data-kind="event" data-start={event.start} data-end={event.end} data-region={region} data-months={`|${monthsBetween(event.start, event.end).join('|')}|`} data-ticket={ticketState} data-search={`${event.title} ${event.prefecture ?? ''} ${event.venueLabel ?? ''} ${event.seriesLabel ?? ''}`.toLocaleLowerCase('ja-JP')}>
         <div class="card-meta"><span class="kind-badge" data-event-kind>イベント</span><span class="lifecycle" data-lifecycle>開催予定</span><span>{event.locationScope === 'national' ? '全国' : event.prefecture ?? '地域未設定'}</span>{event.seriesLabel && <span>{event.seriesLabel}</span>}</div>
-        <h3><a href={`/tickets/${event.id}/`}>{event.title}</a></h3>
+        <h3><a href={`/tickets/#event=${event.id}`}>{event.title}</a></h3>
         {event.venueLabel && <p class="place-name">{event.venueLabel}</p>}
         <p class="date-line"><time datetime={event.start}>{event.start.replaceAll('-', '/')}</time>{event.end !== event.start && <>〜<time datetime={event.end}>{event.end.replaceAll('-', '/')}</time></>}</p>
         {coordinates && <p class="distance-line" data-nearby-distance hidden></p>}
@@ -73,7 +73,7 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
         {!event.communityDetails && <p class="detail-line ticket-copy">{event.participationNote ?? (ticketState === 'required' ? '整理券対象期間あり。詳しい案内は会場の公式情報をご確認ください' : ticketState === 'free' ? '整理券不要の期間あり' : '整理券の有無・方法は会場の公式案内をご確認ください')}</p>}
         <div class="card-actions">
           <EventPlanButton planId={event.id} />
-          <a href={`/tickets/${event.id}/`}>参加方法・公式案内 →</a>
+          <a href={`/tickets/#event=${event.id}`}>参加方法・公式案内 →</a>
           {event.officialUrl && <a data-official href={event.officialUrl} target="_blank" rel="noopener noreferrer">公式告知 ↗</a>}
           {event.locationScope !== 'national' && <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">地図 ↗</a>}
         </div>

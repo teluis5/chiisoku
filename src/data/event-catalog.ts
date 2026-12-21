@@ -91,7 +91,7 @@ const communityEventRecords: VenueEventRecord[] = communityEvents.map(event => {
     category: 'イベント',
     start: event.start,
     end: event.end,
-    url: `/tickets/${event.id}/`,
+    url: `/tickets/#event=${event.id}`,
     officialUrl: event.officialUrl,
     prefecture: event.prefecture,
     venueLabel: event.venueLabel,
@@ -137,7 +137,7 @@ validateEventCatalog([
 
 /** Full calendar source, including releases and one-off community activities. */
 export const calendarEvents: CalendarEvent[] = [
-  ...events.map(event => event.officialUrl ? { ...event, url: `/tickets/${event.id}/` } : event),
+  ...events.map(event => event.officialUrl ? { ...event, url: `/tickets/#event=${event.id}` } : event),
   ...communityEventRecords,
   ...marketAnnouncements.filter(item => item.kind !== '再入荷告知').map(item => ({
     id: `market-${item.officialUrl.split('/').at(-1)}`,
@@ -198,7 +198,7 @@ export const upcomingEvents = [...calendarEvents]
   .map(event => ({
     ...event,
     href: event.category === 'イベント'
-      ? `/tickets/${event.id}/`
+      ? `/tickets/#event=${event.id}`
       : event.url,
     external: false,
   }));
@@ -207,11 +207,11 @@ export const upcomingEvents = [...calendarEvents]
 export const plannedEvents = [
   ...events.filter(event => event.category === 'イベント').map(event => ({
     id: event.id, title: event.title, start: event.start, end: event.end,
-    href: `/tickets/${event.id}/`, external: false,
+    href: `/tickets/#event=${event.id}`, external: false,
   })),
   ...communityEventRecords.map(event => ({
     id: event.id, title: event.title, start: event.start, end: event.end,
-    href: `/tickets/${event.id}/`, external: false,
+    href: `/tickets/#event=${event.id}`, external: false,
   })),
 ];
 
@@ -224,7 +224,7 @@ export const plannedOutings: PlannedOuting[] = [
       title: event.title,
       start: event.start,
       end: event.end,
-      href: `/tickets/${event.id}/`,
+      href: `/tickets/#event=${event.id}`,
       external: false,
       kindLabel: 'イベント',
       place: event.venueLabel,

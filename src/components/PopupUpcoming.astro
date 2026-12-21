@@ -19,16 +19,16 @@ const dateLabel = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.s
     <a href="/planner/" data-visit-plan>おでかけ計画を開く →</a>
   </div>
   <p data-visit-count role="status"></p>
-  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reception-prefecture={events.find(event => event.id === reminder.id)?.prefecture} data-reminder-id={reminder.id} data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/${reminder.id}/`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
-  <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-reception-prefecture={event.prefecture} data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/${event.id}/`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
+  <div data-reminder-list hidden><h3>今日受付が始まる整理券</h3>{reminders.map(reminder => <p data-reception-prefecture={events.find(event => event.id === reminder.id)?.prefecture} data-reminder-id={reminder.id} data-reminder-start={reminder.firstReminderDate} data-reminder-end={reminder.lastReminderDate} hidden><a href={`/tickets/#event=${reminder.id}`}>{reminder.title}</a>　翌日入場分の受付 {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}〜</p>)}</div>
+  <div data-announced-list hidden><h3>翌日入場分の整理券</h3>{items.filter(event => announcedDaily.has(event.id)).map(event => <p data-reception-prefecture={event.prefecture} data-announced-periods={JSON.stringify(event.ticketPeriods || [])} hidden><a href={`/tickets/#event=${event.id}`}>{event.title}</a>　12:30入場までの受付は前日19:00〜</p>)}</div>
   <div class="popup-upcoming-list">{items.map(event => <article class="popup-upcoming-card" data-prefecture={event.prefecture} data-start={event.start} data-end={event.end} data-periods={JSON.stringify(getTicketStatusPeriods(event))}>
     <p>{event.prefecture || '地域は会場案内をご確認ください'}　<span data-popup-state>会期</span>　{dateLabel(event.start)}〜{dateLabel(event.end)}</p>
-    <h3><a href={event.url.startsWith('/') ? event.url : `/tickets/${event.id}/`}>{event.title}</a></h3>
+    <h3><a href={event.url.startsWith('/') ? event.url : `/tickets/#event=${event.id}`}>{event.title}</a></h3>
     {event.venueLabel && !event.title.includes(event.venueLabel) && <p>{event.venueLabel}</p>}
     {event.openingHours && <p>{event.openingHours}</p>}
     <p data-visit-summary>{event.ticketPeriods?.length ? <>整理券対象日　{event.ticketPeriods.map(period => `${dateLabel(period.start)}〜${dateLabel(period.end)}`).join('、')}</> : '参加方法は会場ごとの案内をご確認ください。'}</p>
     <div class="visit-actions">
-      <a href={`/tickets/${event.id}/`}>会場の参加案内 →</a>
+      <a href={`/tickets/#event=${event.id}`}>会場の参加案内 →</a>
       <EventPlanButton planId={event.id} />
     </div>
   </article>)}</div>

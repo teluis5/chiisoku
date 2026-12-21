@@ -149,7 +149,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const eventTitle = ticketEventTitle(event);
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
   const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
-  const href = `/tickets/${escape(event.id)}/${visitDay && matchingLink ? `?visit=${encodeURIComponent(visitDay)}` : ''}`;
+  const href = '/tickets/#event=' + encodeURIComponent(event.id) + (visitDay ? '&visit=' + encodeURIComponent(visitDay) : '');
   const ongoing = reception?.lastReceptionDay && reception.day < filters.day;
   const finished = reception && reception.deadline && Date.parse(reception.deadline) <= now;
   const starts = reception ? timestamp(reception) : Infinity;

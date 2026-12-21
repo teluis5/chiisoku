@@ -1,8 +1,9 @@
 ---
 interface Props { href: string; label: string; note?: string }
 const { href, label, note } = Astro.props;
+const opensVenue = href.startsWith('/tickets/#event=');
 ---
 <div class="guide-cta-wrap">
-  <a class="guide-cta" href={href} target="_blank" rel="noopener noreferrer">{label} →</a>
+  <a class="guide-cta" href={href} target={opensVenue ? undefined : '_blank'} rel={opensVenue ? undefined : 'noopener noreferrer'}>{label} →</a>
   {note && <p>{note}</p>}
 </div>

@@ -11,3 +11,5 @@
 /stock/stores/:store/products/:product /stock/stores/:store/#:product 301
 /guides/releases/:product/ /guides/releases/#:product 301
 /guides/releases/:product /guides/releases/#:product 301
+/tickets/:id/ /tickets/#event=:id 301
+/tickets/:id /tickets/#event=:id 301

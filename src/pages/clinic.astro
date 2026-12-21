@@ -53,7 +53,7 @@ const articles = news.filter(item => item.slug === 'clinic-nurse-mascot-2026');
       <p>12月18日分は「ちいかわクリニック トレーディング巾着ポーチ」を取り扱うちいかわらんど{clinicDecember18Entries.length}店舗の入店制限を掲載しています。東京駅・名古屋・仙台・広島での販売場所は、タイムラインに「特設会場」と表示した売り場です。<a href="https://x.com/chiikawa_land/status/2130960525882503186">12月18日分の公式案内</a>をご確認ください。</p>
       <p><a href="/tickets/">整理券ナビ</a>では「来場日で見る」を選び、「クリニック」で絞り込むと、特設会場と巾着ポーチの取扱店を日付ごとに確認できます。</p>
       <p>海外会場の整理券は現地主催者が受け付けます。</p>
-      <div class="link-row">{overseasClinicEvents.map(event => <a href={'/tickets/' + event.id + '/'}>{event.venueLabel}の入店案内 ↗</a>)}</div>
+      <div class="link-row">{overseasClinicEvents.map(event => <a href={'/tickets/#event=' + event.id}>{event.venueLabel}の入店案内 ↗</a>)}</div>
       <div class="link-row"><a href={clinicSecondReleaseReservations.officialUrl}>期間限定会場の入店チケット案内 ↗</a><a href="https://www.jrkumamotocity.com/uploads/pdfs/jrkumamotocity/000002/000002/7724de90.pdf">熊本会場の公式案内 ↗</a></div>
     </section>
     <section id="goods"><div class="section-head"><h2>グッズ・通販</h2></div><p>ナース姿のマスコットや、おくすり袋風のポーチなどが登場。第2弾の発売日は12月11日です。商品の在庫や取扱状況は購入先をご確認ください。</p>{articles.map(item => <a class="article-card" href={`/news/${item.slug}/`}><span>関連記事</span><strong>{item.title}</strong><small>{item.summary} →</small></a>)}<a class="source-link" href="https://chiikawamarket.jp/pages/chiikawaclinic" target="_blank" rel="noopener noreferrer">ちいかわマーケットの特集を見る ↗</a></section>

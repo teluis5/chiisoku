@@ -1,123 +1,146 @@
-<dialog class="ticket-viewer" aria-label="整理券・参加案内" data-ticket-viewer>
-  <div class="ticket-toolbar">
-    <a data-ticket-direct>ページで開く</a>
-    <button type="button" autofocus>閉じる <span aria-hidden="true">×</span></button>
-  </div>
-  <p role="status" hidden></p>
+---
+import TicketDetails from './TicketDetails.astro';
+import { ticketDetails } from '../data/ticket-details';
+---
+<dialog class="ticket-viewer" data-ticket-viewer aria-labelledby="ticket-viewer-title">
+  <header><button type="button" data-close>閉じる ×</button></header>
   <div class="ticket-body"></div>
 </dialog>
+{ticketDetails().map(event => <TicketDetails event={event} />)}
 
 <script>
-  // Use the same document as old bookmarks and calendar reminders. In particular,
-  // keep visit-day matching, first-visit confirmation and push settings in one place.
-  const viewer = document.querySelector<HTMLDialogElement>('[data-ticket-viewer]');
-  if (viewer && window.self === window.top && typeof viewer.showModal === 'function') {
-    const direct = viewer.querySelector<HTMLAnchorElement>('[data-ticket-direct]')!;
-    const close = viewer.querySelector<HTMLButtonElement>('button')!;
-    const body = viewer.querySelector<HTMLElement>('.ticket-body')!;
-    const status = viewer.querySelector('p')!;
-    let trigger: HTMLAnchorElement | undefined;
-    let timer = 0;
-    function navigateFromViewer(event: MouseEvent, link: HTMLAnchorElement) {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-          event.altKey || event.shiftKey || link.origin !== location.origin || link.hasAttribute('download')) return;
-      // Replace only the modal entry. Back should go straight to the underlying list.
-      event.preventDefault();
-      location.replace(link.href);
+  import { japanDate } from '../data/event-title';
+
+  const viewer = document.querySelector<HTMLDialogElement>('[data-ticket-viewer]')!;
+  const body = viewer.querySelector<HTMLElement>('.ticket-body')!;
+  const templates = new Map(Array.from(document.querySelectorAll<HTMLTemplateElement>('template[data-ticket-detail]'),
+    template => [template.dataset.ticketDetail!, template]));
+  let active = '';
+  let trigger: HTMLAnchorElement | null = null;
+
+  function selectVisit(visit: string) {
+    const label = body.querySelector<HTMLElement>('[data-ticket-visit]')!;
+    label.hidden = false;
+    label.textContent = '来場日　' + visit.replace(/-/g, '/');
+    const links = [...body.querySelectorAll<HTMLElement>('[data-ticket-visit-start]')];
+    if (!links.length) return;
+    const matching = links.filter(item => item.dataset.ticketVisitStart! <= visit && item.dataset.ticketVisitEnd! >= visit);
+    const observed = new Set(matching.filter(item => item.hasAttribute('data-observed-visit')).map(item => item.dataset.lineKey));
+    for (const item of links) {
+      item.hidden = !matching.includes(item) || (!item.hasAttribute('data-observed-visit') && observed.has(item.dataset.lineKey));
     }
-    direct.addEventListener('click', event => navigateFromViewer(event, direct));
-    function openTicket(link: HTMLAnchorElement, restoring = false) {
-      trigger = link;
-      direct.href = link.href;
-      status.hidden = false;
-      status.textContent = '参加案内を読み込んでいます…';
-      const frame = document.createElement('iframe');
-      frame.title = '会場の入場方法と受付案内';
-      frame.dataset.ticketFrame = '';
-      frame.src = link.href;
-      const failed = () => {
-        status.textContent = '案内を読み込めませんでした。「ページで開く」からご確認ください。';
-        status.hidden = false;
-      };
-      frame.addEventListener('load', () => {
-        clearTimeout(timer);
-        const doc = frame.contentDocument;
-        if (!doc?.querySelector('main.ticket-page')) {
-          failed();
-          return;
-        }
-        status.hidden = true;
-        doc.querySelectorAll<HTMLAnchorElement>('main a[href]:not([target])').forEach(anchor => {
-          if (!anchor.getAttribute('href')?.startsWith('#')) {
-            anchor.target = '_top';
-            anchor.addEventListener('click', event => navigateFromViewer(event, anchor));
-          }
-        });
-        doc.addEventListener('keydown', event => {
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            viewer!.close();
-          }
-        });
-        frame.contentWindow?.addEventListener('chiisoku:ticket-notification-change', () => {
-          window.dispatchEvent(new Event('chiisoku:ticket-notification-change'));
-        });
-      });
-      timer = window.setTimeout(failed, 12000);
-      viewer!.showModal();
-      body.replaceChildren(frame);
-      if (!restoring) history.pushState({ ...history.state, ticketOverlay: link.href }, '');
-    }
-    // Handle clicks after the document's navigation analytics and any local controls.
-    window.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') || viewer.contains(link)
-        || viewer.open || link.origin !== location.origin || !/^\/tickets\/[a-z0-9-]+\/?$/.test(link.pathname)) return;
-      event.preventDefault();
-      openTicket(link);
-    });
-    close.addEventListener('click', () => viewer.close());
-    viewer.addEventListener('click', event => {
-      if (event.target === viewer) viewer.close();
-    });
-    function restoreOverlay() {
-      const href = history.state?.ticketOverlay;
-      if (viewer!.open || typeof href !== 'string') return;
-      const link = trigger?.href === href ? trigger :
-        Array.from(document.links).find(a => a.href === href && a instanceof HTMLAnchorElement) as HTMLAnchorElement | undefined;
-      const fallback = link ?? document.createElement('a');
-      if (!link) fallback.href = href;
-      if (fallback.origin === location.origin && /^\/tickets\/[a-z0-9-]+\/?$/.test(fallback.pathname)) {
-        openTicket(fallback, true);
-      }
-    }
-    window.addEventListener('popstate', () => {
-      if (viewer.open && history.state?.ticketOverlay !== direct.href) viewer.close();
-      else restoreOverlay();
-    });
-    window.addEventListener('pageshow', restoreOverlay);
-    restoreOverlay();
-    viewer.addEventListener('close', () => {
-      // A close event can arrive after Forward has already reopened this dialog.
-      if (viewer.open) return;
-      clearTimeout(timer);
-      body.replaceChildren();
-      trigger?.focus({ preventScroll: true });
-      if (history.state?.ticketOverlay === direct.href) history.back();
-    });
+    const fallback = body.querySelector<HTMLElement>('[data-direct-ticket-fallback]');
+    if (fallback) fallback.hidden = true;
+    const noDate = body.querySelector<HTMLElement>('[data-ticket-no-date]')!;
+    noDate.hidden = matching.length > 0;
+    const all = body.querySelector<HTMLButtonElement>('.all-ticket-dates')!;
+    all.hidden = links.every(item => !item.hidden);
+    all.onclick = () => {
+      label.textContent = 'すべての入場日';
+      for (const item of links) item.hidden = false;
+      noDate.hidden = all.hidden = true;
+      if (fallback) fallback.hidden = false;
+      links[0].querySelector('a')?.focus();
+    };
   }
+
+  function sync() {
+    const url = new URL(location.href);
+    const params = new URLSearchParams(url.hash.slice(1));
+    const id = params.get('event');
+    if (!id) {
+      active = '';
+      if (viewer.open) {
+        viewer.close();
+        body.replaceChildren();
+        (trigger?.isConnected ? trigger : document.querySelector<HTMLElement>('.ticket-page-heading'))?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    // Legacy redirects keep ?visit= in the query. Normalize it without dropping tracking parameters.
+    if (url.searchParams.has('visit')) {
+      if (!params.has('visit')) params.set('visit', url.searchParams.get('visit')!);
+      url.searchParams.delete('visit');
+      url.hash = params.toString();
+      history.replaceState(history.state, '', url);
+    }
+    if (active === url.hash && viewer.open) return;
+    active = url.hash;
+    const template = templates.get(id);
+    body.replaceChildren();
+    if (template) {
+      body.append(document.importNode(template.content, true));
+      const visit = params.get('visit');
+      if (visit && /^\d{4}-\d{2}-\d{2}$/.test(visit)) selectVisit(visit);
+      const ended = template.dataset.end && template.dataset.end < japanDate();
+      const archived = template.hasAttribute('data-archived');
+      const panel = body.querySelector<HTMLElement>('[data-ticket-content]')!;
+      if (ended || archived) {
+        const message = body.querySelector<HTMLElement>('[data-ticket-ended]')!;
+        message.textContent = ended ? 'このイベントの開催期間は終了しました。' : '現在、この会場の受付情報は掲載されていません。';
+        message.hidden = false;
+        body.querySelector<HTMLElement>('[data-ticket-applications]')!.hidden = true;
+      }
+      const confirm = body.querySelector<HTMLElement>('[data-ticket-confirm]');
+      if (confirm && !ended && !archived) {
+        const key = 'chiisoku:ticket-confirmed:v1:' + id;
+        let saved = false;
+        try { saved = localStorage.getItem(key) === '1'; } catch {}
+        confirm.hidden = saved;
+        panel.hidden = !saved;
+        confirm.querySelector<HTMLButtonElement>('[data-confirm]')!.onclick = () => {
+          try { localStorage.setItem(key, '1'); } catch {}
+          confirm.hidden = true;
+          panel.hidden = false;
+          body.querySelector<HTMLElement>('#ticket-viewer-title')?.focus();
+        };
+      }
+    } else {
+      const title = document.createElement('h2');
+      title.id = 'ticket-viewer-title';
+      title.tabIndex = -1;
+      title.textContent = 'この会場の案内は見つかりませんでした';
+      body.append(title, '整理券ナビで会場を選び直してください。');
+    }
+    if (!viewer.open) viewer.showModal();
+    viewer.scrollTop = 0;
+    body.querySelector<HTMLElement>('#ticket-viewer-title')?.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+        || link.target && link.target !== '_self' || link.hasAttribute('download') || link.origin !== location.origin
+        || link.pathname !== location.pathname || !new URLSearchParams(link.hash.slice(1)).has('event')) return;
+    event.preventDefault();
+    trigger = link;
+    const url = new URL(location.href);
+    url.hash = link.hash;
+    if (url.href !== location.href) history.pushState({ ...history.state, ticketDetailFromList: true }, '', url);
+    sync();
+  });
+
+  function closeViewer() {
+    if (history.state?.ticketDetailFromList) { history.back(); return; }
+    const url = new URL(location.href);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+    sync();
+  }
+  viewer.querySelector('[data-close]')!.addEventListener('click', closeViewer);
+  viewer.addEventListener('cancel', event => { event.preventDefault(); closeViewer(); });
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', sync);
+  window.addEventListener('pageshow', sync);
+  sync();
 </script>
 
 <style>
+  .ticket-viewer { box-sizing: border-box; width: min(640px, calc(100% - 24px)); max-height: 86dvh; padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--paper); overscroll-behavior: contain; }
+  .ticket-viewer::backdrop { background: #31252a80; }
+  .ticket-viewer header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 4px 12px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .ticket-viewer header button { min-height: 44px; padding: 4px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+  .ticket-body { padding: 4px clamp(16px, 4vw, 28px) 24px; overflow-wrap: anywhere; }
+  .ticket-viewer :global([hidden]) { display: none !important; }
   :global(html:has(.ticket-viewer[open])) { overflow: hidden; }
-  .ticket-viewer { width: min(94vw, 680px); height: min(86dvh, 760px); max-height: 94vh; padding: 0; border: none; border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 16px 64px #43222b33; }
-  .ticket-viewer[open] { display: flex; flex-direction: column; }
-  .ticket-viewer::backdrop { background: #34263277; }
-  .ticket-toolbar { padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--cream); }
-  .ticket-toolbar a { color: var(--pink); font-size: 14px; font-weight: 700; padding: 8px; }
-  button { min-height: 44px; padding: 6px 16px; border-radius: 24px; color: var(--ink); background: white; border: 1px solid var(--line); cursor: pointer; font: inherit; font-weight: 700; }
-  p { padding: 0 18px; font-size: 14px; }
-  .ticket-body { flex: 1; min-height: 0; }
-  .ticket-body :global(iframe) { display: block; width: 100%; height: 100%; border: none; }
 </style>

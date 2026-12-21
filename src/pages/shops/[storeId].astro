@@ -71,7 +71,7 @@ const sources = [...new Map([
       <h2>入店方法・整理券</h2>
       {visit.admission && <p>{visit.admission}</p>}
       {visit.admissionUrl && <p><a href={visit.admissionUrl} data-official>公式の予約案内を確認する ↗</a></p>}
-      {tickets.map(event => <a class="ticket" href={'/tickets/' + event.id + '/'}>
+      {tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id}>
         <span>{date(event.start)}{event.start !== event.end && ' 〜 ' + date(event.end)}</span>
         <strong>{event.title}　入場案内を見る →</strong>
       </a>)}

@@ -16,7 +16,7 @@ const clinicReceptionDays = events.filter(event => isClinicDailyReceptionVenue(e
       <span data-daily-label></span><a href="/clinic/#venues">ちいかわクリニックの会場別入店案内</a>
     </li>
     {reminders.map(reminder => <li data-reminder={JSON.stringify(reminder)} hidden>
-      <span data-daily-label></span><a href={`/tickets/${reminder.id}/`} data-navigation-type="daily_to_ticket">{reminder.title}</a>
+      <span data-daily-label></span><a href={`/tickets/#event=${reminder.id}`} data-navigation-type="daily_to_ticket">{reminder.title}</a>
     </li>)}
     {[...releases, ...starts].sort((a,b) => a.start.localeCompare(b.start)).map(event => <li data-brief-date={event.start} data-kind={event.category === '発売' ? '発売' : '開催開始'} hidden>
       <span data-daily-label></span><a href={event.url}>{event.title}</a>

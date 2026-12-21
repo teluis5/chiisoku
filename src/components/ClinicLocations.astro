@@ -34,7 +34,7 @@ const locations: Location[] = events.filter(event => event.seriesLabel === 'ち�
   id: event.id, prefecture: event.prefecture ?? '地域未設定', name: event.venueLabel ?? event.title,
   kind: 'venue', start: event.start, end: event.end, details: event.openingHours,
   closedDates: event.closedDates, participationNote: event.participationNote, hasApplication: Boolean(event.ticketApplicationUrl),
-  href: `/tickets/${event.id}/`,
+  href: `/tickets/#event=${event.id}`,
 }));
 for (const campaign of campaigns) {
   for (const shopId of campaign.shopIds) {

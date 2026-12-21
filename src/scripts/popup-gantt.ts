@@ -202,7 +202,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
           const firstDate = dateText(start + runStart * dayMs); const lastDate = dateText(start + (day - 1) * dayMs);
           const periodText = firstDate === lastDate ? firstDate : `${firstDate}〜${lastDate}`;
           const description = `${event.venueLabel || event.title}　${periodText}　${info.label}`;
-          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = !hasAdmissionLink; dialogLink.textContent = linkLabel; if (hasAdmissionLink) dialogLink.href = `/tickets/${event.id}/`; dialog.showModal(); });
+          const bar = document.createElement('button'); bar.type = 'button'; bar.className = `${info.className} gantt-status-bar`; bar.style.gridColumn = `${runStart + 1} / ${day + 1}`; bar.style.gridRow = '1'; bar.setAttribute('aria-label', description); bar.addEventListener('click', () => { dialogText.textContent = description; dialogLink.hidden = !hasAdmissionLink; dialogLink.textContent = linkLabel; if (hasAdmissionLink) dialogLink.href = `/tickets/#event=${event.id}`; dialog.showModal(); });
           const label = document.createElement('span'); label.className = 'gantt-status-label'; label.textContent = info.short; label.setAttribute('aria-hidden', 'true'); bar.append(label); track.append(bar);
           if (hasAdmissionLink) {
             const linkArea = document.createElement('span');
@@ -211,7 +211,7 @@ if (root && rangeLabel && content && seriesChips && sortChips && count) {
             linkArea.style.gridRow = '2';
             const ticketLink = document.createElement('a');
             ticketLink.className = 'gantt-detail-link';
-            ticketLink.href = `/tickets/${event.id}/`;
+            ticketLink.href = `/tickets/#event=${event.id}`;
             ticketLink.textContent = state === 'entry-required' ? '入場案内' : day - runStart <= 2 ? '詳細' : linkLabel;
             ticketLink.setAttribute('aria-label', `${event.venueLabel || event.title}の${state === 'entry-required' ? '施設入場案内' : linkLabel}`);
             linkArea.append(ticketLink);

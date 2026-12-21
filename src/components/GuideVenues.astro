@@ -41,7 +41,7 @@ const here = Astro.url.pathname;
         </li>)}</ul>
         {item.participationNote && <p>{item.participationNote}{item.participationCheckedAt && `（${item.participationCheckedAt}確認）`}</p>}
         <div class="actions">
-          <a href={`/tickets/${item.id}/`}>参加方法・整理券案内 →</a>
+          <a href={`/tickets/#event=${item.id}`}>参加方法・整理券案内 →</a>
           {item.url.startsWith('/news/') && <a href={item.url}>会場記事</a>}
           {feature && feature.url !== here && <a href={feature.url}>{feature.label}特集</a>}
           <EventPlanButton planId={item.id} />

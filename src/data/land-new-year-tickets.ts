@@ -34,7 +34,7 @@ export const landNewYearTicketEvents = stores.map(({ id: suffix, firstDay, lastD
   const secondReception = { day: `2026-12-${secondDay}`, at: '20:00' };
   return {
     id, title: 'ちいかわらんど 2027年初売り', category: 'イベント', seriesLabel: 'ちいかわらんど初売り',
-    start, end, url: `/tickets/${id}/`, officialUrl, ticketApplicationUrl: applicationUrl,
+    start, end, url: `/tickets/#event=${id}`, officialUrl, ticketApplicationUrl: applicationUrl,
     prefecture: shop.prefecture, venueLabel: shop.name, ticketPeriods: [{ start, end }],
     participationNote: `対象日は店舗全体が入店予約制です。LINE抽選は12月18日10:00から12月20日23:59まで。結果は12月21日中に公式LINEのマイチケットで確認できます。12月${secondDay}日20:00からの二次先着は空きが出た場合のみ実施されます。`,
     participationCheckedAt: '2026-12-19',

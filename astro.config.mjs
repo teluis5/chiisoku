@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
@@ -24,5 +25,16 @@ export default defineConfig({
       },
     }),
     mdx(),
+    {
+      name: 'single-ticket-page',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          const files = readdirSync(new URL('tickets/', dir), { withFileTypes: true });
+          if (files.length !== 1 || !files[0].isFile() || files[0].name !== 'index.html') {
+            throw new Error('整理券の公開先は /tickets/ の1ページです。会場は ticket-details のデータに追加してください。');
+          }
+        },
+      },
+    },
   ],
 });

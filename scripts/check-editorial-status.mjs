@@ -20,7 +20,7 @@ for (const reminder of reminders) {
     console.log(`[不整合] ${reminder.id}：翌日の整理券対象データがない日の通知予定`);
     process.exitCode = 1;
   } else {
-    console.log(`[通知予定] ${String(reminder.hour).padStart(2,'0')}:${String(reminder.minute).padStart(2,'0')} 受付　${reminder.title}　/tickets/${reminder.id}/`);
+    console.log(`[通知予定] ${String(reminder.hour).padStart(2,'0')}:${String(reminder.minute).padStart(2,'0')} 受付　${reminder.title}　/tickets/#event=${reminder.id}`);
   }
 }
 if (process.argv.includes('--production-market')) {

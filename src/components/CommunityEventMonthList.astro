@@ -17,7 +17,7 @@ const formatDate = (date: string) => `${Number(date.slice(5, 7))}月${Number(dat
     <CommunityEventParticipation event={event} />
     <div class="event-actions">
       <EventPlanButton planId={event.id} />
-      <a href={`/tickets/${event.id}/`}>開催案内を見る →</a>
+      <a href={`/tickets/#event=${event.id}`}>開催案内を見る →</a>
     </div>
   </article>)}
 </div>

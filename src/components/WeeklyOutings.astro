@@ -51,7 +51,7 @@ const openings: Outing[] = calendarEvents
         const row = template.content.cloneNode(true) as DocumentFragment;
         const { date, weekday } = shortDay(event.start);
         const link = row.querySelector('a')!;
-        link.href = '/tickets/' + event.id + '/';
+        link.href = '/tickets/#event=' + event.id;
         const time = row.querySelector('time')!;
         time.dateTime = event.start;
         time.querySelector('span')!.textContent = date;

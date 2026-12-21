@@ -89,7 +89,7 @@ async function fetchHandler(request, env) {
     const throttle = await env.DB.prepare('INSERT INTO ticket_test_limits (id, last_sent) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET last_sent = excluded.last_sent WHERE last_sent <= ?').bind(id, now, now - 60000).run();
     if (!throttle.meta.changes) return json({ error: 'Please wait before trying again' }, 429);
     try {
-      const push = await buildPushPayload({ data: JSON.stringify({ title: '通知のテスト', body: `${ticketEvent.title}の整理券通知テストです。`, url: `/tickets/${ticketEvent.id}/` }), options: { ttl: 300 } }, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null }, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
+      const push = await buildPushPayload({ data: JSON.stringify({ title: '通知のテスト', body: `${ticketEvent.title}の整理券通知テストです。`, url: `/tickets/#event=${ticketEvent.id}` }), options: { ttl: 300 } }, { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null }, { subject: 'https://chiisoku.com/contact/', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE });
       const result = await fetch(sub.endpoint, push);
       if (!result.ok) return json({ error: 'Push service rejected request' }, 502);
       return json({ ok: true });
@@ -248,7 +248,7 @@ async function sendTicketGroup(env, sub, jobs, remaining) {
     title: `整理券受付まであと${remaining}分`,
     body: jobs.length === 1 ? `${first.title}：${first.description}`
       : `${jobs.slice(0, 3).map(job => job.title).join('、')}${jobs.length > 3 ? `ほか${jobs.length - 3}会場` : ''}`,
-    url: jobs.length === 1 ? `/tickets/${first.id}/` : '/tickets/',
+    url: jobs.length === 1 ? `/tickets/#event=${first.id}` : '/tickets/',
   };
   try {
     const request = await buildPushPayload({ data: JSON.stringify(data), options: { ttl: 60 } },

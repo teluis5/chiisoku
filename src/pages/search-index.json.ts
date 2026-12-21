@@ -21,7 +21,7 @@ export async function GET() {
     category: event.seriesLabel === '地域イベント' ? '地域イベント' : 'イベント会場',
     date: event.start,
     characters: [],
-    url: `/tickets/${event.id}/`,
+    url: `/tickets/#event=${event.id}`,
   }));
   const goodsEntries = ((goodsData as GoodsSearchData).items ?? []).map(item => ({
     title: item.title,

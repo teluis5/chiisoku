@@ -22,7 +22,7 @@ const formatDate = (date: string) => `${date.slice(0, 4)}年${Number(date.slice(
     {event.openingHours && <p class="event-hours">営業時間：{event.openingHours}</p>}
     {event.closedDates?.length && <p class="closed-dates">休館日：{formatClosedDates(event)}</p>}
     {showParticipationNote && event.participationNote && <p class="participation-note">{event.participationNote}{event.participationCheckedAt && <>（{event.participationCheckedAt}確認）</>}</p>}
-    <div class="venue-actions"><EventPlanButton planId={event.id} /><a href={`/tickets/${event.id}/`}>参加方法・公式案内を見る →</a></div>
+    <div class="venue-actions"><EventPlanButton planId={event.id} /><a href={`/tickets/#event=${event.id}`}>参加方法・公式案内を見る →</a></div>
   </article>)}
 </div>
 

@@ -1,0 +1,102 @@
+---
+import { createHash } from 'node:crypto';
+import TicketReminder from './TicketReminder.astro';
+import CommunityEventParticipation from './CommunityEventParticipation.astro';
+import { formatShortDate } from '../data/events';
+import { publicLineTicketKey } from '../data/line-ticket-observations';
+import type { TicketDetail } from '../data/ticket-details';
+interface Props { event: TicketDetail }
+const { event } = Astro.props;
+const { officialUrl } = event;
+// The update monitor compares venue data, so presentation-only edits do not announce a new update.
+const revision = createHash('sha256').update(JSON.stringify(event)).digest('hex');
+const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, notice])).values()];
+---
+<template data-ticket-detail={event.id} data-ticket-title={event.title} data-ticket-revision={revision} data-end={event.end} data-archived={event.archived || undefined}>
+  <h2 id="ticket-viewer-title" tabindex="-1">{event.title}</h2>
+  <p data-ticket-visit hidden></p>
+  {officialUrl && event.showOfficialConfirmation && <section class="ticket-confirm" data-ticket-confirm hidden>
+    <h3>公式の入場案内をご確認ください</h3>
+    <p>整理券の対象日・受付条件は会場ごとに異なります。</p>
+    <p><a class="official-link" href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を開く ↗</a></p>
+    <button type="button" data-confirm>確認しました。参加案内へ</button>
+    <p class="confirmation-note">この会場の確認状況は、このブラウザに保存されます。</p>
+  </section>}
+  <div data-ticket-content>
+    <p data-ticket-ended hidden></p>
+    <p class="lead">{event.description}</p>
+    {event.communityEvent && <>
+      <p class="event-venue">会場：{event.communityEvent.venueLabel}</p>
+      <p class="event-time">開催時間：{event.communityEvent.openingHours ?? '公式案内をご確認ください'}</p>
+      <CommunityEventParticipation event={event.communityEvent} />
+    </>}
+    {event.closedText && <p><strong>休館日（お休み）：</strong>{event.closedText}は会場が休業するため入場できません。</p>}
+    {event.participationNote && <p class="participation-note">{event.participationNote}{event.participationCheckedAt && <>（確認日：{event.participationCheckedAt}）</>}</p>}
+    {!event.communityEvent && <p>受付開始時刻や入場条件は変更される場合があります。来場前に最新の案内をご確認ください。</p>}
+    {event.id.startsWith('chiikawa-pocket5-') && <p class="line-notice"><strong>注意：</strong>この整理券は通常の「ちいかわPOP UP STORE公式LINE」ではなく、<strong>「ちいかわぽけっと公式LINE」</strong>からの申し込みとなります。事前にお申し込み用アカウントの友だち追加・登録をご確認ください。</p>}
+    {officialUrl && <p><a href={officialUrl} target="_blank" rel="noopener noreferrer">公式の注意事項・入場案内を見る ↗</a></p>}
+    {event.xNotices.length > 0 && <section aria-labelledby="x-ticket-notices-title">
+      <h3 id="x-ticket-notices-title">公式Xの整理券案内</h3>
+      <ul>{event.xNotices.map(notice => <li>
+        {formatShortDate(notice.visitOn)}入場分 ／ 整理券が必要
+      </li>)}</ul>
+      <ul>{xSources.map(source => <li>
+        <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">公式Xの告知を見る ↗</a>
+        {source.officialPage && <> ／ <a href={source.officialPage} target="_blank" rel="noopener noreferrer">主催者の会場案内 ↗</a></>}
+      </li>)}</ul>
+    </section>}
+    <div data-ticket-applications>
+    {event.collectedLinks.length > 0 && <section class="collected-links" aria-labelledby="line-links-title">
+      <h3 id="line-links-title">日程別の整理券申込先</h3>
+      <ul>
+        {event.collectedLinks.map(({ start, end, url, observed }) => (
+          <li data-ticket-visit-start={start} data-ticket-visit-end={end} data-observed-visit={observed ? '' : undefined}
+            data-line-key={publicLineTicketKey(url)}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {formatShortDate(start)}{start !== end && `〜${formatShortDate(end)}`}入場分{observed && observed.method !== '整理券' ? `（${observed.method}）` : ''}を申し込む ↗
+            </a>
+            {observed && <details>
+              <summary>LINEで確認した入場枠</summary>
+              <ul>{observed.slots.map(({ slot, startsAt }) => <li>{slot.replace('-', '〜')}{startsAt
+                ? ` ／ 受付 ${formatShortDate(startsAt.slice(0, 10))} ${startsAt.slice(11, 16)}から` : ''}</li>)}</ul>
+            </details>}
+          </li>
+        ))}
+      </ul>
+      <p data-ticket-no-date hidden>この入場日専用の申込先は掲載されていません。</p>
+      <button class="all-ticket-dates" type="button" hidden>すべての対象日を表示</button>
+      <p class="hint">公式LINEで空き状況と受付条件をご確認ください。</p>
+    </section>}
+    {event.applicationUrl && !event.collectedLinks.some(link => link.url === event.applicationUrl) ? <div data-direct-ticket-fallback={event.isLineFriendUrl ? undefined : ''}><a class="ticket-link" href={event.applicationUrl} target="_blank" rel="noopener noreferrer">{event.isLineFriendUrl ? '公式LINEを追加して申し込む' : '整理券を申し込む'} ↗</a><p class="hint">{event.isLineFriendUrl ? 'LINEの友だち追加後、トーク画面から希望会場・日時を選んで応募します。友だち追加だけでは応募完了になりません。' : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEミニアプリの予約画面が直接開きます。' : '公式の申込画面が開きます。'}</p></div> : event.collectedLinks.length ? null : event.communityEvent ? <p>{event.communityEvent.admission.ticket === 'none' ? '事前申込は不要です。会場での参加方法は公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'same-day' ? '受付は当日会場で行われます。配布場所や定員は変更される場合があるため、来場前に公式案内をご確認ください。' : event.communityEvent.admission.ticket === 'required-entry' ? 'パークへの入場チケットが必要です。営業時間・販売状況・入場条件は来場前に公式案内をご確認ください。' : '事前申込や当日受付の有無は確認できていません。参加方法を公式案内でご確認ください。'}</p> : event.hasArticle ? <p>申込方法や入場条件は記事と公式案内をご確認ください。</p> : <p>参加方法や入場条件は公式案内をご確認ください。</p>}
+    </div>
+    <p><a href={event.communityEvent || !event.hasArticle ? '/events/#venues' : `${event.articleUrl}`}>{event.communityEvent || !event.hasArticle ? 'イベント一覧へ戻る' : '会場の記事で詳しく確認する'}</a></p>
+    {!event.communityEvent && event.reminder && <section aria-labelledby="reminder-title">
+      <h3 id="reminder-title">整理券の通知設定</h3>
+      <TicketReminder eventId={event.id} />
+      <p><a href="/notifications/">通知の設定を管理する</a></p>
+    </section>}
+    {!event.communityEvent && !event.reminder && (event.applicationUrl || event.collectedLinks.length > 0) && <p class="notification-note">この会場はちいそくの整理券通知の対象外です。受付方法は公式案内をご確認ください。</p>}
+    {event.communityEvent && <p class="notification-note">当日会場で整理券を配布する催事は、オンライン受付開始のプッシュ通知対象外です。</p>}
+  </div>
+</template>
+<style>
+  .collected-links { margin-block: 20px; padding: 12px 16px; background: var(--cream); border-radius: 12px; }
+  .collected-links h3 { margin: 0; font-size: 18px; }
+  .collected-links ul { margin: 4px 0; padding: 0; list-style: none; }
+  .collected-links a, .all-ticket-dates { display: inline-flex; align-items: center; min-height: 44px; color: var(--pink); }
+  .all-ticket-dates { border: none; background: none; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+  .all-ticket-dates[hidden] { display: none; }
+  .collected-links .hint { margin: 4px 0 0; }
+  .line-notice { padding: 12px 16px; background: var(--cream); border-left: 4px solid var(--pink); border-radius: 6px; font-size: 14px; line-height: 1.7; }
+  #ticket-viewer-title { font-size: clamp(24px, 4vw, 36px); line-height: 1.4; }
+  .lead { font-weight: 700; }
+  .event-venue { font-size: 14px; }
+  .ticket-link { display: block; width: fit-content; margin: 28px auto 8px; padding: 14px 24px; border-radius: 28px; background: var(--pink); color: white; font-weight: 700; text-decoration: none; text-align: center; }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; }
+  .event-time { font-weight: 700; }
+  .notification-note { color: var(--muted); font-size: 14px; }
+  .ticket-confirm p { line-height: 1.7; }
+  .official-link { color: var(--pink); font-weight: 700; }
+  .ticket-confirm button { display: block; margin: 20px 0 0; padding: 12px 28px; min-height: 44px; border: 0; border-radius: 24px; background: var(--pink); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+  .confirmation-note { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+</style>
