@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T15:00:15+09:00",
+  "updatedAt": "2026-12-21T17:00:03+09:00",
   "reports": [
     {
       "id": "mogumogu-otaru-sold-out-reported-2134638427589267942",
@@ -2696,7 +2696,15 @@
       "timing": "開店前",
       "edition": "",
       "sourceUrl": "https://x.com/kiddyevent/status/2134451584730067242",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）"
+      ]
     },
     "chiikawa-land-yokohama": {
       "reportedAt": "2026-12-17T21:01:56+09:00",
