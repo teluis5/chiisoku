@@ -25,6 +25,10 @@ export type ShopItem = {
   };
 };
 
+// Confirmed independently for both restaurants. A different rule belongs on the individual store.
+export const restaurantShopping = 'ちいかわレストランの併設ショップは、食事用の予約整理券がなくても利用できます。混雑時はショップ用の入場整理券が発行される場合があります。';
+const restaurantAdmission = '食事を予約するときは、ローソンチケットで会場名と来店日を確認しましょう。' + restaurantShopping;
+
 export const shops: ShopItem[] = [
   // 北海道・東北
   {
@@ -184,7 +188,7 @@ export const shops: ShopItem[] = [
       access: '池袋駅直結の池袋PARCO本館へ入り、7階を目指します。',
       accessUrl: 'https://ikebukuro.parco.jp/info/',
       tip: 'カフェとショップは閉店時間が異なります。夜に食事と買い物を楽しみたい方は、料理の注文とショップでの買い物を済ませる時間を先に決めておきましょう。',
-      admission: '飲食の予約方法はカフェの案内で確認できます。併設ショップは飲食用の予約整理券がなくても利用できますが、混雑時はショップ用の入場整理券が発行される場合があります。',
+      admission: restaurantAdmission,
       admissionUrl: 'https://cafe.parco.jp/event/reservation/chiikawarestaurant_tokyo?area=029439',
       nearby: ['chiikawa-land-ikebukuro'],
     },
@@ -400,7 +404,7 @@ export const shops: ShopItem[] = [
       access: 'おもろまち駅前からカリー観光のシャトルバスが利用できます。施設には無料駐車場もあります。',
       accessUrl: 'https://www.parcocity.jp/access/',
       tip: '沖縄限定メニューがあるレストランです。同じグリーンゾーンの3階にはシーサーのおみやげやさんがあります。',
-      admission: '飲食の予約方法はカフェの案内で確認できます。併設ショップは飲食用の予約整理券がなくても利用できますが、混雑時はショップ用の入場整理券が発行される場合があります。',
+      admission: restaurantAdmission,
       admissionUrl: 'https://cafe.parco.jp/event/reservation/chiikawarestaurant_okinawa?area=030528',
       nearby: ['shisa-omiyage'],
     },

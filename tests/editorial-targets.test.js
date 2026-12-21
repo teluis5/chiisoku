@@ -25,7 +25,11 @@ test('each store guide has a distinct identity, address, access and official sou
     if (!shop.visit) continue;
     assert.equal(getShopPath(shop.id), '/shops/' + shop.id + '/');
     assert.ok(shop.openingHours && shop.officialUrl && shop.visit.address && shop.visit.access && shop.visit.tip);
-    assert.ok(editorialTargets.some(target => target.path === getShopPath(shop.id)));
+    const target = editorialTargets.find(entry => entry.path === getShopPath(shop.id));
+    assert.ok(target);
+    for (const url of [shop.officialUrl, shop.visit.accessUrl, shop.visit.tipUrl, shop.visit.admissionUrl]) {
+      if (url) assert.ok(target.sources.includes(url), shop.id + ' should match the shop source ' + url);
+    }
     assert.ok(!shop.temporary);
   }
   assert.equal(getShopPath('chiikawa-park-ikebukuro'), '/chiikawa-park/');

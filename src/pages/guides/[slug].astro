@@ -6,7 +6,7 @@ import GuideVenues from '../../components/GuideVenues.astro';
 import GuideShops from '../../components/GuideShops.astro';
 import { guides } from '../../data/guides';
 import { venueEvents } from '../../data/event-catalog';
-import { shops } from '../../data/shops';
+import { getShopPath, restaurantShopping, shopIndex, shops } from '../../data/shops';
 
 export function getStaticPaths() {
   return guides.filter(guide => guide.slug !== 'releases').map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
@@ -17,6 +17,7 @@ const venues = venueEvents.filter(e => e.seriesLabel === guide.label);
 const land = shops.filter(shop => shop.brand === 'ちいかわらんど');
 const regions = [...new Set(land.map(shop => shop.area))];
 const bakery = shops.filter(shop => shop.id.startsWith('chiikawa-bakery-'));
+const restaurants = shops.filter(shop => shop.id.startsWith('chiikawa-restaurant-') && shop.visit);
 const market = [
   { name: '発売商品', date: '2026-12-18', path: '20261218', text: '「優しくなったうさぎとお守りセット」やラバーストラップキーホルダーを掲載。一部は先行予約商品です。' },
   { name: '予約商品', date: '2026-12-11', path: 'pre20261211', text: 'ちいかわクリニック「歯なみんなのマスコット」など。注文できる期間と発送予定を商品ごとに確認しましょう。' },
@@ -88,11 +89,34 @@ const market = [
       <p>上の記録は<a href="https://chiikawamarket.jp/" data-official>ちいかわマーケット ↗</a>のものです。店頭は<a href="/stock/">店舗別の公式投稿</a>で確認できます。楽天市場やAmazonを含め、販売先ごとに品ぞろえや在庫が異なります。</p>
     </section>
   </>}
-  <p class="checked">掲載情報の確認日　<time datetime="2026-12-13">2026年12月13日</time></p>
   {guide.slug === 'restaurant' && <>
-    <section><h2>池袋PARCOで食事をする</h2><p>本館7階の「ちいかわレストラン」は予約整理券の案内があります。希望する日と人数を決めたら、電子チケットの集合時刻と券種を確認しましょう。</p><a href="https://cafe.parco.jp/event/reservation/chiikawarestaurant_tokyo?area=029439" data-official>パルコの予約・入店案内 ↗</a></section>
-    <section><h2>グッズショップに行く</h2><p>併設ショップは食事用の予約整理券がなくても利用できます。混雑時にショップ専用の整理券が出る場合があるので、来店日の公式案内も確認してください。</p><a href="/guides/trip/">池袋の別会場と回る順番を見る →</a></section>
+    <section>
+      <h2>グッズだけ買うときも予約が必要？</h2>
+      <p>{restaurantShopping}</p>
+      <p>食事の予約がある日でも、ショップに入れる時間は別に確認しておくと安心です。先に買い物をする場合は、予約した席の集合時刻に間に合うようにしましょう。</p>
+    </section>
+    <section>
+      <h2>食事をする店舗を選ぶ</h2>
+      <p>行きたい店舗の案内から、希望日の予約方法を確認できます。ローソンチケットでは、会場名と来店日を確かめてから人数に合う券種を選んでください。</p>
+      <div class="cards">
+        {restaurants.map(shop => <article>
+          <h3>{shop.name}</h3>
+          <p>{shop.place}</p>
+          <p><strong>通常営業</strong>　{shop.openingHours}</p>
+          <p><a href={getShopPath(shop.id) + '#admission'}>この店舗の入店方法・予約案内 →</a></p>
+          <p><a href={getShopPath(shop.id) + '#access'}>地図・アクセス →</a></p>
+          {shop.visit!.nearby?.map(id => <p>同じ建物で寄れるお店<br />
+            <a href={getShopPath(id)}>{shopIndex.get(id)!.name}（{shopIndex.get(id)!.place}）→</a>
+          </p>)}
+        </article>)}
+      </div>
+      <p>年末年始や休館日は営業時間が変わる場合があります。来店前に店舗の公式案内をご確認ください。</p>
+      <a href="/guides/trip/">池袋の別会場と回る順番を見る →</a>
+    </section>
   </>}
+  <p class="checked">掲載情報の確認日　{guide.slug === 'restaurant'
+    ? <time datetime="2026-12-21">2026年12月21日</time>
+    : <time datetime="2026-12-13">2026年12月13日</time>}</p>
   {guide.slug === 'gifts' && <>
     <section><h2>相手の推しと使い方を決める</h2><p>1,000円前後なら持ち歩ける文具やステッカー、3,000円前後ならポーチやタオルが候補です。予算は送料も含めて決めましょう。ランダム封入や他作品との選択式の商品は、キャラクター名と選択肢を購入前に確かめてください。</p><p><a href="/oshi/">推しキャラ別の記事 →</a>　<a href="/items/">楽天市場・Amazonの一覧 →</a>　<a href="/guides/market/">公式通販の選び方 →</a></p></section>
     <section><h2>飾る場所とサイズから選ぶ</h2><p>アクリルスタンドや立体グッズは、台座を含む奥行きと高さを測ってケースを選びます。ぬいぐるみは直射日光を避け、入れ替えやすい棚を。小物は仕切り付きのケースにまとめると、同じシリーズを並べ替えやすくなります。</p></section>

@@ -19,7 +19,8 @@ const targets = [
   }),
   ...shops.filter(shop => shop.visit).map(shop => ({
     path: '/shops/' + shop.id + '/', kind: 'shop', title: shop.name,
-    summary: shop.prefecture + ' ' + shop.place, sources: [shop.officialUrl],
+    summary: shop.prefecture + ' ' + shop.place,
+    sources: [shop.officialUrl, shop.visit?.accessUrl, shop.visit?.tipUrl, shop.visit?.admissionUrl].filter(Boolean),
     body: { visit: shop.visit, openingHours: shop.openingHours, openedOn: shop.openedOn },
   })),
   ...features.filter(feature => feature.url !== '/guides/releases/').map(feature => ({
