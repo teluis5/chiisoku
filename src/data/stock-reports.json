@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T10:00:04+09:00",
+  "updatedAt": "2026-12-21T12:46:05+09:00",
   "reports": [
     {
       "id": "mogumogu-otaru-sold-out-reported-2134638427589267942",
@@ -14,6 +14,118 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134638427589267942"
+    },
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-sold-out-reported-2134619008288927820",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T20:56:45+09:00",
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "2サイズ巾着セット",
+        "3枚セットタオル",
+        "4枚入りマイナンバーカードケース",
+        "Tシャツ",
+        "【カプセルトイ】ナースなみんなのおしごと缶バッジ",
+        "【カプセルトイ】ナースなみんなのアクリルスタンド",
+        "うがいしよう！ウイルスなオデのミニミニマスコット3個セット",
+        "おくすりになっちゃったポーチ",
+        "おだいじにね。マスコット（カブトムシ）",
+        "おだいじにね。マスコット（ナースなあのこ）",
+        "おだいじにね。マスコット（ナースなうさぎ）",
+        "おだいじにね。マスコット（ナースなくりまんじゅう）",
+        "おだいじにね。マスコット（ナースなちいかわ）",
+        "おだいじにね。マスコット（ナースなシーサー）",
+        "おだいじにね。マスコット（ナースなハチワレ）",
+        "おだいじにね。マスコット（ナースなモモンガ）",
+        "おだいじにね。マスコット（ナースなラッコ）",
+        "おだいじにね。マスコット（ナースな古本屋）",
+        "お薬手帳＆診察券カバー（まけるもんか～！！！）",
+        "お薬手帳＆診察券カバー（ナースなみんな）",
+        "こんな時は！！ホログラムステッカーセット",
+        "そのままかざれる！B4ポスター",
+        "ないぞういろいろチャームマーカー",
+        "ないぞういろいろホログラムフレークシール",
+        "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+        "ぬいぐるみも入る！おくすり袋風なポーチ",
+        "のみすぎ注意守り",
+        "ぷっくりアクリルマグネット",
+        "ぷっくりアクリルマグネット（カブトムシ）",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+        "もこもこソックス22-25cm（一部の種類）",
+        "われわれにおまかせください。マスコット（ドクターなうさぎ）",
+        "われわれにおまかせください。マスコット（ドクターなラッコ）",
+        "アクリルチャームセット（対象の種類は公式画像参照）",
+        "エプロン",
+        "ガラス瓶守り",
+        "クリアファイル",
+        "シャカシャカキーホルダー",
+        "ショルダーエコバッグ",
+        "ジェットストリーム（対象の種類は公式画像参照）",
+        "スウェットカーディガン",
+        "タオルクリニックロゴ（ホワイト）",
+        "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+        "トレーディングこそっとひとことコメントミニキーホルダー",
+        "トレーディングつながる！ミニケース",
+        "トレーディングスライダーポーチ",
+        "トレーディングポスター風きらきらカード",
+        "トートバッグ",
+        "ナースなみんなのアクリルバインダー付きメモ",
+        "ナースなみんなのショルダーポケットポーチ",
+        "ナースなビーズストラップ",
+        "ネックストラップ",
+        "ハンドタオル（対象の種類は公式画像参照）",
+        "パタパタメモ",
+        "フェイスタオル（ネバーギブアップぼっちゃり）",
+        "ペン＆歯ブラシポーチ",
+        "ポケッタブルエコバッグ",
+        "マシュマロ缶",
+        "マルチケース",
+        "マルチケース ドクターズインタビュー ホワイト",
+        "マルチケース 視力検査 クリーム",
+        "ミニバスタオル",
+        "メタルクリアファイル",
+        "ユニセックスボクサーパンツ",
+        "リール付きキーケース",
+        "レイヤーアクリルスタンド",
+        "レンチキュラートートバッグ レントゲン グレー",
+        "レントゲンだもん！ 光る3Dマグネット",
+        "レントゲンなみんなの蓄光ステッカーセット",
+        "レントゲンなレンチキュラーキーホルダー",
+        "手を洗おう！バイキンなゴブリンのミニマスコット2個セット",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（ポシェットの鎧さん）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）",
+        "目を大切にウォールステッカー",
+        "紙コップみたいなメラミンカップ",
+        "絆創膏風フレークシール",
+        "絶対よくなる守り",
+        "臓器豆皿",
+        "蓄光ウォールステッカー",
+        "血行促進リラクシングウェア おだいじにね。 ピンク",
+        "血行促進リラクシングウェア もしかして・・・食べ過ぎ？ グレー",
+        "視力検査なデイリーユーストート",
+        "負け知らず守り",
+        "近況報告マグネット（お休み）",
+        "近況報告マグネット（休憩中）",
+        "近況報告マグネット（呼び出し中）",
+        "近況報告マグネット（巡回中）",
+        "近況報告マグネット（通院）",
+        "長袖Tシャツ 歯なちいかわたち ブラック",
+        "長袖Tシャツ（カロリーオーバー／ホワイト）",
+        "食べるのが楽しいお茶碗とレンゲセット"
+      ],
+      "note": "公式画像の告知時点の情報です。現在の販売状況は未確認です。",
+      "sourceLabel": "キデイランド催事 公式X",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820"
     },
     {
       "id": "chiikawa-land-fukuoka-sold-out-reported-2134602843101561156",
@@ -225,6 +337,91 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134457041846706470"
+    },
+    {
+      "id": "chiikawa-clinic-nagoya-2026-sold-out-reported-2134451584730067242",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T09:51:28+09:00",
+      "storeId": "chiikawa-clinic-nagoya-2026",
+      "storeName": "ちいかわクリニック 名古屋パルコ催事",
+      "region": "北陸・東海",
+      "products": [
+        "2サイズ巾着セット",
+        "3枚セットタオル（対象の種類は公式画像参照）",
+        "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+        "Tシャツ（一部の種類）",
+        "【カプセルトイ】ナースなみんなのおしごと缶バッジ",
+        "【カプセルトイ】ナースなみんなのアクリルスタンド",
+        "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+        "おだいじにね。マスコット（ナースな古本屋）",
+        "お薬手帳＆診察券カバー（対象の種類は公式画像参照）",
+        "こんな時は！！ホログラムステッカーセット",
+        "そのままかざれる！B4ポスター（一部の種類）",
+        "ないぞういろいろチャームマーカー（対象の種類は公式画像参照）",
+        "ないぞういろいろホログラムフレークシール",
+        "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+        "ぬいぐるみも入る！おくすり袋風なポーチ",
+        "のみすぎ注意守り",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+        "われわれにおまかせください。マスコット（ドクターなラッコ）",
+        "アクリルチャームセット（対象の種類は公式画像参照）",
+        "ガラス瓶守り",
+        "シャカシャカキーホルダー（対象の種類は公式画像参照）",
+        "ジェットストリーム（対象の種類は公式画像参照）",
+        "スウェットカーディガン（対象の種類は公式画像参照）",
+        "スマホに貼れるサイズのステッカー（一部の種類）",
+        "タオルクリニックロゴ（ホワイト）",
+        "ダイカットマスキングテープ（ナースなみんな）",
+        "トレーディングこそっとひとことコメントミニキーホルダー",
+        "トレーディングスライダーポーチ",
+        "トレーディングポスター風きらきらカード",
+        "トートバッグ（対象の種類は公式画像参照）",
+        "ナースなみんなのアクリルバインダー付きメモ",
+        "ナースなみんなのショルダーポケットポーチ",
+        "ナースなビーズストラップ（対象の種類は公式画像参照）",
+        "ネックストラップ（対象の種類は公式画像参照）",
+        "ハンドタオル（対象の種類は公式画像参照）",
+        "パタパタメモ",
+        "フェイスタオル（ネバーギブアップぼっちゃり）",
+        "ペン＆歯ブラシポーチ",
+        "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+        "マルチケース",
+        "マルチケース ドクターズインタビュー ホワイト",
+        "ミニバスタオル",
+        "メタルクリアファイル（対象の種類は公式画像参照）",
+        "ユニセックスボクサーパンツ（対象の種類は公式画像参照）",
+        "リール付きキーケース（対象の種類は公式画像参照）",
+        "レイヤーアクリルスタンド（採血シュババ）",
+        "レイヤーアクリルスタンド（注射するか）",
+        "レイヤーアクリルスタンド（食べるの楽しいですか～？）",
+        "レンチキュラートートバッグ レントゲン グレー",
+        "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+        "レントゲンなみんなの蓄光ステッカーセット",
+        "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+        "歯なみんなのマスコット（うさぎ）",
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（モモンガ）",
+        "歯なみんなのマスコット（ラッコ）",
+        "歯なみんなのマスコット（古本屋）",
+        "紙コップみたいなメラミンカップ",
+        "絆創膏風フレークシール",
+        "絶対よくなる守り",
+        "臓器豆皿（一部の種類）",
+        "蓄光ウォールステッカー",
+        "血行促進リラクシングウェア おだいじにね。 ピンク",
+        "血行促進リラクシングウェア もしかして・・・食べ過ぎ？ グレー",
+        "視力検査なデイリーユーストート",
+        "負け知らず守り",
+        "近況報告マグネット（お休み）",
+        "近況報告マグネット（休憩中）",
+        "近況報告マグネット（巡回中）",
+        "食べるのが楽しいお茶碗とレンゲセット"
+      ],
+      "note": "公式画像の告知時点の情報です。現在の販売状況は未確認です。",
+      "sourceLabel": "キデイランド催事 公式X",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134451584730067242"
     },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2134281506784997616",
@@ -917,6 +1114,57 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133822877887770729"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2133728963717476715",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T10:00:02+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "B5リングノート",
+        "Tシャツ",
+        "はちみつ",
+        "はちみつ入りブルーベリーシロップ",
+        "アドベントカレンダー",
+        "エコバッグ（対象の種類は公式画像参照）",
+        "エプロン",
+        "キャップ",
+        "キャンディ入り巾着（一部の種類）",
+        "クッキー缶（一部の種類）",
+        "クルーソックス（対象の種類は公式画像参照）",
+        "コロネなマスコット（一部の種類）",
+        "サコッシュ",
+        "サンドなマスコット（一部の種類）",
+        "ジャガードハンドタオル（一部の種類）",
+        "ジャム（一部の種類）",
+        "スクイーズ（一部の種類）",
+        "スタッフさんなマスコット（一部の種類）",
+        "スマホに貼れるサイズのクラフト素材ステッカー（一部の種類）",
+        "トレー（一部の種類）",
+        "トートバッグ",
+        "ニットカーディガン",
+        "ハニーレモネードベースセット",
+        "バンダナ",
+        "パンみたいなお顔ポーチ",
+        "パンみたいなもちもちマスコット（一部の種類）",
+        "マグカップ（クリスマス）",
+        "ミニトレー",
+        "ランチトート",
+        "ランチョンマット",
+        "ランチ巾着",
+        "抹茶バター",
+        "撥水プレート（対象の種類は公式画像参照）",
+        "撥水マグカップ（対象の種類は公式画像参照）",
+        "紅茶缶（期間限定商品の一部）",
+        "素焼きコースター（一部の種類）",
+        "耐熱ガラスマグカップ（一部の種類）",
+        "長袖Tシャツ"
+      ],
+      "note": "公式画像の告知時点の情報です。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133728963717476715"
     },
     {
       "id": "mogumogu-kawagoe-restock-announced-2133700943191634412",
@@ -2866,5 +3114,887 @@
       }
     ]
   },
-  "imageStockSnapshots": []
+  "imageStockSnapshots": [
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-2134619008288927820",
+      "reportedAt": "2026-12-20T20:56:45+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "channel": "store",
+      "items": [
+        {
+          "name": "2サイズ巾着セット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "3枚セットタオル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "4枚入りマイナンバーカードケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "Tシャツ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "【カプセルトイ】ナースなみんなのおしごと缶バッジ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "【カプセルトイ】ナースなみんなのアクリルスタンド",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "うがいしよう！ウイルスなオデのミニミニマスコット3個セット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（カブトムシ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなあのこ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなうさぎ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなくりまんじゅう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなちいかわ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなシーサー）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなハチワレ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなモモンガ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなラッコ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースな古本屋）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "お薬手帳＆診察券カバー（まけるもんか～！！！）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "お薬手帳＆診察券カバー（ナースなみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "こんな時は！！ホログラムステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "そのままかざれる！B4ポスター",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ないぞういろいろチャームマーカー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ないぞういろいろホログラムフレークシール",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！おくすり袋風なポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "のみすぎ注意守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぷっくりアクリルマグネット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぷっくりアクリルマグネット（カブトムシ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "もこもこソックス22-25cm（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "われわれにおまかせください。マスコット（ドクターなうさぎ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "われわれにおまかせください。マスコット（ドクターなラッコ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "アクリルチャームセット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "エプロン",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ガラス瓶守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "クリアファイル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "シャカシャカキーホルダー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ショルダーエコバッグ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ジェットストリーム（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スウェットカーディガン",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "タオルクリニックロゴ（ホワイト）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングこそっとひとことコメントミニキーホルダー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングつながる！ミニケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングスライダーポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングポスター風きらきらカード",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トートバッグ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなみんなのアクリルバインダー付きメモ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなみんなのショルダーポケットポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなビーズストラップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ネックストラップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ハンドタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "パタパタメモ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "フェイスタオル（ネバーギブアップぼっちゃり）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マシュマロ缶",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース ドクターズインタビュー ホワイト",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ミニバスタオル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "メタルクリアファイル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "リール付きキーケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レンチキュラートートバッグ レントゲン グレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなみんなの蓄光ステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなレンチキュラーキーホルダー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "手を洗おう！バイキンなゴブリンのミニマスコット2個セット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（うさぎ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（くりまんじゅう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ちいかわ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（シーサー）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ハチワレ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ポシェットの鎧さん）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（モモンガ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ラッコ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（古本屋）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "目を大切にウォールステッカー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絆創膏風フレークシール",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絶対よくなる守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "臓器豆皿",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "蓄光ウォールステッカー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "血行促進リラクシングウェア おだいじにね。 ピンク",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "血行促進リラクシングウェア もしかして・・・食べ過ぎ？ グレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "視力検査なデイリーユーストート",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "負け知らず守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（お休み）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（休憩中）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（呼び出し中）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（巡回中）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（通院）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "長袖Tシャツ 歯なちいかわたち ブラック",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "長袖Tシャツ（カロリーオーバー／ホワイト）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "食べるのが楽しいお茶碗とレンゲセット",
+          "status": "sold-out-reported"
+        }
+      ]
+    },
+    {
+      "id": "chiikawa-clinic-nagoya-2026-2134451584730067242",
+      "reportedAt": "2026-12-20T09:51:28+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2134451584730067242",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-nagoya-2026",
+      "storeName": "ちいかわクリニック 名古屋パルコ催事",
+      "region": "北陸・東海",
+      "channel": "store",
+      "items": [
+        {
+          "name": "2サイズ巾着セット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "3枚セットタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "Tシャツ（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "【カプセルトイ】ナースなみんなのおしごと缶バッジ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "【カプセルトイ】ナースなみんなのアクリルスタンド",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースな古本屋）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "お薬手帳＆診察券カバー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "こんな時は！！ホログラムステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "そのままかざれる！B4ポスター（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ないぞういろいろチャームマーカー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ないぞういろいろホログラムフレークシール",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！おくすり袋風なポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "のみすぎ注意守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "われわれにおまかせください。マスコット（ドクターなラッコ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "アクリルチャームセット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ガラス瓶守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "シャカシャカキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ジェットストリーム（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スウェットカーディガン（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スマホに貼れるサイズのステッカー（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "タオルクリニックロゴ（ホワイト）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ダイカットマスキングテープ（ナースなみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングこそっとひとことコメントミニキーホルダー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングスライダーポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングポスター風きらきらカード",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トートバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなみんなのアクリルバインダー付きメモ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなみんなのショルダーポケットポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ナースなビーズストラップ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ネックストラップ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ハンドタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "パタパタメモ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "フェイスタオル（ネバーギブアップぼっちゃり）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース ドクターズインタビュー ホワイト",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ミニバスタオル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "メタルクリアファイル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "リール付きキーケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（採血シュババ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（注射するか）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（食べるの楽しいですか～？）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レンチキュラートートバッグ レントゲン グレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなみんなの蓄光ステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（うさぎ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ちいかわ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ハチワレ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（モモンガ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（ラッコ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "歯なみんなのマスコット（古本屋）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絆創膏風フレークシール",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絶対よくなる守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "臓器豆皿（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "蓄光ウォールステッカー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "血行促進リラクシングウェア おだいじにね。 ピンク",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "血行促進リラクシングウェア もしかして・・・食べ過ぎ？ グレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "視力検査なデイリーユーストート",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "負け知らず守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（お休み）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（休憩中）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（巡回中）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "食べるのが楽しいお茶碗とレンゲセット",
+          "status": "sold-out-reported"
+        }
+      ]
+    },
+    {
+      "id": "chiikawa-bakery-omokado-2133728963717476715",
+      "reportedAt": "2026-12-18T10:00:02+09:00",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133728963717476715",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "keywords": [],
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "B5リングノート",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "Tシャツ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "はちみつ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "はちみつ入りブルーベリーシロップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "アドベントカレンダー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "エコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "エプロン",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "キャップ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "キャンディ入り巾着（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "クッキー缶（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "クルーソックス（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "コロネなマスコット（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "サコッシュ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "サンドなマスコット（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ジャガードハンドタオル（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ジャム（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スクイーズ（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スタッフさんなマスコット（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スマホに貼れるサイズのクラフト素材ステッカー（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレー（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トートバッグ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ニットカーディガン",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ハニーレモネードベースセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "バンダナ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "パンみたいなお顔ポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "パンみたいなもちもちマスコット（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マグカップ（クリスマス）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ミニトレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ランチトート",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ランチョンマット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ランチ巾着",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "抹茶バター",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "撥水プレート（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "撥水マグカップ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紅茶缶（期間限定商品の一部）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "素焼きコースター（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "耐熱ガラスマグカップ（一部の種類）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "長袖Tシャツ",
+          "status": "sold-out-reported"
+        }
+      ]
+    }
+  ]
 }
