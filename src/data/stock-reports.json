@@ -1,6 +1,63 @@
 {
-  "updatedAt": "2026-12-21T17:00:03+09:00",
+  "updatedAt": "2026-12-22T06:00:05+09:00",
   "reports": [
+    {
+      "id": "chiikawa-land-solamachi-sold-out-reported-2134974718365384936",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T20:30:13+09:00",
+      "storeId": "chiikawa-land-solamachi",
+      "storeName": "ちいかわらんど 東京スカイツリータウン・ソラマチ店",
+      "region": "関東",
+      "products": [
+        "クリスマスの精マスコット（ハチワレ）",
+        "クリスマスの精マスコット（うさぎ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134974718365384936"
+    },
+    {
+      "id": "chiikawa-land-shinjuku-sold-out-reported-2134963142128279851",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T19:44:13+09:00",
+      "storeId": "chiikawa-land-shinjuku",
+      "storeName": "ちいかわらんど 新宿店",
+      "region": "関東",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134963142128279851"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2134957543005061227",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T19:21:58+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "クリスマスの精マスコット（うさぎ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134957543005061227"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2134861789812924567",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T13:01:29+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "ラバーストラップキーホルダー（古本屋）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134861789812924567"
+    },
     {
       "id": "mogumogu-otaru-sold-out-reported-2134638427589267942",
       "status": "sold-out-reported",
@@ -2647,15 +2704,11 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-20T20:56:45+09:00",
+      "reportedAt": "2026-12-21T20:35:28+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820",
-      "soldOutProducts": [
-        "4枚入りマイナンバーカードケース",
-        "ジェットストリーム",
-        "マルチケース"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2134976040602878323",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
       "reportedAt": "2026-12-18T22:02:12+09:00",
@@ -2914,6 +2967,17 @@
   },
   "clinicInventoryHistory": {
     "chiikawa-clinic-hiroshima-2026": [
+      {
+        "reportedAt": "2026-12-20T20:56:45+09:00",
+        "timing": "閉店時",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820",
+        "soldOutProducts": [
+          "4枚入りマイナンバーカードケース",
+          "ジェットストリーム",
+          "マルチケース"
+        ]
+      },
       {
         "reportedAt": "2026-12-18T20:41:51+09:00",
         "timing": "閉店時",
