@@ -21,6 +21,12 @@ Get-ScheduledTaskInfo -TaskName 'Chiisoku Official X Updates'
 Get-Content -LiteralPath '5_script/data/chiisoku_x_updates/pipeline.log' -Tail 40
 ```
 
+レビューと公開判定は、ワークスペースの `5_script/data/chiisoku_x_updates/` に保存する。
+
+- `article-reviews.html` でレビュー結果を一覧できる。
+- `reviews/<投稿ID>.md` に投稿ごとのレビュー本文、`reviews/<投稿ID>.json` に判定用データがある。
+- `publication/<投稿ID>.json` で公開、保留、見送りなどの処理状態を確認できる。
+
 記事の候補だけを手動でレビューする場合は、初期化済みのワークスペースで次を実行する。レビュー結果はローカルに保存される。
 
 ```powershell

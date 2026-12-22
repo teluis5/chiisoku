@@ -14,12 +14,26 @@
 
 Windowsタスク `Chiisoku Official Market Monitor` はログオン中の9時と21時にCodex CLIを起動する。専用Chromeプロファイル、監視履歴、ログは `%LOCALAPPDATA%\Chiisoku\OfficialMarket\` に保存する。確認画面が表示されたときは本人が対応してから監視を再実行する。
 
-ローカル確認やタスクの登録は、サイトリポジトリのルートから行う。
+サイトリポジトリのルートで、目的に合う行を1つ選んで実行する。`-Open` は専用Chromeを開く。引数なしでは監視プログラムを直接1回実行し、`-Codex` では定期タスクと同じCodex CLI経由で実行する。
 
 ```powershell
 & '..\..\5_script\projects\chiisoku\run-official-market-monitor.ps1' -Open
+& '..\..\5_script\projects\chiisoku\run-official-market-monitor.ps1'
 & '..\..\5_script\projects\chiisoku\run-official-market-monitor.ps1' -Codex
+```
+
+定期タスクが未登録の環境では、次のコマンドで初回登録を行う。
+
+```powershell
 & '..\..\5_script\projects\chiisoku\register-official-market-monitor-task.ps1'
+```
+
+監視の実行ログは `%LOCALAPPDATA%\Chiisoku\OfficialMarket\logs\` の `monitor_*.log` にある。Codex CLI経由で監視を実行したときは、ツールの結果も同じ親フォルダ内の `cli-runs\` にJSONで保存される。
+
+以後の定期実行を止めるには、登録済みのWindowsタスクを無効化する。
+
+```powershell
+Disable-ScheduledTask -TaskName 'Chiisoku Official Market Monitor' -TaskPath '\'
 ```
 
 ## 公式根拠
