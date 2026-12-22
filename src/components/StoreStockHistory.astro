@@ -1,0 +1,30 @@
+---
+import type { StockProductEvent } from '../data/stock-reports';
+import { stockStatusLabel, stockNoteDetails, postTime, dateLabel } from '../data/store-stock-display';
+
+interface Props { events: StockProductEvent[] }
+const { events } = Astro.props;
+---
+<ol class="stock-timeline">
+  {events.map(event => <li data-report-id={event.reportId} class:list={['history-event', event.status]}>
+    <div class="history-event-top">
+      <span class="history-status">{stockStatusLabel(event)}</span>
+      <a class="history-post-link" href={event.sourceUrl} data-official target="_blank" rel="noopener noreferrer" aria-label={postTime(event.reportedAt) + ' 投稿の公式情報を開く'}><time datetime={event.reportedAt}>{postTime(event.reportedAt)} 投稿</time></a>
+    </div>
+    {event.restockDate && <p class="history-detail">{event.announcementWording === '再入荷予定' ? '再入荷予定日' : '告知された再入荷日'} <time datetime={event.restockDate}>{dateLabel(event.restockDate)}</time></p>}
+    {event.status === 'sold-out-reported' && event.note === '品切れとして告知。再入荷予定ですが、日付は未定です。' && <p class="history-detail">再入荷予定・日付未定</p>}
+    {stockNoteDetails(event.note, event.reportedAt, event.restockDate) && <p class="history-detail">{stockNoteDetails(event.note, event.reportedAt, event.restockDate)}</p>}
+  </li>)}
+</ol>
+<style>
+  .stock-timeline { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; }
+  .history-event { position: relative; margin-left: 4px; padding: 0 0 14px 16px; border-left: 2px solid #dfc7c3; }
+  .history-event:last-child { border-color: transparent; padding-bottom: 0; }
+  .history-event::before { content: ''; position: absolute; left: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #a43d61); }
+  .history-event.restock-announced::before, .history-event.restock-confirmed::before { background: #397968; }
+  .history-event-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .history-post-link { color: var(--accent, #a43d61); font-size: 12px; padding: 4px 2px; text-decoration: underline; text-underline-offset: 2px; }
+  .history-status { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #ffebef; color: #913a50; font-weight: 700; line-height: 1.5; }
+  .restock-announced .history-status, .restock-confirmed .history-status { background: #e0eee9; color: #2d6458; }
+  .history-detail { margin-top: 3px !important; color: var(--ink); line-height: 1.6; }
+</style>

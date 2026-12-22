@@ -109,7 +109,13 @@
         "lng": 141.006866,
         "area": "北海道小樽市堺町６番"
       }
-    }
+    },
+    "handles": [
+      "chiikawamgmg"
+    ],
+    "aliases": [
+      "ベビーカステラ小樽店"
+    ]
   },
   {
     "id": "chiikawa-land-koshigaya",
@@ -282,7 +288,8 @@
       "chiikawa_land"
     ],
     "aliases": [
-      "TOKYO Station"
+      "TOKYO Station",
+      "TOKYO_Station"
     ]
   },
   {
@@ -320,7 +327,7 @@
     "place": "新宿マルイ 本館1階",
     "locationKey": "新宿マルイ 本館",
     "openingHours": "11:00〜20:00（施設の通常営業時間）",
-    "officialUrl": "https://chiikawa-info.jp/magical_s.html",
+    "officialUrl": "https://chiikawa-info.jp/magical_store/shinjuku/index.html",
     "visit": {
       "address": "東京都新宿区新宿3-30-13",
       "access": "東京メトロ新宿三丁目駅から地下通路で本館地下1階へ入れます。売り場は1つ上の階です。",
@@ -659,7 +666,7 @@
     "place": "名古屋PARCO 東館地下1階",
     "locationKey": "名古屋PARCO 東館B1F",
     "openingHours": "10:00〜20:00（施設の物販フロア）",
-    "officialUrl": "https://chiikawa-info.jp/magical_s.html",
+    "officialUrl": "https://chiikawa-info.jp/magical_store/nagoya/index.html",
     "visit": {
       "address": "愛知県名古屋市中区栄3-29-1",
       "access": "地下鉄名城線の矢場町駅から名古屋PARCOに直結しています。東館地下1階へ進みます。",
@@ -831,7 +838,7 @@
     "place": "HEP FIVE 地下1階 14番",
     "locationKey": "HEP FIVE",
     "openingHours": "11:00〜21:00（施設の物販フロア）",
-    "officialUrl": "https://chiikawa-info.jp/magical_s.html",
+    "officialUrl": "https://chiikawa-info.jp/magical_store/umeda/index.html",
     "visit": {
       "address": "大阪府大阪市北区角田町5-15",
       "access": "阪急大阪梅田駅から徒歩約3分、JR大阪駅御堂筋口から徒歩約4分です。",
@@ -929,7 +936,13 @@
         "lng": 135.765961,
         "area": "京都府京都市中京区鍛冶屋町205番地"
       }
-    }
+    },
+    "handles": [
+      "chiikawamgmg"
+    ],
+    "aliases": [
+      "ベビーカステラ京都錦店"
+    ]
   },
   {
     "id": "chiikawa-park-store-osaka",
@@ -1085,8 +1098,14 @@
       "address": "沖縄県那覇市字鏡水150 那覇空港",
       "access": "ゆいレール那覇空港駅からは国内線側の2階連絡通路を通り、国際線エリアへ向かいます。",
       "accessUrl": "https://www.naha-airport.co.jp/flight/route/internal_arrival/",
-      "tip": "開店時にはスッパイマンやオリオンビールとのコラボ商品も案内されました。現在の在庫は未確認です。搭乗前に寄る場合は、利用便の搭乗口とお店の位置を確認しておきましょう。",
-      "checkedAt": "2026-12-21"
+      "tip": "お店は国際線エリア2階の区画2W-06にあります。搭乗前に寄る場合は、利用便の搭乗口との位置関係を確認しておきましょう。",
+      "checkedAt": "2026-12-21",
+      "point": {
+        "lat": 26.210526,
+        "lng": 127.649277,
+        "area": "沖縄県那覇市鏡水１５０番地"
+      },
+      "tipUrl": "https://prtimes.jp/main/html/rd/p/000000002.000187317.html"
     }
   },
   {

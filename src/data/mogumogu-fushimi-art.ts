@@ -1,3 +1,4 @@
+import { normal } from './store-product-lines';
 import type { ImageMetadata } from 'astro';
 
 const files = import.meta.glob<ImageMetadata>('../assets/shops/mogumogu-fushimi/catalog/*.webp', {
@@ -26,6 +27,7 @@ const groups: ArtGroup[] = [
     products: [
       "Tシャツ キャラクターズ（ブラック M）",
       "Tシャツ 和装なみんな",
+      "伏見店限定 Tシャツ 鳥居 スミМサイズ",
     ],
   },
   {
@@ -345,9 +347,10 @@ const groups: ArtGroup[] = [
   },
   {
     file: "japanese-tea",
-    alt: "カップに注いだ琥珀色の紅茶",
+    alt: "湯のみに注いだお茶と茶袋のイメージ",
     products: [
       "ぶぶる和紅茶",
+      "ぶぶるフレーバーティー煎茶",
     ],
   },
   {
@@ -588,6 +591,7 @@ const groups: ArtGroup[] = [
       "大きめトートバッグ（もぐもぐ）",
       "伏見店限定 ランチサイズトートバッグ（FUSHIMIINARI）",
       "鳥居トートバッグ",
+      "伏見稲荷 トートバッグ 舞妓なみんなブルーONE",
       "おいしい季節のランチサイズトートバッグ",
     ],
   },
@@ -643,9 +647,9 @@ const groups: ArtGroup[] = [
 const artByProduct = new Map(groups.flatMap(({ file, alt, products }) => {
   const src = files[`../assets/shops/mogumogu-fushimi/catalog/${file}.webp`];
   if (!src) throw new Error(`Missing Kyoto Fushimi product image: ${file}`);
-  return products.map(name => [name, { src, alt }] as const);
+  return products.map(name => [normal(name), { src, alt }] as const);
 }));
 
 export function getFushimiGoodsArt(name: string) {
-  return artByProduct.get(name);
+  return artByProduct.get(normal(name));
 }

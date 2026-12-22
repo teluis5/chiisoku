@@ -1,6 +1,34 @@
 {
-  "updatedAt": "2026-12-22T06:00:05+09:00",
+  "updatedAt": "2026-12-22T23:00:03+09:00",
   "reports": [
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134986930899353991",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T21:18:45+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレー (パンなみんな)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134986930899353991"
+    },
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2134980905605439680",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T20:54:48+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "Tシャツ モモンガと古本屋 バニラホワイト"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2134980905605439680"
+    },
     {
       "id": "chiikawa-land-solamachi-sold-out-reported-2134974718365384936",
       "status": "sold-out-reported",
@@ -45,6 +73,20 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2134957543005061227"
     },
     {
+      "id": "chiikawa-land-shinsaibashi-sold-out-reported-2134876421499851000",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-21T13:59:37+09:00",
+      "storeId": "chiikawa-land-shinsaibashi",
+      "storeName": "ちいかわらんど 心斎橋パルコ店",
+      "region": "関西",
+      "products": [
+        "ちいかわクリニック 巾着ポーチ（全５種）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134876421499851000"
+    },
+    {
       "id": "chiikawa-land-yokohama-sold-out-reported-2134861789812924567",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-21T13:01:29+09:00",
@@ -71,6 +113,21 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134638427589267942"
+    },
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2134630411506741737",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T21:42:04+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "ミニトレー（サンドなトリオ）",
+        "ジャム（うさぎのさつまいもバター）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134630411506741737"
     },
     {
       "id": "chiikawa-clinic-hiroshima-2026-sold-out-reported-2134619008288927820",
@@ -183,6 +240,48 @@
       "note": "公式画像の告知時点の情報です。現在の販売状況は未確認です。",
       "sourceLabel": "キデイランド催事 公式X",
       "sourceUrl": "https://x.com/kiddyevent/status/2134619008288927820"
+    },
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2134617013175914800",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T20:48:49+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "トレーディングミニアクリルチャーム"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2134617013175914800"
+    },
+    {
+      "id": "chiikawa-land-shinjuku-sold-out-reported-2134612174853304516",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T20:29:36+09:00",
+      "storeId": "chiikawa-land-shinjuku",
+      "storeName": "ちいかわらんど 新宿店",
+      "region": "関東",
+      "products": [
+        "マスコットセット(福の神なくりまんじゅう・おかめ)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134612174853304516"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134608963249541513",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T20:16:50+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "素焼きコースター （ロゴ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134608963249541513"
     },
     {
       "id": "chiikawa-land-fukuoka-sold-out-reported-2134602843101561156",
@@ -298,6 +397,20 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2134527668154692074"
     },
     {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2134519272600912143",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T14:20:26+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "ちいかわクリニック 巾着ポーチ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134519272600912143"
+    },
+    {
       "id": "chiikawa-land-umeda-sold-out-reported-2134515749884674450",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-20T14:06:26+09:00",
@@ -310,6 +423,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134515749884674450"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134510711598731570",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T13:46:25+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "紅茶缶（アールグレイティー）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134510711598731570"
     },
     {
       "id": "chiikawa-land-kanazawa-sold-out-reported-2134501813244350765",
@@ -380,6 +507,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134468169582707049"
+    },
+    {
+      "id": "chiikawa-land-tokyo-station-sold-out-reported-2134463860111454526",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T10:40:15+09:00",
+      "storeId": "chiikawa-land-tokyo-station",
+      "storeName": "ちいかわらんど TOKYO Station",
+      "region": "関東",
+      "products": [
+        "ツリーなうさぎマスコット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134463860111454526"
     },
     {
       "id": "chiikawa-land-koshigaya-sold-out-reported-2134457041846706470",
@@ -481,6 +622,20 @@
       "sourceUrl": "https://x.com/kiddyevent/status/2134451584730067242"
     },
     {
+      "id": "baby-castella-nishiki-sold-out-reported-2134281593300918365",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T22:35:59+09:00",
+      "storeId": "baby-castella-nishiki",
+      "storeName": "ちいかわベビーカステラ 京都錦店",
+      "region": "関西",
+      "products": [
+        "アイスキャンディ うさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134281593300918365"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-reported-2134281506784997616",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-19T22:35:38+09:00",
@@ -524,6 +679,20 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134281165335126333"
+    },
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2134266603005177940",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T21:36:25+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "トレー（転んだ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134266603005177940"
     },
     {
       "id": "chiikawa-land-solamachi-sold-out-reported-2134259808589230236",
@@ -708,6 +877,34 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2134219264035062068"
     },
     {
+      "id": "chiikawa-land-fukuoka-sold-out-reported-2134214208808239156",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T18:08:13+09:00",
+      "storeId": "chiikawa-land-fukuoka",
+      "storeName": "ちいかわらんど 福岡パルコ店",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "ちいかわクリニック 巾着ポーチ（全５種）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134214208808239156"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134213729755840523",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T18:06:19+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレーディングミニアクリルチャーム(全9種)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134213729755840523"
+    },
+    {
       "id": "chiikawa-land-sendai-sold-out-reported-2134202541642846458",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-19T17:21:52+09:00",
@@ -818,6 +1015,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134184814534328593"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134180197226414414",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T15:53:04+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "クッキー缶（パンなみんな）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134180197226414414"
     },
     {
       "id": "chiikawa-land-hiroshima-sold-out-reported-2134178806193885641",
@@ -946,6 +1157,20 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2134139281153364112"
     },
     {
+      "id": "chiikawa-land-tokyo-station-sold-out-reported-2134133501482147870",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T12:47:31+09:00",
+      "storeId": "chiikawa-land-tokyo-station",
+      "storeName": "ちいかわらんど TOKYO Station",
+      "region": "関東",
+      "products": [
+        "動く！？ツリーなうさぎぬいぐるみ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134133501482147870"
+    },
+    {
       "id": "chiikawa-land-nagoya-sold-out-reported-2134130241069318579",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-19T12:34:34+09:00",
@@ -1030,6 +1255,21 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2134091459657908465"
     },
     {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2134080753747325329",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-19T09:17:55+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "コーヒー入り巾着（カフェインレス）",
+        "スクエアメモ"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2134080753747325329"
+    },
+    {
       "id": "mogumogu-otaru-restock-announced-2134068418999730197",
       "status": "restock-announced",
       "reportedAt": "2026-12-19T08:28:54+09:00",
@@ -1073,6 +1313,20 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2134068126115586075"
+    },
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2133899472388419742",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-18T21:17:34+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "キャンディ入り巾着"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133899472388419742"
     },
     {
       "id": "chiikawa-land-harajuku-sold-out-reported-2133860507182579797",
@@ -1173,6 +1427,37 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2133822877887770729"
     },
     {
+      "id": "chiikawa-bakery-omokado-restock-announced-2133814206751477941",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-18T15:38:45+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレー(パン作りなトリオ)",
+        "ジャガードハンドタオル （うさぎ）"
+      ],
+      "note": "公式Xで2026-12-19の再入荷予定を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133814206751477941",
+      "announcementWording": "再入荷予定",
+      "restockDate": "2026-12-19"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-restock-confirmed-2133733266704515244",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-12-18T10:17:08+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "クッキー缶(転んだ)"
+      ],
+      "note": "公式Xで2026-12-18の再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133733266704515244"
+    },
+    {
       "id": "chiikawa-bakery-omokado-sold-out-reported-2133728963717476715",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-18T10:00:02+09:00",
@@ -1239,6 +1524,49 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2133700943191634412",
       "announcementWording": "再入荷いたします",
       "restockDate": "2026-12-18"
+    },
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2133532674807775600",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-17T21:00:03+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "紅茶缶（アールグレイティー）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2133532674807775600"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2133490434920108287",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-17T18:12:12+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレー(パン作りなトリオ)",
+        "紅茶缶(アップルカモミール)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133490434920108287"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2133445049702817818",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-17T15:11:51+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "コロネなマスコット(古本屋)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2133445049702817818"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2133352004173140350",
@@ -1335,6 +1663,20 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2133350969891262720"
     },
     {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2133173242194227474",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-16T21:11:48+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "スタッフさんなマスコット(モモンガ)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2133173242194227474"
+    },
+    {
       "id": "mogumogu-otaru-restock-announced-2133017042567782822",
       "status": "restock-announced",
       "reportedAt": "2026-12-16T10:51:07+09:00",
@@ -1351,6 +1693,52 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2133017042567782822",
       "announcementWording": "再入荷いたします",
       "restockDate": "2026-12-16"
+    },
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2132804237088477548",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-15T20:45:30+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "コーヒー入り巾着（カフェインレス）",
+        "ジャム（ちいかわのいちごバター）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2132804237088477548"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-restock-announced-2132676886451179751",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-15T12:19:27+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレーディングミニアクリルチャーム(全9種)"
+      ],
+      "note": "公式Xで2026-12-16の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2132676886451179751",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-16"
+    },
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2132444315519758739",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-14T20:55:18+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "トレーディングミニアクリルチャーム",
+        "パンみたいなもちもちマスコット（ちいかわ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2132444315519758739"
     },
     {
       "id": "mogumogu-otaru-sold-out-reported-2132249605387817306",
@@ -1397,6 +1785,63 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2132249399095185785"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2132064855108796638",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-13T19:47:27+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "コーヒー入り巾着（カフェインレス）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2132064855108796638"
+    },
+    {
+      "id": "chiikawa-yaki-nagoya-sold-out-reported-2131990916995174614",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-13T14:53:39+09:00",
+      "storeId": "chiikawa-yaki-nagoya",
+      "storeName": "ちいかわ焼き 名古屋パルコ店",
+      "region": "北陸・東海",
+      "products": [
+        "ちいかわ焼きマスコット（ちいかわ）",
+        "ちいかわ焼きマスコット（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわ焼き 公式X",
+      "sourceUrl": "https://x.com/chiikawayaki/status/2131990916995174614"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2131963604656369800",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-13T13:05:07+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "マグカップ(ホリデー)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2131963604656369800"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-restock-confirmed-2131927749858324970",
+      "status": "restock-confirmed",
+      "reportedAt": "2026-12-13T10:42:39+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "スマホに貼れるサイズのクラフトステッカー(メインビジュアル)"
+      ],
+      "note": "公式Xで再入荷を告知。現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2131927749858324970"
     },
     {
       "id": "chiikawa-land-harajuku-restock-confirmed-2131910665095012427",
@@ -1564,6 +2009,37 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131362552273936543"
     },
     {
+      "id": "baby-castella-nishiki-restock-announced-2131163718226767924",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T08:06:40+09:00",
+      "storeId": "baby-castella-nishiki",
+      "storeName": "ちいかわベビーカステラ 京都錦店",
+      "region": "関西",
+      "products": [
+        "ベビーカステラ10個入り ホワイトチョコクリーム"
+      ],
+      "note": "公式Xで2026-12-11の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163718226767924",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-11"
+    },
+    {
+      "id": "baby-castella-otaru-sold-out-reported-2131163610152096102",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T08:06:14+09:00",
+      "storeId": "baby-castella-otaru",
+      "storeName": "ちいかわベビーカステラ 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "メタルチャームキーホルダー(ハチワレ)",
+        "メタルチャームキーホルダー(うさぎ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163610152096102"
+    },
+    {
       "id": "mogumogu-fushimi-restock-announced-2131163510172467301",
       "status": "restock-announced",
       "announcementWording": "再入荷いたします",
@@ -1587,6 +2063,20 @@
       "restockDate": "2026-12-11"
     },
     {
+      "id": "mogumogu-otaru-sold-out-reported-2131163379536658897",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T08:05:19+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 レトロ看板なスマホに貼れるステッカー ちいかわ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163379536658897"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-reported-2131163291007537656",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-11T08:04:58+09:00",
@@ -1601,6 +2091,81 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2131163291007537656"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2131163094042992743",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-11T08:04:11+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ガーゼハンドタオル(だるま)",
+        "きゅーぶかすてら(いちご)",
+        "てづくりもなか",
+        "焼きかま(ちいかわ)"
+      ],
+      "note": "公式Xで2026-12-11の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131163094042992743",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-11"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2131162969891537013",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-11T08:03:41+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "おいもクッキー",
+        "金平糖 ふじ",
+        "ミニ提灯マグネット(鯛だらけ)",
+        "ちりめん巾着(うさぎ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131162969891537013"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2130258858081931434",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-08T20:11:04+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 シマエナガになっちゃった！ぬいぐるみ ハチワレ",
+        "小樽限定 シマエナガになっちゃった！ぬいぐるみ うさぎ",
+        "小樽限定 レトロなマスコット (うさぎ)",
+        "小樽限定 レトロなマスコット (古本屋)",
+        "小樽限定 レトロなマスコット (ラッコ)",
+        "桝入り巾着ボーロ(ちいかわ)",
+        "桝入り巾着ボーロ(ハチワレ)",
+        "桝入り巾着ボーロ(うさぎ)"
+      ],
+      "note": "公式Xで2026-12-09の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258858081931434",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-09"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2130258750351233458",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T20:10:39+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "和装なみんなマスコット (うさぎ)",
+        "アクリルコーム キーホルダー (ラッコ)",
+        "ミニ絵馬根付け 健康 ちいかわ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258750351233458"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2130258664250655036",
@@ -1631,6 +2196,100 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2130258587532611918"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2130258514300023086",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-08T20:09:42+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "鯛だらけな鈴付きキーホルダー(全種)"
+      ],
+      "note": "公式Xで2026-12-09の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258514300023086",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-09"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2130258412940435608",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T20:09:18+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ふくれジャガード舟形ポーチ(うさぎ)",
+        "焼きかま(ちいかわ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130258412940435608"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2130089484901601371",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-08T08:58:03+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "ちいかわばうむ"
+      ],
+      "note": "公式Xで2026-12-08の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130089484901601371",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-08"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2130089392022954454",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T08:57:40+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 巾着ショルダーバッグ レトロブ ラウンONE"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130089392022954454"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2130089289732202965",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-08T08:57:16+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ひとくちようかん"
+      ],
+      "note": "公式Xで2026-12-08の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130089289732202965",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-08"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2130089211030388818",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-08T08:56:57+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "クリアファイル(和装なみんな)",
+        "デニムトートバッグ",
+        "てづくりもなか",
+        "和装なマスコット(シーサー)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130089211030388818"
     },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2130089036308185435",
@@ -1671,6 +2330,57 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2129713580027293790"
     },
     {
+      "id": "mogumogu-kawagoe-sold-out-reported-2129713468748231113",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-07T08:03:53+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "アクリルコームキーホルダー（古本屋）",
+        "かぶせティッシュケース（ハチワレ）",
+        "和装なみんなマスコット（ラッコ）",
+        "スマホに貼れるサイズの和紙ステッカー（和装な古本屋）",
+        "マスキングテープ（おいも）",
+        "もぐもぐお守り（ハチワレ）",
+        "今治産ハンカチタオル　鯛だらけなちいかわ・ハチワレ・うさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129713468748231113"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2129713361663451646",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-07T08:03:28+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定Tシャツ レトロオートミール(M.L)"
+      ],
+      "note": "公式Xで2026-12-07の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129713361663451646",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-07"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2129713223767318799",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-07T08:02:55+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "和装なみんなマスコット(ラッコ)",
+        "小樽限定 シマエナガになっちゃった！ぬいぐるみ(ハチワレ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129713223767318799"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-reported-2129354239889834262",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-06T08:16:26+09:00",
@@ -1684,6 +2394,40 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2129354239889834262"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2129354154623816027",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-06T08:16:06+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "不織布バッグ（さつまいも）",
+        "和装なみんなのほどよいサイズの巾着"
+      ],
+      "note": "公式Xで2026-12-06の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129354154623816027",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-06"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2129354064660136372",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-06T08:15:45+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ミニ絵馬根付け　（合格祈願　シーサー）",
+        "ミニ絵馬根付け　（金運上昇　くりまんじゅう)",
+        "湯呑み（どんぐり）",
+        "箸　総柄文様（生成）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129354064660136372"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2129353965448175925",
@@ -1701,6 +2445,20 @@
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2129353965448175925",
       "restockDate": "2026-12-06"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2129353812418978138",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-06T08:14:45+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 レトロ看板なスマホに貼れるステッカー くりまんじゅう"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2129353812418978138"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2128982251706921349",
@@ -1745,6 +2503,73 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2128982151425405005"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2128982033968091645",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-05T07:37:26+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "2.5丸がま口(うさぎ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128982033968091645"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2128981924534518179",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-05T07:37:00+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "デニムトートバッグ(鯛だらけ)",
+        "おいもクッキー",
+        "かわらせんべい",
+        "豆皿(さつまいも)"
+      ],
+      "note": "公式Xで2026-12-05の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128981924534518179",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-05"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2128981729050517798",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-05T07:36:13+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 Tシャツ レトロ オートミールM",
+        "小樽限定 耐熱ガラスマグカップ 牛さん",
+        "ミニ絵馬根付け 開運招福 ラッコ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128981729050517798"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2128121694690922638",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T22:38:45+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 レトロなマスコット (うさぎ)",
+        "小樽限定 ステンドグラスなガラス箸置き（ちいかわ）",
+        "スクエアマグネット（もぐもぐ）",
+        "ふくれジャガード 舟形ポーチ（ちいかわ）",
+        "レースパッチンピン（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128121694690922638"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2128121577527292353",
@@ -1795,6 +2620,21 @@
       "sourceUrl": "https://x.com/chiikawamgmg/status/2128121482857660511"
     },
     {
+      "id": "mogumogu-kawagoe-sold-out-reported-2128121285976936476",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T22:37:07+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "リボンヘアゴム(うさぎ)",
+        "犬張子になっちゃったマスコット(シーサー)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128121285976936476"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-reported-2127905639804649589",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-02T08:20:13+09:00",
@@ -1832,6 +2672,72 @@
       "restockDate": "2026-12-02"
     },
     {
+      "id": "mogumogu-otaru-restock-announced-2127905438645755920",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-02T08:19:25+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "ゼリーキャンディー",
+        "きゅーぶかすてら 全種",
+        "ひとくちようかん"
+      ],
+      "note": "公式Xで2026-12-02の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905438645755920",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-02"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2127905345997795625",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T08:19:03+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 ミニフレーム マグネット レトロ",
+        "小樽限定 レトロ看板なスマホに貼れるステッカー うさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905345997795625"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2127905267270779124",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-02T08:18:44+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "竹炭焙煎珈琲缶",
+        "ゼリーキャンディ"
+      ],
+      "note": "公式Xで2026-12-02の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905267270779124",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-02"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2127905196756103175",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-02T08:18:28+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ひとくちようかん",
+        "焼きかま(うさぎ)",
+        "Tシャツ キャラクターズ(M)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127905196756103175"
+    },
+    {
       "id": "mogumogu-fushimi-sold-out-reported-2127545552955158731",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-01T08:29:22+09:00",
@@ -1845,6 +2751,57 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2127545552955158731"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2127545460726595997",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-01T08:29:00+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "えびせんべい"
+      ],
+      "note": "公式Xで2026-12-01の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127545460726595997",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-01"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2127545387171106942",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-01T08:28:42+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "Tシャツ　さつまいも　イエロー(XL)",
+        "豆皿(さつまいも)",
+        "トレーディングゆらゆらだるまなアクリルスタンド",
+        "ちりめんポーチ(うさぎ)",
+        "刺繍入り今治産タオルハンカチ(うさぎ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127545387171106942"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2127545310453100932",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-01T08:28:24+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "焼きかま(うさぎ)",
+        "ミニ絵馬根付け(金運上昇 くりまんじゅう)",
+        "ふくれジャガード ワイヤーポーチ (ハチワレ)",
+        "ほどよいサイズの巾着(シマエナガ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127545310453100932"
     },
     {
       "id": "mogumogu-fushimi-sold-out-reported-2127142450057851091",
@@ -1861,6 +2818,56 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2127142450057851091"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2127142353093947900",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-30T05:47:12+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "和装なみんなカードセット"
+      ],
+      "note": "公式Xで2026-11-30の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127142353093947900",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-11-30"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2127142223452176537",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-30T05:46:41+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "えびせんべい",
+        "かわらせんべい"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127142223452176537"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2126675800107941968",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-28T22:53:17+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "巾着入りコーンスープ",
+        "かわらせんべい",
+        "小樽限定 ステンドグラスなフレークシール",
+        "シマエナガな OTARUのおみやげキーホルダー ハチワレ",
+        "小樽限定 ステンドグラスなガラス箸置き うさぎ",
+        "レースパッチンピン ちいかわ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126675800107941968"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2126675628506349642",
@@ -1885,6 +2892,41 @@
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2126675628506349642",
       "restockDate": "2026-11-29"
+    },
+    {
+      "id": "mogumogu-kawagoe-restock-announced-2126675498017460353",
+      "status": "restock-announced",
+      "reportedAt": "2026-11-28T22:52:05+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "おみやげクッキー"
+      ],
+      "note": "公式Xで2026-11-29の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126675498017460353",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-11-29"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2126675346796003592",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-11-28T22:51:29+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "ふくれジャガード舟形ポーチ(ちいかわ)",
+        "ミニ提灯マグネット(人力車)",
+        "和装なみんなカードセット",
+        "かぶせティッシュケース(うさぎ)",
+        "デニムトートバッグ(鯛だらけ)",
+        "大きめトートバッグ(もぐもぐ)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2126675346796003592"
     },
     {
       "id": "mogumogu-fushimi-restock-announced-2126451116556579316",
@@ -4071,6 +5113,230 @@
           "status": "sold-out-reported"
         }
       ]
+    }
+  ],
+  "storeNotices": [
+    {
+      "storeId": "chiikawa-land-nagoya",
+      "kind": "entry-ended",
+      "announcedAt": "2026-12-21T19:33:30+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134960444750389740"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-21T08:59:28+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2134800887382003856"
+    },
+    {
+      "storeId": "chiikawa-land-solamachi",
+      "kind": "entry-ended",
+      "announcedAt": "2026-12-20T20:44:46+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134615994501103797"
+    },
+    {
+      "storeId": "chiikawa-land-tokyo-station",
+      "kind": "queue-ended",
+      "announcedAt": "2026-12-20T19:47:35+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134601601772048386"
+    },
+    {
+      "storeId": "chiikawa-land-sapporo",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-20T12:55:24+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134497870648914120"
+    },
+    {
+      "storeId": "chiikawa-land-koshigaya",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-19T16:37:18+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134191329014153698"
+    },
+    {
+      "storeId": "chiikawa-land-sapporo",
+      "kind": "queue-ended",
+      "announcedAt": "2026-12-18T19:33:02+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133873165902446892"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-18T15:26:39+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133811161862930686"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-18T08:58:36+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133713505799049409"
+    },
+    {
+      "storeId": "chiikawa-land-umeda",
+      "kind": "queue-ended",
+      "announcedAt": "2026-12-17T20:27:41+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133524530635399204"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-17T15:38:07+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133451659372355885"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-17T09:04:57+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133352713349967949"
+    },
+    {
+      "storeId": "chiikawa-land-ikebukuro",
+      "kind": "queue-ended",
+      "announcedAt": "2026-12-16T20:12:03+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133158209531879602"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-16T16:43:05+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2133105620031090888"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-16T09:08:37+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132991248969482295"
+    },
+    {
+      "storeId": "chiikawa-land-shinsaibashi",
+      "kind": "entry-ended",
+      "announcedAt": "2026-12-15T19:35:05+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2132786518641246213"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-15T17:00:37+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132747642606121289"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-15T08:44:14+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132622724723802154"
+    },
+    {
+      "storeId": "chiikawa-land-solamachi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-14T18:44:30+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2132411397636292693"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-14T16:24:33+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132376177704632564"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-14T08:59:15+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2132264117482213697"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-11T16:26:15+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131289441759293903"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-11T09:04:09+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2131178186457158092"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-10T09:00:19+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130814832089641083"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-09T16:26:31+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130564733556101397"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-09T09:13:08+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130455669752954911"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-08T16:38:04+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130205254440403118"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-08T09:33:44+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2130098465992528332"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-04T15:51:51+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128744073599095137"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-04T09:01:38+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128640835918938545"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-03T09:11:30+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128280933677646003"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-02T15:17:29+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2128010649154339292"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-02T09:01:54+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127916127041065408"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-12-01T16:19:06+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127663765365625004"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-12-01T09:51:09+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127566133041508371"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "tickets-ended",
+      "announcedAt": "2026-11-30T15:32:44+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127289710879879383"
+    },
+    {
+      "storeId": "mogumogu-fushimi",
+      "kind": "ticket-limit",
+      "announcedAt": "2026-11-30T09:16:17+09:00",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2127194971384025352"
     }
   ]
 }

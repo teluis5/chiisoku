@@ -2,152 +2,789 @@
 import EditorialUpdates from '../../components/EditorialUpdates.astro';
 import Layout from '../../layouts/Layout.astro';
 import EventPlanButton from '../../components/EventPlanButton.astro';
-import { shops, getShopMap, getShopPath, shopIndex } from '../../data/shops';
+import { shops, getShopPath, shopIndex } from '../../data/shops';
 import { events } from '../../data/events';
-import { japanDate } from '../../data/event-title';
 import { getStandaloneLineTicketEvents } from '../../data/line-ticket-observations';
 import { storeTicketEvents } from '../../data/ticket-navigator';
 import { getShopCampaigns } from '../../data/shop-campaigns';
-import { getStockReportsForStore, getStockStatusLabel } from '../../data/stock-reports';
-import { getStockItemPath } from '../../data/stock-items';
+import { Image } from 'astro:assets';
+import StoreLocationMap from '../../components/StoreLocationMap.astro';
+import StoreStockHistory from '../../components/StoreStockHistory.astro';
+import { getStoreGuide } from '../../data/store-guides';
+import { getStoreGoods, getStoreNotices, getStoreReports } from '../../data/stock-items';
+import { categoryFor, characterNames, dateLabel, latestStatusLabel, namedCharacters, planDate, postTime, stockStatusLabel } from '../../data/store-stock-display';
+import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
 
 export function getStaticPaths() {
-  return shops.filter(shop => shop.visit && shop.id !== 'mogumogu-fushimi')
+  return shops.filter(shop => shop.visit)
     .map(shop => ({ params: { storeId: shop.id }, props: { shop } }));
 }
-
 const { shop } = Astro.props;
-const visit = shop.visit!;
-const today = japanDate();
-const campaigns = getShopCampaigns(shop.id);
-const reports = getStockReportsForStore(shop.id);
+const store = getStoreGuide(shop);
+const visit = store.visit;
+const today = tokyoDate();
+const campaigns = getShopCampaigns(store.id).filter(c => !c.endsOn || c.endsOn >= today);
+const reports = getStoreReports(store.id);
+const products = getStoreGoods(store.id);
+const notices = getStoreNotices(store.id);
+const kyoto = shop.id === 'mogumogu-fushimi';
+const heading = store.menu ? 'メニュー・グッズ' : 'グッズ・お菓子';
+const hasPrice = products.some(item => item.price != null);
+const sharedCount = products.filter(item => item.scope === 'shared').length;
+const hasArt = products.some(item => item.illustration);
+const hasRestocks = reports.some(r => r.status !== 'sold-out-reported');
+const hasRelease = products.some(item => item.release);
+const sourceList = new Map<string, string>();
+for (const item of products) {
+  if (item.source) sourceList.set(item.source, item.onlinePrice ? item.name + 'の通販参考価格' : (item.series ?? item.name) + 'の商品案内');
+}
 const tickets = [
   ...events.filter(event => event.category === 'イベント' &&
-    (event.id === visit.eventId || event.venueLabel === shop.name)),
+    (event.id === visit.eventId || (event.venueLabel === shop.name && (!event.prefecture || event.prefecture === shop.prefecture)))),
   ...getStandaloneLineTicketEvents(today).filter(event => event.id === visit.eventId),
   ...storeTicketEvents.filter(event => event.storeEntry.shopId === shop.id),
 ].filter(event => event.end >= today).sort((a, b) => a.start.localeCompare(b.start));
 const nearby = (visit.nearby ?? []).map(id => shopIndex.get(id)!);
-const icon = shop.brand === 'カフェ・飲食' ? 'cafe' : 'area';
-const date = (value: string) => value.slice(0, 10).replaceAll('-', '.');
 const sources = [...new Map([
   [shop.officialUrl!, '店舗の公式案内'],
   ...(visit.accessUrl ? [[visit.accessUrl, '施設へのアクセス'] as const] : []),
   ...(visit.tipUrl ? [[visit.tipUrl, '売り場・施設の案内'] as const] : []),
   ...(visit.admissionUrl ? [[visit.admissionUrl, '入店・予約の案内'] as const] : []),
 ])];
+const limited = products.filter(item => item.scope === 'exclusive').length;
+const recentTickets = notices.filter(item => item.title === '当日分の整理券を配布終了' && item.announcedAt).slice(0, 2);
+const noticeGroups = splitStoreNotices(notices);
+const sections = [
+  ['entry', '入店・整理券', '入店'], ['news', 'お知らせ', 'お知らせ'], ['goods', store.menu ? 'メニュー' : 'グッズ', store.menu ? 'メニュー' : 'グッズ'],
+  ['access', '地図・行き方', '地図'], ['info', '店舗情報', '店舗情報'],
+];
+
+const categories = ['ぬいぐるみ', 'マスコット', '雑貨', '文房具', 'バッグ', '衣類', 'お菓子', '食品']
+  .filter(type => products.some(p => categoryFor(p.name) === type));
+const searchText = (p: typeof products[number]) => [
+  p.name, p.series, p.detail, ...(p.variants?.map(v => v.name) ?? []), categoryFor(p.name),
+  categoryFor(p.name) === 'お菓子' ? 'お土産 おみやげ 食品' : '', ...p.history.map(h => h.name),
+].join(' ');
+const productCharacters = new Map(products.map(p => [p.id, namedCharacters([p.name, p.detail, ...p.history.map(h => h.variant ?? h.name)].join(' '))]));
+const characters = characterNames.filter(name => products.some(p => productCharacters.get(p.id)!.includes(name)));
+const hasExtraFilters = categories.length > 1 || characters.length > 0 || hasPrice || hasRestocks || hasRelease;
+const description = store.name + 'の営業時間、入店方法、整理券、店舗のお知らせと' + heading
+  + (reports.length ? 'の再入荷・品切れ履歴' : '') + 'を掲載。' + shop.place + 'への行き方を地図で確認できます。';
 ---
-<Layout title={shop.name + '｜営業時間・アクセス・入店方法｜ちいそく'}
-  description={shop.name + 'は' + shop.place + 'にあります。' + visit.access + '営業時間や来店前に確認したい情報をまとめました。'}
+<Layout title={store.name + '｜入店方法・' + heading + '・お知らせ・地図｜ちいそく'} description={description}
   breadcrumbs={[{ name: 'ホーム', path: '/' }, { name: '店舗・カフェ', path: '/shops/' }, { name: shop.name, path: Astro.url.pathname }]}>
-  <main class="wrap shop-guide">
-    <a class="back" href="/shops/#store-guides">← 店舗・カフェ一覧</a>
-    <header>
-      <img src={'/home-icons/' + icon + '.webp'} width="76" height="76" alt="" />
-      <p>{shop.prefecture}　{shop.brand}</p>
-      <h1>{shop.name}</h1>
-      <p class="place">{shop.place}</p>
-      <div class="quick">
-        <a href="#access">地図・行き方</a>
-        <a href="#admission">入店方法</a>
-        {reports.length > 0 && <a href="#stock">再入荷・品切れ</a>}
+  <main class="wrap store-page" id="shop-top">
+    <p class="breadcrumb"><a href="/">ホーム</a> / <a href="/shops/">店舗・カフェ</a> / {store.name}</p>
+    <header class:list={['store-hero', { compact: !kyoto }]}>
+      <div>
+        <p class="eyebrow">{store.prefecture}　/　{store.place}</p>
+        <h1>{store.name.split(/ (.+)/).filter(Boolean).map(part => <span>{part} </span>)}</h1>
+        <p class="intro">{store.intro}</p>
+        <div class="quick">
+          <a href="#info"><small>営業時間</small><b>{store.hours}</b></a>
+          {kyoto ? <a href="#access"><small>{store.routes[0].line} {store.routes[0].stop}</small><b>徒歩{store.routes[0].minutes}分</b></a>
+            : <a href="#access"><small>アクセス</small><b>地図を見る</b></a>}
+          {limited > 0 ? <a href="#goods" data-limited><small>店舗限定</small><b>{limited}品目</b></a>
+            : products.length > 0 ? <a href="#goods"><small>{heading}</small><b>{products.length}品目</b></a>
+            : <a href="#news"><small>店舗情報</small><b>お知らせ</b></a>}
+        </div>
       </div>
+      <img src={store.illustration} alt="" width="400" height="245" />
     </header>
-    <section id="access" class="panel">
-      <h2>営業時間と行き方</h2>
-      <dl>
-        <div><dt>通常営業</dt><dd>{shop.openingHours}</dd></div>
-        <div><dt>住所</dt><dd>{visit.address}<br />{shop.place}</dd></div>
-        <div><dt>アクセス</dt><dd>{visit.access}</dd></div>
-      </dl>
-      <p class="tip">{visit.tip}</p>
-      <div class="actions">
-        <a class="map" href={getShopMap(shop)} target="_blank" rel="noopener noreferrer">Google マップで見る ↗</a>
-        <EventPlanButton planId={shop.id} />
-      </div>
-      <p class="note">休館日や年末年始は営業時間が変わる場合があります。お出かけ前に<a href={shop.officialUrl} data-official>公式案内</a>もご確認ください。</p>
-    </section>
-
     <EditorialUpdates />
-    <section id="admission" class="panel">
-      <h2>入店方法・整理券</h2>
-      {visit.admission && (!visit.admissionUntil || visit.admissionUntil >= today) && <p>{visit.admission}</p>}
-      {visit.admissionUrl && <p><a href={visit.admissionUrl} data-official>公式の予約案内を確認する ↗</a></p>}
-      {tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id}>
-        <span>{date(event.start)}{event.start !== event.end && ' 〜 ' + date(event.end)}</span>
-        <strong>{event.title}　入場案内を見る →</strong>
-      </a>)}
-      <p class="note">日付や対象商品によって入店方法が異なる場合があります。ここに記載のない日の整理券の要否は、<a href={shop.officialUrl} data-official>店舗の公式案内</a>でご確認ください。</p>
-      <a href="/tickets/">ほかの会場の整理券も探す →</a>
+    {store.id === 'mogumogu-fushimi' && <aside class="visit-summary" aria-label="来店前の確認">
+      <strong>本日の入店方法は最新情報を確認</strong>
+      <p>土日祝は事前予約制。平日は混雑時に整理券を配布する場合があります。</p>
+      <p data-entry-until="2027-01-11" hidden={today > "2027-01-11"}>2026年12月25日〜2027年1月11日は毎日事前予約制です。</p>
+      <p>当日の入場制限は最新の店舗お知らせをご確認ください。</p>
+      {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知 {recentTickets.map(item => dateLabel(item.date) + ' ' + item.announcedAt!.slice(11, 16)).join('・')}（告知時刻）</p>}
+      <a href="#entry">入店方法を見る ↓</a>　<a href="#news">店舗のお知らせ ↓</a>
+    </aside>}
+    <div class="jump-shell">
+      <p class="jump-store-name">{store.name}</p>
+      <nav class="jump" aria-label="店舗ページの目次">
+      {sections.map(([id, title, shortTitle]) => <a href={`#${id}`} aria-label={title}><span class="jump-full">{title}</span><span class="jump-short" aria-hidden="true">{shortTitle}</span><span class="jump-arrow" aria-hidden="true">↓</span></a>)}
+      </nav>
+    </div>
+
+    <div class="updates">
+      <section id="entry">
+        <span id="admission" class="legacy" />
+        <h2>入店方法・整理券</h2>
+        {store.reservation && (!visit.admissionUntil || visit.admissionUntil >= today) &&
+          <p class="highlight" data-entry-until={visit.admissionUntil}>{store.reservation}</p>}
+        {store.entry.length > 0 && <dl class="rules">
+          {store.entry.map(item => <div data-entry-until={item.until} hidden={Boolean(item.until && item.until < today)}>
+            <dt>{item.when}</dt>
+            <dd><strong>{item.rule}</strong><p>{item.detail}</p></dd>
+          </div>)}
+        </dl>}
+        {store.conditions && <p class="note">{store.conditions}</p>}
+        {visit.admissionUrl && (!visit.admissionUntil || visit.admissionUntil >= today) &&
+          <p class="action" data-entry-until={visit.admissionUntil}><a href={visit.admissionUrl} data-official target="_blank" rel="noopener noreferrer">公式の入店案内 ↗</a></p>}
+        {tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.end}>
+          <span>{dateLabel(event.start)}{event.start !== event.end && ' 〜 ' + dateLabel(event.end)}</span>
+          <strong>{event.title}</strong>
+          <span>対象日と申込方法を確認 →</span>
+        </a>)}
+        {!kyoto && <p class="note">日付や売り場によって入店方法が変わることがあります。案内のない日の整理券の要否は<a href={store.officialUrl} data-official target="_blank" rel="noopener noreferrer">店舗の公式情報</a>でご確認ください。</p>}
+        {!kyoto && recentTickets.length > 0 && <p class="note">整理券配布終了の告知　{recentTickets.map(n => postTime(n.announcedAt!)).join('・')}（投稿時刻）</p>}
+        <p class="action"><a href="/tickets/">ほかの会場の整理券も探す →</a></p>
+      </section>
+      <section id="news">
+        <span id="campaigns" class="legacy" />
+        <h2>店舗のお知らせ</h2>
+        {campaigns.map(item => <div class="bulletin" data-entry-until={item.endsOn}>
+          <strong>{item.title}</strong><p>{dateLabel(item.startsOn)}開始　{item.stockNote}</p>
+          <a href={item.officialUrl} data-official target="_blank" rel="noopener noreferrer">公式の販売案内 ↗</a>
+          {item.id.startsWith('chiikawa-clinic-') && <p><a href="/clinic/#benefits">店舗別のノベルティ配布状況 →</a></p>}
+        </div>)}
+        {!campaigns.length && !notices.length && !reports.length && <p class="note">この店舗の臨時営業や配布終了のお知らせは、現在掲載していません。</p>}
+        {reports[0] && !kyoto && <a class="notice-link" href={'#' + reports[0].id}>
+          <time datetime={reports[0].reportedAt}>{postTime(reports[0].reportedAt)} 投稿</time>
+          <strong><span data-plan-date={planDate(reports[0])}>{latestStatusLabel(reports[0], today)}</span>　{reports[0].products[0]}{reports[0].products.length > 1 && ' ほか' + (reports[0].products.length - 1) + '点'} →</strong>
+        </a>}
+        <div class="current-notices">
+        {noticeGroups.current.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
+          <div class="meta"><a href={item.url} data-official target="_blank" rel="noopener noreferrer"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time></a><span class="tag">{item.tag}</span></div>
+          <h3>{item.title}</h3><p>{item.text}</p>
+        </div>)}
+        </div>
+        <details class="notice-archive" hidden={noticeGroups.archive.length === 0}>
+          <summary>過去のお知らせ（{noticeGroups.archive.length}件）</summary>
+          <div class="archived-notices">
+          {noticeGroups.archive.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
+            <div class="meta"><a href={item.url} data-official target="_blank" rel="noopener noreferrer"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time></a><span class="tag">{item.tag}</span></div>
+            <h3>{item.title}</h3><p>{item.text}</p>
+          </div>)}
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section id="goods">
+      <h2>{heading} {products.length > 0 && <small>{products.length}品目</small>}</h2>
+      {store.goodsIntro && <p>{store.goodsIntro}</p>}
+      {!products.length && <p class="note">店舗別に確認できた商品はまだありません。取り扱いの有無や品切れを示すものではありません。</p>}
+      {(hasPrice || reports.length > 0 || hasArt) && <p class="note">
+        {reports.length > 0 && '公式の投稿が新しい順です。現在の在庫は未確認です。'}
+        {hasPrice && '価格は発表時の税込額です。'}
+        {products.some(p => p.onlinePrice) && '「通販参考」は公式通販の価格です。'}
+        {hasArt && '同種の商品には共通のAI生成イメージを使っています。'}
+      </p>}
+      <div class="stock-anchor" id="stock">
+        {reports.map(report => <span id={report.id} class="report-anchor"></span>)}
+      </div>
+      <div class="filters" hidden>
+        <input type="search" aria-label="商品名・キャラ名・シリーズで検索" placeholder="商品名・キャラ名・シリーズで検索" />
+        {((limited > 0 && limited < products.length) || (sharedCount > 0 && sharedCount < products.length)) && <div class="choices" role="group" aria-label="販売店舗で絞り込み">
+          <button type="button" data-scope="all" aria-pressed="true">すべて</button>
+          {limited > 0 && <button type="button" data-scope="exclusive" aria-pressed="false">{store.branch}限定</button>}
+          {sharedCount > 0 && <button type="button" data-scope="shared" aria-pressed="false">店舗共通</button>}
+        </div>}
+        <details class="more-filters" hidden={!hasExtraFilters}>
+          <summary>絞り込み・並び替え<span class="active-options"></span></summary>
+          <div class="filter-options">
+            {categories.length > 1 && <div class="choices category-choices" role="group" aria-label="商品カテゴリー">
+              {['すべて', ...categories].map((label, i) => <button type="button" data-category={i ? label : 'all'} aria-pressed={i === 0}>{label}</button>)}
+            </div>}
+            {characters.length > 0 && <div class="choices character-choices" role="group" aria-label="キャラクター">
+              {['すべて', ...characters].map((label, i) => <button type="button" data-character={i ? label : 'all'} aria-pressed={i === 0}>{label}</button>)}
+            </div>}
+            <label hidden={!products.some(p => p.price && p.price <= 1000)}><input type="checkbox" class="budget" /> 1,000円以内（価格未確認を除く）</label>
+            <label hidden={!hasRestocks}><input type="checkbox" class="restocks" /> 再入荷の履歴あり</label>
+            <label hidden={!hasPrice && !hasRelease}>並び順 <select class="sort-order" aria-label="商品の並び順">
+              <option value="latest">{reports.length ? '最新のお知らせ順' : '掲載順'}</option>
+              {hasRelease && <option value="release">発売日が新しい順</option>}
+              {hasPrice && <option value="price">価格が安い順</option>}
+            </select></label>
+          </div>
+        </details>
+        <button type="button" class="clear" hidden>条件をクリア</button>
+      </div>
+      <p class="result note" role="status"></p>
+      <ul class="catalog">
+        {products.map(product => <li id={product.id} data-release={product.release} data-group={product.scope} data-price={product.price} data-category={categoryFor(product.name)}
+          data-characters={productCharacters.get(product.id)!.join(' ')} data-search={searchText(product)}>
+          {product.illustration && <figure class="goods-art">
+            <Image src={product.illustration.src} alt={product.illustration.alt} width={720}
+              format="webp" quality={84} loading="lazy" decoding="async" />
+            <figcaption>AI生成イメージ</figcaption>
+          </figure>}
+          {(product.scope || product.series) && <div class="meta">
+            {product.scope && <span class:list={['tag', { limited: product.scope === 'exclusive' }]}>{product.scope === 'exclusive' ? `${store.branch}限定` : '店舗共通'}</span>}
+            {product.series && <span>{product.series}</span>}
+          </div>}
+          <h3>{product.name}</h3>
+          {product.detail && <span class="note">{product.detail}</span>}
+          {(product.release || product.price !== undefined) && <div class="price">
+            {product.release && <time datetime={product.release}>{dateLabel(product.release)} {product.onlineRelease ? '通販発売' : product.family === 'shisa' ? '取扱開始' : '発売'}<span data-future-release={product.release}>{product.release > today && '予定'}</span></time>}
+            {product.price !== undefined && <span>{product.onlinePrice && <small>通販参考 </small>}<strong>{product.price.toLocaleString('ja-JP')}円</strong></span>}
+          </div>}
+          {product.variants && <div class="variant-images" aria-label="キャラクター別の画像">
+            {product.variants.map(variant => variant.illustration && <button type="button" class="variant-image" data-name={variant.name} aria-pressed="false" aria-label={variant.name + 'のイメージを表示'}>
+              <Image src={variant.illustration.src} alt="" width={320} format="webp" quality={75} loading="lazy" /><span>{variant.name}</span>
+            </button>)}
+          </div>}
+          {product.storeCount > 1 && <a class="item-cross-store" href={'/stock/items/#' + product.id}>{product.storeCount}店舗の取扱情報・告知を見る →</a>}
+          {product.history.length > 0 && <div class="item-stock">
+            {product.history.map(item => <details class="item-history" data-variant={item.variant ?? item.name}
+              data-latest={item.latest.reportedAt} data-restock={item.events.some(event => event.status !== 'sold-out-reported') ? 'yes' : 'no'}>
+              <summary>
+                <span class="stock-meta">
+                  {item.variant && <b>{item.variant}</b>}
+                  <span class:list={['tag', { limited: item.latest.status === 'sold-out-reported', planned: item.latest.status === 'restock-announced' && item.latest.announcementWording === '再入荷予定' }]}
+                    data-plan-date={planDate(item.latest)}>
+                    {latestStatusLabel(item.latest, today)}
+                  </span>
+                  {item.latest.restockDate && <time datetime={item.latest.restockDate}>{dateLabel(item.latest.restockDate)} {item.latest.announcementWording === '再入荷予定' ? '予定' : '告知'}</time>}
+                  {item.latest.status === 'sold-out-reported' && item.latest.note.includes('日付は未定') && <span>再入荷日未定</span>}
+                </span>
+                <span class="stock-meta stock-stamp"><time datetime={item.latest.reportedAt}>{postTime(item.latest.reportedAt)} 投稿</time><strong>履歴 {item.events.length}件</strong></span>
+              </summary>
+              <div class="stock-history-content">
+                <p class="history-caption">公式の告知履歴です。実際の入荷や現在の店頭在庫は未確認です。</p>
+                <StoreStockHistory events={item.events} />
+              </div>
+            </details>)}
+          </div>}
+          <p class="note variant-unknown" hidden></p>
+        </li>)}
+      </ul>
+      <button type="button" id="more-goods" hidden>さらに表示</button>
+      <nav class="back" aria-label="商品一覧からの移動"><a href="#goods">絞り込みに戻る ↑</a><a href="/stock/items/">全店の商品を探す →</a><a href="#access">地図・行き方 ↓</a></nav>
     </section>
 
-    {campaigns.length > 0 && <section class="panel" id="campaigns">
-      <h2>この店舗での販売案内</h2>
-      {campaigns.map(campaign => <article>
-        <strong>{campaign.title}</strong>
-        <p>{date(campaign.startsOn)}から　{campaign.stockNote}</p>
-        <a href={campaign.officialUrl} data-official>公式の販売案内 ↗</a>
-        {campaign.id.startsWith('chiikawa-clinic-') && <p><a href="/clinic/#benefits">クリニックの店舗別ノベルティ配布状況 →</a></p>}
-      </article>)}
-    </section>}
-    {reports.length > 0 && <section class="panel" id="stock">
-      <h2>再入荷・品切れのお知らせ</h2>
-      <p class="note">この店舗の公式投稿を新しい順に掲載しています。現在の店頭在庫は未確認です。</p>
-      {reports.slice(0, 3).map(report => <article>
-        <time datetime={report.reportedAt}>{date(report.reportedAt)} 投稿</time>
-        <strong>{getStockStatusLabel(report.status, report.announcementWording)}</strong>
-        {report.restockDate && <p>告知された再入荷日　{date(report.restockDate)}</p>}
-        <ul>{report.products.slice(0, 4).map(name => <li><a href={getStockItemPath(name, shop.id)}>{name}</a></li>)}</ul>
-        {report.products.length > 4 && <p>ほか{report.products.length - 4}点</p>}
-        <a href={report.sourceUrl} data-official target="_blank" rel="noopener noreferrer">公式投稿 ↗</a>
-      </article>)}
-      <a href={'/stock/stores/' + shop.id + '/'}>この店舗の商品と投稿履歴をすべて見る →</a>
-    </section>}
-    {nearby.length > 0 && <section class="panel">
+    <section id="access">
+      <h2>地図・行き方</h2>
+      <p>{store.address}{kyoto && <><br />{store.landmark}</>}</p>
+      <div class="directions">
+        <StoreLocationMap name={store.name} branch={store.branch} lat={store.map.lat} lng={store.map.lng} />
+        {kyoto ? <dl>{store.routes.map(route => <div>
+          <dt>{route.line}</dt>
+          <dd><strong>{route.stop}から徒歩{route.minutes}分</strong><p>{route.directions}</p></dd>
+        </div>)}</dl> : <div class="wayfinding">
+          <h3>{store.place}</h3>
+          <p>{visit.access}</p>
+          {store.intro !== visit.tip && <p>{visit.tip}</p>}
+        </div>}
+      </div>
+      <p class="note">{kyoto ? '赤いピンがお店です。徒歩時間は店舗の公式案内に基づく目安です。' :
+        'ピンは施設や住所周辺の目安です。建物内の売り場は上の案内をご覧ください。'}地図はこのまま拡大・移動できます。</p>
+      {!kyoto && <p class="note">位置情報にはOpenStreetMapと<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener noreferrer">地理院地図</a>の住所検索を使用しています。</p>}
+      <div class="action"><EventPlanButton planId={shop.id} /></div>
+    </section>
+    <section id="info">
+      <h2>店舗情報{kyoto ? '・よくある質問' : ''}</h2>
+      <dl class="facts">
+        <div><dt>店舗名</dt><dd>{store.name}</dd></div>
+        <div><dt>住所</dt><dd>{store.address}</dd></div>
+        {!kyoto && <div><dt>場所</dt><dd>{store.place}</dd></div>}
+        <div><dt>通常の営業時間</dt><dd>{store.hours}</dd></div>
+        {store.facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+        {store.phone && <div><dt>店舗の電話番号</dt><dd><a href={'tel:' + store.phone}>{store.phone}</a></dd></div>}
+        {store.servicePhone && <div><dt>お客様相談室</dt><dd><a href={'tel:' + store.servicePhone}>{store.servicePhone}</a>（{store.serviceHours}）</dd></div>}
+      </dl>
+      <p class="note">施設の休館日や年末年始は営業時間が変わる場合があります。<a href="#news">店舗のお知らせを見る ↑</a></p>
+    </section>
+    {nearby.length > 0 && <section class="nearby">
       <h2>一緒に立ち寄れるお店</h2>
       {nearby.map(other => <a class="next-shop" href={getShopPath(other.id)}>
         <strong>{other.name} →</strong><span>{other.place}</span>
       </a>)}
     </section>}
-    <section class="sources">
-      <h2>参照した公式案内</h2>
-      <p>店舗情報の確認日　<time datetime={visit.checkedAt}>{date(visit.checkedAt)}</time></p>
-      {sources.map(([url, label]) => <a href={url} data-official target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
+    <section id="sources">
+      <details>
+        <summary>出典・公式発表（店舗情報の確認日 {dateLabel(store.checkedAt)}）</summary>
+        <p class="note">原文は別タブで開きます。</p>
+        <ul>
+          {sources.map(([url, label]) => <li><a href={url} data-official target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+          {store.faqUrl && <li><a href={store.faqUrl} data-official target="_blank" rel="noopener noreferrer">{store.brand}のよくある質問</a></li>}
+          {notices.map(item => <li><a href={item.url} data-official target="_blank" rel="noopener noreferrer">{dateLabel(item.date)}　{item.title}</a></li>)}
+          {[...sourceList].map(([url, label]) => <li><a href={url} data-official target="_blank" rel="noopener noreferrer">{label}</a></li>)}
+          {reports.map(item => <li><a href={item.sourceUrl} data-official target="_blank" rel="noopener noreferrer">{dateLabel(item.reportedAt)}　{stockStatusLabel(item)}（{item.sourceLabel}）</a></li>)}
+          {campaigns.map(item => <li><a href={item.officialUrl} data-official target="_blank" rel="noopener noreferrer">{item.title}</a></li>)}
+        </ul>
+      </details>
     </section>
-    <a href="/shops/#store-guides">← 店舗・カフェ一覧</a>
+    <nav class="back"><a href="/shops/#store-guides">← 店舗別ガイド一覧</a><a href="#shop-top">ページの先頭へ ↑</a></nav>
   </main>
 </Layout>
-<script>import '../../scripts/event-plans';</script>
+
+<script>
+  import '../../scripts/event-plans';
+  import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
+  import { matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
+
+  const shopNavigation = document.querySelector<HTMLElement>('.store-page .jump-shell')!;
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const navigationStrip = shopNavigation.querySelector<HTMLElement>('.jump')!;
+  const navigationLinks = [...shopNavigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  const navigationSections = navigationLinks.map(link => document.getElementById(link.hash.slice(1))!);
+  let currentSection = '';
+  let navigationTicking = false;
+  let clickedSection = '';
+  function updateNavigationSize() {
+    document.documentElement.style.setProperty('--shop-header-height', (header?.getBoundingClientRect().height ?? 0) + 'px');
+    document.documentElement.style.setProperty('--shop-nav-height', shopNavigation.getBoundingClientRect().height + 'px');
+    updateNavigation();
+  }
+  function setCurrentSection(id: string) {
+    if (currentSection === id) return;
+    currentSection = id;
+    for (const link of navigationLinks) {
+      if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    const active = navigationLinks.find(link => link.hash === '#' + id);
+    if (active) {
+      const parent = navigationStrip.getBoundingClientRect();
+      const bounds = active.getBoundingClientRect();
+      if (bounds.left < parent.left || bounds.right > parent.right) {
+        navigationStrip.scrollTo({ left: navigationStrip.scrollLeft + bounds.left - parent.left - 8, behavior: 'smooth' });
+      }
+    }
+  }
+  function updateNavigation() {
+    navigationTicking = false;
+    const navBottom = shopNavigation.getBoundingClientRect().bottom + 28;
+    if (clickedSection) {
+      const target = document.getElementById(clickedSection);
+      const targetTop = target?.getBoundingClientRect().top ?? 0;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (Math.abs(targetTop - navBottom) < 30 || atBottom) {
+        setCurrentSection(clickedSection);
+        clickedSection = '';
+      }
+      return;
+    }
+    const reached = navigationSections.filter(section => section.getBoundingClientRect().top <= navBottom);
+    if (!reached.length) { setCurrentSection(''); return; }
+    const visible = reached.filter(section => section.getBoundingClientRect().bottom > navBottom);
+    const currentStillVisible = visible.find(section => section.id === currentSection);
+    const last = visible[visible.length - 1] ?? reached[reached.length - 1];
+    setCurrentSection((currentStillVisible ?? last).id);
+  }
+  navigationLinks.forEach(link => link.addEventListener('click', () => {
+    const id = link.hash.slice(1);
+    const targetTop = document.getElementById(id)?.getBoundingClientRect().top;
+    const threshold = shopNavigation.getBoundingClientRect().bottom + 28;
+    clickedSection = targetTop !== undefined && Math.abs(targetTop - threshold) < 30 ? '' : id;
+    setCurrentSection(id);
+  }));
+  ['wheel', 'touchstart', 'pointerdown'].forEach(eventName =>
+    window.addEventListener(eventName, event => {
+      if (!shopNavigation.contains(event.target as Node)) clickedSection = '';
+    }, { passive: true })
+  );
+  window.addEventListener('keydown', event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) clickedSection = '';
+  });
+  window.addEventListener('scroll', () => {
+    if (!navigationTicking) { navigationTicking = true; requestAnimationFrame(updateNavigation); }
+  }, { passive: true });
+  window.addEventListener('resize', updateNavigationSize);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(updateNavigationSize);
+    observer.observe(shopNavigation);
+    if (header) observer.observe(header);
+  }
+  updateNavigationSize();
+
+  const noticeSection = document.querySelector<HTMLElement>('#news')!;
+  const currentNotices = noticeSection.querySelector<HTMLElement>('.current-notices')!;
+  const archivedNotices = noticeSection.querySelector<HTMLElement>('.archived-notices')!;
+  const noticeArchive = noticeSection.querySelector<HTMLDetailsElement>('.notice-archive')!;
+  const noticeItems = [...noticeSection.querySelectorAll<HTMLElement>('.notice')].map(element => ({
+    element,
+    date: element.dataset.date ?? '',
+    tag: element.dataset.tag ?? '',
+    title: element.dataset.title ?? '',
+    showUntil: element.dataset.showUntil,
+  }));
+  function updateNotices() {
+    const groups = splitStoreNotices(noticeItems);
+    groups.current.forEach(item => currentNotices.append(item.element));
+    groups.archive.forEach(item => archivedNotices.append(item.element));
+    noticeArchive.hidden = groups.archive.length === 0;
+    noticeArchive.querySelector('summary')!.textContent = `過去のお知らせ（${groups.archive.length}件）`;
+  }
+  function scheduleNoticesUpdate() {
+    updateNotices();
+    const today = tokyoDate();
+    for (const entry of document.querySelectorAll<HTMLElement>('[data-entry-until]')) {
+      entry.hidden = Boolean(entry.dataset.entryUntil && entry.dataset.entryUntil < today);
+    }
+    for (const label of document.querySelectorAll<HTMLElement>('[data-future-release]')) {
+      label.textContent = label.dataset.futureRelease! > today ? '予定' : '';
+    }
+    updatePlanLabels(today);
+    const jstOffset = 9 * 60 * 60 * 1000;
+    const untilMidnight = 86400000 - ((Date.now() + jstOffset) % 86400000);
+    setTimeout(scheduleNoticesUpdate, untilMidnight + 1000);
+  }
+  scheduleNoticesUpdate();
+
+  const goods = document.querySelector<HTMLElement>('#goods')!;
+  goods.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(button => button.addEventListener('click', () => {
+    const card = button.closest('li');
+    const target = card?.querySelector<HTMLImageElement>('.goods-art img');
+    const selected = button.querySelector<HTMLImageElement>('img');
+    if (target && selected && card) {
+      target.dataset.originalSrc ??= target.src;
+      target.dataset.originalSrcset ??= target.srcset;
+      target.dataset.originalAlt ??= target.alt;
+      target.src = selected.src; target.srcset = ''; target.alt = (button.dataset.name ?? '') + 'の商品イメージ';
+      card.dataset.selectedVariant = button.dataset.name ?? '';
+      character = 'all';
+      card.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+      if (restocks.checked && !card.querySelector('.item-history[data-restock="yes"][data-variant="' + CSS.escape(card.dataset.selectedVariant) + '"]')) restocks.checked = false;
+      render(card);
+      button.focus({ preventScroll: true });
+    }
+  }));
+  const filters = goods.querySelector<HTMLElement>('.filters')!;
+  const search = filters.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const budget = filters.querySelector<HTMLInputElement>('.budget')!;
+  const scopes = [...filters.querySelectorAll<HTMLButtonElement>('button[data-scope]')];
+  const categories = [...filters.querySelectorAll<HTMLButtonElement>('button[data-category]')];
+  const characters = [...filters.querySelectorAll<HTMLButtonElement>('button[data-character]')];
+  const restocks = filters.querySelector<HTMLInputElement>('.restocks')!;
+  const sortOrder = filters.querySelector<HTMLSelectElement>('.sort-order')!;
+  const clear = filters.querySelector<HTMLButtonElement>('.clear')!;
+  const activeOptions = filters.querySelector<HTMLElement>('.active-options')!;
+  const more = goods.querySelector<HTMLButtonElement>('#more-goods')!;
+  const result = goods.querySelector<HTMLElement>('.result')!;
+  const list = goods.querySelector<HTMLElement>('.catalog')!;
+  const items = [...list.querySelectorAll<HTMLElement>(':scope > li')].map(element => ({
+    element,
+    histories: [...element.querySelectorAll<HTMLElement>('.item-history')],
+    unknown: element.querySelector<HTMLElement>('.variant-unknown')!,
+    latest: '',
+    text: normalize(element.dataset.search ?? ''),
+    price: element.dataset.price ? Number(element.dataset.price) : undefined,
+  }));
+  let scope = 'all';
+  let category = 'all';
+  let character = 'all';
+  const pageSize = 6;
+  let shown = pageSize;
+
+  function render(keepVisible?: HTMLElement) {
+    const terms = search.value.trim().split(/\s+/).map(normalize);
+    const requested = character !== 'all' ? character : searchedCharacter(search.value);
+    const matching = items.filter(item => {
+      const { element, text, price, histories, unknown } = item;
+      if ((scope !== 'all' && element.dataset.group !== scope)
+        || (budget.checked && (price === undefined || price > 1000))
+        || (category !== 'all' && element.dataset.category !== category)
+        || (requested && !element.dataset.characters?.includes(requested))
+        || !terms.every(term => text.includes(term))) return false;
+      const selected = element.dataset.selectedVariant || requested;
+      const relevant = histories.filter(history => {
+        history.hidden = !matchHistory(history.dataset.variant ?? '', selected);
+        return !history.hidden;
+      });
+      item.latest = relevant[0]?.dataset.latest ?? '';
+      unknown.hidden = !selected || relevant.length > 0;
+      if (!unknown.hidden) unknown.textContent = selected + 'の再入荷・品切れの告知は未確認です。';
+      return !restocks.checked || relevant.some(history => history.dataset.restock === 'yes');
+    }).sort((a, b) => {
+      if (sortOrder.value === 'price') return (a.price ?? Infinity) - (b.price ?? Infinity);
+      if (sortOrder.value === 'release') return (b.element.dataset.release ?? '').localeCompare(a.element.dataset.release ?? '');
+      return b.latest.localeCompare(a.latest);
+    });
+    if (keepVisible) shown = Math.max(shown, matching.findIndex(item => item.element === keepVisible) + 1);
+    const count = matching.length;
+    const visible = new Set(matching.slice(0, shown));
+    let next = list.firstElementChild;
+    for (const { element } of visible) {
+      if (element !== next) list.insertBefore(element, next);
+      next = element.nextElementSibling;
+    }
+    for (const item of items) {
+      item.element.hidden = !visible.has(item);
+    }
+    for (const button of scopes) button.setAttribute('aria-pressed', String(scope === button.dataset.scope));
+    for (const button of categories) button.setAttribute('aria-pressed', String(category === button.dataset.category));
+    for (const button of characters) button.setAttribute('aria-pressed', String(character === button.dataset.character));
+    const options = [category !== 'all' && category, character !== 'all' && character,
+      budget.checked && '1,000円以内', restocks.checked && '再入荷あり',
+      sortOrder.value !== 'latest' && sortOrder.selectedOptions[0].text].filter(Boolean);
+    activeOptions.textContent = options.length ? '（' + options.join('・') + '）' : '';
+    clear.hidden = scope === 'all' && options.length === 0 && !search.value;
+    const found = `${count}品目中 ${Math.min(count, shown)}品目を表示`;
+    result.textContent = count ? found
+      : '該当する商品はありません。キーワードや条件を変えてください。';
+    more.hidden = count <= shown;
+    more.textContent = `次の${Math.min(pageSize * 2, Math.max(0, count - shown))}品目を見る`;
+  }
+
+  function filter() {
+    shown = pageSize;
+    render();
+  }
+  function resetVariantArt() {
+    for (const { element } of items) {
+      if (!element.dataset.selectedVariant) continue;
+      delete element.dataset.selectedVariant;
+      const image = element.querySelector<HTMLImageElement>('.goods-art img');
+      if (image?.dataset.originalSrc) {
+        image.src = image.dataset.originalSrc;
+        image.alt = image.dataset.originalAlt ?? '';
+        image.srcset = image.dataset.originalSrcset ?? '';
+      }
+      element.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(option => option.setAttribute('aria-pressed', 'false'));
+    }
+  }
+  search.addEventListener('input', () => { resetVariantArt(); filter(); });
+  budget.addEventListener('change', filter);
+  restocks.addEventListener('change', filter);
+  sortOrder.addEventListener('change', filter);
+  for (const button of categories) button.addEventListener('click', () => { category = button.dataset.category!; filter(); });
+  for (const button of characters) button.addEventListener('click', () => {
+    character = button.dataset.character!;
+    resetVariantArt();
+    filter();
+  });
+  for (const button of scopes) {
+    button.addEventListener('click', () => {
+      scope = button.dataset.scope!;
+      filter();
+    });
+  }
+  function resetFilters(newScope: string) {
+    scope = newScope;
+    resetVariantArt();
+    budget.checked = false;
+    restocks.checked = false;
+    sortOrder.value = 'latest';
+    category = 'all';
+    character = 'all';
+    search.value = '';
+    filter();
+  }
+  document.querySelector('[data-limited]')?.addEventListener('click', () => {
+    resetFilters(scopes.length ? 'exclusive' : 'all');
+  });
+  clear.addEventListener('click', () => {
+    resetFilters('all');
+    search.focus();
+  });
+  more.addEventListener('click', () => {
+    const start = shown;
+    shown += pageSize * 2;
+    render();
+    const next = list.querySelectorAll<HTMLElement>(':scope > li:not([hidden])')[start];
+    if (!next) return;
+    next.tabIndex = -1;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'start' });
+  });
+  function followHash() {
+    const id = location.hash.slice(1);
+    const target = document.getElementById(id);
+    if (target?.matches('.catalog > li')) {
+      resetFilters('all');
+      render(target);
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+      return;
+    }
+    if (id === 'stock' || target?.classList.contains('report-anchor')) {
+      resetFilters('all');
+    }
+    if (target?.classList.contains('report-anchor')) {
+      let firstMatch: HTMLElement | undefined;
+      items.forEach(({ element }, index) => {
+        const event = element.querySelector<HTMLElement>(`[data-report-id="${CSS.escape(id)}"]`);
+        if (!event) return;
+        const details = event.closest('details');
+        if (details) details.open = true;
+        shown = Math.max(shown, index + 1);
+        firstMatch ??= element;
+      });
+      render();
+      requestAnimationFrame(() => firstMatch?.scrollIntoView({ block: 'start' }));
+    }
+  }
+  window.addEventListener('hashchange', () => {
+    if (!navigationLinks.some(link => link.hash === location.hash)) clickedSection = '';
+    followHash();
+  });
+  render();
+  filters.hidden = items.length < 2 && !scopes.length;
+  result.hidden = items.length === 0;
+  followHash();
+</script>
+
 <style>
-  .shop-guide { max-width: 820px; line-height: 1.8; overflow-wrap: anywhere; }
-  .shop-guide a { color: var(--pink); font-weight: 700; font-size: 14px; text-underline-offset: 3px; }
-  .back { display: inline-block; margin-block: 8px 16px; }
-  header, .panel { border-radius: 20px; padding: clamp(17px, 4vw, 28px); }
-  header { background: linear-gradient(120deg,#fff1da,#fff1f4); }
-  header img { float: right; width: clamp(56px, 14vw, 78px); height: auto; margin-left: 8px; }
-  header p { font-weight: 700; font-size: 13px; margin: 0; }
-  h1 { line-height: 1.45; font-size: clamp(23px, 5vw, 34px); margin: 5px 0; }
-  .place { font-size: 16px; }
-  .quick, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .quick { margin-top: 14px; clear: both; }
-  .quick a, .shop-guide .map { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 24px; min-height: 44px; background: white; text-decoration: none; }
-  .shop-guide .map { color: white; background: #a43d61; }
-  .panel { margin-block: 18px; background: white; border: 1px solid var(--line); scroll-margin-top: 90px; font-size: 15px; }
-  h2 { margin: 0 0 12px; font-size: clamp(18px, 4vw, 22px); line-height: 1.5; }
-  dl { margin: 0; }
-  dl div { display: grid; grid-template-columns: 5.3em minmax(0,1fr); padding: 8px 0; border-top: 1px dashed var(--line); }
-  dt { font-weight: 700; }
-  dd { margin: 0; }
-  .note, article time, .sources, .next-shop span { color: var(--muted); font-size: 13px; }
-  .note a { font-size: inherit; }
-  .tip { border-radius: 12px; padding: 12px 15px; background: #eaf7f4; }
-  .ticket, .next-shop { display: grid; gap: 2px; background: var(--cream); border-radius: 12px; padding: 12px; margin-block: 10px; text-decoration: none; }
-  .ticket span { color: var(--ink); }
-  article { padding: 12px 0; border-top: 1px dashed var(--line); }
-  article time { margin-right: 12px; }
-  article p, article ul { margin: 6px 0; }
-  article ul { padding-left: 20px; }
-  .sources { margin: 24px 0; }
-  .sources h2 { font-size: 16px; }
-  .sources a { margin-right: 12px; display: inline-block; }
+  .store-page { overflow-wrap: anywhere; max-width: 1020px; --accent: var(--pink); --line-color: #eaded5; }
+  .store-page [hidden] { display: none; }
+  .store-page a { color: var(--accent); font-weight: 700; }
+  .store-page p, h3, dl, dd, ul { margin: 0; }
+  .breadcrumb, .note, .price time, small { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .store-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; background: linear-gradient(115deg, #ffede3, #fff4d9); border-radius: 24px; padding: clamp(20px, 4vw, 38px); margin: 18px 0 14px; }
+  .visit-summary { background: #fff6ef; border: 1px solid var(--line-color); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 14px; }
+  .visit-summary p { margin: 5px 0; }
+  .category-choices, .character-choices { flex-basis: 100%; }
+  .store-hero img { width: 100%; height: auto; }
+  .compact { grid-template-columns: minmax(0,1fr) 112px; }
+  .compact img { max-width: 100px; justify-self: center; }
+  .updates > section, .directions > * { min-width: 0; }
+  .wayfinding { display: grid; align-content: start; gap: 12px; line-height: 1.85; }
+  .ticket, .next-shop, .notice-link { display: grid; text-decoration: none; gap: 3px; font-size: 14px; line-height: 1.65; border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: #fff2f5; }
+  .ticket span:first-child, .notice-link time, .next-shop span { color: var(--muted); font-size: 12px; }
+  .ticket:hover, .next-shop:hover, .notice-link:hover { text-decoration: underline; }
+  .notice-link { background: #eff8f5; }
+  .notice-link strong { color: #296253; }
+  .action { margin-block: 14px !important; font-size: 14px; }
+  .legacy { display: block; scroll-margin-top: calc(var(--shop-nav-height, 58px) + 24px); }
+  .notice .meta a { color: var(--muted); text-underline-offset: 3px; }
+  .compact .quick b { font-size: 16px; }
+  @media (max-width: 640px) {
+    .store-page .compact img { width: 49px; right: 14px; top: 16px; }
+    .compact .intro { margin-top: 14px; }
+    .compact h1 { max-width: calc(100% - 48px); }
+    .compact .eyebrow { max-width: calc(100% - 44px); }
+    .store-page .compact .quick b { font-size: 14px; }
+  }
+  .store-hero h1 { margin: 8px 0 10px; font-size: clamp(26px, 3vw, 36px); line-height: 1.4; color: #56352f; }
+  .store-hero h1 span { display: inline-block; }
+  .store-hero h1 span + span { margin-left: .28em; }
+  .intro { font-size: 15px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 10px 0; margin-top: 20px; }
+  .quick a { display: grid; padding-inline: clamp(12px, 2vw, 24px); text-decoration: none; border-left: 1px solid #dfc4b5; }
+  .quick a:first-child { padding-left: 0; border-left: none; }
+  .quick a:last-child { padding-right: 0; }
+  .quick a:hover b, .back a:hover { text-decoration: underline; }
+  .quick b { font-size: 19px; }
+  .jump-shell { position: sticky; top: var(--shop-header-height, 65px); z-index: 80; padding: 5px 8px 8px; background: var(--paper); border: 1px solid var(--line-color); border-radius: 12px; box-shadow: 0 3px 10px #342d2c18; }
+  .jump-store-name { margin: 0 2px 4px !important; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.4; }
+  .jump { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; }
+  .jump a { flex: 1 0 auto; white-space: nowrap; }
+  .jump-short { display: none; }
+  .jump a[aria-current="location"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .store-page section[id], .stock-anchor, .report-anchor, .catalog > li { scroll-margin-top: calc(var(--shop-nav-height, 58px) + 12px); }
+  .jump a, button { border-radius: 12px; border: 1px solid var(--line-color); background: #fff; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 9px 12px; }
+  .jump a { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 12px 4px; }
+  .jump a:hover, button:hover, summary:hover { background: var(--cream); }
+  .jump a[aria-current="location"]:hover { background: var(--accent); }
+  .updates { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; }
+  section { margin-top: 42px; min-width: 0; }
+  h2 { margin: 0 0 16px; display: flex; gap: 12px; align-items: center; font-size: clamp(20px, 2.8vw, 24px); line-height: 1.5; }
+  h2::before { content: ''; background: var(--accent); height: 1em; width: 5px; border-radius: 5px; }
+  h2 small { font-weight: 500; }
+  h3 { font-size: 16px; line-height: 1.55; }
+  .highlight { color: #783349; background: #ffebef; padding: 14px 18px; border-radius: 14px; font-weight: 700; }
+  dl > div, .bulletin { padding: 14px 0; border-bottom: 1px solid var(--line-color); }
+  dt { color: var(--accent); font-size: 14px; font-weight: 700; }
+  dd p, .bulletin p { font-size: 14px; }
+  .rules + .note, section > p + .note, .directions + .note { margin-top: 12px; }
+  .meta, .filters, .choices, .price { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .meta { margin-bottom: 5px; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 6px; background: #eaf4f1; color: #2d6458; font-size: 12px; font-weight: 700; }
+  .limited { color: #913a50; background: #ffebef; }
+  summary { padding: 12px 0; color: var(--accent); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .more-filters { flex: 1 1 100%; min-width: 0; }
+  .more-filters summary { padding: 8px 0; }
+  .active-options { font-size: 12px; }
+  .filter-options { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 0; }
+  .filters { margin-top: 18px; padding: 16px; background: var(--cream); border-radius: 16px; font-size: 14px; gap: 12px; }
+  input[type=search] { padding: 10px 14px; font: inherit; font-size: 16px; border: 1px solid #ae9c91; border-radius: 10px; min-width: 0; flex: 1 1 310px; }
+  input[type=checkbox] { height: 18px; width: 18px; accent-color: var(--accent); vertical-align: middle; }
+  label { cursor: pointer; }
+  .choices { gap: 4px; }
+  .choices button { line-height: 1.5; }
+  button[aria-pressed=true], #more-goods { color: #fff; background: var(--accent); border-color: var(--accent); }
+  .clear { font-weight: 500; border: none; background: none; text-decoration: underline; }
+  .result { padding: 10px 0; }
+  .report-anchor { display: block; }
+  .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; gap: 12px; }
+  .catalog > li { border-radius: 14px; background: #fff; padding: 16px; border: 1px solid var(--line-color); display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+  .catalog > li:target { border-color: var(--accent); box-shadow: 0 0 0 2px #fce3ea; }
+  .catalog > li:focus-visible { outline: 2px solid var(--accent); }
+  .goods-art { margin: 0 0 7px; }
+  .goods-art img { display: block; width: min(100%, 160px); height: auto; margin-inline: auto; border-radius: 9px; }
+  .goods-art figcaption { margin-top: 5px; color: #74524a; text-align: center; font-size: 12px; line-height: 1.6; }
+  .variant-images { display: flex; flex-wrap: wrap; gap: 4px; }
+  .variant-image { padding: 3px; font-size: 10px; display: grid; justify-items: center; }
+  .variant-image img { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; }
+  .price { justify-content: space-between; margin-top: auto; padding-top: 8px; }
+  .price strong { color: var(--accent); font-size: 18px; }
+  .price > span { margin-inline-start: auto; }
+  #more-goods:not([hidden]) { display: block; margin: 16px auto 0; padding-inline: 32px; }
+  .item-cross-store { font-size: 12px; margin-top: 5px; }
+  .item-stock { margin-top: 6px; border-top: 1px solid var(--line-color); }
+  .item-history + .item-history { border-top: 1px solid var(--line-color); }
+  .item-history summary { position: relative; padding: 8px 24px 4px 0; color: var(--ink); list-style: none; min-height: 44px; }
+  .item-history summary::-webkit-details-marker { display: none; }
+  .item-history summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .item-history[open] summary::after { transform: rotate(225deg); }
+  .stock-meta { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: baseline; font-size: 12px; }
+  .stock-meta > b { font-size: 13px; }
+  .stock-stamp { margin-top: 4px; font-weight: 400; color: var(--muted); }
+  .stock-stamp strong { color: var(--accent); }
+  .planned { color: #80570f; background: #fff2d8; }
+  .stock-history-content { margin: 6px 0 10px; padding: 12px; border-radius: 10px; background: var(--cream); }
+  .history-caption { color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+  .directions { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; margin-top: 16px; }
+  .directions dl > div:first-child { padding-top: 0; }
+  .facts div { display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
+  #sources { padding: 0 16px; background: var(--cream); border-radius: 12px; }
+  #sources ul { padding: 12px 0 16px 20px; font-size: 14px; }
+  #sources li { margin-bottom: 10px; }
+  .back { justify-content: space-between; margin-top: 24px; }
+  @media (max-width: 900px) {
+
+    .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .updates, .directions { gap: 20px; }
+    .quick b { font-size: 16px; }
+    .quick a { padding-inline: 10px; }
+    .quick small { font-size: 12px; }
+  }
+  @media (max-width: 720px) {
+    .store-hero { display: block; position: relative; padding: 18px; margin-top: 12px; }
+    .store-hero img { position: absolute; width: 26%; right: 10px; top: 16px; max-width: 112px; }
+    .store-hero h1 { font-size: clamp(18px, 4.95vw, 26px); max-width: 75%; }
+    .store-hero h1 span { display: block; }
+    .store-hero h1 span:last-child { font-size: 1.35em; margin-left: 0; }
+    .eyebrow { font-size: 11px; letter-spacing: .04em; }
+    .intro { font-size: 14px; }
+    .quick { margin-top: 12px; }
+    .quick a { padding-inline: 8px; }
+    .quick small { font-size: 11px; }
+    .quick b { font-size: 15px; }
+    .jump-shell { width: calc(100% + 48px); margin-inline: -24px; padding: 4px max(4px, env(safe-area-inset-right)) 4px max(4px, env(safe-area-inset-left)); border-radius: 0; border-inline: 0; top: var(--shop-header-height, 57px); }
+    .jump-store-name { margin: 0 4px 3px !important; }
+    .jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; overflow: visible; font-size: clamp(10px, 3vw, 12px); }
+    .jump a { min-width: 0; min-height: 44px; gap: 0; padding: 7px 0; }
+    .jump-full, .jump-arrow { display: none; }
+    .jump-short { display: inline; }
+    section { margin-top: 30px; }
+    .updates, .directions, .facts div { grid-template-columns: 1fr; gap: 4px; }
+    .directions { gap: 18px; }
+    .filters { padding: 12px; gap: 8px; }
+    .choices button { font-size: 13px; padding: 10px 8px; }
+    .filters input[type=search] { padding-inline: 10px; width: 100%; }
+    .filters input[type=search]::placeholder { font-size: 14px; }
+  }
+  @media (max-width: 600px) {
+    .jump-shell { width: calc(100% + 32px); margin-inline: -16px; }
+  }
+  @media (max-width: 520px) {
+    .catalog { grid-template-columns: 1fr; gap: 8px; }
+    .catalog > li { padding: 13px 16px; gap: 2px; }
+    .catalog > li:has(> .goods-art):not([hidden]) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); column-gap: 12px; align-content: start; }
+    .catalog > li:has(> .goods-art) > :not(.goods-art, .item-stock) { grid-column: 2; min-width: 0; }
+    .catalog > li > .goods-art { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
+    .catalog > li > .goods-art figcaption { font-size: 10px; line-height: 1.4; }
+    .catalog > li > .item-stock, .catalog > li > .variant-images { grid-column: 1 / -1 !important; }
+    .price { padding-top: 0; }
+  }
+  @media (max-width: 370px) {
+    .store-hero img { display: none; }
+    .store-hero h1 { max-width: none; }
+    .quick a { padding-inline: 5px; }
+  }
 </style>

@@ -1,47 +1,73 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import { stockItems } from '../../../data/stock-items';
-import { getStockStatusLabel } from '../../../data/stock-reports';
-import StockTimeline from '../../../components/StockTimeline.astro';
-import { getShopPath } from '../../../data/shops';
+import { latestStatusLabel, namedCharacters, planDate, dateLabel } from '../../../data/store-stock-display';
+import StoreStockHistory from '../../../components/StoreStockHistory.astro';
+import { getShopPath, shopIndex } from '../../../data/shops';
 
+import { tokyoDate } from '../../../data/store-notice-display';
+const today = tokyoDate();
 const items = stockItems.map(item => {
-  const stores = item.stores.filter(store => store.variants.length);
-  const latest = stores.flatMap(store => store.variants.flatMap(variant => variant.events))
-    .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))[0];
-  const variantCount = stores.reduce((count, store) => count + store.variants.length, 0);
-  return { ...item, stores: stores.length ? stores : item.stores, latest, variantCount };
+  const stores = item.stores.map(store => {
+    const shop = shopIndex.get(store.storeId);
+    const path = getShopPath(store.storeId);
+    const latest = store.variants[0]?.events[0];
+    return {
+      ...store, latest, area: shop?.prefecture, place: shop?.place,
+      label: store.storeId === 'chiikawa-bakery-omokado' ? store.storeName + '（表参道）' : store.storeName,
+      path: path?.startsWith('/shops/') ? path + '#' + item.id : '/stock/stores/' + store.storeId + '/',
+    };
+  }).sort((a, b) => (b.latest?.reportedAt ?? '').localeCompare(a.latest?.reportedAt ?? '')
+    || a.storeName.localeCompare(b.storeName, 'ja'));
+  const characters = namedCharacters([item.name, ...item.aliases, ...stores.flatMap(store => store.listings.map(l => l.detail))].join(' '));
+  return { ...item, stores, characters, latest: stores[0]?.latest, reported: stores.filter(s => s.latest).length };
 }).sort((a, b) => (b.latest?.reportedAt ?? '').localeCompare(a.latest?.reportedAt ?? ''));
 ---
 <Layout title="商品から探す｜店舗別の再入荷・品切れ情報｜ちいそく" description="商品名から各店舗の公式の再入荷・品切れ告知を探せます。" noindex>
   <main class="wrap item-index">
     <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / 商品から探す</p>
     <h1>商品から探す</h1>
-    <p>気になる商品を開くと、店舗と種類ごとに公式の投稿を確認できます。</p>
+    <p>商品を開くと、公式の告知が新しい店舗から順に表示されます。店舗名からそのお店の商品欄に移動できます。</p>
     <p class="notice">掲載しているのは投稿時点の情報です。現在の店頭在庫や、掲載のない店舗での取り扱いは未確認です。</p>
     <label for="item-search">商品名・キャラクター名・店舗名で検索</label>
     <input id="item-search" type="search" placeholder="例　うさぎ ポーチ" autocomplete="off" />
     <p id="item-count" aria-live="polite">{items.length}件</p>
     <ul id="item-list">
-      {items.map(item => <li data-search={[...new Set([item.name, ...item.aliases, ...item.stores.map(store => store.storeName)])].join(' ')}>
+      {items.map(item => <li data-characters={item.characters.join(' ')} data-search={[...new Set([item.name, ...item.aliases, ...item.stores.flatMap(store => [store.label, store.area, store.place, ...store.listings.flatMap(l => [l.detail, l.series])])])].join(' ')}>
+        {item.previousIds.map(id => <span hidden id={id} data-target={item.id} />)}
         <details id={item.id}>
           <summary>
-            <span class="latest">{item.variantCount > 1
-              ? (item.stores.length > 1 ? item.stores.length + '店舗の告知を店舗・種類ごとに確認' : item.variantCount + '種類の告知を種類ごとに確認')
-              : item.latest
-                ? <><time datetime={item.latest.reportedAt}>{item.latest.reportedAt.slice(0, 10).replaceAll('-', '.')}</time> 最新の投稿　{item.stores[0].variants[0].name && item.stores[0].variants[0].name + '・'}{getStockStatusLabel(item.latest.status, item.latest.announcementWording)}</>
-                : '商品情報のみ'}</span>
+            <span class="latest" data-default-latest>{item.latest
+              ? <><time datetime={item.latest.reportedAt}>{dateLabel(item.latest.reportedAt)}</time> 最新の投稿　{item.reported}店舗で告知</>
+              : '取扱情報のみ'}　全{item.stores.length}店舗</span>
+            <span class="latest" data-selected-latest hidden></span>
             <strong>{item.name}</strong>
-            <span class="stores">{item.stores.map(store => store.storeName).join('・')}</span>
+            <span class="stores">{item.stores.slice(0, 2).map(store => store.label).join('・')}{item.stores.length > 2 && ' ほか' + (item.stores.length - 2) + '店舗'}</span>
           </summary>
-          {item.stores.map(store => <section>
-            <h2>{store.storeName}</h2>
-            {!store.variants.length && <p>再入荷・品切れの告知は未確認です。</p>}
-            {store.variants.map(variant => <>
-              {variant.name && <h3>{variant.name}</h3>}
-              <StockTimeline events={variant.events} />
-            </>)}
-            <a href={getShopPath(store.storeId) ?? '/stock/stores/' + store.storeId + '/'}>店舗の情報を見る →</a>
+          {item.stores.map(store => <section data-shop={store.storeId}>
+            <h2><a href={store.path}>{store.label} →</a></h2>
+            {store.variants.map(variant => {
+              const latest = variant.events[0];
+              return <details class="histories" data-variant={variant.name ?? variant.raw} data-latest={latest.reportedAt}
+                open={item.stores.length === 1 && store.variants.length === 1}>
+                <summary>
+                  {variant.name && <b>{variant.name}</b>}
+                  <span class:list={['state', { sold: latest.status === 'sold-out-reported' }]}>
+                    {latest.restockDate && dateLabel(latest.restockDate) + ' '}<span data-plan-date={planDate(latest)}>{latestStatusLabel(latest, today)}</span>
+                  </span>
+                  <span>{dateLabel(latest.reportedAt)} 投稿</span>
+                  <span>履歴 {variant.events.length}件</span>
+                </summary>
+                <StoreStockHistory events={variant.events} />
+              </details>;
+            })}
+            <span class="unknown" hidden={!!store.latest}>再入荷・品切れの告知は未確認</span>
+            {store.listings.map(listing => <p class="price">
+              {store.listings.length > 1 && <span>{listing.name}　</span>}
+              {listing.scope === 'exclusive' && <strong>店舗限定　</strong>}
+              {listing.price && <span>{listing.onlinePrice ? '通販参考' : '発表時'} {listing.price.toLocaleString('ja-JP')}円　</span>}
+              <a href={listing.source} data-official target="_blank" rel="noopener noreferrer">商品情報の出典</a>
+            </p>)}
           </section>)}
         </details>
       </li>)}
@@ -51,22 +77,58 @@ const items = stockItems.map(item => {
   </main>
 </Layout>
 <script>
+  import { tokyoDate } from '../../../data/store-notice-display';
+  import { dateLabel, matchHistory, normalizeSearch as norm, searchedCharacter, updatePlanLabels } from '../../../data/store-stock-display';
+  function refreshDates() {
+    updatePlanLabels(tokyoDate());
+    const untilMidnight = 86400000 - ((Date.now() + 9 * 3600000) % 86400000);
+    setTimeout(refreshDates, untilMidnight + 1000);
+  }
+  refreshDates();
   const search = document.querySelector<HTMLInputElement>('#item-search')!;
   const rows = [...document.querySelectorAll<HTMLElement>('#item-list > li')];
   const count = document.querySelector<HTMLElement>('#item-count')!;
   const more = document.querySelector<HTMLButtonElement>('#more-items')!;
-  const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/gu, '').replace(/[ァ-ヶ]/gu, c => String.fromCharCode(c.charCodeAt(0) - 96));
   const index = new Map(rows.map(row => [row, norm(row.dataset.search ?? '')]));
   let limit = 30;
   let selected: HTMLDetailsElement | undefined;
+  function showCharacter(row: HTMLElement, character: string) {
+    if ((row.dataset.character ?? '') === character) return;
+    row.dataset.character = character;
+    const stores = [...row.querySelectorAll<HTMLElement>('section[data-shop]')].map(store => {
+      let latest = '';
+      for (const group of store.querySelectorAll<HTMLElement>('.histories')) {
+        group.hidden = !matchHistory(group.dataset.variant ?? '', character);
+        if (!group.hidden && !latest) latest = group.dataset.latest ?? '';
+      }
+      const unknown = store.querySelector<HTMLElement>('.unknown')!;
+      unknown.hidden = !!latest;
+      unknown.textContent = (character ? character + 'の' : '') + '再入荷・品切れの告知は未確認';
+      const label = store.querySelector('h2 a')!.textContent!.replace(/\s*→$/u, '');
+      return { store, latest, label };
+    }).sort((a, b) => b.latest.localeCompare(a.latest) || a.label.localeCompare(b.label, 'ja'));
+    const parent = row.querySelector('details')!;
+    for (const { store } of stores) parent.append(store);
+    row.querySelector<HTMLElement>('.stores')!.textContent = stores.slice(0, 2).map(s => s.label).join('・')
+      + (stores.length > 2 ? ' ほか' + (stores.length - 2) + '店舗' : '');
+    row.querySelector<HTMLElement>('[data-default-latest]')!.hidden = !!character;
+    const summary = row.querySelector<HTMLElement>('[data-selected-latest]')!;
+    summary.hidden = !character;
+    const reported = stores.filter(store => store.latest).length;
+    const state = reported ? dateLabel(stores[0].latest) + ' 最新の投稿　' + reported + '店舗で告知' : '告知未確認';
+    summary.textContent = character + '　' + state + '　全' + stores.length + '店舗';
+  }
   function render() {
     const terms = search.value.trim().split(/\s+/u).map(norm).filter(Boolean);
-    const matches = rows.filter(row => terms.every(term => index.get(row)!.includes(term)));
+    const character = searchedCharacter(search.value);
+    const matches = rows.filter(row => (!character || row.dataset.characters?.includes(character))
+      && terms.every(term => index.get(row)!.includes(term)));
     const pin = selected?.parentElement;
-    if (pin) matches.unshift(...matches.splice(matches.indexOf(pin), 1));
+    if (pin && matches.includes(pin)) matches.unshift(...matches.splice(matches.indexOf(pin), 1));
     const visible = new Set(matches.slice(0, limit));
     rows.forEach(row => {
       row.hidden = !visible.has(row);
+      if (!row.hidden) showCharacter(row, character);
       row.classList.toggle('selected', row === pin);
     });
     count.textContent = matches.length ? matches.length + '件中 ' + visible.size + '件を表示' : '該当する商品がありません。';
@@ -74,7 +136,8 @@ const items = stockItems.map(item => {
     more.textContent = '次の' + Math.max(0, Math.min(30, matches.length - limit)) + '件を見る';
   }
   function openItem() {
-    const target = document.getElementById(location.hash.slice(1));
+    const anchor = document.getElementById(location.hash.slice(1));
+    const target = anchor?.dataset.target ? document.getElementById(anchor.dataset.target) : anchor;
     selected = target instanceof HTMLDetailsElement && target.closest('#item-list') ? target : undefined;
     if (selected) {
       search.value = '';
@@ -106,19 +169,26 @@ const items = stockItems.map(item => {
   input { width: 100%; margin-top: 6px; padding: 12px; font: inherit; border: 1px solid #ae9c91; border-radius: 10px; font-size: 16px; }
   #item-count { color: var(--muted); font-size: 13px; }
   ul { padding: 0; list-style: none; display: grid; gap: 10px; }
-  li[hidden],button[hidden] { display: none; }
+  .item-index [hidden] { display: none; }
   li.selected { order: -1; }
   details { scroll-margin-top: 96px; border-radius: 14px; border: 1px solid var(--line); background: #fff; overflow-wrap: anywhere; }
   details[open] { border-color: var(--pink); }
   summary { display: grid; position: relative; padding: 15px 46px 15px 17px; gap: 3px; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
   summary::after { content: '＋'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--pink); }
-  details[open] summary::after { content: '−'; }
+  details[open] > summary::after { content: '−'; }
   .latest { color: #9b4056; font-size: 12px; font-weight: 700; }
-  details[open] .stores { display: none; }
+  details[open] > summary .stores { display: none; }
   .stores { font-size: 12px; color: var(--muted); }
   section { border-top: 1px dashed var(--line); padding: 14px 17px; font-size: 14px; }
-  h2, h3 { margin: 0 0 6px; font-size: 16px; }
-  h3 { font-size: 14px; }
+  h2 { margin: 0 0 6px; font-size: 16px; }
+  .price, .unknown { font-size: 13px; margin: 4px 0 0; }
+  .unknown { color: var(--muted); }
+  .histories { border: 0; }
+  .histories summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 6px 30px 6px 0; font-size: 13px; }
+  .histories summary::after { right: 5px; }
+  .histories summary > span:last-child { color: var(--pink); margin-left: auto; }
+  .state { background: #e0eee9; color: #2d6458; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+  .sold { background: #ffebef; color: #913a50; }
   button { display: block; margin: 18px auto; border: 0; border-radius: 10px; padding: 12px 24px; color: #fff; background: var(--pink); font: inherit; cursor: pointer; }
 </style>
