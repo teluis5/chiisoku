@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
+import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -9,9 +10,10 @@ import './src/data/editorial-targets.ts';
 
 const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/', '/community/', '/search/', '/tags/', '/stock/stores/', '/stock/items/', '/stock/images/', '/events/monthly/', '/categories/', '/guides/restaurant/', '/guides/trip/', '/anime-movie/', '/games/'];
 const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
+const site = 'https://chiisoku.com';
 
 export default defineConfig({
-  site: 'https://chiisoku.com',
+  site,
   trailingSlash: 'always',
   integrations: [mdxSanitize(), rakutenAffiliateIds(), 
     sitemap({
@@ -25,6 +27,7 @@ export default defineConfig({
       },
     }),
     mdx(),
+    checkNewsSocialImages(news, site),
     {
       name: 'single-ticket-page',
       hooks: {

@@ -1,12 +1,12 @@
 # SNSシェア画像
 
-共通レイアウトを使うページでは、ページ固有の指定がなければ `Layout.astro` の共通OGP画像を使います。ニュース記事は、記事タイトル・カテゴリ・概要・公開日を使った記事別PNGを割り当てます。画像には公式キャラクター画像を使わず、ちいそくの色と文字で構成しています。
+ニュース記事は記事別の1200 × 630 PNGを使います。専用画像が未登録の記事は、記事タイトル・カテゴリ・公開日からビルド時にシェア画像を生成します。自動生成されたニュースも対象です。画像はちいそくの色と文字で構成します。
 
-- 画像: `public/og/news/<slug>.png`（1200 × 630 PNG）
-- 設定: `src/pages/news/[slug].astro` が画像の有無を確認し、未生成なら `/og/default.png` を指定
-- OGP/Xタグ: `src/layouts/Layout.astro` が絶対URL、形式、寸法、代替テキストを出力
+- `public/og/news/<slug>.png` があれば、その画像を優先します。
+- 自動生成の配信先は `/og/articles/<slug>.png` です。
+- `npm run build` でPNGの寸法と、`og:image`・`twitter:image` がその記事の画像を参照していることを確認します。
 
-`src/data/news.ts` に記事を追加・変更した後、画像を更新する場合:
+概要入りの専用カードを手動生成する場合は、次のコマンドを使います。
 
 ```powershell
 python scripts/generate_social_cards.py

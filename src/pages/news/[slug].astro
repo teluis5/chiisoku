@@ -1,7 +1,5 @@
 ---
 import EditorialUpdates from '../../components/EditorialUpdates.astro';
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import ReleaseLinks from '../../components/ReleaseLinks.astro';
 import Layout from '../../layouts/Layout.astro';
 import XEmbed from '../../components/XEmbed.astro';
@@ -16,6 +14,7 @@ import PopularArticles from '../../components/PopularArticles.astro';
 import { areas, featureForSeries } from '../../data/guides';
 import { news } from '../../data/news';
 import { newsHeroFor } from '../../data/news-hero-images';
+import { newsSocialImage } from '../../data/news-social-images.mjs';
 import { categories } from '../../data/categories';
 import { events } from '../../data/events';
 import { japanDate } from '../../data/event-title';
@@ -24,9 +23,7 @@ const articles = import.meta.glob('../../content/blog/*/index.mdx', { eager: tru
 export function getStaticPaths() { return news.map(item => ({ params: { slug: item.slug }, props: { item } })); }
 const { item } = Astro.props;
 const hero = newsHeroFor(item);
-const socialImage = existsSync(resolve(process.cwd(), 'public', 'og', 'news', `${item.slug}.png`))
-  ? `/og/news/${item.slug}.png`
-  : '/og/default.png';
+const { path: socialImage } = newsSocialImage(item.slug);
 const category = categories.find(entry => entry.name === item.category);
 const mdxArticle = articles[`../../content/blog/${item.slug}/index.mdx`] as { default: any; heroPost?: { url: string; label: string }; articleMenu?: { href: string; label: string }[]; articleIntro?: string } | undefined;
 const ArticleContent = mdxArticle?.default;
