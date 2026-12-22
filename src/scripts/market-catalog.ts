@@ -132,7 +132,7 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
     list.children[next]?.querySelector('a')?.focus({preventScroll: true});
   });
 
-  function renderHistory(events: Change[]) {
+  function renderHistory(events: Change[], awaitingFirstCheck: boolean) {
     history.replaceChildren();
     for (const event of events) {
       if (!isProduct(event) || !Number.isFinite(event.checked_at)) continue;
@@ -149,8 +149,11 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
       row.append(label, time, link);
       history.append(row);
     }
-    byId('market-empty').hidden = history.childElementCount > 0;
-    byId('market-empty').textContent = '変化の記録はまだありません。';
+    const message = byId('market-empty');
+    message.hidden = history.childElementCount > 0;
+    message.textContent = awaitingFirstCheck
+      ? '初回の確認を待っています。最初は現在の販売状況を記録し、既存商品は通知しません。'
+      : '変化の記録はまだありません。';
   }
 
   function setHealth(ready: boolean) {
@@ -173,7 +176,7 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
       if (!Array.isArray(feed.events)) throw new Error('events');
       checked = Number(feed.lastCheckedAt) || 0;
       setHealth(checked > 0 && Date.now() - checked <= maxAge && (feed.status === 'ready' || feed.status === undefined));
-      renderHistory(feed.events);
+      renderHistory(feed.events, feed.status === 'pending' && checked === 0);
       if (!Array.isArray(feed.listings)) {
         catalog.hidden = true;
         list.replaceChildren();

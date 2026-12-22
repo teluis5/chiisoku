@@ -40,6 +40,8 @@ Disable-ScheduledTask -TaskName 'Chiisoku Official Market Monitor' -TaskPath '\'
 
 ちいかわマーケットの FAQ は、再販・受注生産の案内を公式Xで行うと説明し、商品ページの「入荷お知らせ」メールも案内しています。この仕組みは公式通販の商品一覧・商品ページ状態を検知します。商品ページの「受注生産ではありません」等の否定表現を除外して受注表示を判定します。公式Xの投稿本文から受付期間・再販予定を抽出する処理は含みません。告知のみで通販ページに反映されていない情報や説明欄に明示されない受注条件は記録されません。
 
+「受注商品表示」は商品ページで確認した受注の記載に基づく記録です。過去の受付案内が残っている場合もあるため、現在の受付状況や対象期間は公式商品ページで確認します。
+
 - https://chiikawamarket.jp/pages/faq
 - https://chiikawamarket.jp/collections/restock
 - https://chiikawamarket.jp/collections/preorder
@@ -58,6 +60,10 @@ Disable-ScheduledTask -TaskName 'Chiisoku Official Market Monitor' -TaskPath '\'
 同期済みの状態は `/official-market/` と `https://notify.chiisoku.com/market-events` で確認する。未同期の履歴は同期確認まで保持し、次の実行で再試行する。初回の基準登録より前の履歴は通知対象から外し、確認から1時間以内の変化を配信対象とする。
 
 通知APIは既存の `notify.chiisoku.com` カスタムドメインに接続した Worker を更新する。Worker のデプロイ後、カスタムドメイン・既存VAPIDシークレット・D1バインディング・両方のCronを維持できていることを確認する。既存の全般ニュース通知購読とは別テーブル・別操作で管理する。
+
+### 通知の動作確認
+
+初回同期後、検証用の端末で公式通販の通知を登録・解除できることを確認する。配信を確認する場合は検証用端末を登録し、次回以降の監視で実際に販売再開や予約受付を検出したときに、通知の商品名と確認時刻を画面の履歴と照合する。確認後は検証用端末の登録を解除する。
 
 ## 保存データ
 
