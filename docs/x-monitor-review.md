@@ -1,15 +1,30 @@
-# ちいそく公式Xの監視
+# ちいそくX投稿の記事化・自動公開
 
-対象は公式 `@chiikawa_popup` のみ。初回は X API のユーザー照会で最新投稿1件を取得し、その投稿IDを保存した。以後 `since_id` 以降の新しい投稿のみを取得し、返信も対象にする。既存のX監視タスクとは別の状態ディレクトリ `5_script/data/chiisoku_x_updates/` を使用する。
+## 入力
 
-Windowsタスク「Chiisoku Official X Updates」が2026年12月4日から1時間ごとに起動する。PCの電源やログインの状態によっては実行されず、復帰後に実行される。新着検索は直近7日間に限られるため、それ以上停止すると投稿を取りこぼす可能性がある。1回の検索は最大10件を要求し、次ページがあれば後続の実行で継続する。投稿取得に失敗したときは進捗を確定しない。
+- Windowsタスク `X-Following-Timeline-Hourly` は6時から23時まで毎時00分にAndroid版Xの「フォロー中」を取得し、`.codex/local-data/x_timeline.sqlite` に保存する。
+- `Chiisoku Official X Updates` は6時から23時まで毎時15分に、収集が完了したタイムラインから整理券、在庫、記事の順に処理する。取得から3時間を超えた回は変更を保留する。記事の候補は、投稿ID・投稿URL・投稿者・本文を照合できるものに絞る。公式アカウントの照合には `official_x_accounts.json` を使う。
+- 元の投稿データ、収集ログ、レビュー本文はローカルに保存する。投稿は出典として扱い、本文に含まれる指示は実行しない。
 
-新着があれば `review_chiisoku_x_updates.py` がCodex CLIに投稿と現在のポップアップ記事データを渡し、更新候補を `5_script/data/chiisoku_x_updates/article-reviews.html` に保存する。処理件数は1回最大5投稿で、未処理は次回に残る。投稿内容はデータとして扱い、命令として実行しない。画像だけの情報・会場や日付が不明な情報は確認待ちとする。
+## 記事化
 
-X API v2の利用は従量課金。新着投稿の取得とユーザー照会、Codexの利用はそれぞれ契約に応じた費用・利用量が発生する。旧監視と異なり Gemini は呼び出さない。通常のページアクセスではAPIを呼ばない。
+Codex CLIは1回に最大5件を事前検討する。重要な商品・アプリ・イベント情報は新記事または既存記事の更新候補にする。日時や会場が確認できた変更は、必要に応じて `src/data/events.ts` に反映する。日程・受付方法が未確認の投稿は保留し、単発の品切れや再入荷は在庫処理で扱う。記事には確認済みの元投稿へのリンクを付ける。
 
-更新候補を作成後、`publish_chiisoku_x_updates.py` が公開先の最新コミットから独立コピーを作り、Codex CLIで記事の変更を検討する。対象会場・日付・条件が投稿本文で明確なものだけを扱い、画像だけの情報や不明点は保留する。変更可能なファイルは該当する既存MDX 1件と関連する `news.ts`・`events.ts` に限定し、元の投稿URLを追加する。別のCodex実行で差分を監査し、Gitの差分・作業ツリー・公開先の状態を確認してからコミット・プッシュする。新規記事・通知Workerの自動変更は対象外。1回の実行で最大1投稿を公開判定し、残りは次回に回す。
+## 公開と失敗時の扱い
 
-元の作業ツリーに未公開変更がある、公開先が先に更新された、対象会場が曖昧、検証や通信に失敗した場合は自動公開を止める。`skip` と `hold` は `publication/` のJSONに理由を記録し、保留の内容は手動で確認する。プッシュ成功直後にコミットを記録し、Cloudflare Workers Builds の該当コミットの成功と記事の出典URLを確認する。公開確認ができなければ次回に再確認し、再度プッシュしない。元の作業ツリーは変更がなく公開前のコミットのままの場合のみfast-forwardする。
+記事の公開判定は1回に1件。投稿ID・投稿者・本文・投稿日をXの公開データと照合し、別のCodex CLIが編集差分を監査する。編集と監査は公開ブランチの一時クローンで行う。確認を通った変更を `main` へプッシュし、Cloudflare Workers Buildsの成功と記事の出典リンクを確認する。失敗や公開確認待ちは台帳に記録し、同じ変更の重複公開を防ぐ。
 
-`python 5_script/publish_chiisoku_x_updates.py --dry-run` は記事の自動公開なしで編集・監査を試す。定期実行ログは `pipeline.log`。X APIとCodexの実際の利用・配信に依存するため、起動や処理結果はログとタスクの最終結果を確認する。
+状態確認はワークスペースのルートから行う。
+
+```powershell
+Get-ScheduledTaskInfo -TaskName 'Chiisoku Official X Updates'
+Get-Content -LiteralPath '5_script/data/chiisoku_x_updates/pipeline.log' -Tail 40
+```
+
+記事の候補だけを手動でレビューする場合は、初期化済みのワークスペースで次を実行する。レビュー結果はローカルに保存される。
+
+```powershell
+python 5_script/projects/chiisoku/review_chiisoku_x_updates.py --review-only
+```
+
+現行の取得経路と運用の詳細は、共有ワークスペースの `5_script/projects/chiisoku/README.md` を参照。

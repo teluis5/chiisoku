@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ちいそく｜整理券ナビ 画面仕様書 2.1</title>
+<style>
+:root{--ink:#342d2c;--sub:#6d6260;--line:#e9e0d8;--paper:#fffdf9;--rose:#a54158;--pale:#fbecef;--green:#20665e;--teal:#e5f4ef;--blue:#315879}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f6f3ef;font:15px/1.75 "Yu Gothic UI","Meiryo","Hiragino Kaku Gothic ProN",sans-serif;line-break:strict;overflow-wrap:anywhere}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;padding:0}
+button:hover{filter:brightness(.94)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid #276690;outline-offset:2px}
+a{color:var(--rose);text-underline-offset:4px}
+p,h1,h2,h3,h4,ul,ol,dl,dd,figure{margin:0}
+h1,h2,h3,h4,b,strong,th,button,select{font-weight:700}
+h1,h2,h3,h4{line-height:1.45}
+header.top{background:white;border-bottom:1px solid var(--line)}
+.top>div,.lab,.pages{width:min(1032px,94%);margin:auto}
+.top>div,.line,.footer,.eyebrow,.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top>div{min-height:68px}
+.brand,.actions,.title,.ctrls,.cta,.ribbon,.kicker{display:flex;align-items:center;gap:8px}
+.brand{font-size:17px}
+.brand b{color:var(--rose);font-size:21px;letter-spacing:.04em}
+.brand span{border-left:1px solid var(--line);padding-left:14px;margin-left:6px;font-weight:700}
+.actions{gap:22px;font-size:14px}
+.actions button,.smallbtn{color:var(--rose);background:white;border:1px solid #dcc1c4;padding:9px 18px;border-radius:10px}
+.lab{display:grid;grid-template-columns:minmax(335px,406px) 1fr;gap:clamp(36px,6vw,84px);align-items:start;padding:36px 18px 52px}
+.phone{background:var(--paper);border:1px solid #e3d9d2;border-radius:24px;box-shadow:0 10px 32px #43221c0c;overflow:hidden;min-width:0}
+.live .phone{border:6px solid white;box-shadow:0 0 0 1px #e6dbd4,0 12px 40px #44291812;max-height:min(860px,calc(100dvh - 120px));min-height:585px;overflow:auto;scrollbar-width:thin;scrollbar-color:#e1cdc7 transparent}
+.group{margin:20px 0 10px;font-size:14px;color:var(--sub)}
+.badge{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;padding:3px 9px;border-radius:6px;color:#8a3247;background:#fbecef}
+.badge.free{color:var(--green);background:var(--teal)}
+.badge.entry{color:var(--blue);background:#eaf1fa}
+.badge.closed,.badge.past{color:#584e4a;background:#f1efed}
+.badge.unknown{color:#77520c;background:#fff2cd}
+.side{padding-top:12px}
+.kicker,.eyebrow,.footer{font-size:13px;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.kicker{color:var(--rose)}
+.side h1{font-size:clamp(25px,2.6vw,32px);margin:10px 0 12px;letter-spacing:.01em}
+.side p{font-size:15px}
+.scenarios{display:grid;gap:9px;margin:22px 0 14px}
+.scenarios button{display:grid;grid-template-columns:32px 1fr 20px;align-items:center;gap:10px;text-align:left;background:white;border:1px solid #e7ded7;border-radius:13px;padding:12px 16px;font-size:15px}
+.scenarios button:hover{border-color:var(--rose)}
+.scenarios i{font-size:15px;font-style:normal;color:var(--rose)}
+.scenarios small{display:block;color:var(--sub);font-size:13px;font-weight:500}
+.side p.note{font-size:13px;color:var(--sub);margin:14px 0}
+#explain{padding:15px 0;border-top:1px solid #ddcfc6}
+#explain b{color:var(--rose);display:block;margin-bottom:5px}
+.live figcaption{font-size:12px;line-height:1.6;text-align:center;color:var(--sub);padding:9px 0}
+dialog h3{font-size:20px;margin-top:8px}
+dialog form{text-align:right;margin-top:18px}
+dialog code,code{font: .92em/1.5 Consolas,monospace;color:#764057;overflow-wrap:anywhere}
+.pages{max-width:940px;margin-bottom:60px}
+.sheet{background:white;border:1px solid var(--line);padding:clamp(22px,5vw,56px);margin:0 auto 24px;border-radius:18px;font-size:15px}
+.eyebrow{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.eyebrow b{color:var(--rose)}
+.sheet h2{font-size:27px;margin:18px 0 8px;letter-spacing:.02em}
+.sheet .intro{color:#5f5553;margin-bottom:17px}
+.sheet h3.section{font-size:18px;margin:22px 0 10px;display:flex;gap:9px;align-items:center}
+.section:before{content:"";height:1.05em;width:4px;background:var(--rose);border-radius:5px;flex:none}
+.sheet ul,.sheet ol{padding-left:1.4em}
+.sheet li{padding:2px 0}
+.sheet li::marker{color:var(--rose);font-weight:700}
+.footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font-weight:500;font-size:12px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.shots .phone{pointer-events:none;box-shadow:none}
+.shots figcaption{font-size:14px;font-weight:700;margin:0 0 9px;color:var(--rose)}
+.shots figure:nth-child(2) figcaption{color:var(--green)}
+.shots figure{min-width:0}
+.flow,.aside{margin:16px 0 0;background:#faf5f0;border-radius:12px;padding:13px 16px;font-size:14px}
+.flow{display:flex;align-items:center;justify-content:space-evenly;gap:6px;flex-wrap:wrap;font-weight:700}
+.flow span{color:var(--rose)}
+.aside b{color:var(--rose)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65;table-layout:fixed}
+tr{border-bottom:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:8px 10px}
+th{background:#f8f4f0;color:#584b47}
+th:first-child,td:first-child{width:23%;font-weight:700}
+.matrix th:first-child,.matrix td:first-child{width:18%}
+.matrix th:nth-child(2){color:var(--rose)}
+.matrix th:nth-child(3){color:var(--green)}
+.dim{font-size:13px;color:var(--sub);margin-top:8px}
+@media screen and (max-width:820px){
+ .lab{grid-template-columns:1fr;max-width:520px;padding:14px 0;gap:18px}
+ .live .phone{max-height:none;min-height:0;overflow:visible}
+ .side{padding:0 8px 12px}
+ .top>div{min-height:55px}
+ .brand b{font-size:17px}
+ .brand span{font-size:14px;padding-left:8px;margin-left:0}
+ .actions{gap:8px;font-size:13px}
+ .actions button{padding:5px 8px}
+ .shots{grid-template-columns:1fr;max-width:400px;margin:12px auto}
+ .sheet{padding:16px 12px;font-size:14px}
+ .sheet h2{font-size:21px}
+ .sheet h3.section{font-size:16px}
+ table{font-size:13px}
+ td,th{padding:6px 4px}
+ .eyebrow,.footer{font-size:11px}
+}
+@media screen and (max-width:390px){
+ .live .phone{border-width:2px}
+ .actions button{display:none}
+}
+@page{size:A4;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:white}
+ .top,.lab,dialog{display:none!important}
+ .pages{margin:0;width:100%;max-width:none}
+ .sheet{position:relative;border:none;border-radius:0;padding:11.5mm 13mm 14mm;width:210mm;height:296.7mm;margin:0;break-after:page;font-size:14px;line-height:1.68}
+ .sheet:last-child{break-after:auto}
+ .footer{position:absolute;bottom:10mm;left:13mm;right:13mm}
+ .sheet h3.section{font-size:17px;margin:19px 0 8px}
+ .sheet h2{font-size:26px}
+ .sheet .title{font-size:19px;letter-spacing:0;margin:0}
+ .sheet th,.sheet td{padding:7px 9px}
+ .sheet .dim{font-size:12px}
+}
+:root{--rose:#934057;--accent:#934057;--green:#28685e;--pale:#faeaf0;--surface:#fdf9f6;--soft:#f5efed;--muted:#736266;--border:#ede3e1;--ink:#352d31}
+.sage{--accent:#28685e;--pale:#e1f2eb;--surface:#f6faf8;--soft:#edf3f0;--border:#dfe9e4;--muted:#5b6e69}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;vertical-align:middle;flex:none}
+.panel{line-height:1.6;container-type:inline-size}
+button:focus-visible,select:focus-visible,.loc:focus-within{outline:3px solid #416887;outline-offset:-2px}
+button{font-weight:500}
+.phone{background:var(--surface);color:var(--ink)}
+.live .phone{max-height:min(865px,calc(100dvh - 165px));scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.lab{padding-top:24px;gap:clamp(28px,5vw,64px)}
+.live figcaption{padding:7px 0 12px}
+.live .phone .panel-head,.shots .phone .panel-head{display:flex;align-items:center;justify-content:space-between}
+
+.panel{background:#fff;--h:46px;width:100%;min-width:0}
+
+.panel-head,.row,.buttons,.modes,.dayrow,.when,.pair,.stamp,.chip,.loc{display:flex;align-items:center}
+.panel-head,.row,.pair{justify-content:space-between}
+.panel-head{padding:12px 18px 8px;gap:6px}
+.appname,.headline,.venue,p{margin:0}
+.appname{font-size:20px;font-weight:750;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.appname svg{width:27px;height:27px;transform:rotate(-13deg);stroke:var(--accent);fill:var(--pale);stroke-width:1.6}
+.loc{position:relative;gap:3px;height:44px;font-size:13px;font-weight:600;white-space:nowrap;color:#655659}
+.loc svg{width:16px;height:16px}
+.loc select{width:100%;height:100%;position:absolute;inset:0;opacity:0}
+.modes{margin:0 18px;background:var(--soft);border-radius:14px;padding:4px;gap:3px}
+.modes button{flex:1;height:44px;font-size:14px;border-radius:11px;font-weight:650;color:#6c6062}
+.modes button svg{width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #5832411a;color:var(--accent);font-weight:750}
+.dayrow{gap:6px;padding:6px 12px 0 14px;border-bottom:1px solid var(--border)}
+.dates{display:grid;grid-template-columns:repeat(3,1fr);flex:1;touch-action:pan-y;user-select:none}
+.dates button{position:relative;line-height:1.55;height:69px;font-size:16px;font-weight:650;color:#615456;min-width:0;font-variant-numeric:tabular-nums}
+.dates small{display:block;font-size:12px;font-weight:400;white-space:nowrap;color:#756a6c}
+.dates button[aria-selected=true],.dates button[aria-selected=true] small{color:var(--accent);font-weight:750}
+.dates button[aria-selected=true]:after{position:absolute;content:"";bottom:-1px;height:3px;border-radius:4px;background:var(--accent);left:14%;right:14%}
+.jump{width:48px;height:48px;position:relative;color:#58464b}
+.jump:before{content:"";position:absolute;left:0;top:10px;bottom:10px;background:var(--border);width:1px}
+.jump svg{width:23px;height:23px;margin-left:4px;stroke-width:1.7}
+.result{padding:19px 18px 20px;background:var(--surface)}
+.result>.row{margin-bottom:13px;align-items:baseline}
+.headline{font-size:16px;letter-spacing:.005em}
+.number{font:500 13px/1.5 "Meiryo",sans-serif;color:var(--muted)}
+.event{border-radius:17px;border:1px solid #eae0dd;box-shadow:0 3px 6px #59262303;padding:15px 17px;background:#fff}
+.when{color:var(--accent);gap:7px;font-size:13px;font-weight:700}
+.when b{font:700 29px/1.2 Arial;letter-spacing:-.03em}
+.chip{gap:5px;font-size:12px;padding:4px 9px;background:var(--pale);color:var(--accent);border-radius:25px;font-weight:700}
+.chip svg{width:15px;height:15px}
+.venue{font-size:18px;margin-top:11px}
+.sub{color:var(--muted);font-size:13px}
+.details{margin:13px 0 0;padding:11px 0 0;border-top:1px dashed #e6d9d7;font-size:14px}
+.details p+p{margin-top:5px}
+.details b{font-weight:600}
+.details span{width:60px;display:inline-block;color:#6e6364;font-size:13px}
+.buttons{margin-top:15px;gap:14px}
+.buttons button{min-height:44px;font-size:14px;color:var(--accent);font-weight:700}
+.buttons button svg{height:17px;width:17px;vertical-align:-3px}
+.buttons .primary{border-radius:11px;flex:1;background:var(--accent);color:white}
+.empty{font-size:14px;text-align:center;padding:24px 8px}
+.empty button{color:var(--accent);display:block;margin:12px auto 0;font-weight:bold;min-height:44px}
+
+dialog{position:fixed;width:min(375px,95vw);border:none;border-radius:20px;color:var(--ink);padding:16px;box-shadow:0 10px 64px #321c2533}
+dialog::backdrop{background:#3928315e}
+dialog h2{font-size:18px}
+dialog button{height:44px;min-width:42px}
+dialog button:disabled{opacity:.28;cursor:default}
+.days,.wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:1px}
+.wd{font-size:12px;color:var(--muted);margin:12px 0 4px}
+.days button{position:relative;border-radius:50%;min-width:0;aspect-ratio:1;height:auto;min-height:44px;width:100%;font:500 15px/1.5 Arial}
+.days button:not(:disabled):hover{background:var(--pale)}
+.days button.sel,.days button.sel:hover{background:var(--accent);color:#fff}
+.days button.today:not(.sel){color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.foot{margin-top:12px;padding-top:6px;border-top:1px solid var(--border)}
+.foot button{color:var(--accent);font-weight:700;font-size:14px;padding:0 6px}
+#destination p{font-size:14px;margin:12px 0}
+#destination{padding:24px}
+
+@media(max-width:360px){.appname{font-size:17px}.appname svg{width:23px;height:23px}.panel-head{padding:10px 11px}.modes{margin:0 10px}.dayrow{padding-left:5px;padding-right:5px;gap:0}.dates button{font-size:15px}.dates small{font-size:11px}.result{padding:16px 12px}.jump{width:43px}.buttons{gap:8px}.buttons button{font-size:13px}.modes button{font-size:13px}.details{font-size:13px}.details span{width:50px}.chip{padding:4px 7px}}
+
+.panel{font-size:15px}
+.appname{line-height:1.45}
+.panel-head{padding-top:10px}
+.panel .modes button,.panel .dates button,.panel .buttons button{font-weight:700}
+.series{display:flex;gap:5px;align-items:center;position:relative;background:var(--surface);padding:10px 10px 1px 15px}
+.track{display:flex;gap:6px;align-items:center;min-width:0;flex:1;overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:4px}
+.track::-webkit-scrollbar{display:none}
+.series button{height:44px;flex:none;color:var(--ink);font-size:13px;white-space:nowrap}
+.series button span,.keychip{height:34px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #e5dcd9;background:#fff;padding:0 11px;border-radius:22px;font-weight:600}
+.series [aria-pressed=true] span,.keychip.on{background:var(--pale);border-color:var(--accent);color:var(--accent);font-weight:700}
+.series button svg,.keychip svg,.event-series svg{width:17px;height:17px;stroke-width:1.65}
+.series .more{height:44px;width:32px;position:relative;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.series .more:before{content:"";position:absolute;left:-18px;width:14px;height:38px;background:linear-gradient(90deg,transparent,var(--surface));pointer-events:none}
+.series .more svg{width:21px;height:21px}
+.series .more:hover{background:var(--pale);border-radius:14px}
+.series .check{width:14px;height:14px;stroke-width:2.4}
+.panel .result{padding-top:11px}
+.headline{font-size:16px;line-height:1.5}
+.panel .number{font-size:13px}
+.result .row{gap:6px}
+.only{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px;white-space:nowrap;color:var(--ink);min-height:44px;margin:-9px 0 -11px}
+.only input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.panel .badge.need{background:var(--pale);color:var(--accent)}
+.event+.event{margin-top:12px}
+.event-series{font-size:13px;display:flex;align-items:center;gap:5px;font-weight:650;color:var(--accent);margin:12px 0 3px}
+.event-series svg{width:18px;height:18px}
+.event .venue{font-size:18px;letter-spacing:.01em;margin:0}
+.venue small{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.event .details{font-size:14px;margin-top:11px;padding-top:9px}
+.details p{display:grid;grid-template-columns:60px 1fr;align-items:baseline;gap:4px}
+.details p span{width:auto;color:var(--muted)}
+.event .buttons .primary{font-weight:650}
+.buttons .solo{margin-left:auto}
+.panel .group{margin:17px 0 7px}
+.fine{margin-top:14px;font-size:12px;color:var(--muted)}
+.result .empty button{padding:0 12px;background:var(--pale);border-radius:10px}
+.switches{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.switches button,.sample{display:flex;gap:8px;align-items:center;padding:9px 15px;min-height:44px;border-radius:12px;background:white;border:1px solid #e1dad5;font-weight:600;font-size:14px;color:var(--accent)}
+.switches [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.swatch{display:inline-block;height:17px;width:17px;border-radius:100%;background:var(--accent);box-shadow:0 0 0 4px var(--pale);margin-right:4px}
+#explain{padding:12px 0 0}
+.scenarios{margin-top:14px}
+.scenarios button{padding:10px 16px}
+.brand b{font-size:20px}
+.brand span{font-size:16px}
+.actions button,.smallbtn{font-weight:bold}
+.side{padding-top:18px}
+.side h1{font-size:clamp(25px,2.6vw,31px)}
+.side h3{font-size:14px;margin-top:16px}
+#allseries button:not(.smallbtn){display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;border-bottom:1px solid var(--border);font-weight:600}
+#allseries button svg:last-child{margin-left:auto}
+#allseries button[aria-pressed=true]{color:var(--accent)}
+#allseries h2{margin:4px 0 8px}
+.foot,.row,.pair{display:flex;align-items:center;justify-content:space-between}
+dialog{max-height:90dvh;overflow-y:auto}
+dialog h2{font-size:18px}
+dialog h3{font-size:18px;margin-top:8px}
+dialog .days button{font-weight:500}
+dialog .days button.sel{background:var(--accent);color:white}
+#destination form{text-align:right;margin-top:16px}
+#destination p{margin:12px 0}
+.shots .phone{pointer-events:none}
+.shots .panel{overflow:hidden}
+.shots .event{margin:0}
+.shots .appname{margin:0}
+.shots .headline{margin:0}
+.shots .buttons button{font-size:13px}
+.palettes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.palette{padding:14px;border-radius:15px;background:var(--surface);border:1px solid var(--border);font-size:14px}
+.palette .tone{height:48px;border-radius:10px;margin-bottom:14px;background:linear-gradient(to right,var(--accent) 36%,var(--pale) 36% 64%,var(--soft) 64% 83%,var(--ink) 83%)}
+.palette b{color:var(--accent);font-size:16px}
+.palette p{margin-top:5px}
+.palette code{font-size:12px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
+.keychip{font-size:13px}
+.rail{border:1px solid var(--border);border-radius:16px;min-width:0;overflow:hidden}
+.rail .dayrow{padding:1px 10px 0}
+.shots .rail button{font-size:15px}
+#before,#after{container-type:inline-size}
+@container (max-width:365px){
+ .appname{font-size:18px;gap:4px}
+ .appname svg{width:24px;height:24px}
+ .panel-head{padding:7px 12px 6px}
+ .loc{font-size:12px;gap:1px}
+ .panel .modes{margin:0 12px}
+ .modes button{font-size:13px}
+ .dates button{height:64px;font-size:15px}
+ .dates small{font-size:11.5px}
+ .series{padding:8px 5px 0 10px}
+ .series button{font-size:12px}
+ .series button span{padding:0 9px;gap:4px}
+ .series .more{width:29px}
+ .panel .result{padding:8px 13px 13px}
+ .headline{font-size:15px}
+ .result>.row{margin-bottom:11px}
+ .event{padding:12px 13px}
+ .event .details,.buttons button{font-size:13px}
+ .event .venue{font-size:17px}
+ .row .when b{font-size:27px}
+ .buttons{gap:7px;margin-top:11px}
+ .details p{grid-template-columns:58px 1fr}
+}
+@container (max-width:310px){
+ .appname{font-size:16px}.panel-head{padding-inline:8px}.appname svg{width:20px}.loc{font-size:11px}
+ .panel .modes{margin-inline:7px}.modes button{font-size:12px}.modes button svg{margin-right:3px}
+ .dayrow{padding-inline:4px;gap:1px}.dates button small{font-size:11px}.jump{width:44px}
+ .panel .result{padding-inline:8px}.headline{font-size:14px}.only{font-size:11px}.only input{width:14px}
+ .event{padding:11px}.details p{grid-template-columns:53px 1fr}.details p span{font-size:12px}
+ .buttons{gap:5px}.buttons button{font-size:12px}.event .venue{font-size:16px}
+}
+@media screen and (max-width:820px){
+ .live .phone{max-height:none;overflow:visible;border-width:2px;min-height:0}
+ .lab{padding-top:6px}
+ .brand span{font-size:13px}
+ .brand b{font-size:17px}
+ .palettes{grid-template-columns:1fr}
+}
+@media print{
+ .sheet td,.sheet th{padding:7px 9px}
+ .sheet .phone .appname,.sheet .phone .headline{margin:0;letter-spacing:0}
+}
+
+.ticket-intro{display:grid;grid-template-columns:106px minmax(0,1fr);align-items:center;gap:14px;margin:11px 0;min-height:86px}
+.ticket-intro .event-series{font-size:13px;font-weight:700;margin:0 0 3px;letter-spacing:.012em;line-height:1.5}
+.ticket-intro .venue{line-height:1.4;line-break:strict;overflow-wrap:anywhere}
+.ticket-intro .region{display:flex;align-items:center;gap:3px;margin-top:4px;color:#695d61;font-size:12px}
+.ticket-intro .region svg{width:14px;height:14px}
+.ticket-art{display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:center;min-width:0;height:86px;border-radius:12px}
+.ticket-art svg{display:block;width:100%;height:auto;max-height:100%;border-radius:12px;stroke:none}
+.event .details{margin-top:0;padding-top:10px}
+.result .event{border-color:var(--border)}
+.ticket-intro.no-art{grid-template-columns:1fr}
+.no-art .event-series svg{height:16px;width:16px}
+.side h1{margin-top:10px}
+.side .note a{color:var(--accent)}
+.sample-opt{margin:16px 0;display:flex;align-items:center;gap:9px;font-size:14px}
+.sample-opt input{accent-color:var(--accent);width:18px;height:18px}
+.side .scenarios button{min-height:52px}
+@container (max-width:365px){
+ .ticket-intro{grid-template-columns:92px minmax(0,1fr);gap:11px;min-height:78px;margin:10px 0}
+ .ticket-art{height:78px}
+ .ticket-intro .event-series{font-size:13px}
+}
+@container (max-width:310px){
+ .ticket-intro{grid-template-columns:79px minmax(0,1fr);gap:9px}
+ .ticket-intro .event-series{font-size:12px}
+ .ticket-intro .venue{font-size:16px}
+ .ticket-art{height:74px}
+}
+@media screen and (max-width:820px){.live .phone{max-height:none;overflow:visible;min-height:0}}
+.sheet .shots .series{padding-inline:8px 3px;gap:4px}
+.sheet .shots .track{gap:4px}
+.sheet .shots .series button span{padding:0 6px;gap:3px}
+.sheet .shots .series button svg:not(.check){height:16px;width:16px}
+.sheet .shots .series .more:before{display:none}
+.sheet .shots .track button:nth-child(n+3){display:none}
+
+@container(max-width:310px){.sheet .shots .track button:nth-child(2){display:none}}
+.result .result-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:-3px 0 6px}
+.result-heading .headline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.sort-options{display:flex;align-items:center;gap:10px;flex:none}
+.sort-options .only{margin:0}
+.near{font-size:13px;min-height:44px;display:inline-flex;align-items:center;color:var(--accent);font-weight:700}
+.near>span{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:25px;border:1px solid #d9ccca;padding:0 10px;background:white;min-height:33px;white-space:nowrap}
+.near svg{height:16px;width:16px}
+.near[aria-pressed=true]>span{color:white;background:var(--accent);border-color:var(--accent)}
+.near-note{color:var(--muted);font-size:12px;line-height:1.55;margin:-2px 0 11px}
+.ticket-intro .region .distance{display:inline-flex;color:var(--accent);font-weight:700;white-space:nowrap;margin-left:5px;padding-left:8px;border-left:1px solid #d9cfca;line-height:1.28}
+.ticket-intro .region{flex-wrap:wrap}
+.sr-note{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.scenarios .try{border-color:#d4abae;background:#fff8f8}
+@container(max-width:365px){
+ .sort-options{gap:7px}.near{font-size:12px}.near>span{padding:0 8px;gap:4px}.near svg{width:15px;height:15px}
+ .result-heading .headline{gap:5px}
+ .sort-options .only{font-size:11px}
+ .result-heading .headline .number{font-size:12px}
+}
+@container(max-width:327px){
+ .long-near{display:none}
+ .sort-options{gap:5px}
+ .sort-options .only{gap:2px}
+ .result .result-heading{gap:2px}
+ .near>span{padding:0 6px;gap:3px}
+ .result-heading .headline{gap:3px;font-size:14px}
+ .result-heading .headline .number{font-size:11px}
+ .near svg{width:14px;height:14px}
+ .ticket-intro .region .distance{margin-left:2px;padding-left:4px}
+}
+
+.distance-list{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:4px 14px}
+.distance-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;font-size:14px}
+.distance-list>div+div{border-top:1px solid var(--border)}
+.distance-list b{color:var(--accent);font-size:13px}
+.distance-list .muted{color:var(--muted)}
+.sheet .phone .ticket-intro .venue{margin:0}
+.shots .result-heading .headline{margin:0}
+.shots .phone .near-note{font-size:11px}
+.shots .phone .result-heading .number{font-size:11px}
+</style>
+</head>
+<body>
+<header class="top"><div><div class="brand"><b>ちいそく</b><span>整理券ナビ 画面仕様書</span></div><div class="actions"><a href="#spec">仕様を読む</a><button id="print">印刷・PDF</button></div></div></header>
+<main>
+<section class="lab" aria-label="操作見本">
+ <figure class="live"><figcaption>操作見本　／　会場・座標・日時は架空です</figcaption><div class="phone" id="phone"></div><div class="sr-note" id="location-status" role="status" aria-live="polite"></div></figure>
+ <aside class="side">
+  <div class="kicker">整理券ナビ　／　旧設計案</div>
+  <p class="note">この資料は2026年12月17日を想定した設計見本です。現行の会場案内・通知は<a href="https://chiisoku.com/tickets/">整理券ナビ</a>を参照してください。</p>
+  <h1>近くの会場を、<br>整理券の一覧から。</h1>
+  <p>「近い順」を押し、位置情報を許可すると、会場までの直線距離を表示します。位置情報は端末内で計算に使い、サイトに送信・保存しません。会場の座標は見本用です。</p>
+  <label class="sample-opt"><input type="checkbox" id="showArt" checked>カードに画像を表示する</label>
+  <h3>同じ画面で配色を比べる</h3>
+  <div class="switches" role="group" aria-label="配色見本">
+   <button data-theme="rose" aria-pressed="true"><i class="swatch"></i>ローズ</button>
+   <button class="sage" data-theme="sage" aria-pressed="false"><i class="swatch"></i>セージ</button>
+  </div>
+  <div class="scenarios">
+   <button class="try" data-action="test-distance"><i>◎</i><span>大阪からの近い順を試す<small>位置情報を使わず、明日の入場案内で確認</small></span><i>→</i></button>
+   <button data-demo="0"><i>01</i><span>全国の受付を時刻順に見る</span><i>→</i></button>
+   <button data-demo="1"><i>02</i><span>同じイベントの会場を見比べる</span><i>→</i></button>
+   <button data-demo="2"><i>03</i><span>ちいかわ寿司の入場枠を見る</span><i>→</i></button>
+   <button data-demo="3"><i>04</i><span>各イベントの絵柄を見比べる</span><i>→</i></button>
+  <button data-demo="4"><i>05</i><span>19時を過ぎた受付を見る</span><i>→</i></button>
+  </div>
+  <div id="explain" aria-live="polite"></div>
+  <p class="note">カードのイラストは企画の種類を示す見本です。</p>
+  <p class="note">会場、入場条件、日時は架空です。見本の時計は2026年12月17日18時45分または19時に固定。申込や通知登録は行いません。</p>
+  <a href="#spec">全6ページの仕様と確認項目を読む ↓</a>
+ </aside>
+</section>
+<div class="pages" id="spec">
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　画面仕様書</b><span>2026.12.17　　改訂版 2.1</span></div>
+ <h2>ちいかわ整理券ナビ</h2>
+ <p class="intro">今日の受付を時刻順に確認する。予定が決まっている人は、来場日とイベントを選んで会場を探す。<br>日付は3つずつ表示。先の日はカレンダーから選べる。「近い順」で会場を現在地に近い順に並べる。</p>
+ <div class="shots" inert>
+  <figure><figcaption>A　今日の受付　／　ローズ</figcaption><div id="shotA" class="phone"></div></figure>
+  <figure><figcaption>B　明日の来場・近い順　／　セージ</figcaption><div id="shotB" class="phone sage"></div></figure>
+ </div>
+ <p class="dim">各画面の先頭1件を抜粋。会場・座標・受付条件・入場日時は架空。画像は配置見本。共通ナビは省略。</p>
+ <h3 class="section">整理券タブから申込先まで</h3>
+ <div class="flow">ホーム・下部ナビの「整理券」<span>→</span>整理券ナビ<span>→</span>会場の参加案内<span>→</span>公式申込先</div>
+ <p class="dim">チップは一覧の絞り込みに使う。企画紹介、グッズ、詳しい注意事項やFAQは各イベントページで扱う。</p>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>画面の全体像　　01 / 06</span></div>
+</section>
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　整理券ナビ</b><span>日付・地域の選択</span></div>
+ <h2>3つの日付と、カレンダーを1行に</h2>
+ <p class="intro">初期表示は「受付日で見る・今日・全国・すべて」。日付と時刻は日本時間で統一する。</p>
+ <div class="shots" inert>
+  <figure><figcaption>通常　／　今日から3日間</figcaption><div class="rail" id="before"></div></figure>
+  <figure><figcaption>先の日　／　選択日を中央に表示</figcaption><div class="rail sage" id="after"></div></figure>
+ </div>
+ <h3 class="section">日付を変える</h3>
+ <table>
+ <tbody>
+  <tr><td>日付をタップ</td><td>今日・明日・明後日には月日と曜日を添える。3日先からは選択日の前日・当日・翌日を並べる。どちらも太字と下線で選択日を示す。</td></tr>
+  <tr><td>左右にスワイプ</td><td>通常表示で左に払うと3日先へ。以降は左で翌日、右で前日を選ぶ。明後日に戻ると通常表示に復帰し、今日より前には進まない。日付の行だけで受け付ける。</td></tr>
+  <tr><td>カレンダー</td><td>右端のアイコンから月を開く。前月・翌月に移動できる。日付を選ぶと閉じて反映。「今日」で初日に戻り、「閉じる」またはEscで変更を取り消す。過去日は選択不可。掲載がない未来日も選べる。</td></tr>
+  <tr><td>日付変更・再訪</td><td>日本時間の午前0時と復帰時に再計算。選択した実日付を維持し、過去になれば今日に戻して知らせる。記事から戻ると日付・絞り込みとスクロール位置を復元。距離順は解除。新しく開くと初期表示。</td></tr>
+ </tbody>
+ </table>
+ <h3 class="section">表示基準を切り替える</h3>
+ <table class="matrix">
+  <thead><tr><th>選択日</th><th>A　受付日で見る</th><th>B　来場日で見る</th></tr></thead>
+  <tbody>
+   <tr><td>今日</td><td>今日の受付予定</td><td>今日の入場案内</td></tr>
+   <tr><td>明日・明後日</td><td>明日の受付予定 など</td><td>明日の入場案内 など</td></tr>
+   <tr><td>3日先以降</td><td>12/26の受付予定 など</td><td>12/26の入場案内 など</td></tr>
+  </tbody>
+ </table>
+ <ul style="margin-top:12px">
+  <li>右上で全国または都道府県を1つ選択。地域不明の会場は全国のみで表示。基準を変えても選択日・地域・イベントを維持する。</li>
+  <li>Bの「整理券のみ」は、確認済みの整理券対象日と当日配布に絞る。初期はオフ。Aでは適用せず、Bに戻ると復元する。</li>
+  <li>条件の変更時は結果を先頭から表示し、見出しと件数を更新。操作した項目にフォーカスを残す。</li>
+ </ul>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>共通操作　　02 / 06</span></div>
+</section>
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　整理券ナビ</b><span>イベントの選択・デザイン</span></div>
+ <h2>イベント名を選んで、会場を比べる</h2>
+ <p class="intro">日付の直下にイベント名のチップを1列で配置。同じ企画の会場をまとめて探せるようにする。</p>
+ <div class="pills" id="examples"></div>
+ <table><tbody>
+  <tr><td>選択・解除</td><td>初期は「すべて」。イベントは1つだけ選択。選んだチップにはチェック、背景色、輪郭を付ける。再タップか「すべて」で解除。選択中のチップは見える位置に保つ。</td></tr>
+  <tr><td>表示範囲</td><td>「すべて」は左に固定。残りは横にスクロールし、右端から全候補の一覧も開ける。開催中・今後の掲載企画を対象にし、日付・地域を変えても候補の並びを変えない。</td></tr>
+  <tr><td>絞り込み</td><td>日付・地域・企画のすべてに合う結果だけを表示。Aは受付件数、Bは会場数。0件でも選択を保持し、「絞り込みを解除」で日付と表示基準を残して初期条件に戻す。</td></tr>
+  <tr><td>会場の区別</td><td><code>seriesLabel</code> をもとに企画をまとめる。「ちいぽけ第5弾」は「ちいぽけ」と表示。未分類の催事も「すべて」に残す。会場IDごとの申込先・入場条件・休館日は別々に判定する。</td></tr>
+ </tbody></table>
+ <h3 class="section">成人女性向けの配色案</h3>
+ <p>時刻と会場名に視線が集まるよう、余白を取り、装飾はチケットとイベントの線画に絞る。</p>
+ <div class="palettes">
+  <div class="palette"><div class="tone"></div><b>ローズ × アイボリー　推奨</b><p>既存のちいそくに近い色合い。深い赤紫で時刻とボタンを強調し、選択中のチップだけを淡いピンクにする。</p><code>#934057　#FAEAF0　#FDF9F6</code></div>
+  <div class="palette sage"><div class="tone"></div><b>セージ × ホワイト</b><p>緑を基調に、わずかに青みのある白を背景にする。白いカードを並べても境界が分かるよう細い線で囲む。</p><code>#28685E　#E1F2EB　#F6FAF8</code></div>
+ </div>
+ <h3 class="section">読みやすさとタップ領域</h3>
+ <ul>
+  <li>時刻は27〜29px、会場名は16〜18px、カード本文は13〜14pxを目安にする。会場名は省略せず折り返し、受付と入場のラベルを縦に揃える。</li>
+  <li>チップは見た目の高さ34px、操作領域の高さは44px。文字と選択状態を読み上げ、色だけに頼らない。配色の切り替えは仕様書内の比較用とする。</li>
+ </ul>
+ <div class="aside"><b>カード画像　</b>会場名の左に配置。イラストは企画の種類を示す見本です。使用する画像は用途に応じた利用条件を確認する。</div>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>イベントチップ・配色　　03 / 06</span></div>
+</section>
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　整理券ナビ</b><span>通常の掲載条件と並び順</span></div>
+ <h2>受付日時と入場日時を分けて表示する</h2>
+ <p class="intro">会場名・都道府県・企画名で取り違えを防ぐ。受付と入場はラベルを分け、日付をまたぐときは両方に月日を入れる。残数や取得の可否は時刻から推測しない。</p>
+ <h3 class="section">A　受付日で見る</h3>
+ <table>
+  <thead><tr><th>表示順</th><th>判定と表示内容</th></tr></thead>
+  <tbody>
+   <tr><td>1　次の受付</td><td>今日のうち、現在時刻より後の最も早い受付を強調。「あと○時間○分」を分単位で切り上げ、1分未満は「まもなく」。同時刻はまとめて強調。明日以降は開始時刻順に表示し、残り時間を出さない。</td></tr>
+   <tr><td>2　以降の受付</td><td>受付開始時刻の昇順。同時刻は都道府県・会場名の順。受付方法は確認できたときだけ「LINE先着」「抽選」「現地配布」などと表示する。</td></tr>
+   <tr><td>3　時間別・未定</td><td>受付日が確定し、時刻を特定できない場合は「各回の1時間前」「時刻は要確認」などと表示。受付日も不明ならAに含めず、Bから参加案内へつなぐ。</td></tr>
+   <tr><td>4　開始時刻後</td><td>開始時刻ちょうどに残り時間を消し「開始時刻を過ぎた受付」へ移動。次の受付を再計算。「受付中」「配布終了」「満席」は時計だけで表示しない。</td></tr>
+  </tbody>
+ </table>
+ <p class="dim">1件の単位は会場・受付日時または規則・入場対象枠の組。重複を除き、別の受付は分ける。明後日に受け付ける3日後の入場分も対象。入場日が休館・対象外なら掲載しない。</p>
+ <h3 class="section">B　来場日で見る</h3>
+ <p>選択日に会期中の対象会場を、次の順で表示する。同じ会場・企画の複数枠は1枚にまとめ、各枠の受付条件を並べる。前日に受付が始まった枠も残す。</p>
+ <table style="margin-top:10px">
+  <tbody>
+   <tr><td><span class="badge">整理券が必要</span></td><td>整理券対象を確認済み。前日受付・当日受付・現地配布の別を明示。時刻が分からない場合は「受付時刻は要確認」。</td></tr>
+   <tr><td><span class="badge entry">施設入場券が必要</span></td><td>入場券の条件を明記。個別の整理券の有無は別途確認する。両方が必要なときは整理券のカードに入場券の条件も併記する。</td></tr>
+   <tr><td><span class="badge free">整理券不要</span></td><td>その日に不要と確認できた場合のみ。入場無料や無条件入場は意味しない。</td></tr>
+   <tr><td><span class="badge unknown">要確認</span></td><td>対象期間外、未発表、条件不明はこの表示。会場の参加案内に誘導する。</td></tr>
+   <tr><td><span class="badge closed">休館・休業</span></td><td>ほかの判定より優先し、一覧の末尾に表示。申込・通知のボタンを出さない。</td></tr>
+  </tbody>
+ </table>
+ <div class="aside"><b>0件のとき　</b>Aは「この日に受付が始まる整理券の掲載はありません」、Bは「条件に合う会場の掲載はありません」。絞り込み解除か別の日を案内し、整理券不要とは表示しない。</div>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>表示ルール　　04 / 06</span></div>
+</section>
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　整理券ナビ</b><span>位置情報と並べ替え</span></div>
+ <h2>現在地から近い順に並べる</h2>
+ <p class="intro">「受付日で見る」「来場日で見る」の両方で、見出しの右の「近い順」を押すと、表示中の会場を直線距離で並べ替える。移動時間や道のりを表すものではない。</p>
+ <div class="shots">
+  <figure><figcaption>通常　／　明日の入場案内</figcaption><div class="distance-list" id="ordinary"></div></figure>
+  <figure><figcaption>近い順　／　大阪を起点にした例</figcaption><div class="distance-list sage" id="sorted"></div></figure>
+ </div>
+ <p class="dim">同じ6会場の順序を比較。見本では「大阪からの近い順を試す」で端末の現在地を使わず再現できる。</p>
+ <h3 class="section">並べ替えと解除</h3>
+ <table><tbody>
+  <tr><td>取得</td><td>初期はオフ。利用者が押したときに1回だけ現在地を要求する。取得中は並びを変えず「取消」を表示。取り消した後に届いた結果は反映しない。</td></tr>
+  <tr><td>許可後</td><td>会場の都道府県の隣に「約240m」「約1.2km」のように表示。1km未満はm、1km以上は小数第1位までのkmを目安にする。比較には丸める前の距離を使う。</td></tr>
+  <tr><td>表示順</td><td>通常の時刻順・入場区分順より距離を優先。同じ距離なら元の順。開始時刻を過ぎた枠はカードに明記し、残り時間は次の受付にだけ表示する。</td></tr>
+  <tr><td>条件の変更</td><td>日付・地域・チップ・表示基準を切り替えても距離順を維持。都道府県の選択は変えない。「近い順 ×」で解除すると条件を保ったまま通常の順に戻る。</td></tr>
+ </tbody></table>
+ <h3 class="section">位置情報を扱うときの注意</h3>
+ <ul>
+  <li>座標が未確認の会場は「距離不明」として末尾に残す。全件不明なら元の順を保つ。実装時は既存の会場データで都道府県と会場名を照合し、別の店舗や市区町村の中心点で代用しない。</li>
+  <li>許可されない場合や非対応・取得失敗・タイムアウト時は通常の順を保ち、理由と再試行・地域選択を案内する。自動で再要求しない。</li>
+  <li>現在地は端末内で距離の計算だけに使う。サイトへの送信、URLやログ・端末ストレージへの記録、継続的な追跡は行わない。解除時またはページを離れたときに計算結果を破棄する。</li>
+ </ul>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>現在地から近い順　　05 / 06</span></div>
+</section>
+<section class="sheet">
+ <div class="eyebrow"><b>ちいそく　／　整理券ナビ</b><span>画面のつながりと確認項目</span></div>
+ <h2>申し込みと通知は、会場の参加案内へ</h2>
+ <p class="intro">旧設計案で想定した画面遷移と通知ボタンの動作を示す。現在の参加案内・通知設定は、現行の整理券ナビ（<code>/tickets/</code>）を参照。</p>
+ <h3 class="section">リンクとボタンの行き先</h3>
+ <table>
+  <thead><tr><th>操作</th><th>移動先と挙動</th></tr></thead>
+  <tbody>
+   <tr><td>整理券を開く</td><td>ホームと下部ナビの「整理券」から新設の <code>/tickets/</code> へ。「ポップアップ」は <code>/popup/</code> のまま。整理券ナビと会場の参加案内で下部の「整理券」を選択表示する。</td></tr>
+   <tr><td>申込方法を見る<br>参加案内を見る</td><td><code>/tickets/&lt;id&gt;/</code> へ。公式申込先を確認済みなら「申込方法を見る」。それ以外は「参加案内を見る」。現地配布は配布場所・条件を案内。既存の初回確認対象では、会場ごとに確認画面を経由する。</td></tr>
+   <tr><td>通知設定</td><td>対応する受付だけ、同じ参加案内の <code>#reminder-title</code> へ。既存の会場単位の通知を設定する。開始10分前・5分前に対応。期限後は新規登録を出さず、登録済みの解除は参加案内から行えるようにする。</td></tr>
+   <tr><td>イベント詳細</td><td>会場の記事がある場合のみ記事へ。整理券不要・休館日はこの記事リンクを優先。記事がなければ参加案内から公式情報を確認できるようにする。</td></tr>
+  </tbody>
+ </table>
+ <h3 class="section">掲載データと例外</h3>
+ <ul>
+  <li><code>src/data/events.ts</code> の会期、休館日、対象日を参照。<code>ticketNotRequiredPeriods</code> の明示がない日を自動で不要にしない。<code>community-events.ts</code> の当日配布なども対象。会場IDで照合し、別会場と混同しない。</li>
+  <li><code>ticket-reminders.json</code> の日程・枠別規則と <code>ticket-reminder-dates.js</code> の休館判定を使う。通知のない受付は公式確認済みの日程を別途構造化する。案内文から時刻を推測しない。</li>
+  <li>一覧の読み込みに失敗した場合は「情報を読み込めませんでした」と「再読み込み」を表示。通知の対応状況だけが不明なら、一覧の表示を続け、参加案内に誘導する。</li>
+ </ul>
+ <h3 class="section">実装時の受け入れ確認</h3>
+ <ol>
+  <li>両基準で3タブと先の日を確認。地域・チップを保持し、会場別に抽出。全候補・解除・スワイプ・カレンダーを試す。</li>
+  <li>前日19時の受付と当日の各回受付、同時刻の複数会場、時刻未定、開始直後、休館、0件を確認。日付変更・月末・年末・別画面からの復帰も試す。</li>
+  <li>申込先の有無、初回と再訪、別会場、通知対象外・期限後で導線を確認。会場の注意事項を飛ばして申込先へ移動しない。</li>
+  <li>幅320〜430pxで横にはみ出さず、PCでは中央の読みやすい1列に収める。操作領域は高さ44px以上。矢印キーで日付を移動でき、見出し・件数の変更を読み上げる。</li>
+ </ol>
+ <div class="footer"><span>旧設計案　／　現行の整理券ナビは /tickets/</span><span>遷移と受け入れ確認　　06 / 06</span></div>
+</section>
+</div>
+</main>
+<dialog id="destination" aria-labelledby="destTitle"><span class="badge">遷移先の見本</span><h3 id="destTitle"></h3><p id="destText"></p><code id="destPath"></code><form method="dialog"><button class="smallbtn">一覧に戻る</button></form></dialog>
+<dialog id="cal" aria-label="日付を選択"></dialog>
+<dialog id="allseries" aria-label="イベントを選ぶ"></dialog>
+<script>
+// 操作見本専用の架空の日程。実際の申込・通知は行わない。
+const icons={
+ ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v3m0 3v2m0 3v3M6 12h5m-2.5-2.5v5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+ pin:'<path d="M19 10q0 5-7 12Q5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h.5m3.5 0h.5m3.5 0h.5M8 18h.5m3.5 0h.5"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ right:'<path d="m9 6 6 6-6 6"/>',left:'<path d="m15 6-6 6 6 6"/>',
+ bell:'<path d="M5 15V9a7 7 0 0 1 14 0v6l2 3H3Zm5 6h4"/>'
+};
+Object.assign(icons,{
+ clinic:'<path d="M8 7V5q0-2 2-2h4q2 0 2 2v2"/><rect x="2" y="7" width="20" height="14" rx="4"/><path d="M12 18c-7-4-3-9 0-6 3-3 7 2 0 6Z"/>',
+ sushi:'<path d="M4 13v2a4 4 0 0 0 4 4h9q3 0 3-4v-2"/><path d="M2 13q-1-7 10-7t10 7H2Z"/><path d="m7 10 3-4m2 4 3-4m2 4 2-2"/>',
+ pocket:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2M12 15c-7-4-3-9 0-6 3-3 7 2 0 6Z"/>',
+ bag:'<path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/>',
+ check:'<path d="m5 12 5 5L20 6"/>',
+ camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>'
+});
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+const $=id=>document.getElementById(id);
+const base=Date.UTC(2026,11,17),day=86400000;
+const at=i=>new Date(base+day*i);
+const md=i=>(at(i).getUTCMonth()+1)+'/'+at(i).getUTCDate();
+const wd=i=>'日月火水木金土'[at(i).getUTCDay()];
+const short=i=>md(i)+'（'+wd(i)+'）';
+const labels=['今日','明日','明後日'];
+
+const series=['すべて','ちいかわクリニック','ちいかわ寿司','ちいぽけ','POP UP STORE','撮影会'];
+const pictos=['','clinic','sushi','pocket','bag','camera'];
+const regions=['全国','東京都','神奈川県','埼玉県','大阪府'];
+const sites=[
+ ['花見坂ホール',1,1,'hanamizaka'],
+ ['みなとギャラリー',2,1,'minato'],
+ ['こもれび広場',4,2,'komorebi'],
+ ['星丘ミュージアム',3,3,'hoshioka'],
+ ['風見のアトリエ',1,4,'kazami'],
+ ['小鳥の丘テラス',1,5,'kotori']
+];
+const statuses={need:'整理券が必要',entry:'施設入場券が必要',free:'整理券不要',unknown:'要確認',closed:'休館・休業'};
+const first={d:0,visit:false,pref:0,kind:0,only:false,late:false};
+let state={...first},theme='rose',month=0;
+const daysOfShow=i=>i>=0&&i<=11;
+// 見本用の仮の会場座標。サイトに実装するときは都道府県・会場名を照合した座標に置き換える。
+const exampleVenues=[
+ [35.681,139.768],[35.457,139.631],[34.700,135.496],
+ [35.907,139.624],[35.708,139.774],null
+];
+const demoOrigin=[34.702,135.495];
+function straightLineDistanceKm(fromLat,fromLon,toLat,toLon){
+ const rad=d=>d*Math.PI/180;
+ const a=Math.sin(rad(toLat-fromLat)/2)**2+Math.cos(rad(fromLat))*Math.cos(rad(toLat))*Math.sin(rad(toLon-fromLon)/2)**2;
+ return 12742*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+function distanceText(km){
+ if(!Number.isFinite(km))return '距離不明';
+ if(km<0.01)return '10m未満';
+ return '約'+(km<0.9995?Math.round(km*1000)+'m':km.toFixed(1)+'km');
+}
+function measured(lat,lng,mode){
+ return {mode,distances:exampleVenues.map(p=>p?straightLineDistanceKm(lat,lng,p[0],p[1]):null)};
+}
+let nearby={mode:'off'}, requestNo=0;
+function forgetPosition(){
+ requestNo++;
+ nearby={mode:'off'};
+}
+function requestPosition(){
+ if(nearby.distances||nearby.mode==='pending'){
+  forgetPosition();
+  paint('.near');
+  return;
+ }
+ const id=++requestNo;
+ nearby={mode:'pending'};
+ paint('.near');
+ function done(result){
+  if(requestNo!==id)return;
+  requestNo++;
+  nearby=result;
+  const current=document.activeElement;
+  const selector=current?.matches('.near')?'.near':current?.matches('#phone select')?'select':
+    current?.matches('#phone .dates button')?'[aria-selected=true]':
+    current?.matches('#phone .modes button')?'.modes [aria-pressed=true]':
+    current?.matches('#phone [data-kind]')?'.series [aria-pressed=true]':
+    current?.matches('#phone input[type=checkbox]')?'input[type=checkbox]':undefined;
+  paint(selector);
+ }
+ function failed(code){
+  const reasons={
+   0:'この環境では位置情報を利用できません。',
+   1:'位置情報が許可されていません。',
+   2:'現在地を取得できませんでした。',
+   3:'現在地の取得がタイムアウトしました。'
+  };
+  done({mode:'error',message:(reasons[code]||reasons[2])+'地域を選ぶか、もう一度お試しください。'});
+ }
+ try{
+  if(!window.isSecureContext||!navigator.geolocation){failed(0);return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+   if(requestNo!==id)return;
+   const lat=pos?.coords?.latitude,lng=pos?.coords?.longitude;
+   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){failed(2);return}
+   done(measured(lat,lng,'live'));
+  },error=>failed(error?.code),{enableHighAccuracy:false,timeout:12000,maximumAge:0});
+ }catch{failed(0)}
+}
+window.addEventListener('pagehide',()=>{
+ forgetPosition();
+ paint();
+});
+function proximityUI(loc,rows,visit){
+ const busy=loc.mode==='pending',active=!!loc.distances;
+ const buttonLabel=busy?'現在地の取得を取り消す':active?'近い順を解除':'現在地から近い順';
+ const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.7"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>';
+ const name=busy?'取消':active?'近い順 ×':(visit?'近い順':'<span class="long-near">現在地から</span>近い順');
+ const button='<button class="near" data-action="near" aria-pressed="'+active+'" aria-label="'+buttonLabel+'" title="'+buttonLabel+'"><span>'+icon+'<span>'+name+'</span></span></button>';
+ let note='';
+ if(busy)note='現在地を取得中です。取り消すこともできます。';
+ else if(loc.mode==='error')note=loc.message;
+ else if(active){
+  note=loc.mode==='demo'?'大阪からの直線距離（見本）':'直線距離の目安（架空の会場）';
+  if(rows.length&&rows.every(row=>!Number.isFinite(row.km)))note+='・全会場の距離が不明です';
+  else if(rows.some(row=>!Number.isFinite(row.km)))note+='・距離不明は末尾に表示';
+ }
+ return {button, note:note?'<p class="near-note">'+note+'</p>':'',announcement:note};
+}
+function listings(s){
+ const {d,visit,pref,kind,only,late}=s;
+ const target=visit?d:d+1;
+ const items=[];
+ function add(id,type,facts,opts={}){
+  const [,a,k]=sites[id];
+  if((pref&&a!==pref)||(kind&&kind!==k)||(visit&&only&&type!=='need'))return;
+  items.push({id,type,facts,...opts});
+ }
+ if(daysOfShow(target)){
+  for(const [id,h] of [[0,19],[1,20],[2,21]]){
+   const time=h+':00';
+   const facts=[['受付',short(target-1)+' '+time+'から'],['入場',short(target)+(id===2?' 12:30までの枠':' 10:00の回')]];
+   if(visit&&id===2)facts.push(['13:00〜','当日、各回の入場1時間前']);
+   if(visit)facts.splice(0,2,facts[1],facts[0]);
+   add(id,'need',facts,{t:h,online:true,notify:target>1||target===1&&(!late||h>19),method:'LINE先着'});
+  }
+ }
+ if(daysOfShow(d)){
+  if(visit){
+   if(d===1||d===9)add(5,'need',[['入場',short(d)+' 11:00の回'],['配布','当日10:00から会場で配布']],{method:'現地配布'});
+   add(3,d===1?'closed':'entry',d===1?[['休館日',short(d)]]:[['入場','施設の入場券を提示']]);
+   add(4,d%2?'free':'unknown',[['入場',d%2?'整理券不要':'整理券の要否は要確認']]);
+  }else{
+   add(2,'need',[['受付','各回の入場1時間前'],['入場',short(d)+' 13:00以降の枠']],{online:true,method:'当日枠'});
+   if(d===1||d===9)add(5,'need',[['配布',short(d)+' 10:00'],['入場',short(d)+' 11:00の回']],{t:10,method:'現地配布'});
+  }
+ }
+ if(visit){
+  const order=Object.keys(statuses);
+  return items.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+ }
+ const now=late?19:18.75;
+ for(const r of items)r.group=!r.t?1:(d===0&&r.t<=now)?2:0;
+ items.sort((a,b)=>a.group-b.group||(a.t||0)-(b.t||0));
+ const upcoming=items.find(x=>x.group===0);
+ if(d===0&&upcoming){
+  const min=(upcoming.t-now)*60;
+  const left='あと'+(min>=60?Math.floor(min/60)+'時間':'')+(min%60?min%60+'分':'');
+  for(const x of items)if(x.t===upcoming.t)x.remaining=left;
+ }
+ return items;
+}
+function rail(i,prefix){
+ const start=i<3?0:i-1;
+ const buttons=[start,start+1,start+2].map(j=>'<button id="'+prefix+'day'+j+'" role="tab" aria-selected="'+(j===i)+'" tabindex="'+(j===i?0:-1)+'" data-day="'+j+'" aria-label="'+(labels[j]||'')+short(j)+'">'+(i<3?labels[j]:md(j))+'<small>'+(i<3?short(j):wd(j)+'曜日')+'</small></button>').join('');
+ return '<div class="dayrow"><div class="dates" role="tablist" aria-label="日付">'+buttons+'</div><button class="jump" data-action="calendar" aria-haspopup="dialog" aria-label="カレンダーから日付を選ぶ" title="日付を選ぶ">'+svg('cal')+'</button></div>';
+}
+function nameOf(k,on){
+ return (k?svg(pictos[k]):'')+series[k]+(on?svg('check').replace('<svg ','<svg class="check" '):'');
+}
+function chips(k){
+ const button=i=>'<button data-kind="'+i+'" aria-pressed="'+(k===i)+'"><span>'+nameOf(i,k===i)+'</span></button>';
+ return '<div class="series" role="group" aria-label="イベントで絞り込む">'+button(0)+'<div class="track">'+series.slice(1).map((_,i)=>button(i+1)).join('')+'</div><button class="more" data-action="all" title="イベント一覧" aria-label="すべてのイベントから選ぶ" aria-haspopup="dialog">'+svg('down')+'</button></div>';
+}
+// 画像のない企画用。商品写真の代わりに、種類が分かる小さな絵を表示する。
+const drawn={
+ clinic:['#e8f5fc','#7bbad4','<g stroke="#427891" stroke-width="2" fill="white"><rect x="43" y="14" width="26" height="17" rx="6"/><rect x="24" y="23" width="64" height="41" rx="9"/><path fill="#ffb8bb" d="M56 55Q36 42 46 35Q51 32 56 39Q61 32 66 35Q76 42 56 55Z"/></g>'],
+ sushi:['#fff1e6','#efa890','<ellipse cx="56" cy="64" rx="37" ry="5" fill="#f2d6bf"/><g stroke="#78493f" stroke-width="1.8"><path d="M27 41Q24 55 35 59Q55 64 76 58Q85 55 83 42Z" fill="#fffefa"/><path d="M21 42Q20 24 43 19Q73 14 87 34Q93 45 84 47Q57 42 26 49Q20 49 21 42Z" fill="#fa977c"/><path d="M41 20Q29 31 31 40M55 18Q42 25 41 38M71 21Q59 26 57 37M81 27Q71 32 71 39" stroke="#ffe3c8" stroke-width="4"/><path d="M39 52l3 1m5 3 2-1m18-3 3-1" stroke="#e4c19e"/></g>'],
+ pocket:['#eeeefa','#b3b2de','<ellipse cx="57" cy="69" rx="22" ry="3" fill="#d9d3ea"/><g transform="rotate(9 56 39)" stroke="#565884" stroke-width="2"><rect x="36" y="9" width="40" height="57" rx="8" fill="#b8bcf4"/><rect x="40" y="16" width="32" height="42" rx="4" fill="#fff"/><path d="M53 62h6M53 13h6"/><path d="M56 47C31 32 50 22 56 31C62 22 81 32 56 47Z" fill="#f9b8c8"/></g>'],
+ bag:['#f2f6e9','#a2be99','<ellipse cx="56" cy="66" rx="33" ry="4" fill="#dce5ca"/><g stroke="#516448" stroke-width="2"><path d="M32 25H79L86 63H26Z" fill="#fffcf0"/><path d="M44 32V22a12 12 0 1 1 24 0v10" fill="none"/><path d="M38 25L34 63M75 25L79 63" stroke="#b4c9a3"/><path d="M56 36L59 43L66 46L59 49L56 56L53 49L46 46L53 43Z" fill="#f4cf83"/></g>'],
+ camera:['#faedf3','#e4a4bb','<ellipse cx="56" cy="65" rx="34" ry="4" fill="#eed3df"/><g stroke="#815560" stroke-width="2"><path d="M43 24L48 16H64L69 24Z" fill="#fff0cc"/><rect x="24" y="24" width="64" height="37" rx="8" fill="#ffb5c7"/><path d="M24 37H88V48H24Z" fill="#fffbec"/><circle cx="56" cy="43" r="16" fill="#fff"/><circle cx="56" cy="43" r="10" fill="#a3cedd"/><circle cx="52" cy="39" r="3" fill="#fff" stroke="none"/><path d="M74 30h6"/></g>']
+};
+function artwork(k){
+ const [bg,accent,path]=drawn[pictos[k]];
+ return '<div class="ticket-art" aria-hidden="true"><svg viewBox="0 0 112 82"><rect width="112" height="82" fill="'+bg+'" rx="12"/><g fill="'+accent+'"><path d="M19 12l1.8 5.2L26 19l-5.2 1.8L19 26l-1.8-5.2L12 19l5.2-1.8Z"/><circle cx="92" cy="17" r="2.5"/><path d="M96 47l1.5 4.5L102 53l-4.5 1.5L96 59l-1.5-4.5L90 53l4.5-1.5Z"/></g>'+path+'</svg></div>';
+}
+function card(r,v){
+ const [name,a,k]=sites[r.id];
+ const time=r.t?'<b>'+r.t+':00</b>'+(r.group===2?'開始時刻を経過':'受付開始'):'各回の1時間前';
+ const status=v?'<span class="badge '+r.type+'">'+statuses[r.type]+'</span>':'<span class="when">'+time+'</span>';
+ const hint=r.remaining?'<span class="chip">'+svg('clock')+r.remaining+'</span>':'<span class="sub">'+(r.method||'')+'</span>';
+ const show=$('showArt').checked;
+ const tag=(show?'':svg(pictos[k]))+series[k];
+ const intro='<div class="ticket-intro'+(show?'':' no-art')+'">'+(show?artwork(k):'')+'<div><div class="event-series">'+tag+'</div><h4 class="venue">'+name+'</h4><div class="region">'+svg('pin')+regions[a]+('km' in r?'<span class="distance">'+distanceText(r.km)+'</span>':'')+'</div></div></div>';
+ const notes=r.facts.map(([key,val])=>'<p><span>'+key+'</span><b>'+val+'</b></p>').join('');
+ const button=(action,title,cls='')=>'<button class="'+cls+'" data-place="'+r.id+'" data-action="'+action+'" aria-label="'+name+' '+title+'">'+(action==='notice'?svg('bell')+' ':'')+title+(action==='notice'?'':' '+svg('right'))+'</button>';
+ const action=['closed','free'].includes(r.type)?button('article','イベント詳細','solo'):button('guide',r.online?'申込方法を見る':'参加案内を見る','primary');
+ return '<article class="event"><div class="row">'+status+hint+'</div>'+intro+'<div class="details">'+notes+'</div><div class="buttons">'+(r.notify?button('notice','通知設定'):'')+action+'</div></article>';
+}
+function render(s,el,shot=false,loc=nearby){
+ const {d,visit:v,pref,kind,only}=s;
+ const rows=listings(s),prefix=el.id;
+ if(loc.distances){
+  for(const row of rows)row.km=loc.distances[row.id];
+  // 元の受付順または入場区分順を同距離の比較に使い、座標不明は末尾に残す。
+  rows.sort((a,b)=>(a.km??Infinity)-(b.km??Infinity));
+ }
+ const order=proximityUI(loc,rows,v);
+ const title=(labels[d]||md(d))+(v?'の入場案内':'の受付予定');
+ const count=rows.length+(v?'会場':'件');
+ const region='<label class="loc">'+svg('pin')+regions[pref]+svg('down')+'<select aria-label="都道府県">'+regions.map((r,k)=>'<option value="'+k+'" '+(pref===k?'selected':'')+'>'+r+'</option>').join('')+'</select></label>';
+ const header='<div class="panel-head"><div class="appname">'+svg('ticket')+'ちいかわ整理券ナビ</div>'+region+'</div>';
+ const modes='<div class="modes" role="group" aria-label="表示基準"><button data-action="start" aria-pressed="'+(!v)+'">'+svg('clock')+'受付日で見る</button><button data-action="visit" aria-pressed="'+v+'">'+svg('ticket')+'来場日で見る</button></div>';
+ const need=v?'<label class="only"><input type="checkbox" '+(only?'checked':'')+'>整理券のみ</label>':'';
+ let list='',prev=0;
+ for(const r of (shot?rows.slice(0,1):rows)){
+  if(!v&&!loc.distances&&r.group!==prev){
+   prev=r.group;
+   list+='<h4 class="group">'+(prev===1?'入場時刻ごとに受付':'開始時刻を過ぎた受付')+'</h4>';
+  }
+  list+=card(r,v);
+ }
+ if(!rows.length){
+  const reset=pref||kind||(v&&only);
+  list='<article class="empty">'+(v?'条件に合う会場の掲載はありません。':'この日に受付が始まる整理券の掲載はありません。')+(reset?'<button data-action="clear">絞り込みを解除</button>':'')+'<button data-action="calendar">別の日を選ぶ</button></article>';
+ }
+ el.innerHTML='<div class="panel">'+header+modes+rail(d,prefix)+chips(kind)+'<div class="result" role="tabpanel" aria-labelledby="'+prefix+'day'+d+'"><div class="row result-heading"><h3 class="headline">'+title+'<span class="number">'+count+'</span></h3><div class="sort-options">'+need+order.button+'</div></div>'+order.note+list+(shot?'':'<p class="fine">日時は日本時間です。空き状況は公式案内をご確認ください。近い順は位置情報を端末内でのみ使用します。</p>')+'</div></div>';
+ if(shot)return;
+ $('location-status').textContent=order.announcement;
+ const selected=el.querySelector('.track [aria-pressed=true]');
+ if(selected){
+  const track=el.querySelector('.track');
+  track.scrollLeft=Math.max(0,selected.getBoundingClientRect().left-track.getBoundingClientRect().left-2);
+ }
+ {
+  $('explain').innerHTML='<b>'+title+'　'+count+'</b>'+short(d)+' ・ '+regions[pref]+' ・ '+series[kind]+(v&&only?' ・ 整理券のみ':'')+(loc.distances?' ・ 近い順':'');
+ }
+}
+function paint(focus){
+ const el=$('phone');
+ render(state,el);
+ el.scrollTop=0;
+ if(focus)el.querySelector(focus)?.focus({preventScroll:true});
+}
+function pick(n){
+ state.d=Math.max(0,n);
+ if($('cal').open)$('cal').close();
+ paint('[aria-selected=true]');
+}
+function drawCalendar(){
+ const d=new Date(Date.UTC(2026,11+month,1)), max=new Date(Date.UTC(2026,12+month,0)).getUTCDate();
+ let s='<div class="row"><button aria-label="前の月" data-action="prev" '+(!month?'disabled':'')+'>'+svg('left')+'</button><h2>'+d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月</h2><button aria-label="次の月" data-action="next">'+svg('right')+'</button></div><div class="wd">'+[...'日月火水木金土'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="days">'+'<span></span>'.repeat(d.getUTCDay());
+ for(let k=0;k<max;k++){
+  const j=(d.getTime()-base)/day+k;
+  s+='<button data-day="'+j+'" '+(j<0?'disabled':'')+' class="'+(j===state.d?'sel ':'' )+(j===0?'today':'')+'" aria-label="'+short(j)+'" aria-pressed="'+(j===state.d)+'">'+(k+1)+'</button>'
+ }
+ $('cal').innerHTML=s+'</div><div class="row foot"><button data-day="0">今日</button><button data-action="cancel">閉じる</button></div>';
+}
+let touch=null,skip=false;
+$('phone').addEventListener('touchstart',e=>{touch=e.target.closest('.dates')?e.touches[0]:null;skip=false},{passive:true});
+$('phone').addEventListener('touchend',e=>{
+ if(!touch)return;
+ const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){
+  if(e.cancelable)e.preventDefault();skip=true;setTimeout(()=>skip=false,260);
+  pick(dx<0?(state.d<3?3:state.d+1):state.d-1);
+ }
+ touch=null;
+},{passive:false});
+
+$('phone').addEventListener('change',e=>{
+ if(e.target.type==='checkbox'){state.only=e.target.checked;paint('input[type=checkbox]')}
+ if(e.target.tagName==='SELECT'){state.pref=+e.target.value;paint('select')}
+});
+$('phone').addEventListener('keydown',e=>{
+ if(!e.target.closest('.dates'))return;
+ const go={ArrowRight:state.d+1,ArrowLeft:state.d-1,Home:0};
+ if(Object.hasOwn(go,e.key)){e.preventDefault();pick(go[e.key])}
+});
+function chooseTheme(t){
+ theme=t;
+ for(const id of ['phone','cal','allseries','destination'])$(id).classList.toggle('sage',t==='sage');
+ document.querySelectorAll('[data-theme]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.theme===t)));
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b||skip||b.closest('[inert]'))return;
+ const {action,day,kind,place,demo}=b.dataset;
+ if(action==='near'){requestPosition();return}
+ if(action==='test-distance'){
+  forgetPosition();
+  nearby=measured(...demoOrigin,'demo');
+  state={...first,visit:true,d:1};
+  paint('.near');
+  $('phone').closest('figure').scrollIntoView({block:'start'});return;
+ }
+ if(b.dataset.theme){chooseTheme(b.dataset.theme);$('phone').closest('figure').scrollIntoView({block:'start'});return}
+ if(demo!==undefined){
+  forgetPosition();
+  const patches=[{},{visit:true,d:1,kind:1},{visit:true,d:1,kind:2},{visit:true,d:1},{late:true}];
+  state={...first,...patches[demo]};paint('[aria-selected=true]');
+  $('phone').closest('figure').scrollIntoView({block:'start'});return;
+ }
+ if(day!==undefined)return pick(+day);
+ if(kind!==undefined){
+  state.kind=state.kind===+kind?0:+kind;
+  if($('allseries').open)$('allseries').close();
+  paint('.series [aria-pressed=true]');return;
+ }
+ if(action==='all'){
+  $('allseries').innerHTML='<h2>イベントを選ぶ</h2>'+series.map((_,k)=>'<button data-kind="'+k+'" aria-pressed="'+(k===state.kind)+'">'+nameOf(k,k===state.kind)+'</button>').join('')+'<div class="foot"><button class="smallbtn" data-action="cancelSeries">閉じる</button></div>';
+  $('allseries').showModal();
+ }
+ if(action==='cancelSeries')$('allseries').close();
+ if(action==='clear'){state.kind=0;state.pref=0;if(state.visit)state.only=false;paint('.series [aria-pressed=true]')}
+ if(action==='visit'||action==='start'){state.visit=action==='visit';paint('.modes [aria-pressed=true]')}
+ if(action==='calendar'){
+  const val=at(state.d);month=(val.getUTCFullYear()-2026)*12+val.getUTCMonth()-11;
+  drawCalendar();$('cal').showModal();$('cal').querySelector('.sel')?.focus();
+ }
+ if(action==='cancel')$('cal').close();
+ if(action==='prev'||action==='next'){
+  month+=action==='prev'?-1:1;drawCalendar();
+  $('cal').querySelector('[data-action="'+(!month?'next':action)+'"]').focus();
+ }
+ if(place!==undefined){
+  const [name,,,slug]=sites[Number(place)];
+  $('destTitle').textContent=name+'　'+({notice:'通知設定',guide:'参加案内',article:'イベント詳細'})[action];
+  $('destPath').textContent=action==='article'?'/news/'+slug+'/':'/tickets/'+slug+'/'+(action==='notice'?'#reminder-title':'');
+  $('destText').textContent=action==='article'?'会場の記事でイベントの内容や会期を確認します。':action==='notice'?'会場の参加案内で、対象の受付開始10分前・5分前の通知を設定できます。この見本では登録されません。':Number(place)<3?'参加案内で公式の注意事項を確認し、公式の申込先に進みます。初回確認の対象会場では確認画面が開きます。':'会場ごとの参加方法と公式の案内を確認します。';
+  $('destination').showModal();
+ }
+});
+$('showArt').addEventListener('change',()=>{paint();$('phone').closest('figure').scrollIntoView({block:'start'})});
+$('print').addEventListener('click',()=>window.print());
+const demoDistance=measured(...demoOrigin,'demo');
+const exampleVisit={...first,visit:true,d:1};
+render(first,$('shotA'),true);
+render(exampleVisit,$('shotB'),true,demoDistance);
+$('before').innerHTML=rail(0,'a');
+$('after').innerHTML=rail(9,'b');
+$('examples').innerHTML=series.map((_,k)=>'<span class="keychip '+(k===1?'on':'')+'">'+nameOf(k,k===1)+'</span>').join('');
+const demoRows=listings(exampleVisit);
+$('ordinary').innerHTML=demoRows.map(r=>'<div><span>'+sites[r.id][0]+'</span><b>'+statuses[r.type]+'</b></div>').join('');
+$('sorted').innerHTML=demoRows.slice().sort((a,b)=>(demoDistance.distances[a.id]??Infinity)-(demoDistance.distances[b.id]??Infinity)).map(r=>'<div><span>'+sites[r.id][0]+'</span><b>'+distanceText(demoDistance.distances[r.id])+'</b></div>').join('');
+paint();
+</script>
+</body>
+</html>

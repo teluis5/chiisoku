@@ -57,7 +57,7 @@ const market = [
       <h2>全国のちいかわらんど {land.length}店舗</h2>
       <nav aria-label="地域を選択">{regions.map((name, i) => <a href={`#region-${i}`}>{name}</a>)}</nav>
       <p>特定の商品を探すときは、告知の対象店舗に店名があるかを確認してください。同じ「ちいかわらんど」でも取り扱う企画が異なります。</p>
-      <p><a href="https://chiikawa-info.jp/ck_land.html" data-official>ちいかわらんど公式店舗案内 ↗</a>　<a href="/clinic/#stores">クリニック記念商品の対象店舗を見る →</a></p>
+      <p><a href="https://chiikawa-info.jp/ck_land.html" data-official>ちいかわらんど公式店舗案内 ↗</a>　<a href="/clinic/#stores">クリニック記念商品の対象店舗を見る →</a>　<a href="https://prtimes.jp/main/html/rd/p/000000412.000001117.html" data-official>11月27日からの対象店舗（公式発表） ↗</a></p>
     </section>
     {regions.map((region, i) => <section id={`region-${i}`}>
       <h2>{region}</h2>

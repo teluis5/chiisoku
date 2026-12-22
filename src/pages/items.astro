@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import goodsData from '../data/goods.json';
+import { compareChiikawaGoods } from '../data/goods-relevance';
 
 interface GoodsItem {
   id: string;
@@ -84,7 +85,7 @@ const groupedByScene = scenes
       icon: SCENE_META[scene]?.icon ?? '✨',
       desc: SCENE_META[scene]?.desc ?? '',
       total: matched.length,
-      preview: matched.slice(0, 8),
+      preview: matched.sort(compareChiikawaGoods).slice(0, 8),
     };
   })
   .filter((g) => g.total > 0);
@@ -106,6 +107,7 @@ const groupedByScene = scenes
         <span class="pr-pill">PR</span>
         当ページはアフィリエイト広告を利用しています。価格・在庫・送料はリンク先のショップでご確認ください。{updatedLabel && `（データ更新: ${updatedLabel}）`}
       </p>
+      <p class="goods-lead">公式店舗とは品揃えが異なります。複数のキャラクターを扱う商品は、リンク先で種類をご確認ください。</p>
       <p class="stock-feature-link"><a href="/stock/">公式Xで確認した再入荷・品切れ情報を見る →</a></p>
     </div>
   </section>
@@ -136,7 +138,7 @@ const groupedByScene = scenes
         <label class="sort-box">
           <span class="sort-label">並び替え</span>
           <select id="goods-sort">
-            <option value="popular">人気・レビュー順</option>
+            <option value="popular">ちいかわ関連度・レビュー順</option>
             <option value="price-asc">価格が安い順</option>
             <option value="price-desc">価格が高い順</option>
             <option value="rating">評価が高い順</option>
@@ -280,6 +282,8 @@ const groupedByScene = scenes
 </Layout>
 
 <script>
+  import { compareChiikawaGoods, getGoodsRelevanceScore } from '../data/goods-relevance';
+
   interface GoodsItem {
     id: string;
     title: string;
@@ -372,7 +376,7 @@ const groupedByScene = scenes
     mode: 'group-scene',
     query: '',
     scene: '',
-    char: '',
+    chars: [] as string[],
     cat: '',
     theme: '',
     sort: 'popular',
@@ -380,14 +384,14 @@ const groupedByScene = scenes
   };
 
   const params = new URLSearchParams(location.search);
-  const urlChar = params.get('char') || '';
+  const urlChars = [...new Set(params.getAll('char').filter(Boolean))];
   const urlCat = params.get('cat') || '';
   const urlScene = params.get('scene') || '';
   const urlTheme = params.get('theme') || '';
   const urlAud = params.get('aud') || '';
   const urlQ = params.get('q') || '';
   const urlMode = params.get('mode') || '';
-  if (urlChar) state.char = urlChar;
+  state.chars = urlChars;
   if (urlCat) state.cat = urlCat;
   if (urlScene) state.scene = urlScene;
   else if (urlAud === '小学生・キッズ') state.scene = '学校・通学（小学生向け）';
@@ -415,7 +419,9 @@ const groupedByScene = scenes
       btn.setAttribute('aria-pressed', (btn.dataset.scene || '') === state.scene ? 'true' : 'false');
     });
     charButtons.forEach((btn) => {
-      btn.setAttribute('aria-pressed', (btn.dataset.char || '') === state.char ? 'true' : 'false');
+      const char = btn.dataset.char || '';
+      const selected = char ? state.chars.includes(char) : state.chars.length === 0;
+      btn.setAttribute('aria-pressed', String(selected));
     });
     catButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', (btn.dataset.cat || '') === state.cat ? 'true' : 'false');
@@ -435,7 +441,7 @@ const groupedByScene = scenes
     if (state.sort === 'rating') {
       return [...list].sort((a, b) => b.reviewAverage - a.reviewAverage || b.reviewCount - a.reviewCount);
     }
-    return [...list].sort((a, b) => b.reviewCount - a.reviewCount || b.reviewAverage - a.reviewAverage);
+    return [...list].sort(compareChiikawaGoods);
   }
 
   function renderCard(item: GoodsItem, headingTag: 'h2' | 'h3' = 'h3'): string {
@@ -556,7 +562,7 @@ const groupedByScene = scenes
         if (type === 'scene') state.scene = val;
         if (type === 'cat') state.cat = val;
         if (type === 'theme') state.theme = val;
-        if (type === 'char') state.char = val;
+        if (type === 'char') state.chars = val ? [val] : [];
         state.mode = 'list';
         state.limit = PAGE_SIZE;
         updateView();
@@ -569,12 +575,12 @@ const groupedByScene = scenes
     if (!groupsEl || !gridEl || !countEl || !emptyEl || !moreBtn || !resetBtn) return;
 
     const q = state.query.trim().toLowerCase();
-    const hasFilter = Boolean(q || state.scene || state.char || state.cat || state.theme);
+    const hasFilter = Boolean(q || state.scene || state.chars.length || state.cat || state.theme);
 
     const filtered = sortItems(
       allItems.filter((item) => {
         if (state.scene && !(item.scenes || []).includes(state.scene)) return false;
-        if (state.char && !item.characters.includes(state.char)) return false;
+        if (state.chars.length && !state.chars.some((char) => item.characters.includes(char))) return false;
         if (state.cat && item.category !== state.cat) return false;
         if (state.theme && !(item.themes || []).includes(state.theme)) return false;
         if (q) {
@@ -615,7 +621,7 @@ const groupedByScene = scenes
       state.limit = PAGE_SIZE;
       if (state.mode.startsWith('group-')) {
         state.scene = '';
-        state.char = '';
+        state.chars = [];
         state.cat = '';
         state.theme = '';
         state.query = '';
@@ -682,7 +688,7 @@ const groupedByScene = scenes
     }
 
     const scored = allItems.map((item, idx) => {
-      let score = (allItems.length - idx) * 0.05;
+      let score = getGoodsRelevanceScore(item) * 2 + (allItems.length - idx) * 0.05;
       for (const c of oshiChars) {
         if (item.characters.includes(c)) score += 50;
       }
@@ -720,8 +726,9 @@ const groupedByScene = scenes
 
   charButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.char = btn.dataset.char || '';
-      if (state.char) recordPref('chars', state.char);
+      const char = btn.dataset.char || '';
+      state.chars = char ? [char] : [];
+      if (char) recordPref('chars', char);
       state.limit = PAGE_SIZE;
       updateView();
       renderPersonalPicks();
@@ -752,13 +759,13 @@ const groupedByScene = scenes
   });
 
   resetBtn?.addEventListener('click', () => {
-    state = { mode: 'group-scene', query: '', scene: '', char: '', cat: '', theme: '', sort: 'popular', limit: PAGE_SIZE };
+    state = { mode: 'group-scene', query: '', scene: '', chars: [], cat: '', theme: '', sort: 'popular', limit: PAGE_SIZE };
     if (searchInput) searchInput.value = '';
     if (sortSelect) sortSelect.value = 'popular';
     updateView();
   });
 
-  if (urlChar || urlCat || urlScene || urlTheme || urlAud || urlQ || urlMode) {
+  if (urlChars.length || urlCat || urlScene || urlTheme || urlAud || urlQ || urlMode) {
     updateView();
   }
   renderPersonalPicks();
@@ -1055,6 +1062,9 @@ const groupedByScene = scenes
     object-fit: contain;
     padding: 10px;
     display: block;
+  }
+  .personal-picks .goods-thumb {
+    aspect-ratio: 4 / 3;
   }
   .goods-body {
     display: flex;

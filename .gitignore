@@ -8,4 +8,7 @@ __pycache__/
 # Local AI project context; generated from the shared 10_teluis workspace.
 /.agents/
 /.claude/
-/.codex/
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/specialist_chiisoku_review.toml

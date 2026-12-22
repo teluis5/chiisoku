@@ -97,6 +97,7 @@ const goodsLink = characters.length === 1
       </div>
       <div class="goods-head-links">
         <a class="goods-oshi-link" href="/oshi/" data-role="oshi-hint">推し設定で最適化</a>
+        <a class="goods-oshi-link" data-role="oshi-goods" hidden></a>
         <a class="goods-all-link" href={goodsLink} data-role="all-link">すべてのグッズを見る →</a>
       </div>
     </div>
@@ -149,6 +150,8 @@ const goodsLink = characters.length === 1
 )}
 
 <script>
+  import { getGoodsRelevanceScore } from '../data/goods-relevance';
+
   import { track } from '../scripts/analytics';
   const goodsExperiment = document.querySelector<HTMLElement>('[data-affiliate-experiment] .goods-showcase');
   if (goodsExperiment) {
@@ -227,6 +230,8 @@ const goodsLink = characters.length === 1
       const titleEl = box.querySelector<HTMLElement>('[data-role="showcase-title"]');
       const noteEl = box.querySelector<HTMLElement>('[data-role="showcase-note"]');
       const allLinkEl = box.querySelector<HTMLAnchorElement>('[data-role="all-link"]');
+      const oshiLinkEl = box.querySelector<HTMLAnchorElement>('[data-role="oshi-goods"]');
+      if (oshiLinkEl) oshiLinkEl.hidden = true;
       if (!poolEl || !gridEl || !titleEl) return;
 
       const pool: PoolItem[] = JSON.parse(poolEl.textContent || '[]');
@@ -244,7 +249,7 @@ const goodsLink = characters.length === 1
       if (!hasPersonalSignal) return;
 
       const scored = pool.map((item, idx) => {
-        let score = (pool.length - idx) * 0.1; // 基本の人気順ベース
+        let score = getGoodsRelevanceScore(item) * 2 + (pool.length - idx) * 0.1;
         for (const c of pageChars) {
           if (item.characters.includes(c)) score += 30;
         }
@@ -264,11 +269,19 @@ const goodsLink = characters.length === 1
       scored.sort((a, b) => b.score - a.score);
       const topItems = scored.slice(0, limit).map((s) => s.item);
 
-      if (oshiChars.length > 0 && pageChars.length === 0) {
-        const label = oshiChars.slice(0, 2).join('・');
-        titleEl.textContent = `${label}推しのあなたへおすすめグッズ`;
-        if (allLinkEl) {
-          allLinkEl.href = `/items/?char=${encodeURIComponent(oshiChars[oshiChars.length - 1])}`;
+      const visibleOshiChars = [...new Set(oshiChars)].slice(0, 2);
+      if (visibleOshiChars.length > 0) {
+        const label = visibleOshiChars.join('・');
+        const filters = new URLSearchParams();
+        for (const char of visibleOshiChars) filters.append('char', char);
+        const oshiItemsUrl = `/items/?${filters}`;
+        if (pageChars.length === 0) {
+          titleEl.textContent = `${label}推しのあなたへおすすめグッズ`;
+          if (allLinkEl) allLinkEl.href = oshiItemsUrl;
+        } else if (visibleOshiChars.length > 1 && oshiLinkEl) {
+          oshiLinkEl.href = oshiItemsUrl;
+          oshiLinkEl.textContent = `${label}のグッズを見る →`;
+          oshiLinkEl.hidden = false;
         }
       } else if (favScene && pageChars.length === 0) {
         titleEl.textContent = `あなたへのおすすめ（${favScene}）`;
@@ -279,7 +292,7 @@ const goodsLink = characters.length === 1
 
       if (noteEl && (oshiChars.length > 0 || favScene)) {
         noteEl.textContent =
-          '推しキャラや閲覧傾向に合わせてピックアップしたアフィリエイト広告です。価格・在庫はリンク先でご確認ください。';
+          '推しキャラや閲覧傾向に合わせた楽天市場・Amazonの商品です。公式店舗とは品揃えが異なります。商品の種類・在庫・価格はリンク先でご確認ください。';
       }
 
       gridEl.innerHTML = topItems
@@ -389,7 +402,7 @@ const goodsLink = characters.length === 1
   }
   .goods-mini-thumb {
     display: block;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 3;
     background: #fff;
     overflow: hidden;
     border-bottom: 1px solid var(--line);
