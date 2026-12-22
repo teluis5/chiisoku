@@ -5,6 +5,7 @@ import EventPlanButton from '../../components/EventPlanButton.astro';
 import { shops, getShopMap, getShopPath, shopIndex } from '../../data/shops';
 import { events } from '../../data/events';
 import { japanDate } from '../../data/event-title';
+import { getStandaloneLineTicketEvents } from '../../data/line-ticket-observations';
 import { storeTicketEvents } from '../../data/ticket-navigator';
 import { getShopCampaigns } from '../../data/shop-campaigns';
 import { getStockReportsForStore, getStockStatusLabel } from '../../data/stock-reports';
@@ -23,6 +24,7 @@ const reports = getStockReportsForStore(shop.id);
 const tickets = [
   ...events.filter(event => event.category === 'イベント' &&
     (event.id === visit.eventId || event.venueLabel === shop.name)),
+  ...getStandaloneLineTicketEvents(today).filter(event => event.id === visit.eventId),
   ...storeTicketEvents.filter(event => event.storeEntry.shopId === shop.id),
 ].filter(event => event.end >= today).sort((a, b) => a.start.localeCompare(b.start));
 const nearby = (visit.nearby ?? []).map(id => shopIndex.get(id)!);
@@ -69,7 +71,7 @@ const sources = [...new Map([
     <EditorialUpdates />
     <section id="admission" class="panel">
       <h2>入店方法・整理券</h2>
-      {visit.admission && <p>{visit.admission}</p>}
+      {visit.admission && (!visit.admissionUntil || visit.admissionUntil >= today) && <p>{visit.admission}</p>}
       {visit.admissionUrl && <p><a href={visit.admissionUrl} data-official>公式の予約案内を確認する ↗</a></p>}
       {tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id}>
         <span>{date(event.start)}{event.start !== event.end && ' 〜 ' + date(event.end)}</span>
@@ -109,7 +111,7 @@ const sources = [...new Map([
     </section>}
     <section class="sources">
       <h2>参照した公式案内</h2>
-      <p>店舗情報の確認日　2026年12月21日</p>
+      <p>店舗情報の確認日　<time datetime={visit.checkedAt}>{date(visit.checkedAt)}</time></p>
       {sources.map(([url, label]) => <a href={url} data-official target="_blank" rel="noopener noreferrer">{label} ↗</a>)}
     </section>
     <a href="/shops/#store-guides">← 店舗・カフェ一覧</a>
