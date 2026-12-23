@@ -54,7 +54,6 @@ export const mogumoguReservationEvents = [...new Set(notices.map(notice => notic
     ticketApplicationUrl: latest.lineUrl,
     ticketPeriods: periods.map(({ start, end }) => ({ start, end })),
     ticketReceptions: periods.flatMap(receptions),
-    participationCheckedAt: latest.publishedOn,
     participationNote: '公式LINEのトーク画面で店舗を選ぶと、その店舗の申込案内が表示されます。'
       + (latest.method === 'previous-day' ? '対象日は来店前日の' + latest.at + 'から先着受付です。' : '')
       + (store === kamakura && periods.some(notice => notice.source === kamakuraLotterySource)
