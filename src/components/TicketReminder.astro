@@ -1,22 +1,22 @@
 ---
 import ticketEvents from '../data/ticket-reminders.json';
 import { reminderDescription } from '../data/ticket-reminders';
-interface Props { eventId: string; description?: string; compact?: boolean; showWatchLink?: boolean }
-const { eventId, compact = false, showWatchLink = !compact } = Astro.props;
+interface Props { eventId: string; description?: string; compact?: boolean; calendarOnly?: boolean }
+const { eventId, compact = false, calendarOnly = false } = Astro.props;
 const reminder = ticketEvents.find(event => event.id === eventId);
 const allEvents = eventId === '*';
 const description = reminder ? reminderDescription(eventId) : '';
 ---
 <ticket-reminder class:list={['ticket-reminder', { compact }]} data-ticket-event={eventId}>
-  {allEvents && <button type="button" data-ticket-enable hidden>全会場の事前受付通知をオンにする</button>}
-  {!allEvents && showWatchLink && <a href={`/tickets/#event=${encodeURIComponent(eventId)}`}>整理券ナビでこの会場の案内を見る</a>}
-  <button type="button" data-ticket-disable hidden>{allEvents ? '全会場の事前受付通知をオフにする' : '従来の事前受付通知を解除'}</button>
+  {allEvents && !calendarOnly && <button type="button" data-ticket-enable hidden>全会場の事前受付通知をオンにする</button>}
+  {!allEvents && !compact && !calendarOnly && <a href={`/tickets/#event=${encodeURIComponent(eventId)}`}>整理券ナビでこの会場の案内を見る</a>}
+  {!calendarOnly && <button type="button" data-ticket-disable hidden>{allEvents ? '全会場の事前受付通知をオフにする' : '従来の事前受付通知を解除'}</button>}
   {!compact && description && <p>{description}</p>}
   {!compact && reminder && <div data-ticket-calendar data-schedule={JSON.stringify(reminder)} hidden>
     <label>受付日 <select aria-label="カレンダーに追加する受付日"></select></label>
     <button type="button" data-calendar-download>受付開始をカレンダーに追加（.ics）</button>
   </div>}
-  <p data-ticket-status role="status" aria-live="polite"></p>
+  {!calendarOnly && <p data-ticket-status role="status" aria-live="polite"></p>}
 </ticket-reminder>
 <script>
   import { track } from '../scripts/analytics';
@@ -34,11 +34,13 @@ const description = reminder ? reminderDescription(eventId) : '';
       this.dataset.ready = 'true';
       const card = this;
       const eventId = card.dataset.ticketEvent!;
+      this.setupCalendar(eventId);
+      const disable = card.querySelector<HTMLButtonElement>('[data-ticket-disable]');
+      if (!disable) return;
       const allEvents = eventId === '*';
       const tokenKey = allEvents ? 'chiisoku:ticket-reminder-all-token:v1' : 'chiisoku:ticket-reminder-token:v1';
       const enabledKey = prefix + eventId;
       const enable = card.querySelector<HTMLButtonElement>('[data-ticket-enable]');
-      const disable = card.querySelector<HTMLButtonElement>('[data-ticket-disable]')!;
       const status = card.querySelector<HTMLElement>('[data-ticket-status]')!;
       const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && isSecureContext;
       const report = (outcome: string) => track('ticket_notification_result', { event_id: eventId, outcome });
@@ -114,8 +116,9 @@ const description = reminder ? reminderDescription(eventId) : '';
         } catch { status.textContent = '解除できませんでした。再度お試しください。'; }
         finally { disable.disabled = false; }
       });
-
-      const calendar = card.querySelector<HTMLElement>('[data-ticket-calendar]');
+    }
+    private setupCalendar(eventId: string) {
+      const calendar = this.querySelector<HTMLElement>('[data-ticket-calendar]');
       const select = calendar?.querySelector('select');
       if (calendar && select && calendar.dataset.schedule) {
         const schedule = JSON.parse(calendar.dataset.schedule);

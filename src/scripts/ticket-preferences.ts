@@ -135,6 +135,7 @@ export function createTicketPreferences(changed: () => void, report: (message: s
         try { await refresh(); }
         catch { report('最新の通知設定を確認できませんでした。'); }
       }
+      if (scope.startsWith('event/')) return enabled ? 'この整理券の通知を登録しました。' : 'この整理券の個別登録を解除しました。';
       return enabled ? '通知をオンにしました。' : '通知をオフにしました。';
     } catch (error) {
       return error instanceof Error && ['404', '410'].includes(error.message)

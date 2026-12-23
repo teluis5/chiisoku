@@ -63,11 +63,12 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
       {event.showOfficialConfirmation && '来場前に受付条件をご確認ください。'}
       <a href={officialUrl}>公式の注意事項・入場案内</a>
     </p>}
-    {watchUntil && <section class="ticket-watch" data-event={event.id} aria-label="この整理券のプッシュ通知">
+    {watchUntil && <section class="ticket-watch" data-event={event.id} aria-label="この整理券の通知">
       <Fragment set:html={ticketWatchButton(event.id, watchUntil, event.title)} />
-      <p>この整理券の受付・配布時刻が確定した分を10分前・5分前に通知します。時刻未発表でも登録できます。</p>
+      <p>時刻未発表でも登録できます。事前受付・当日配布とも、開始時刻が確定した分を10分前と5分前にお知らせします。</p>
       <p data-ticket-notification-status role="status"></p>
     </section>}
+    {(watchUntil || event.reminder) && <p>全会場やシリーズなど、まとめて登録した通知は<a href="/notifications/#ticket-groups">通知設定</a>で解除できます。</p>}
     <p class="lead">{event.description}</p>
     {event.communityEvent && <>
       <p class="event-venue">会場：{event.communityEvent.venueLabel}</p>
@@ -90,8 +91,7 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
     <p><a href={event.communityEvent || !event.hasArticle ? '/events/#venues' : `${event.articleUrl}`}>{event.communityEvent || !event.hasArticle ? 'イベント一覧へ戻る' : '会場の記事で詳しく確認する'}</a></p>
     {!event.communityEvent && event.reminder && <section aria-labelledby="reminder-title">
       <h3 id="reminder-title">受付日をカレンダーに追加</h3>
-      <TicketReminder eventId={event.id} showWatchLink={false} />
-      <p><a href="/notifications/">通知の設定を管理する</a></p>
+      <TicketReminder eventId={event.id} calendarOnly />
     </section>}
 
   </div>

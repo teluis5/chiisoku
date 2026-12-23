@@ -12,13 +12,17 @@ export type TicketPreferenceGroup = {
   events: string[];
 };
 
-export function getTicketNotificationSchedule(today: string, events = getNavigatorEvents(today)) {
-  const tickets = events.filter(event => !event.periods.length || event.periods.some(period =>
+function watchableTickets(today: string, events: NavigatorEvent[]) {
+  return events.filter(event => !event.periods.length || event.periods.some(period =>
     period.end >= today && period.status !== 'free' && period.status !== 'closed'
   ) || event.receptions.some(row => row.day >= today)).map(event => ({
     id: event.id, end: event.end,
     title: event.venue && !event.title.includes(event.venue) ? event.title + ' ' + event.venue : event.title,
   }));
+}
+
+export function getTicketNotificationSchedule(today: string, events = getNavigatorEvents(today)) {
+  const tickets = watchableTickets(today, events);
   const titles = new Map(tickets.map(ticket => [ticket.id, ticket.title]));
   // Individual opt-ins also cover confirmed LINE/X and on-site times. Keep the existing
   // group/global feed separate so expanding coverage never opts another subscriber in.
@@ -71,31 +75,7 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
 
 export function getNavigatorEventsWithNotificationControls(today: string): NavigatorEvent[] {
   const events = getNavigatorEvents(today);
-  const { receptions, groups, tickets } = getTicketNotificationSchedule(today, events);
+  const tickets = watchableTickets(today, events);
   const untilByEvent = new Map(tickets.map(ticket => [ticket.id, Date.parse(ticket.end + 'T23:59:59.999+09:00')]));
-  const groupsByEvent = new Map(groups.flatMap(group => group.events.map(id => [id, group] as const)));
-  const slotKey = (id: string, day: string, at: string) => [id, day, at].join('/');
-  const scopes = new Map<string, string>();
-  const deadlines = new Map<string, number>();
-  for (const reception of receptions) {
-    if (!reception.scope) continue;
-    scopes.set(slotKey(reception.id, reception.day, reception.at), reception.scope);
-    const until = Date.parse(reception.day + 'T' + reception.at + ':00+09:00') - 300_000;
-    deadlines.set(reception.scope, Math.max(deadlines.get(reception.scope) ?? 0, until));
-  }
-  return events.map(event => {
-    const group = groupsByEvent.get(event.id);
-    const watchUntil = untilByEvent.get(event.id);
-    if (!group) return { ...event, watchUntil };
-    const advance = group.advance ? group.id + '/advance' : undefined;
-    return {
-      ...event, watchUntil,
-      notification: { advance, advanceUntil: advance ? deadlines.get(advance) : undefined, events: group.events, series: group.series },
-      receptions: event.receptions.map(reception => {
-        if (reception.notify === false) return reception;
-        const scope = scopes.get(slotKey(event.id, reception.day, reception.at));
-        return scope ? { ...reception, notification: { scope, until: deadlines.get(scope)! } } : reception;
-      }),
-    };
-  });
+  return events.map(event => ({ ...event, watchUntil: untilByEvent.get(event.id) }));
 }

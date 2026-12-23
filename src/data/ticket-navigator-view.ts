@@ -6,7 +6,6 @@ export type Reception = {
   day: string; at: string; visit?: string; label: string;
   visitEnd?: string; deadline?: string; lastReceptionDay?: string; slot?: string; note?: string; notify?: boolean; conditional?: boolean;
   sourceUrl?: string; minutesBeforeEntry?: number;
-  notification?: { scope: string; until: number };
 };
 export type NavigatorEvent = {
   id: string; title: string; venue: string; series: string; start: string; end: string;
@@ -18,7 +17,6 @@ export type NavigatorEvent = {
   observedVisitDays?: string[]; observedOnly?: boolean;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
-  notification?: { advance?: string; advanceUntil?: number; events: string[]; series: string };
   periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
 };
 export type Filters = {
@@ -131,26 +129,11 @@ function receptionText(reception: Reception) {
   const end = reception.deadline ? `（締切 ${timeFormat.format(new Date(reception.deadline))}）` : '';
   return [start + end, reception.note].filter(Boolean).join(' ／ ');
 }
+export const ticketWatchLabel = (enabled: boolean) => enabled ? 'この整理券の個別登録を解除' : 'この整理券の通知を登録';
 export function ticketWatchButton(id: string, until: number, title: string) {
-  return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" data-notification-label="プッシュ通知" aria-label="${escape(title)}の個別プッシュ通知" aria-pressed="false" disabled>プッシュ通知</button>`;
+  return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" aria-pressed="false" disabled><span data-watch-label>${ticketWatchLabel(false)}</span><span class="ticket-sr">（${escape(title)}）</span></button>`;
 }
 
-function notificationButtons(event: NavigatorEvent, relevant: Reception[], status: TicketStatus | undefined, now: number) {
-  const group = event.notification;
-  if (status === 'closed' || status === 'free') return '';
-  const individual = event.watchUntil && event.watchUntil > now ? ticketWatchButton(event.id, event.watchUntil, event.title) : '';
-  if (!group) return individual;
-  const scopes = new Map(relevant.flatMap(reception =>
-    reception.notification ? [[reception.notification.scope, reception.notification.until] as const] : []));
-  if (status === 'required' && group.advance && group.advanceUntil) scopes.set(group.advance, group.advanceUntil);
-  return individual + [...scopes].map(([scope, until]) => {
-    const mode = scope.split('/')[1];
-    const short = mode === 'advance' ? '事前通知' : '当日通知';
-    const label = mode === 'advance' ? '前日・事前受付の通知' : dateLabel(mode) + 'の当日受付の通知';
-    const name = [event.venue, group.series, label].join(' ');
-    return `<button class="ticket-notify" type="button" data-ticket-notification="${escape(scope)}" data-notification-until="${until}" data-notification-label="${short}" aria-label="${escape(name)}" aria-pressed="false" disabled${until <= now ? ' hidden' : ''}>${short}</button>`;
-  }).join('');
-}
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
   const { event, reception, status, relevant } = row;
   const eventTitle = ticketEventTitle(event);
@@ -183,7 +166,8 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
     : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込先を見る' : '参加案内を見る';
-  const notifications = notificationButtons(event, relevant, status, now);
+  const watchButton = status !== 'closed' && status !== 'free' && event.watchUntil && event.watchUntil > now
+    ? ticketWatchButton(event.id, event.watchUntil, event.title) : '';
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
   ).join('') || (status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
@@ -199,9 +183,9 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     <dl>${entry}${facts}</dl>
     <div class="ticket-actions">
       <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
-      ${notifications}
+      ${watchButton}
     </div>
-    ${notifications ? `<p class="ticket-notify-status" data-ticket-notification-status role="status"></p>` : ''}
+    ${watchButton ? `<p class="ticket-notify-status" data-ticket-notification-status role="status"></p>` : ''}
   </article>`;
 }
 

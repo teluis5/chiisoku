@@ -1,7 +1,7 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
 import { createTicketPreferences } from './ticket-preferences';
-import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -73,7 +73,6 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let locationDenied = false;
   let token = 0;
   const notificationInfo = find<HTMLElement>('#ticket-notification-info');
-  const eventById = new Map(events.map(event => [event.id, event]));
   const notificationSelector = 'button[data-ticket-notification]';
   let savingScope: string | undefined;
   const preferences = createTicketPreferences(updateNotificationButtons, message => { notificationInfo.textContent = message; });
@@ -81,18 +80,17 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   function updateNotificationButtons() {
     for (const button of root.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
       const scope = button.dataset.ticketNotification!;
-      const eventId = button.closest<HTMLElement>('[data-event]')?.dataset.event ?? '';
-      const on = preferences.isEnabled(scope, eventById.get(eventId)?.notification?.events);
+      const on = preferences.isEnabled(scope);
       const expired = Number(button.dataset.notificationUntil) <= Date.now();
       button.hidden = expired && !on;
-      const unsupportedWatch = scope.startsWith('event/') && preferences.availability === 'ready' && !preferences.supportsWatches;
+      const unsupportedWatch = preferences.availability === 'ready' && !preferences.supportsWatches;
       button.disabled = preferences.availability !== 'ready' || unsupportedWatch || button.hidden;
       button.setAttribute('aria-pressed', String(on));
       button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
       button.setAttribute('aria-busy', String(savingScope === scope && preferences.saving));
-      button.textContent = preferences.availability === 'unsupported' ? '通知非対応'
+      button.querySelector<HTMLElement>('[data-watch-label]')!.textContent = preferences.availability === 'unsupported' ? '通知非対応'
         : preferences.availability === 'unavailable' || unsupportedWatch ? '通知設定を確認できません'
-        : button.dataset.notificationLabel + (preferences.availability === 'ready' ? (on ? ' オン' : ' オフ') : '');
+        : ticketWatchLabel(on);
     }
   }
 
@@ -358,5 +356,5 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       });
     }).catch(() => { /* The manual location control remains available. */ });
   }
-  if (events.some(event => event.notification)) void preferences.start();
+  if (events.some(event => event.watchUntil)) void preferences.start();
 }
