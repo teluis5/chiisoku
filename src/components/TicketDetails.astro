@@ -1,5 +1,6 @@
 ---
 import { createHash } from 'node:crypto';
+import TicketNotificationTimes from './TicketNotificationTimes.astro';
 import TicketReminder from './TicketReminder.astro';
 import CommunityEventParticipation from './CommunityEventParticipation.astro';
 import { formatShortDate } from '../data/events';
@@ -66,7 +67,8 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
     {watchUntil && <div data-watch-notice-slot></div>}
     {watchUntil && <section class="ticket-watch" data-event={event.id} aria-label="この整理券の通知">
       <Fragment set:html={ticketWatchButton(event.id, watchUntil, event.title)} />
-      <p data-watch-hint hidden>時刻未発表でも登録できます。受付時刻が決まったら、開始10分前と5分前にお知らせします。</p>
+      <TicketNotificationTimes />
+      <p data-watch-hint hidden>時刻未発表でも登録できます。登録すると、この整理券の各受付の10分前と5分前にお知らせします。</p>
       <p data-ticket-notification-status role="status"></p>
     </section>}
     {(watchUntil || event.reminder) && <p>全会場やシリーズなど、まとめて登録した通知は<a href="/notifications/#ticket-groups">通知設定</a>で解除できます。</p>}

@@ -1,3 +1,4 @@
+import { individualStarts, upcomingNotificationTimes, notificationDayLabels, noNotificationTime } from './ticket-notification-times';
 import { straightLineDistanceKm } from './distance';
 import type { TicketStatus } from './events';
 
@@ -210,6 +211,16 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
   ).join('') || (status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
+  let notificationTime = '';
+  if (watchButton) {
+    const starts = individualStarts(event, relevant);
+    const times = upcomingNotificationTimes(starts, now);
+    const [nextForEvent] = upcomingNotificationTimes(individualStarts(event, event.receptions), now);
+    const otherTime = nextForEvent !== undefined && nextForEvent !== times[0]
+      ? `<small>整理券全体の次回　${escape(notificationDayLabels([nextForEvent])[0])}</small>` : '';
+    notificationTime = `<div data-card-notification-time hidden><dt>${reception ? 'この受付分の通知' : 'この入場日分の通知'}</dt>
+      <dd>${escape(notificationDayLabels(times).join(' ／ ') || noNotificationTime(starts))}${otherTime}</dd></div>`;
+  }
   return `<article class="ticket-card" data-event="${escape(event.id)}">
     <div class="ticket-card-top">${top}</div>
     <div class="ticket-intro">${imageMarkup(event)}
@@ -219,7 +230,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
         <p class="ticket-region">${escape(event.prefecture || (event.nationwide ? '全国' : '地域は要確認'))}${useDistance ? ` <span>${distanceLabel(row.distance)}</span>` : ''}</p>
       </div>
     </div>
-    <dl>${entry}${facts}</dl>
+    <dl>${entry}${facts}${notificationTime}</dl>
     <div class="ticket-actions">
       <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
       ${watchButton}

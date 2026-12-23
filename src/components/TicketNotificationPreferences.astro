@@ -1,4 +1,6 @@
 ---
+import TicketNotificationTimes from './TicketNotificationTimes.astro';
+import { receptionStart } from '../data/ticket-notification-times';
 import TicketPreferenceNotice from './TicketPreferenceNotice.astro';
 import { japanDate } from '../data/event-title';
 import { getNavigatorEventsWithNotificationControls, getTicketNotificationSchedule } from '../data/ticket-notification-schedule';
@@ -6,9 +8,17 @@ import { ticketWatchDeadline } from '../data/ticket-navigator-view';
 const today = japanDate();
 const events = getNavigatorEventsWithNotificationControls(today);
 const deadlines = new Map(events.map(event => [event.id, ticketWatchDeadline(event)]));
-const { groups, tickets } = getTicketNotificationSchedule(today, events);
+const { groups, tickets, receptions, individualReceptions } = getTicketNotificationSchedule(today, events);
+const startsByScope = new Map<string, Set<number>>();
+for (const row of [...individualReceptions.map(row => ({ ...row, scope: 'event/' + row.id })), ...receptions]) {
+  if (!row.scope) continue;
+  const starts = startsByScope.get(row.scope) ?? new Set<number>();
+  starts.add(receptionStart(row));
+  startsByScope.set(row.scope, starts);
+}
+const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts]) => [scope, [...starts]]));
 ---
-<section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)}>
+<section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)} data-notice-starts={JSON.stringify(noticeStarts)}>
   <h3>整理券ごとのプッシュ通知</h3>
   <p>時刻未発表でも登録できます。確定した受付・配布の10分前と5分前に通知します。同じ整理券に日程が追加されると、その分も通知します。個別通知と会場・シリーズの通知は別々に解除できます。</p>
   <TicketPreferenceNotice />
@@ -17,7 +27,7 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
     <option value="">選んでください</option>
     {tickets.map(ticket => <option value={'event/' + ticket.id} data-until={deadlines.get(ticket.id)}>{ticket.title}</option>)}
   </select>
-  <div class="preference-row" data-watch-row hidden><strong>この整理券の個別通知</strong>
+  <div class="preference-row" data-watch-row hidden><div><strong>この整理券の個別通知</strong><TicketNotificationTimes /></div>
     <button type="button" aria-label="個別プッシュ通知" aria-pressed="false" data-watch-toggle>オフ</button>
   </div>
   <h3 id="ticket-groups-title">会場とシリーズで通知を設定</h3>
@@ -27,11 +37,11 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
     {groups.map(group => <option value={group.id}>{group.venue}（{group.prefecture}） / {group.series}</option>)}
   </select>
   <div class="preference-row" data-advance hidden>
-    <div><strong>前日・事前受付</strong><p>同じ会場・シリーズの受付を毎回通知</p></div>
+    <div><strong>前日・事前受付</strong><p>同じ会場・シリーズの受付を毎回通知</p><TicketNotificationTimes /></div>
     <button type="button" aria-label="前日・事前受付の通知" aria-pressed="false" data-advance-toggle>オフ</button>
   </div>
   <div class="preference-row" data-same-day hidden>
-    <div><label for="ticket-same-day"><strong>当日受付</strong></label><p>選んだ日だけ通知</p><select id="ticket-same-day"></select></div>
+    <div><label for="ticket-same-day"><strong>当日受付</strong></label><p>選んだ日だけ通知</p><select id="ticket-same-day"></select><TicketNotificationTimes /></div>
     <button type="button" aria-label="選んだ日の当日受付通知" aria-pressed="false" data-same-day-toggle>オフ</button>
   </div>
   <p data-preference-status role="status" aria-live="polite"></p>
@@ -39,6 +49,7 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
 <script>
   import type { TicketPreferenceGroup } from '../data/ticket-notification-schedule';
   import { dateLabel } from '../data/ticket-navigator-view';
+  import { showNotificationTimes } from '../scripts/ticket-notification-times';
   import { createTicketPreferences } from '../scripts/ticket-preferences';
 
   const section = document.querySelector<HTMLElement>('#ticket-groups');
@@ -61,6 +72,24 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
     const notice = section.querySelector<HTMLElement>('[data-preference-notice]')!;
     const retry = notice.querySelector<HTMLButtonElement>('[data-preference-retry]')!;
     const preferences = createTicketPreferences(render);
+    const starts: Record<string, number[]> = JSON.parse(section.dataset.noticeStarts!);
+    function updateTimes() {
+      const now = Date.now();
+      const show = (row: HTMLElement, scope: string) => {
+        if (!row.hidden) showNotificationTimes(row.querySelector<HTMLElement>('[data-notification-times]')!, starts[scope] ?? [], now);
+      };
+      show(watchRow, watch.value);
+      show(advanceRow, pick.value + '/advance');
+      show(sameDayRow, pick.value + '/' + day.value);
+    }
+    function refreshAtNextMinute() {
+      window.setTimeout(() => {
+        if (!document.hidden) updateTimes();
+        refreshAtNextMinute();
+      }, 60_000 - Date.now() % 60_000);
+    }
+    refreshAtNextMinute();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateTimes(); });
     retry.addEventListener('click', () => void preferences.retry());
 
     function switches() {
@@ -128,6 +157,7 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
       advanceRow.hidden = !ready || !group?.advance;
       sameDayRow.hidden = !ready || !days.length;
       switches();
+      updateTimes();
     }
 
     async function save(setting: string, button: HTMLButtonElement) {
@@ -145,7 +175,7 @@ const { groups, tickets } = getTicketNotificationSchedule(today, events);
       if (message) say(message);
     });
     pick.addEventListener('change', () => { say(''); render(); });
-    day.addEventListener('change', () => { say(''); switches(); });
+    day.addEventListener('change', () => { say(''); switches(); updateTimes(); });
     advance.addEventListener('click', () => void save('advance', advance));
     sameDay.addEventListener('click', () => void save(day.value, sameDay));
     void preferences.start();

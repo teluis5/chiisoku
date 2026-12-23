@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { individualReceptionIsTimed } from './ticket-notification-times';
 import { getNavigatorEvents } from './ticket-navigator';
 import type { NavigatorEvent } from './ticket-navigator-view';
 
@@ -29,11 +30,7 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
   const individualReceptions = events.flatMap(event => {
     const title = titles.get(event.id);
     if (!title) return [];
-    return event.receptions.filter(row => !row.conditional && row.day >= today
-      && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.at)
-      && !(row.visit && row.visit === (row.visitEnd ?? row.visit) && event.periods.some(period =>
-        period.start <= row.visit! && row.visit! <= period.end && (period.status === 'free' || period.status === 'closed')
-      ))).map(row => ({
+    return event.receptions.filter(row => row.day >= today && individualReceptionIsTimed(event, row)).map(row => ({
         id: event.id, title, day: row.day, at: row.at,
         description: [row.label, row.slot].filter(Boolean).join('・'),
       }));

@@ -1,5 +1,7 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
+import { individualStarts } from '../data/ticket-notification-times';
+import { showNotificationTimes } from './ticket-notification-times';
 import { createTicketPreferences } from './ticket-preferences';
 import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
@@ -85,7 +87,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const detail = viewer.querySelector<HTMLElement>('.ticket-watch');
     const event = detail && eventsById.get(detail.dataset.event!);
     const visit = new URLSearchParams(location.hash.slice(1)).get('visit');
-    const detailUntil = event && ticketWatchDeadline(event, visit && /^\d{4}-\d{2}-\d{2}$/.test(visit) ? visit : undefined);
+    const visitDay = visit && /^\d{4}-\d{2}-\d{2}$/.test(visit) ? visit : undefined;
+    const detailUntil = event && ticketWatchDeadline(event, visitDay);
     const detailEligible = !!detailUntil && detailUntil > Date.now();
     const loading = preferences.availability === 'loading' && !preferences.blocked;
     const ready = preferences.availability === 'ready' && preferences.supportsWatches && !preferences.blocked;
@@ -100,11 +103,20 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     if (detail) {
       detail.hidden = !detailEligible || (!ready && !loading);
       detail.querySelector<HTMLElement>('[data-watch-hint]')!.hidden = !ready || !detailEligible;
+      const times = detail.querySelector<HTMLElement>('[data-notification-times]')!;
+      times.hidden = !ready || !detailEligible;
+      if (!times.hidden && event) {
+        const rows = visitDay ? event.receptions.filter(row => row.visit && row.visit <= visitDay && visitDay <= (row.visitEnd ?? row.visit)) : event.receptions;
+        const starts = individualStarts(event, rows);
+        showNotificationTimes(times, starts, Date.now(), visitDay, visitDay ? individualStarts(event, event.receptions) : starts);
+      }
     }
     for (const button of root.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
       const scope = button.dataset.ticketNotification!;
       const until = detail?.contains(button) ? detailUntil : Number(button.dataset.notificationUntil);
       button.hidden = !until || until <= Date.now() || (!ready && !loading);
+      const cardTime = button.closest('article')?.querySelector<HTMLElement>('[data-card-notification-time]');
+      if (cardTime) cardTime.hidden = !ready || button.hidden;
       button.toggleAttribute('data-watch-pending', loading);
       button.disabled = !ready || button.hidden;
       button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
@@ -367,7 +379,13 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   };
   window.addEventListener('pageshow', showPage);
   document.addEventListener('visibilitychange', showPage);
-  window.setInterval(() => { if (!document.hidden) paint(); }, 15000);
+  function refreshAtNextTick() {
+    window.setTimeout(() => {
+      if (!document.hidden) paint();
+      refreshAtNextTick();
+    }, 15_000 - Date.now() % 15_000);
+  }
+  refreshAtNextTick();
   root.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>('[disabled]:not([data-ticket-notification])').forEach(control => { control.disabled = false; });
   paint();
   requestLocationOnOpen();

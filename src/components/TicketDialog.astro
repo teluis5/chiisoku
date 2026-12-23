@@ -39,10 +39,17 @@ import { ticketDetails } from '../data/ticket-details';
     const all = body.querySelector<HTMLButtonElement>('.all-ticket-dates')!;
     all.hidden = links.every(item => !item.hidden);
     all.onclick = () => {
+      const url = new URL(location.href);
+      const params = new URLSearchParams(url.hash.slice(1));
+      params.delete('visit');
+      url.hash = params.toString();
+      history.replaceState(history.state, '', url);
+      active = url.hash;
       label.textContent = 'すべての入場日';
       for (const item of links) item.hidden = false;
       noDate.hidden = all.hidden = true;
       if (fallback) fallback.hidden = false;
+      viewer.dispatchEvent(new Event('ticket-detail-opened', { bubbles: true }));
       links[0].querySelector('a')?.focus();
     };
   }
