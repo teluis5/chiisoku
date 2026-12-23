@@ -40,19 +40,30 @@ export default defineConfig({
           // Keep static paths fragment-free so browsers carry old #p-… bookmarks forward.
           const file = new URL('_redirects', dir);
           const rules = readFileSync(file, 'utf8').trimEnd().split(/\r?\n/);
-          const redirects = [];
+          // After the first wildcard Cloudflare counts every following line as dynamic.
+          const fixed = rules.filter(line => !/[:*]/.test(line.split(' ')[0]));
+          const fallback = rules.filter(line => /[:*]/.test(line.split(' ')[0]));
+          const products = [];
           for (const entry of readdirSync(new URL('shops/', dir), { withFileTypes: true })) {
             if (!entry.isDirectory() || !existsSync(new URL('shops/' + entry.name + '/index.html', dir))) continue;
             const from = '/stock/stores/' + entry.name;
             const to = '/shops/' + entry.name + '/';
             if (existsSync(new URL('.' + from + '/index.html', dir))) throw new Error('Duplicate store page ' + from);
+            for (const slash of ['/', '']) fixed.push(from + slash + ' ' + to + ' 301');
+          }
+          // Keep the product links of temporary venues on their own stock pages.
+          const venues = new URL('stock/stores/', dir);
+          for (const venue of existsSync(venues) ? readdirSync(venues, { withFileTypes: true }) : []) {
+            if (!venue.isDirectory()) continue;
+            const path = '/stock/stores/' + venue.name;
             for (const slash of ['/', '']) {
-              redirects.push(from + slash + ' ' + to + ' 301');
-              redirects.push(from + '/products/:product' + slash + ' ' + to + '#:product 301');
+              products.push(path + '/products/:product' + slash + ' ' + path + '/#:product 301');
             }
           }
-          // Specific rules precede the shared fallback for temporary venues.
-          writeFileSync(file, [...redirects, ...rules, ''].join('\n'));
+          if (fixed.length > 2000 || products.length + fallback.length > 100) {
+            throw new Error('Too many redirects for Workers Static Assets');
+          }
+          writeFileSync(file, [...fixed, ...products, ...fallback, ''].join('\n'));
         },
       },
     },

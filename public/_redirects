@@ -7,8 +7,8 @@
 /chiikawa-pocket-5/ /events/chiikawa-pocket-5/ 301
 /stock/items/:item/ /stock/items/#:item 301
 /stock/items/:item /stock/items/#:item 301
-/stock/stores/:store/products/:product/ /stock/stores/:store/#:product 301
-/stock/stores/:store/products/:product /stock/stores/:store/#:product 301
+/stock/stores/:store/products/:product/ /shops/:store/#:product 301
+/stock/stores/:store/products/:product /shops/:store/#:product 301
 /guides/releases/:product/ /guides/releases/#:product 301
 /guides/releases/:product /guides/releases/#:product 301
 /tickets/:id/ /tickets/#event=:id 301
