@@ -4,6 +4,8 @@ import { getVenueCoordinates } from './venue-locations';
 const fushimi = shops.find(shop => shop.id === 'mogumogu-fushimi');
 if (!fushimi) throw new Error('Missing Kyoto Fushimi shop record');
 
+// 各店の公式案内で友だち追加先を確認（2026-12-23）。抽選の会場は整理券ナビで案内する。
+const mogumoguLine = 'https://lin.ee/Di0FUyj';
 const kyoto = {
   ...fushimi,
   checkedAt: fushimi.visit!.checkedAt,
@@ -32,9 +34,11 @@ const kyoto = {
   faqUrl: 'https://www.chiikawamogumogu.jp/contact/',
   entry: [
     { when: '土・日・祝日', rule: '事前予約が必要', detail: '2026年10月31日からのルールです。予定枚数に達すると受付終了。予約したスマホを持参してください。' },
-    { when: '2026年12月25日〜2027年1月11日', until: '2027-01-11', rule: '平日も事前予約が必要', detail: '毎日、入店は1人1回まで。初日の受付は12月24日20時からです。予定が変わったら取得後もキャンセルできます。' },
+    { when: '2026年12月25日〜2027年1月11日', until: '2027-01-11', rule: '平日も事前予約が必要', detail: '12月25日（金）の来店分は12月24日（木）20時から受付。入店は1人1日1回までです。予定が変わったら取得後もキャンセルできます。' },
     { when: '上記以外の平日', rule: '混雑時は整理券を配布する場合あり', detail: '原則は通常入店です。混み具合によっては当日分の配布が終わることもあります。' },
   ],
+  reservationLine: mogumoguLine,
+  weekendGuide: 'https://www.chiikawamogumogu.jp/2026/10/23/post-2472/',
   reservation: '予約が必要な日は、来店前日の20時から「ちいかわもぐもぐ本舗」公式LINEでデジタルチケットを取得します。受付は先着順です。',
   conditions: 'チケットは1人1枚。小学生以下は同伴できます。会計は申込者のみ1回です。入店できても、希望の商品を購入できるとは限りません。',
   branch: '京都伏見店',
@@ -89,6 +93,9 @@ export function getStoreGuide(shop: ShopItem) {
     facts: [] as string[][], routes: [] as typeof kyoto.routes, landmark: shop.place, map, menu,
     illustration: menu ? '/home-icons/cafe.webp' : '/home-icons/area.webp',
     officialUrl: shop.officialUrl!, faqUrl: mogu ? 'https://www.chiikawamogumogu.jp/contact/' : undefined,
+    reservationLine: ['mogumogu-otaru', 'mogumogu-kawagoe'].includes(shop.id)
+      && visit.admissionUntil === '2027-01-11' ? mogumoguLine : undefined,
+    weekendGuide: undefined,
     entry: [] as typeof kyoto.entry, reservation: visit.admission, conditions: undefined, goodsIntro,
   };
 }

@@ -114,6 +114,13 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
         <h2>入店方法・整理券</h2>
         {store.reservation && (!visit.admissionUntil || visit.admissionUntil >= today) &&
           <p class="highlight" data-entry-until={visit.admissionUntil}>{store.reservation}</p>}
+        {store.reservationLine && (!visit.admissionUntil || visit.admissionUntil >= today) && <div class="booking" data-entry-until={visit.admissionUntil}>
+          <a class="booking-line" href={store.reservationLine} data-official target="_blank" rel="noopener noreferrer">入店予約の公式LINEを開く ↗</a>
+          <p class="note">複数の店舗で共通のアカウントです。予約する店舗名が「{store.branch}」かご確認ください。</p>
+          {store.weekendGuide && <a href={store.weekendGuide} data-official target="_blank" rel="noopener noreferrer">土日祝の予約案内 ↗</a>}
+          {notices.filter(n => n.url !== visit.admissionUrl && n.tag === '入店予約' && n.showUntil && n.showUntil >= today).map(n =>
+            <a href={n.url} data-entry-until={n.showUntil} data-official target="_blank" rel="noopener noreferrer">{n.title} ↗</a>)}
+        </div>}
         {store.entry.length > 0 && <dl class="rules">
           {store.entry.map(item => <div data-entry-until={item.until} hidden={Boolean(item.until && item.until < today)}>
             <dt>{item.when}</dt>
@@ -135,6 +142,12 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
       <section id="news">
         <span id="campaigns" class="legacy" />
         <h2>店舗のお知らせ</h2>
+        <div class="current-notices">
+        {noticeGroups.current.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
+          <div class="meta"><a href={item.url} data-official target="_blank" rel="noopener noreferrer"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time></a><span class="tag">{item.tag}</span></div>
+          <h3>{item.title}</h3><p>{item.text}</p>
+        </div>)}
+        </div>
         {campaigns.map(item => <div class="bulletin" data-entry-until={item.endsOn}>
           <strong>{item.title}</strong><p>{dateLabel(item.startsOn)}開始　{item.stockNote}</p>
           <a href={item.officialUrl} data-official target="_blank" rel="noopener noreferrer">公式の販売案内 ↗</a>
@@ -145,12 +158,6 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
           <time datetime={reports[0].reportedAt}>{postTime(reports[0].reportedAt)} 投稿</time>
           <strong><span data-plan-date={planDate(reports[0])}>{latestStatusLabel(reports[0], today)}</span>　{reports[0].products[0]}{reports[0].products.length > 1 && ' ほか' + (reports[0].products.length - 1) + '点'} →</strong>
         </a>}
-        <div class="current-notices">
-        {noticeGroups.current.map(item => <div class="bulletin notice" data-date={item.date} data-tag={item.tag} data-title={item.title} data-show-until={item.showUntil}>
-          <div class="meta"><a href={item.url} data-official target="_blank" rel="noopener noreferrer"><time datetime={item.announcedAt ?? item.date}>{dateLabel(item.date)}{item.announcedAt && ` ${item.announcedAt.slice(11, 16)} 告知`}</time></a><span class="tag">{item.tag}</span></div>
-          <h3>{item.title}</h3><p>{item.text}</p>
-        </div>)}
-        </div>
         <details class="notice-archive" hidden={noticeGroups.archive.length === 0}>
           <summary>過去のお知らせ（{noticeGroups.archive.length}件）</summary>
           <div class="archived-notices">
@@ -165,33 +172,12 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
 
     <section id="goods">
       <h2>{heading} {products.length > 0 && <small>{products.length}品目</small>}</h2>
-      {store.goodsIntro && <p>{store.goodsIntro}</p>}
       {!products.length && <p class="note">店舗別に確認できた商品はまだありません。取り扱いの有無や品切れを示すものではありません。</p>}
-      {(hasPrice || reports.length > 0 || hasArt) && <p class="note">
-        {reports.length > 0 && '公式の投稿が新しい順です。現在の在庫は未確認です。'}
-        {hasPrice && '価格は発表時の税込額です。'}
-        {products.some(p => p.onlinePrice) && '「通販参考」は公式通販の価格です。'}
-        {hasArt && '画像は形の参考です。実物とは色や柄が異なります。'}
-      </p>}
       <div class="stock-anchor" id="stock">
         <span id="store-stock-products"></span><span id="stock-product-index-title"></span>
         {Array.from(bookmarks, ([id, target]) => <span id={id} data-product={target.id} data-variants={JSON.stringify(target.variants)}></span>)}
         {reports.map(report => <span id={report.id} class="report-anchor"></span>)}
       </div>
-      {reports.length > 0 && <details class="post-list" id={'stock-reports-' + store.id}>
-        <summary id="store-stock-reports-title">再入荷・品切れを投稿順に見る（{reports.length}件）</summary>
-        <div class="post-tools" hidden>
-          <input type="search" aria-label="投稿内の商品名" placeholder="投稿内の商品名" />
-          <select aria-label="投稿の種類"><option value="">すべて</option><option value="restock">再入荷</option><option value="planned">再入荷予定</option><option value="sold">品切れ</option></select>
-        </div>
-        <p class="note no-posts" hidden>該当する投稿はありません。</p>
-        <ol>{reports.map(report => <li data-kind={report.status === 'sold-out-reported' ? 'sold' : planDate(report) ? 'planned' : 'restock'}>
-          <a href={report.sourceUrl} data-official target="_blank" rel="noopener noreferrer"><time datetime={report.reportedAt}>{postTime(report.reportedAt)} 投稿</time></a>
-          <b>{report.restockDate && dateLabel(report.restockDate) + ' '}{stockStatusLabel(report)}</b>
-          <p>{report.products.join('、')}</p>
-          <a href={'#' + report.id}>この投稿の商品の履歴を見る ↓</a>
-        </li>)}</ol>
-      </details>}
       <div class="filters" hidden>
         <input type="search" aria-label="商品名・キャラ名・シリーズで検索" placeholder="商品名・キャラ名・シリーズで検索" />
         {((limited > 0 && limited < products.length) || (sharedCount > 0 && sharedCount < products.length)) && <div class="choices" role="group" aria-label="販売店舗で絞り込み">
@@ -219,6 +205,33 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
         </details>
         <button type="button" class="clear" hidden>条件をクリア</button>
       </div>
+      <div class="catalog-tools">
+        {(store.goodsIntro || hasPrice || hasArt) && <details class="goods-info">
+          <summary>商品案内{hasPrice && '・価格'}</summary>
+          {store.goodsIntro && <p>{store.goodsIntro}</p>}
+          <p class="note">
+            {hasPrice && '価格は発表時の税込額です。'}
+            {products.some(p => p.onlinePrice) && '「通販参考」は公式通販の価格です。'}
+            {hasArt && '画像は形の参考です。実物とは色や柄が異なります。'}
+          </p>
+        </details>}
+        {reports.length > 0 && <details class="post-list" id={'stock-reports-' + store.id}>
+          <summary id="store-stock-reports-title">再入荷・品切れ（{reports.length}件）</summary>
+          <p class="note">店舗の公式投稿を新しい順に表示しています。</p>
+          <div class="post-tools" hidden>
+            <input type="search" aria-label="投稿内の商品名" placeholder="投稿内の商品名" />
+            <select aria-label="投稿の種類"><option value="">すべて</option><option value="restock">再入荷</option><option value="planned">再入荷予定</option><option value="sold">品切れ</option></select>
+          </div>
+          <p class="note no-posts" hidden>該当する投稿はありません。</p>
+          <ol>{reports.map(report => <li data-kind={report.status === 'sold-out-reported' ? 'sold' : planDate(report) ? 'planned' : 'restock'}>
+            <a href={report.sourceUrl} data-official target="_blank" rel="noopener noreferrer"><time datetime={report.reportedAt}>{postTime(report.reportedAt)} 投稿</time></a>
+            <b>{report.restockDate && dateLabel(report.restockDate) + ' '}{stockStatusLabel(report)}</b>
+            <p>{report.products.join('、')}</p>
+            <a href={'#' + report.id}>この投稿の商品の履歴を見る ↓</a>
+          </li>)}</ol>
+        </details>}
+      </div>
+      {reports.length > 0 && <p class="note stock-disclaimer">投稿時点の情報です。現在の在庫は未確認です。</p>}
       <p class="result note" role="status"></p>
       <ul class="catalog">
         {products.map(product => <li id={product.id} data-release={product.release} data-group={product.scope} data-price={product.price} data-category={categoryFor(product.name)}
@@ -251,6 +264,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
             </button>)}
           </div>}
           {product.storeCount > 1 && <a class="item-cross-store" href={'/stock/items/#' + product.id}>{product.storeCount}店舗の取扱情報・告知を見る →</a>}
+          <button class="show-variants" type="button" hidden>すべての種類を見る</button>
           {product.history.length > 0 && <div class="item-stock">
             {product.history.map(item => <details class="item-history" data-variant={item.variant ?? item.name}
               data-latest={item.latest.reportedAt} data-restock={item.events.some(event => event.status !== 'sold-out-reported') ? 'yes' : 'no'}>
@@ -338,7 +352,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
 <script>
   import '../../scripts/event-plans';
   import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
-  import { matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
+  import { characterNames, matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
 
   const shopNavigation = document.querySelector<HTMLElement>('.store-page .jump-shell')!;
   const header = document.querySelector<HTMLElement>('.site-header');
@@ -450,22 +464,26 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   scheduleNoticesUpdate();
 
   const goods = document.querySelector<HTMLElement>('#goods')!;
+  function selectVariant(card: HTMLElement, name: string) {
+    card.dataset.selectedVariant = name;
+    const target = card.querySelector<HTMLImageElement>('.goods-art img');
+    const options = [...card.querySelectorAll<HTMLButtonElement>('.variant-image')];
+    const selected = options.find(b => b.dataset.name === name)?.querySelector('img');
+    if (!target || !selected) return;
+    target.dataset.originalSrc ??= target.src;
+    target.dataset.originalSrcset ??= target.srcset;
+    target.dataset.originalAlt ??= target.alt;
+    target.src = selected.src; target.srcset = ''; target.alt = name + 'の商品イメージ';
+    options.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.name === name)));
+  }
   goods.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(button => button.addEventListener('click', () => {
-    const card = button.closest('li');
-    const target = card?.querySelector<HTMLImageElement>('.goods-art img');
-    const selected = button.querySelector<HTMLImageElement>('img');
-    if (target && selected && card) {
-      target.dataset.originalSrc ??= target.src;
-      target.dataset.originalSrcset ??= target.srcset;
-      target.dataset.originalAlt ??= target.alt;
-      target.src = selected.src; target.srcset = ''; target.alt = (button.dataset.name ?? '') + 'の商品イメージ';
-      card.dataset.selectedVariant = button.dataset.name ?? '';
-      character = 'all';
-      card.querySelectorAll<HTMLButtonElement>('.variant-image').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-      if (restocks.checked && !card.querySelector('.item-history[data-restock="yes"][data-variant="' + CSS.escape(card.dataset.selectedVariant) + '"]')) restocks.checked = false;
-      render(card);
-      button.focus({ preventScroll: true });
-    }
+    const card = button.closest('li')!;
+    const name = button.dataset.name!;
+    selectVariant(card, name);
+    character = 'all';
+    if (restocks.checked && !card.querySelector('.item-history[data-restock="yes"][data-variant="' + CSS.escape(name) + '"]')) restocks.checked = false;
+    render(card);
+    button.focus({ preventScroll: true });
   }));
   const filters = goods.querySelector<HTMLElement>('.filters')!;
   const search = filters.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -482,7 +500,9 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   const list = goods.querySelector<HTMLElement>('.catalog')!;
   const items = [...list.querySelectorAll<HTMLElement>(':scope > li')].map(element => ({
     element,
-    histories: [...element.querySelectorAll<HTMLElement>('.item-history')],
+    histories: [...element.querySelectorAll<HTMLDetailsElement>('.item-history')],
+    crossStore: element.querySelector<HTMLAnchorElement>('.item-cross-store'),
+    allVariants: element.querySelector<HTMLButtonElement>('.show-variants')!,
     unknown: element.querySelector<HTMLElement>('.variant-unknown')!,
     latest: '',
     text: normalize(element.dataset.search ?? ''),
@@ -505,6 +525,14 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
         || (requested && !element.dataset.characters?.includes(requested))
         || !terms.every(term => text.includes(term))) return false;
       const selected = element.dataset.selectedVariant || requested;
+      item.allVariants.hidden = !element.dataset.selectedVariant;
+      if (!item.allVariants.hidden) {
+        item.allVariants.textContent = requested ? requested + 'の検索結果に戻す' : 'すべての種類を見る';
+      }
+      if (item.crossStore) {
+        const query = selected ? '?character=' + encodeURIComponent(selected) : '';
+        item.crossStore.href = '/stock/items/' + query + '#' + element.id;
+      }
       const relevant = histories.filter(history => {
         history.hidden = !matchHistory(history.dataset.variant ?? '', selected);
         return !history.hidden;
@@ -548,8 +576,17 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     shown = pageSize;
     render();
   }
-  function resetVariantArt() {
+  for (const { element, allVariants } of items) {
+    allVariants.addEventListener('click', () => {
+      resetVariantArt(element);
+      render(element);
+      element.tabIndex = -1;
+      element.focus({ preventScroll: true });
+    });
+  }
+  function resetVariantArt(only?: HTMLElement) {
     for (const { element } of items) {
+      if (only && element !== only) continue;
       if (!element.dataset.selectedVariant) continue;
       delete element.dataset.selectedVariant;
       const image = element.querySelector<HTMLImageElement>('.goods-art img');
@@ -623,6 +660,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     term.addEventListener('input', filterPosts);
     kind.addEventListener('change', filterPosts);
   }
+  const initialHash = location.hash;
   function followHash() {
     const id = location.hash.slice(1);
     const anchor = document.getElementById(id);
@@ -634,6 +672,10 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     const target = anchor?.dataset.product ? document.getElementById(anchor.dataset.product) : anchor;
     if (target?.matches('.catalog > li')) {
       resetFilters('all');
+      const requested = new URLSearchParams(location.search).get('character') ?? '';
+      if (location.hash === initialHash && anchor === target && characterNames.includes(requested)) {
+        selectVariant(target, requested);
+      }
       render(target);
       let focus = target;
       if (anchor?.dataset.variants) {
@@ -668,10 +710,55 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     if (!navigationLinks.some(link => link.hash === location.hash)) clickedSection = '';
     followHash();
   });
-  render();
+  // Keep each store's filters with the browser entry that opened the comparison.
+  function catalogState() {
+    return {
+      hash: location.hash, y: window.scrollY, query: search.value, scope, category, character, shown,
+      budget: budget.checked, restocks: restocks.checked, order: sortOrder.value,
+      tools: [...goods.querySelectorAll<HTMLDetailsElement>('.more-filters, .goods-info, .post-list')].map(d => d.open),
+      cards: items.filter(item => !item.element.hidden && (item.element.dataset.selectedVariant || item.histories.some(h => h.open)))
+        .map(({ element, histories }) => ({
+          id: element.id, variant: element.dataset.selectedVariant,
+          open: histories.filter(h => h.open).map(h => h.dataset.variant),
+        })),
+    };
+  }
+  goods.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a[href^="/stock/items/"]')) {
+      history.replaceState({ ...history.state, catalog: catalogState() }, '');
+    }
+  });
+  function restoreCatalog(saved: ReturnType<typeof catalogState>) {
+    search.value = saved.query;
+    scope = saved.scope;
+    category = saved.category;
+    character = saved.character;
+    shown = saved.shown;
+    budget.checked = saved.budget;
+    restocks.checked = saved.restocks;
+    sortOrder.value = saved.order;
+    goods.querySelectorAll<HTMLDetailsElement>('.more-filters, .goods-info, .post-list').forEach((d, i) => {
+      d.open = !!saved.tools[i];
+    });
+    for (const savedCard of saved.cards) {
+      const item = items.find(i => i.element.id === savedCard.id);
+      if (!item) continue;
+      if (savedCard.variant) selectVariant(item.element, savedCard.variant);
+      for (const h of item.histories) h.open = savedCard.open.includes(h.dataset.variant);
+    }
+    render();
+    requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: 'instant' }));
+  }
   filters.hidden = items.length < 2 && !scopes.length;
   result.hidden = items.length === 0;
-  followHash();
+  const saved = history.state?.catalog;
+  if (saved && saved.hash === location.hash) {
+    restoreCatalog(saved);
+    history.replaceState({ ...history.state, catalog: null }, '');
+  } else {
+    render();
+    followHash();
+  }
 </script>
 
 <style>
@@ -694,6 +781,9 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   .ticket:hover, .next-shop:hover, .notice-link:hover { text-decoration: underline; }
   .notice-link { background: #eff8f5; }
   .notice-link strong { color: #296253; }
+  .booking { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; }
+  .booking .booking-line { width: 100%; padding: 11px; text-align: center; color: white; background: #08754a; font-size: 16px; border-radius: 12px; }
+  .booking .booking-line:hover { background: #075d3d; }
   .action { margin-block: 14px !important; font-size: 14px; }
   .legacy { display: block; scroll-margin-top: calc(var(--shop-nav-height, 58px) + 24px); }
   .notice .meta a { color: var(--muted); text-underline-offset: 3px; }
@@ -757,8 +847,11 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   .result { padding: 10px 0; }
   .report-anchor { display: block; }
   .post-list, .item-history { scroll-margin-top: calc(var(--shop-nav-height, 58px) + 12px); }
-  .post-list { margin: 14px 0; border: 1px solid var(--line-color); border-radius: 12px; padding: 0 14px; }
-  .post-list summary { font-weight: 700; color: var(--accent); padding: 13px 0; cursor: pointer; }
+  .catalog-tools { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; }
+  .catalog-tools > details[open] { flex: 1 1 100%; min-width: 0; padding-bottom: 10px; }
+  .catalog-tools summary { padding: 9px 0; }
+  .goods-info { font-size: 14px; }
+  #goods .stock-disclaimer { margin: 0; }
   .post-tools:not([hidden]) { display: flex; gap: 8px; flex-wrap: wrap; }
   .post-tools input, .post-tools select { font: inherit; font-size: 16px; min-height: 44px; min-width: 0; max-width: 100%; border: 1px solid var(--line-color); background: white; border-radius: 8px; padding: 6px; }
   .post-tools input { flex: 1 1 140px; }
@@ -784,6 +877,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   .price > span { margin-inline-start: auto; }
   #more-goods:not([hidden]) { display: block; margin: 16px auto 0; padding-inline: 32px; }
   .item-cross-store { font-size: 12px; margin-top: 5px; }
+  .show-variants { justify-self: start; align-self: start; font-size: 13px; padding: 6px 10px; }
   .item-stock { margin-top: 6px; border-top: 1px solid var(--line-color); }
   .item-history + .item-history { border-top: 1px solid var(--line-color); }
   .item-history summary { position: relative; padding: 8px 24px 4px 0; color: var(--ink); list-style: none; min-height: 44px; }
@@ -834,8 +928,18 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     section { margin-top: 30px; }
     .updates, .directions, .facts div { grid-template-columns: 1fr; gap: 4px; }
     .directions { gap: 18px; }
-    .filters { padding: 12px; gap: 8px; }
-    .choices button { font-size: 13px; padding: 10px 8px; }
+    #goods h2 { margin-bottom: 8px; }
+    .filters { margin-top: 0; padding: 9px; gap: 5px 8px; }
+    .filters input[type=search] { flex-basis: 100%; padding-block: 7px; }
+    .more-filters { flex: 1 1 auto; }
+    .more-filters[open] { flex-basis: 100%; }
+    .filters > .choices { flex-basis: 100%; }
+    .clear { font-size: 12px; padding: 8px 3px; }
+    .catalog-tools { gap: 0 12px; justify-content: space-between; }
+    .catalog-tools summary { font-size: 13px; }
+    .result { padding: 4px 0 8px; }
+    #goods .stock-disclaimer { font-size: 12px; }
+    .choices button { font-size: 13px; padding: 8px; }
     .filters input[type=search] { padding-inline: 10px; width: 100%; }
     .filters input[type=search]::placeholder { font-size: 14px; }
   }
@@ -849,7 +953,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     .catalog > li:has(> .goods-art) > :not(.goods-art, .item-stock) { grid-column: 2; min-width: 0; }
     .catalog > li > .goods-art { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
     .catalog > li > .goods-art figcaption { font-size: 10px; line-height: 1.4; }
-    .catalog > li > .item-stock, .catalog > li > .variant-images { grid-column: 1 / -1 !important; }
+    .catalog > li > .item-stock, .catalog > li > .variant-unknown, .catalog > li > .variant-images { grid-column: 1 / -1 !important; }
     .price { padding-top: 0; }
   }
   @media (max-width: 370px) {

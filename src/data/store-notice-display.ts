@@ -24,7 +24,12 @@ export function splitStoreNotices<T extends Notice>(notices: readonly T[], today
     if (!Number.isFinite(age) || expired || otherDay || (age >= 30 && !stillRelevant) || duplicateDaily) archive.push(notice);
     else current.push(notice);
   }
-  const priority = (notice: T) => notice.tag === '当日限り' ? 0 : notice.tag === '配布終了' ? 1 : 2;
+  const priority = (notice: T) => {
+    if (notice.tag === '当日限り') return 0;
+    if (notice.tag === '入店予約' || notice.tag === '営業時間') return 1;
+    if (notice.tag === '配布終了' || notice.tag === '期間終了') return 3;
+    return 2;
+  };
   current.sort((a, b) => priority(a) - priority(b) || b.date.localeCompare(a.date));
   return { current, archive };
 }

@@ -12,10 +12,19 @@ test('shows the latest daily notice and recent benefits and reservations', () =>
   ];
   const { current, archive } = splitStoreNotices(notices, '2026-12-17');
   assert.deepEqual(current.map(n => n.title), [
-    '混雑による入場制限', '整理券の配布終了', '3周年記念の特典は終了', '年末年始は毎日予約制',
+    '混雑による入場制限', '整理券の配布終了', '年末年始は毎日予約制', '3周年記念の特典は終了',
   ]);
   assert.deepEqual(archive.map(n => n.date), ['2026-12-14']);
   assert.equal(notices[0].date, '2026-12-14');
+});
+
+test('visit information outranks a more recent benefit notice, including after regrouping', () => {
+  const notices = ['配布終了', '新商品', '営業時間', '入店予約'].map((tag, i) => ({
+    date: '2026-12-' + (23 - i), tag, title: tag,
+  }));
+  const { current } = splitStoreNotices(notices, '2026-12-23');
+  assert.deepEqual(current.map(n => n.tag), ['営業時間', '入店予約', '新商品', '配布終了']);
+  assert.deepEqual(splitStoreNotices(current, '2026-12-24').current, current);
 });
 
 test('daily notices move to history at midnight even without a replacement', () => {
