@@ -1,7 +1,7 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
 import { createTicketPreferences } from './ticket-preferences';
-import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -72,32 +72,63 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   let locationRequested = false;
   let locationDenied = false;
   let token = 0;
-  const notificationInfo = find<HTMLElement>('#ticket-notification-info');
+  const listNoticeSlot = find<HTMLElement>('[data-watch-notice-slot]');
+  const notice = find<HTMLElement>('[data-preference-notice]');
+  const retryButton = notice.querySelector<HTMLButtonElement>('[data-preference-retry]')!;
+  const viewer = find<HTMLDialogElement>('[data-ticket-viewer]');
+  const eventsById = new Map(events.map(event => [event.id, event]));
   const notificationSelector = 'button[data-ticket-notification]';
   let savingScope: string | undefined;
-  const preferences = createTicketPreferences(updateNotificationButtons, message => { notificationInfo.textContent = message; });
+  const preferences = createTicketPreferences(updateNotificationButtons);
 
   function updateNotificationButtons() {
+    const detail = viewer.querySelector<HTMLElement>('.ticket-watch');
+    const event = detail && eventsById.get(detail.dataset.event!);
+    const visit = new URLSearchParams(location.hash.slice(1)).get('visit');
+    const detailUntil = event && ticketWatchDeadline(event, visit && /^\d{4}-\d{2}-\d{2}$/.test(visit) ? visit : undefined);
+    const detailEligible = !!detailUntil && detailUntil > Date.now();
+    const loading = preferences.availability === 'loading' && !preferences.blocked;
+    const ready = preferences.availability === 'ready' && preferences.supportsWatches && !preferences.blocked;
+    const detailSlot = viewer.querySelector<HTMLElement>('[data-watch-notice-slot]');
+    const slot = viewer.open && detailSlot ? detailSlot : listNoticeSlot;
+    if (notice.parentElement !== slot) slot.append(notice);
+    const message = preferences.notice(false);
+    notice.hidden = !message || (viewer.open ? !detailEligible : !list.querySelector(notificationSelector));
+    if (notice.firstElementChild!.textContent !== message) notice.firstElementChild!.textContent = message;
+    retryButton.hidden = !preferences.canRetry;
+
+    if (detail) {
+      detail.hidden = !detailEligible || (!ready && !loading);
+      detail.querySelector<HTMLElement>('[data-watch-hint]')!.hidden = !ready || !detailEligible;
+    }
     for (const button of root.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
       const scope = button.dataset.ticketNotification!;
-      const on = preferences.isEnabled(scope);
-      const expired = Number(button.dataset.notificationUntil) <= Date.now();
-      button.hidden = expired && !on;
-      const unsupportedWatch = preferences.availability === 'ready' && !preferences.supportsWatches;
-      button.disabled = preferences.availability !== 'ready' || unsupportedWatch || button.hidden;
-      button.setAttribute('aria-pressed', String(on));
+      const until = detail?.contains(button) ? detailUntil : Number(button.dataset.notificationUntil);
+      button.hidden = !until || until <= Date.now() || (!ready && !loading);
+      button.toggleAttribute('data-watch-pending', loading);
+      button.disabled = !ready || button.hidden;
       button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
       button.setAttribute('aria-busy', String(savingScope === scope && preferences.saving));
-      button.querySelector<HTMLElement>('[data-watch-label]')!.textContent = preferences.availability === 'unsupported' ? '通知非対応'
-        : preferences.availability === 'unavailable' || unsupportedWatch ? '通知設定を確認できません'
-        : ticketWatchLabel(on);
+      if (!ready) {
+        button.removeAttribute('aria-pressed');
+        button.setAttribute('aria-hidden', 'true');
+        continue;
+      }
+      button.removeAttribute('aria-hidden');
+      const on = preferences.isEnabled(scope);
+      button.setAttribute('aria-pressed', String(on));
+      button.querySelector<HTMLElement>('[data-watch-label]')!.textContent = ticketWatchLabel(on);
     }
   }
 
+  retryButton.addEventListener('click', () => void preferences.retry());
+  viewer.addEventListener('close', updateNotificationButtons);
   root.addEventListener('ticket-detail-opened', updateNotificationButtons);
   root.addEventListener('click', async event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>(notificationSelector);
     if (!button || button.disabled || preferences.saving) return;
+    updateNotificationButtons();
+    if (button.disabled) return;
     const enabled = button.getAttribute('aria-pressed') === 'true';
     if (!enabled && Number(button.dataset.notificationUntil) <= Date.now()) {
       updateNotificationButtons();
@@ -108,7 +139,6 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const eventId = card.dataset.event;
     const feedback = card.querySelector<HTMLElement>('[data-ticket-notification-status]')!;
     feedback.textContent = '';
-    notificationInfo.textContent = '';
     savingScope = scope;
     const message = await preferences.save(scope, !enabled);
     savingScope = undefined;
@@ -176,7 +206,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
         replacement?.focus({ preventScroll: true });
       }
       listMarkup = result.markup;
-    }
+    } else updateNotificationButtons();
     empty.hidden = result.count > 0;
     empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。' : 'この日に該当する受付開始予定の掲載はありません。';
     clear.hidden = !filters.region && !filters.series && !(visit && filters.required);

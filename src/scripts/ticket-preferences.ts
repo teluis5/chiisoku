@@ -11,7 +11,7 @@ type Settings = {
 };
 
 type PreferenceRequest = { action: 'list' } | { action: 'set'; scope: string; enabled: boolean };
-type Availability = 'loading' | 'ready' | 'unsupported' | 'unavailable';
+type Availability = 'loading' | 'ready' | 'unsupported' | 'connection' | 'device' | 'unavailable';
 
 async function request(payload: PreferenceRequest, subscription: PushSubscription) {
   const response = await fetch(api + '/ticket-preferences', {
@@ -31,7 +31,7 @@ async function subscribe(registration: ServiceWorkerRegistration) {
   return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
 }
 
-export function createTicketPreferences(changed: () => void, report: (message: string) => void) {
+export function createTicketPreferences(changed: () => void) {
   let settings: Settings = { preferences: {}, savedGroups: [] };
   let subscription: PushSubscription | null = null;
   let availability: Availability = 'loading';
@@ -40,7 +40,18 @@ export function createTicketPreferences(changed: () => void, report: (message: s
   let settingsRead = 0;
   let loadedRevision: string | null = null;
   let registration: Promise<ServiceWorkerRegistration> | undefined;
-  const register = () => registration ??= navigator.serviceWorker.register('/sw.js');
+  let loading: Promise<void> | undefined;
+  const blocked = () => 'Notification' in window && Notification.permission === 'denied';
+  const register = () => registration ??= navigator.serviceWorker.register('/sw.js').catch(error => {
+    registration = undefined;
+    throw error;
+  });
+  function failed(error: unknown) {
+    const code = error instanceof Error ? error.message : '';
+    availability = code === 'capabilities' ? 'unavailable'
+      : /^(?:4\d\d|device)$/.test(code) ? 'device' : 'connection';
+    changed();
+  }
   const syncMarker = () => {
     if (Object.keys(settings.preferences).length) localStorage.setItem(marker, '1');
     else localStorage.removeItem(marker);
@@ -49,7 +60,8 @@ export function createTicketPreferences(changed: () => void, report: (message: s
   async function refresh() {
     const read = ++settingsRead;
     const revision = localStorage.getItem(revisionKey);
-    const current = await (await register()).pushManager.getSubscription();
+    const current = await register().then(worker => worker.pushManager.getSubscription())
+      .catch(() => { throw new Error('device'); });
     const data = current && localStorage.getItem(tokenKey) ? await request({ action: 'list' }, current) as Settings : null;
     if (read !== settingsRead) return;
     if (revision !== localStorage.getItem(revisionKey)) {
@@ -63,41 +75,58 @@ export function createTicketPreferences(changed: () => void, report: (message: s
     changed();
   }
 
-  function refreshIfChanged() {
-    if (availability !== 'ready') return;
-    if (loadedRevision === localStorage.getItem(revisionKey)) {
+  async function load() {
+    availability = 'loading';
+    changed();
+    try {
+      const caps = await fetch(api + '/ticket-capabilities', { signal: AbortSignal.timeout(5000) });
+      if (!caps.ok) throw new Error(String(caps.status));
+      const features = await caps.json();
+      if (!features.preferences) throw new Error('capabilities');
+      supportsWatches = features.eventWatches === true;
+      await refresh();
+      availability = 'ready';
       changed();
-      return;
-    }
-    void refresh().catch(() => report('最新の通知設定を確認できませんでした。'));
+    } catch (error) { failed(error); }
   }
 
-  async function start() {
+  function retry() {
+    if (availability === 'unsupported' || saving) return;
+    return loading ??= load().finally(() => { loading = undefined; });
+  }
+
+  function refreshIfChanged() {
+    if (availability === 'ready' && loadedRevision !== localStorage.getItem(revisionKey)) void retry();
+    else changed();
+  }
+
+  function start() {
     if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext)) {
       availability = 'unsupported';
       changed();
       return;
     }
     window.addEventListener('storage', event => {
-      if (event.key === revisionKey) refreshIfChanged();
+      if (event.key === revisionKey || event.key === null) refreshIfChanged();
       else if (event.key?.startsWith(prefix)) changed();
     });
     window.addEventListener('chiisoku:ticket-notification-change', changed);
+    window.addEventListener('online', () => { if (availability === 'connection') void retry(); });
     window.addEventListener('pageshow', event => { if (event.persisted) refreshIfChanged(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIfChanged(); });
-    try {
-      const caps = await fetch(api + '/ticket-capabilities', { signal: AbortSignal.timeout(5000) });
-      if (!caps.ok) throw new Error('availability');
-      const features = await caps.json();
-      if (!features.preferences) throw new Error('availability');
-      supportsWatches = features.eventWatches === true;
-      await refresh();
-      availability = 'ready';
-    } catch {
-      availability = 'unavailable';
-      report('通知設定を確認できませんでした。ページを再読み込みしてください。');
-    }
-    changed();
+    void navigator.permissions?.query({ name: 'notifications' }).then(permission =>
+      permission.addEventListener('change', refreshIfChanged)).catch(() => {});
+    return retry();
+  }
+
+  function notice(settingsPage: boolean) {
+    if (availability === 'unsupported') return settingsPage
+      ? 'このブラウザは通知に対応していません。端末の標準ブラウザで開いてください。iPhone・iPadではホーム画面に追加してから開いてください。' : '';
+    if (blocked()) return '通知を受け取るには、ブラウザの設定で「ちいそく」の通知を許可してください。';
+    if (availability === 'device') return 'このブラウザの通知登録を読み込めませんでした。';
+    if (availability === 'connection') return '通知サービスに接続できませんでした。';
+    if (availability === 'unavailable' || (availability === 'ready' && !supportsWatches)) return '整理券ごとの通知は現在利用できません。';
+    return '';
   }
 
   function isEnabled(scope: string, legacyEvents: string[] = []) {
@@ -112,8 +141,11 @@ export function createTicketPreferences(changed: () => void, report: (message: s
     saving = true;
     changed();
     try {
+      if (enabled && Notification.permission !== 'granted') {
+        if (await Notification.requestPermission() !== 'granted') return blocked() ? '' : '通知の登録をキャンセルしました。';
+      }
       if (!subscription) {
-        if (await Notification.requestPermission() !== 'granted') return 'この端末で通知を許可してください。';
+        if (!enabled) return 'この端末の登録を再読み込みしてください。';
         const current = await register();
         subscription = await current.pushManager.getSubscription() ?? await subscribe(current);
       }
@@ -133,13 +165,14 @@ export function createTicketPreferences(changed: () => void, report: (message: s
       loadedRevision = revision;
       if (changedElsewhere) {
         try { await refresh(); }
-        catch { report('最新の通知設定を確認できませんでした。'); }
+        catch (error) { failed(error); return ''; }
       }
-      if (scope.startsWith('event/')) return enabled ? 'この整理券の通知を登録しました。' : 'この整理券の個別登録を解除しました。';
+      if (scope.startsWith('event/')) return enabled ? 'この整理券の通知を登録しました。' : 'この整理券の通知を解除しました。';
       return enabled ? '通知をオンにしました。' : '通知をオフにしました。';
     } catch (error) {
-      return error instanceof Error && ['404', '410'].includes(error.message)
-        ? 'この受付の通知期間は終了しました。' : '設定を保存できませんでした。時間をおいてお試しください。';
+      if (error instanceof Error && ['404', '410'].includes(error.message)) return 'この受付の通知期間は終了しました。';
+      failed(error);
+      return '';
     } finally {
       saving = false;
       changed();
@@ -152,7 +185,10 @@ export function createTicketPreferences(changed: () => void, report: (message: s
     get availability() { return availability; },
     get saving() { return saving; },
     get savedGroups() { return settings.savedGroups; },
-    start,
+    get blocked() { return blocked(); },
+    get canRetry() { return !blocked() && ['device', 'connection', 'unavailable'].includes(availability)
+      || (!blocked() && availability === 'ready' && !supportsWatches); },
+    notice, start, retry,
     isEnabled,
     save,
   };

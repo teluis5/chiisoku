@@ -83,6 +83,7 @@ body:has(.ticket-navigator){overflow-x:clip}
 .ticket-actions .ticket-primary{box-sizing:border-box;flex:0 0 100%;min-height:48px;justify-content:space-between;padding:9px 14px;background:var(--pink);color:white}
 .ticket-actions .ticket-notify,.ticket-watch .ticket-notify{min-height:44px;padding:4px 9px;border:1px solid #dbcac9;border-radius:10px;color:var(--ink);background:white;white-space:nowrap;font-size:12px;font-weight:700}
 .ticket-notify[aria-pressed=true]{border-color:var(--pink);color:var(--pink);background:var(--ticket-tint)}
+.ticket-notify[data-watch-pending]{visibility:hidden}
 .ticket-notify:disabled,.ticket-notify[aria-disabled=true]{opacity:.65;cursor:default}
 .ticket-notify-status{margin:6px 0 0;color:var(--ticket-muted);font-size:13px}
 .ticket-notify-status:empty{display:none}

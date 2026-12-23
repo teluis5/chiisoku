@@ -1,0 +1,8 @@
+<div class="ticket-preference-notice" data-preference-notice hidden>
+  <span role="status"></span>
+  <button type="button" data-preference-retry hidden>再試行</button>
+</div>
+<style>
+  .ticket-preference-notice:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-block: 8px; font-size: 14px; }
+  .ticket-preference-notice button { min-height: 44px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font: inherit; cursor: pointer; }
+</style>

@@ -96,7 +96,7 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
     for (const batch of shibuyaRamenReservation.batches) {
       push(batch.start, batch.at, batch.visitStart, 'LivePocket先着・無料', {
         visitEnd: batch.visitEnd,
-        lastReceptionDay: previousDay(batch.visitEnd, 2),
+        lastReceptionDay: previousDay(batch.visitEnd, 2), deadlineDaysBeforeVisit: 2,
         note: '締切は各来店日の2日前。空き状況はLivePocketで確認',
       });
     }

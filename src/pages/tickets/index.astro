@@ -1,4 +1,5 @@
 ---
+import TicketPreferenceNotice from '../../components/TicketPreferenceNotice.astro';
 import TicketDialog from '../../components/TicketDialog.astro';
 import Layout from '../../layouts/Layout.astro';
 import { outingRegions } from '../../data/outing-regions';
@@ -83,7 +84,7 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
       </div>
       <button id="ticket-visit-preview" type="button" hidden disabled>来場日で見る</button>
       <p id="ticket-location-info" role="status"></p>
-      <p id="ticket-notification-info" class="ticket-notify-status" role="status"></p>
+      <div data-watch-notice-slot><TicketPreferenceNotice /></div>
       <p id="ticket-count" class="ticket-sr" role="status"></p>
       <div id="ticket-list" set:html={initial.markup} />
       <div class="ticket-empty" id="ticket-empty" hidden={initial.count > 0}>

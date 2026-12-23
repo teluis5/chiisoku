@@ -1,15 +1,21 @@
 ---
+import TicketPreferenceNotice from './TicketPreferenceNotice.astro';
 import { japanDate } from '../data/event-title';
-import { getTicketNotificationSchedule } from '../data/ticket-notification-schedule';
-const { groups, tickets } = getTicketNotificationSchedule(japanDate());
+import { getNavigatorEventsWithNotificationControls, getTicketNotificationSchedule } from '../data/ticket-notification-schedule';
+import { ticketWatchDeadline } from '../data/ticket-navigator-view';
+const today = japanDate();
+const events = getNavigatorEventsWithNotificationControls(today);
+const deadlines = new Map(events.map(event => [event.id, ticketWatchDeadline(event)]));
+const { groups, tickets } = getTicketNotificationSchedule(today, events);
 ---
 <section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)}>
   <h3>整理券ごとのプッシュ通知</h3>
   <p>時刻未発表でも登録できます。確定した受付・配布の10分前と5分前に通知します。同じ整理券に日程が追加されると、その分も通知します。個別通知と会場・シリーズの通知は別々に解除できます。</p>
+  <TicketPreferenceNotice />
   <label class="select-label" for="ticket-watch-select">整理券を選択</label>
   <select id="ticket-watch-select" disabled>
     <option value="">選んでください</option>
-    {tickets.map(ticket => <option value={'event/' + ticket.id}>{ticket.title}</option>)}
+    {tickets.map(ticket => <option value={'event/' + ticket.id} data-until={deadlines.get(ticket.id)}>{ticket.title}</option>)}
   </select>
   <div class="preference-row" data-watch-row hidden><strong>この整理券の個別通知</strong>
     <button type="button" aria-label="個別プッシュ通知" aria-pressed="false" data-watch-toggle>オフ</button>
@@ -52,7 +58,10 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
     const status = section.querySelector<HTMLElement>('[data-preference-status]')!;
     const say = (message: string) => { status.textContent = message; };
     const selectedGroup = () => groups.get(pick.value);
-    const preferences = createTicketPreferences(render, say);
+    const notice = section.querySelector<HTMLElement>('[data-preference-notice]')!;
+    const retry = notice.querySelector<HTMLButtonElement>('[data-preference-retry]')!;
+    const preferences = createTicketPreferences(render);
+    retry.addEventListener('click', () => void preferences.retry());
 
     function switches() {
       const group = selectedGroup();
@@ -64,6 +73,10 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
       if (!group) return;
       const advanceOn = preferences.isEnabled(group.id + '/advance', group.events);
       const todayOn = preferences.isEnabled(group.id + '/' + day.value);
+      if (preferences.blocked) {
+        advance.disabled ||= !advanceOn;
+        sameDay.disabled ||= !todayOn;
+      }
       advance.setAttribute('aria-pressed', String(advanceOn));
       sameDay.setAttribute('aria-pressed', String(todayOn));
       advance.textContent = advanceOn ? 'オン' : 'オフ';
@@ -71,10 +84,18 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
     }
 
     function render() {
+      const message = preferences.notice(true);
+      notice.hidden = !message;
+      if (notice.firstElementChild!.textContent !== message) notice.firstElementChild!.textContent = message;
+      retry.hidden = !preferences.canRetry;
+      const ready = preferences.availability === 'ready';
       const saved = new Map(preferences.savedTickets.map(ticket => [ticket.scope, ticket.label]));
       for (const option of [...watch.options]) {
         if (option.hasAttribute('data-saved-only') && !saved.has(option.value)) option.remove();
-        else saved.delete(option.value);
+        else {
+          saved.delete(option.value);
+          if (option.dataset.until) option.disabled = Number(option.dataset.until) <= Date.now() && !preferences.isEnabled(option.value);
+        }
       }
       for (const [scope, label] of saved) {
         const option = new Option(label + '（現在の受付予定なし）', scope);
@@ -82,9 +103,10 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
         watch.add(option);
       }
       watch.disabled = preferences.saving || preferences.availability !== 'ready' || !preferences.supportsWatches;
-      watchRow.hidden = !watch.value;
+      watchRow.hidden = !ready || !preferences.supportsWatches || !watch.value || !!watch.selectedOptions[0]?.disabled;
       watchButton.disabled = watch.disabled || !watch.value;
       const on = preferences.isEnabled(watch.value);
+      watchButton.disabled ||= preferences.blocked && !on;
       watchButton.textContent = on ? 'オン' : 'オフ';
       watchButton.setAttribute('aria-pressed', String(on));
       for (const { id, label } of preferences.savedGroups) {
@@ -103,8 +125,8 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
         Date.parse(date + 'T' + at + ':00+09:00') - 300_000 > now);
       day.replaceChildren(...days.sort(([a], [b]) => a.localeCompare(b)).map(([date]) => new Option(dateLabel(date), date)));
       if (days.some(([date]) => date === before)) day.value = before;
-      advanceRow.hidden = !group?.advance;
-      sameDayRow.hidden = !days.length;
+      advanceRow.hidden = !ready || !group?.advance;
+      sameDayRow.hidden = !ready || !days.length;
       switches();
     }
 
@@ -117,6 +139,8 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
     }
     watch.addEventListener('change', () => { say(''); render(); });
     watchButton.addEventListener('click', async () => {
+      render();
+      if (watchRow.hidden || watchButton.disabled) return;
       const message = await preferences.save(watch.value, !preferences.isEnabled(watch.value));
       if (message) say(message);
     });
@@ -124,9 +148,7 @@ const { groups, tickets } = getTicketNotificationSchedule(japanDate());
     day.addEventListener('change', () => { say(''); switches(); });
     advance.addEventListener('click', () => void save('advance', advance));
     sameDay.addEventListener('click', () => void save(day.value, sameDay));
-    void preferences.start().then(() => {
-      if (preferences.availability === 'unsupported') say('このブラウザでは通知を利用できません。');
-    });
+    void preferences.start();
   }
 </script>
 <style>
