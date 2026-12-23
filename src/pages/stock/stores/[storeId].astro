@@ -1,12 +1,12 @@
 ---
-import { getShopPath } from '../../../data/shops';
+import { getShopPath, shopIndex } from '../../../data/shops';
 import Layout from '../../../layouts/Layout.astro';
 import StockReports from '../../../components/StockReports.astro';
 import StockProductIndex from '../../../components/StockProductIndex.astro';
 import { getStockReportsForStore, stockStores } from '../../../data/stock-reports';
 
 export function getStaticPaths() {
-  return stockStores.map((store) => ({ params: { storeId: store.id }, props: { store } }));
+  return stockStores.filter(store => !shopIndex.get(store.id)?.visit).map((store) => ({ params: { storeId: store.id }, props: { store } }));
 }
 
 const { store } = Astro.props;

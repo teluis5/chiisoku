@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, relative } from 'node:path';
 import { fushimiAdditionalGoods, fushimiCollections, fushimiStockVariants } from './mogumogu-fushimi-goods';
+import { guideIllustration } from './store-illustrations';
 import { getFushimiGoodsArt } from './mogumogu-fushimi-art';
-import { stockReports, clinicInventoryHistory, clinicInventoryReports, type StockReport } from './stock-reports';
+import { stockReports as reports, productRouteId } from './stock-reports';
 import { shopIndex, shops } from './shops';
 import { storeNews } from './store-news';
 import { storeCollections } from './store-assortments';
@@ -42,10 +43,6 @@ const verifiedPrices: Record<string, [number, string]> = {
   'ミニ絵馬根付け（健康 ちいかわ）': [495, 'cmh002-01'],
   'ミニ絵馬根付け（交通安全 ハチワレ）': [495, 'cmh002-02'],
   'ミニ絵馬根付け（必勝 うさぎ）': [495, 'cmh002-03'],
-  'ミニ絵馬根付け（金運上昇 くりまんじゅう）': [495, 'cmh002-04'],
-  'ミニ絵馬根付け（心願成就 モモンガ）': [495, 'cmh002-06'],
-  'ミニ絵馬根付け（合格祈願 シーサー）': [495, 'cmh002-07'],
-  'ミニ絵馬根付け（縁結び 古本屋）': [495, 'cmh002-08'],
   '伏見店限定 稲荷なみんなのパタパタメモ': [660, 'chgs-0115'],
   '伏見店限定 鈴付きアクリルキーホルダー（ちいかわ）': [770, 'chgs-0117'],
   '伏見店限定 鈴付きアクリルキーホルダー（うさぎ）': [770, 'chgs-0119'],
@@ -78,7 +75,8 @@ for (const collection of storeCollections) {
     for (const [name, price, detail] of collection.rows) {
       listings.push({
         storeId, name, price, detail, family: collection.family, series: collection.series,
-        source: collection.family === 'land' || collection.family === 'magical' ? shopIndex.get(storeId)!.officialUrl! : collection.source,
+        source: collection.source === 'https://chiikawa-info.jp/ck_land' || collection.family === 'magical'
+          ? shopIndex.get(storeId)!.officialUrl! : collection.source,
         scope: collection.scope, release: collection.release,
         illustration: collection.family === 'mogumogu' && collection.scope === 'shared' ? sharedArt.get(normal(name)) : undefined,
       });
@@ -87,32 +85,12 @@ for (const collection of storeCollections) {
 }
 // The guide already has these products in branch reports. An online reference
 // price is never evidence of a listing, price or stock at another shop.
-const namedAtFushimi = new Set(stockReports.filter(r => r.storeId === fushimi).flatMap(r => r.products));
+const namedAtFushimi = new Set(reports.filter(r => r.storeId === fushimi).flatMap(r => r.products));
 for (const [name, [price, sku]] of Object.entries(verifiedPrices)) {
   if (namedAtFushimi.has(name) && !listings.some(l => l.storeId === fushimi && normal(l.name) === normal(name))) {
     listings.push({
       storeId: fushimi, family: 'mogumogu', name, price, onlinePrice: true, source: 'https://chiikawamogumogu.shop/products/' + sku,
     });
-  }
-}
-
-// A clinic event and a permanent shop in the same city have independent boards.
-// Read both the latest and previous boards; an absent mark never means in stock.
-const reports = [...stockReports];
-const seenBoards = new Set(reports.map(r => r.storeId + '/' + r.sourceUrl));
-for (const id of new Set([...Object.keys(clinicInventoryHistory), ...Object.keys(clinicInventoryReports)])) {
-  const shop = shopIndex.get(id);
-  if (shop?.brand !== 'ちいかわらんど') continue;
-  for (const board of [clinicInventoryReports[id], ...clinicInventoryHistory[id] ?? []]) {
-    if (!board?.soldOutProducts.length || seenBoards.has(id + '/' + board.sourceUrl)) continue;
-    seenBoards.add(id + '/' + board.sourceUrl);
-    const report: StockReport = {
-      id: id + '-clinic-' + board.sourceUrl.split('/').pop(), storeId: id, storeName: shop.name, region: shop.area,
-      products: board.soldOutProducts.map(name => 'ちいかわクリニック ' + name),
-      reportedAt: board.reportedAt, status: 'sold-out-reported', sourceUrl: board.sourceUrl, sourceLabel: 'ちいかわらんど 公式X',
-      note: 'クリニックの在庫表に品切れの表示' + (board.timing ? '（' + board.timing + '）' : '') + '。',
-    };
-    reports.push(report);
   }
 }
 
@@ -133,6 +111,28 @@ data.db.close();
 
 export const stockItems = [...data.items.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
 export const getStockItemPath = (name: string, storeId: string) => '/stock/items/#' + itemId(identify(storeId, name).key);
+// Direct old store-specific bookmarks to the same product and variant as the catalog.
+export function legacyStockTargets(storeId: string) {
+  const targets = new Map<string, { id: string; variants: string[] }>();
+  for (const report of getStoreReports(storeId)) {
+    for (const raw of report.products) {
+      const line = identify(storeId, raw);
+      const id = itemId(line.key);
+      const oldId = productRouteId(storeId, raw);
+      const existing = targets.get(oldId);
+      if (existing && existing.id !== id) throw new Error('Ambiguous store bookmark ' + oldId);
+      const target = { id, variants: line.variants ?? [line.variant ?? raw] };
+      targets.set(oldId, target);
+      // Merging a store-only item into a shared line can change its old i-… link too.
+      for (const prior of [line.previousKey, line.previousShared]) {
+        if (!prior) continue;
+        const alias = itemId(prior);
+        if (data.items.get(id)?.previousIds.includes(alias)) targets.set(alias, target);
+      }
+    }
+  }
+  return targets;
+}
 export const getStoreNotices = (storeId: string) => data.noticesByStore.get(storeId) ?? [];
 export const getStoreReports = (storeId: string) => reports.filter(r => r.storeId === storeId)
   .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
@@ -152,6 +152,7 @@ export function getStoreGoods(storeId: string) {
       detail: variants ? 'キャラクター別の告知を確認できます' : row?.detail,
       series: row?.series ?? (!row && history.length ? '公式告知に掲載' : undefined),
       illustration: row?.illustration ?? (storeId === fushimi ? getFushimiGoodsArt(row?.name ?? item.name) : undefined),
+      tile: storeId !== fushimi && !row?.illustration ? guideIllustration(item.name) : undefined,
       source: row?.source, release: row?.release, price: row?.price,
     };
   }).sort((a, b) => (b.history[0]?.latest.reportedAt ?? '').localeCompare(a.history[0]?.latest.reportedAt ?? '')

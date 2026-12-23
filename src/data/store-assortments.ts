@@ -17,7 +17,100 @@ const landStores = [
   'chiikawa-land-sapporo', 'chiikawa-land-sendai', 'chiikawa-land-hiroshima', 'chiikawa-land-fukuoka',
 ];
 
+// Named permanent branches on the clinic's second-wave poster. No pop-up venues.
+const clinicBranches = [
+  'chiikawa-land-harajuku', 'chiikawa-land-umeda', 'chiikawa-land-fukuoka', 'chiikawa-land-kyoto',
+  'chiikawa-land-solamachi', 'chiikawa-land-sapporo', 'chiikawa-land-yokohama', 'chiikawa-land-shinsaibashi',
+  'chiikawa-land-shinjuku', 'chiikawa-land-kanazawa', 'chiikawa-land-ikebukuro', 'chiikawa-land-koshigaya',
+];
+const bakeries = ['chiikawa-bakery-omokado', 'chiikawa-bakery-osaka'];
+const bakeryGoods = 'https://chiikawabakery.jp/goods/';
+
 export const storeCollections: StoreCollection[] = [
+  {
+    stores: clinicBranches, family: 'land', scope: 'shared', series: 'ちいかわクリニック 第2弾',
+    release: '2026-12-11', source: 'https://chiikawa-info.jp/p26/chiikawaclinic/',
+    rows: [
+      ['ちいかわクリニック 歯なみんなのマスコット', 1540, '全9種・各1,540円'],
+      ['ちいかわクリニック 3枚セットタオル', 1210, '全2種'],
+      ['ちいかわクリニック ないぞういろいろチャームマーカー', 1100, '全3種'],
+      ['ちいかわクリニック みんなでみがこう 歯なみんなのマルチスタンド', 1430, 'ちいかわ・ハチワレ・うさぎ'],
+      ['ちいかわクリニック アクリルチャームセット', 2090],
+      ['ちいかわクリニック トレーディングこそっとひとことコメントミニキーホルダー', 550, '全11種。BOXは6,050円'],
+      ['ちいかわクリニック ペン＆歯ブラシポーチ', 1650],
+      ['ちいかわクリニック ポケッタブルエコバッグ', 1650],
+      ['ちいかわクリニック リール付きキーケース', 1980],
+      ['ちいかわクリニック レントゲンだもん！ 光る3Dマグネット', 1650],
+      ['ちいかわクリニック レントゲンなレンチキュラーキーホルダー', 880],
+      ['ちいかわクリニック 紙コップみたいなメラミンカップ', 1100],
+      ['ちいかわクリニック 血行促進リラクシングウェア おだいじにね。 ピンク', 8800, 'M・L'],
+      ['ちいかわクリニック ほどよく飲酒する時のステンレスタンブラー', 2750],
+      ['ちいかわクリニック 食べるのが楽しいお茶碗とレンゲセット', 2420],
+    ],
+  },
+  {
+    stores: clinicBranches, family: 'land', scope: 'shared', series: 'ちいかわクリニック',
+    release: '2026-12-18', source: 'https://chiikawa-info.jp/p26/chiikawaclinic/',
+    rows: [['ちいかわクリニック 巾着ポーチ', 550, '全5種。カプセル自販機で販売する店舗では1回500円']],
+  },
+  {
+    stores: ['mogumogu-fushimi'], family: 'mogumogu', scope: 'listed', series: 'ミニ絵馬根付け',
+    release: '2024-05-27', source: 'https://www.chiikawamogumogu.jp/2024/05/27/01/',
+    rows: [
+      ['ミニ絵馬根付け（金運上昇 くりまんじゅう）', 495], ['ミニ絵馬根付け（心願成就 モモンガ）', 495],
+      ['ミニ絵馬根付け（合格祈願 シーサー）', 495], ['ミニ絵馬根付け（縁結び 古本屋）', 495],
+    ],
+  },
+  {
+    stores: bakeries, family: 'bakery', scope: 'shared', series: 'サマーギフト',
+    release: '2026-08-01', source: 'https://chiikawabakery.jp/topics/20260717/',
+    rows: [['ハニーレモネードベースセット', 5390], ['ハニーレモネードベース（単品）', 1570]],
+  },
+  {
+    stores: bakeries, family: 'bakery', scope: 'shared', series: '2周年記念',
+    release: '2026-10-15', source: 'https://chiikawabakery.jp/topics/20260928/',
+    rows: [
+      ['コロネなマスコット', 2310, '全8種・各2,310円'], ['紅茶缶（ルイボスティー）', 2400],
+      ['ランチボックス（M）', 1540, 'パンを購入した方限定'],
+    ],
+  },
+  {
+    stores: bakeries, family: 'bakery', scope: 'shared', series: 'モモンガと古本屋',
+    release: '2026-07-03', source: 'https://chiikawabakery.jp/topics/20260623/',
+    rows: [
+      ['スタッフさんなマスコット（モモンガ）', 2200], ['スタッフさんなマスコット（古本屋）', 2200],
+      ['耐熱ガラスマグカップ（モモンガと古本屋）', 2640], ['耐熱ガラスマグカップ（パンなみんな）', 2640],
+      ['はちみつ入りブルーベリーシロップ', 1100, '季節限定'],
+    ],
+  },
+  {
+    stores: bakeries, family: 'bakery', scope: 'shared', series: 'ドリンク・おみやげ',
+    source: bakeryGoods,
+    rows: [['紅茶缶（アールグレイティー）', 2400], ['コーヒー入り巾着（カフェインレス）', 1800]],
+  },
+  {
+    stores: ['chiikawa-bakery-omokado'], family: 'bakery', scope: 'listed', series: '店頭グッズ・お菓子',
+    source: bakeryGoods,
+    rows: [
+      ['トレー（パン作りなトリオ）', 1980], ['トレー（パンなみんな）', 1980], ['ランチョンマット', 2530],
+      ['トレーディングミニアクリルチャーム（全9種）', 440], ['クッキー缶（パンなみんな）', 3780],
+      ['クッキー缶（転んだ）', 3780], ['ジャガードハンドタオル（うさぎ）', 990], ['スクエアメモ', 550],
+      ['素焼きコースター（ロゴ）', 1100], ['ランチ巾着', 1650], ['アドベントカレンダー', 5500],
+      ['マグカップ（ホリデー）', 2530], ['抹茶バター', 1100], ['はちみつ', 700],
+    ],
+  },
+  {
+    stores: ['chiikawa-bakery-osaka'], family: 'bakery', scope: 'listed', series: '店頭グッズ・お菓子',
+    source: bakeryGoods,
+    rows: [
+      ['トレーディングミニアクリルチャーム', 440, '全9種'], ['ジャム（ちいかわのいちごバター）', 950],
+      ['パンみたいなもちもちマスコット（ちいかわ）', 1540],
+    ],
+  },
+  {
+    stores: ['chiikawa-bakery-mini'], family: 'bakery', scope: 'listed', series: '店頭グッズ・お菓子',
+    source: bakeryGoods, rows: [['トレー（転んだ）', 1980], ['ジャム（うさぎのさつまいもバター）', 950]],
+  },
   {
     stores: ['mogumogu-otaru'],
     family: 'mogumogu',
@@ -437,6 +530,14 @@ export const storeCollections: StoreCollection[] = [
     rows: [
       ['カップと繋がるマスコットセット', 5280],
       ['ぬいぐるみカップホルダー', 2200, '全3種'],
+    ],
+    release: '2026-11-18',
+  },
+  {
+    stores: ['baby-castella-otaru', 'baby-castella-nishiki'], family: 'castella',
+    scope: 'shared', series: 'オリジナルグッズ',
+    source: 'https://www.chiikawamogumogu.jp/products/product-2570/',
+    rows: [
       ['ベビーカステラになっちゃったマスコット', 1870, '全3種'],
       ['メタルチャームキーホルダー', 660, '全3種'],
     ],
@@ -491,6 +592,7 @@ export const storeCollections: StoreCollection[] = [
     family: 'bakery',
     scope: 'shared',
     series: '大丸東京店の取扱グッズ',
+    release: '2026-12-18',
     source: 'https://chiikawabakery.jp/topics/20261127/',
     rows: [
       ['スタッフさんなマスコット（ちいかわ）', 2200],

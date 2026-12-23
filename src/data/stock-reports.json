@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T09:00:04+09:00",
+  "updatedAt": "2026-12-23T14:29:42+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-omokado-sold-out-reported-2134986930899353991",
@@ -4117,6 +4117,36 @@
           "ほどよく飲酒する時のステンレスタンブラー",
           "食べるのが楽しいお茶碗とレンゲセット"
         ]
+      },
+      {
+        "reportedAt": "2026-12-15T21:14:49+09:00",
+        "timing": "閉店後",
+        "edition": "",
+        "sourceUrl": "https://x.com/chiikawa_land/status/2132811616530145339",
+        "soldOutProducts": [
+          "3枚セットタオル",
+          "ないぞういろいろチャームマーカー",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "みんなでみがこう 歯なみんなのマルチスタンド",
+          "アクリルチャームセット",
+          "ボンボンドロップシール",
+          "ポケッタブルエコバッグ"
+        ],
+        "partial": true
+      },
+      {
+        "reportedAt": "2026-12-14T21:07:16+09:00",
+        "timing": "閉店後",
+        "edition": "",
+        "sourceUrl": "https://x.com/chiikawa_land/status/2132447327726227498",
+        "soldOutProducts": [
+          "3枚セットタオル",
+          "ないぞういろいろチャームマーカー",
+          "アクリルチャームセット",
+          "ボンボンドロップシール",
+          "ポケッタブルエコバッグ"
+        ],
+        "partial": true
       }
     ],
     "chiikawa-clinic-kumamoto-2026": [
@@ -4233,6 +4263,48 @@
           "歯なみんなのマスコット（ラッコ）",
           "歯なみんなのマスコット（古本屋）"
         ]
+      }
+    ],
+    "chiikawa-land-umeda": [
+      {
+        "reportedAt": "2026-12-16T09:13:10+09:00",
+        "timing": "開店前",
+        "edition": "第2弾",
+        "sourceUrl": "https://x.com/chiikawa_land/status/2132992393515548782",
+        "soldOutProducts": [
+          "3枚セットタオル",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "トレーディングスライダーポーチ",
+          "ポケッタブルエコバッグ",
+          "リール付きキーケース",
+          "レントゲンだもん！ 光る3Dマグネット",
+          "食べるのが楽しいお茶碗とレンゲセット"
+        ],
+        "partial": true
+      },
+      {
+        "reportedAt": "2026-12-14T21:12:43+09:00",
+        "timing": "閉店後",
+        "edition": "第2弾",
+        "sourceUrl": "https://x.com/chiikawa_land/status/2132448699095945424",
+        "soldOutProducts": [
+          "アクリルチャームセット",
+          "ポケッタブルエコバッグ",
+          "レントゲンなレンチキュラーキーホルダー"
+        ],
+        "partial": true
+      }
+    ],
+    "chiikawa-land-ikebukuro": [
+      {
+        "reportedAt": "2026-12-15T21:08:39+09:00",
+        "timing": "閉店後",
+        "edition": "第2弾",
+        "sourceUrl": "https://x.com/chiikawa_land/status/2132810062624395350",
+        "soldOutProducts": [
+          "レントゲンなレンチキュラーキーホルダー"
+        ],
+        "partial": true
       }
     ]
   },

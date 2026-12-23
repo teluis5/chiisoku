@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { splitStockDetails } from './src/data/stock-detail-build.mjs';
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
@@ -28,6 +29,33 @@ export default defineConfig({
     }),
     mdx(),
     checkNewsSocialImages(news, site),
+    {
+      name: 'stock-detail-assets',
+      hooks: { 'astro:build:done': ({ dir }) => splitStockDetails(dir) },
+    },
+    {
+      name: 'merge-store-stock',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          // Keep static paths fragment-free so browsers carry old #p-… bookmarks forward.
+          const file = new URL('_redirects', dir);
+          const rules = readFileSync(file, 'utf8').trimEnd().split(/\r?\n/);
+          const redirects = [];
+          for (const entry of readdirSync(new URL('shops/', dir), { withFileTypes: true })) {
+            if (!entry.isDirectory() || !existsSync(new URL('shops/' + entry.name + '/index.html', dir))) continue;
+            const from = '/stock/stores/' + entry.name;
+            const to = '/shops/' + entry.name + '/';
+            if (existsSync(new URL('.' + from + '/index.html', dir))) throw new Error('Duplicate store page ' + from);
+            for (const slash of ['/', '']) {
+              redirects.push(from + slash + ' ' + to + ' 301');
+              redirects.push(from + '/products/:product' + slash + ' ' + to + '#:product 301');
+            }
+          }
+          // Specific rules precede the shared fallback for temporary venues.
+          writeFileSync(file, [...redirects, ...rules, ''].join('\n'));
+        },
+      },
+    },
     {
       name: 'single-ticket-page',
       hooks: {

@@ -7,7 +7,7 @@ export function tokyoDate(now = new Date()): string {
   }).format(now);
 }
 
-/** Keep the newest record of each daily notice and archive records after 30 days. */
+/** Daily notices expire at midnight in Japan. An explicit end date is inclusive. */
 export function splitStoreNotices<T extends Notice>(notices: readonly T[], today = tokyoDate()) {
   const ordered = [...notices].sort((a, b) => b.date.localeCompare(a.date));
   const latestDaily = new Set<string>();
@@ -17,9 +17,11 @@ export function splitStoreNotices<T extends Notice>(notices: readonly T[], today
   for (const notice of ordered) {
     const age = (todayMs - Date.parse(`${notice.date}T00:00:00Z`)) / 86400000;
     const duplicateDaily = notice.tag === '当日限り' && latestDaily.has(notice.title);
-    if (notice.tag === '当日限り') latestDaily.add(notice.title);
+    if (notice.tag === '当日限り' && age === 0) latestDaily.add(notice.title);
     const stillRelevant = notice.showUntil && today <= notice.showUntil;
-    if (!Number.isFinite(age) || (age >= 30 && !stillRelevant) || duplicateDaily) archive.push(notice);
+    const expired = notice.showUntil && today > notice.showUntil;
+    const otherDay = notice.tag === '当日限り' && age !== 0;
+    if (!Number.isFinite(age) || expired || otherDay || (age >= 30 && !stillRelevant) || duplicateDaily) archive.push(notice);
     else current.push(notice);
   }
   const priority = (notice: T) => notice.tag === '当日限り' ? 0 : notice.tag === '配布終了' ? 1 : 2;

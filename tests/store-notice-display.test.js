@@ -7,8 +7,8 @@ test('shows the latest daily notice and recent benefits and reservations', () =>
     { date: '2026-12-14', tag: '当日限り', title: '整理券の配布終了' },
     { date: '2026-12-04', tag: '入店予約', title: '年末年始は毎日予約制' },
     { date: '2026-11-28', tag: '配布終了', title: '3周年記念の特典は終了' },
-    { date: '2026-12-16', tag: '当日限り', title: '混雑による入場制限' },
-    { date: '2026-12-15', tag: '当日限り', title: '整理券の配布終了' },
+    { date: '2026-12-17', tag: '当日限り', title: '混雑による入場制限' },
+    { date: '2026-12-17', tag: '当日限り', title: '整理券の配布終了' },
   ];
   const { current, archive } = splitStoreNotices(notices, '2026-12-17');
   assert.deepEqual(current.map(n => n.title), [
@@ -16,6 +16,14 @@ test('shows the latest daily notice and recent benefits and reservations', () =>
   ]);
   assert.deepEqual(archive.map(n => n.date), ['2026-12-14']);
   assert.equal(notices[0].date, '2026-12-14');
+});
+
+test('daily notices move to history at midnight even without a replacement', () => {
+  const ticket = { date: '2026-12-18', tag: '当日限り', title: '当日分の整理券を配布終了' };
+  const entry = { ...ticket, tag: '入店予約', showUntil: '2026-12-19' };
+  assert.deepEqual(splitStoreNotices([ticket, ticket], ticket.date).current, [ticket]);
+  assert.deepEqual(splitStoreNotices([ticket, entry], '2026-12-19').current, [entry]);
+  assert.deepEqual(splitStoreNotices([ticket, entry], '2026-12-20').current, []);
 });
 
 test('moves a notice into the archive exactly 30 calendar days later', () => {

@@ -25,7 +25,8 @@ function forLand(raw: string) {
     ?? matchedVariant(compact, /^クリスマスの精マスコット\((ちいかわ|ハチワレ|うさぎ)\)$/, 'クリスマスの精マスコット')
     ?? matchedVariant(compact, /^ラバーストラップキーホルダー\((ちいかわ|ハチワレ|うさぎ|モモンガ|くりまんじゅう|ラッコ|シーサー|古本屋)\)$/, 'ラバーストラップキーホルダー')
     ?? matchedVariant(compact, /^ラバーストラップキーホルダー(くりまんじゅう)$/, 'ラバーストラップキーホルダー')
-    ?? matchedVariant(compact, /^ちいかわクリニック歯なみんなのマスコット\(([^()]+)\)$/, 'ちいかわクリニック 歯なみんなのマスコット');
+    ?? matchedVariant(compact, /^ちいかわクリニック歯なみんなのマスコット\(([^()]+)\)$/, 'ちいかわクリニック 歯なみんなのマスコット')
+    ?? matchedVariant(compact, /^ちいかわクリニックみんなでみがこう歯なみんなのマルチスタンド\((ちいかわ|ハチワレ|うさぎ)\)$/, 'ちいかわクリニック みんなでみがこう 歯なみんなのマルチスタンド');
   if (line) return line;
   if (/^(ちいかわ)?マスコットセット\(福の神なくりまんじゅう・おかめ\)$/.test(compact))
     return { name: 'マスコットセット（福の神なくりまんじゅう・おかめ）' };
@@ -42,6 +43,9 @@ function forBranch(id: string, name: string) {
   }
   if (id.startsWith('chiikawa-yaki-')) {
     return matchedVariant(text, /^ちいかわ焼きマスコット\((ちいかわ|ハチワレ|うさぎ|モモンガ|ラッコ|くりまんじゅう)\)$/, 'ちいかわ焼きマスコット');
+  }
+  if (id.startsWith('chiikawa-bakery-') && text === 'コロネなマスコット(古本屋)') {
+    return { name: 'コロネなマスコット', variant: '古本屋' };
   }
   if (!id.startsWith('mogumogu-')) return;
   if (id === FUSHIMI) {
@@ -133,6 +137,7 @@ export function createIdentifier(listings: Listing[], aliases: Alias[]) {
     }
     if (listing?.scope === 'exclusive') key = canonical + '\0' + storeId;
     if (listing?.scope === 'shared') key = listing.family === 'mogumogu' ? canonical : listing.family + '/' + canonical;
-    return { ...line, key, previousKey };
+    const previousShared = land?.variant && canonical.includes('マルチスタンド') ? 'land/' + normal(raw) : undefined;
+    return { ...line, key, previousKey, previousShared };
   };
 }

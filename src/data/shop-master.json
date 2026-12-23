@@ -1064,6 +1064,15 @@
   },
   {
     "id": "shisa-omiyage",
+    "handles": [
+      "Shisa_Omiyage_"
+    ],
+    "aliases": [
+      "シーサーのおみやげやさん 浦添店",
+      "シーサーのおみやげやさん 浦添パルコシティ店",
+      "シーサーのおみやげやさん 浦添PARCO CITY店",
+      "シーサーのおみやげやさん サンエー浦添西海岸PARCO CITY店"
+    ],
     "brand": "その他公式店",
     "area": "中国・九州・沖縄",
     "prefecture": "沖縄県",
@@ -1086,6 +1095,12 @@
   },
   {
     "id": "shisa-omiyage-naha",
+    "handles": [
+      "chiikawa_kouhou"
+    ],
+    "aliases": [
+      "シーサーのおみやげやさん 那覇空港"
+    ],
     "brand": "その他公式店",
     "area": "中国・九州・沖縄",
     "prefecture": "沖縄県",

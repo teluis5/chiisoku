@@ -92,6 +92,9 @@ export function getShopPath(id: string): string | undefined {
   if (id === 'chiikawa-park-ikebukuro') return '/chiikawa-park/';
   if (shopIndex.get(id)?.visit) return '/shops/' + id + '/';
 }
+export function getStockStorePath(id: string): string {
+  return shopIndex.get(id)?.visit ? '/shops/' + id + '/#stock' : '/stock/stores/' + id + '/';
+}
 export function getShopMap(shop: ShopItem): string {
   const place = shop.visit?.address ?? shop.prefecture + ' ' + shop.place;
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(shop.name + ' ' + place);

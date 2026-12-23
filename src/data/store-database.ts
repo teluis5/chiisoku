@@ -26,7 +26,7 @@ export interface Listing {
   onlineRelease?: boolean;
   illustration?: { src: ImageMetadata; alt: string };
 }
-export type ProductLine = { name: string; key: string; variant?: string; variants?: string[]; previousKey?: string };
+export type ProductLine = { name: string; key: string; variant?: string; variants?: string[]; previousKey?: string; previousShared?: string };
 export interface StoreRecord {
   storeId: string;
   storeName: string;
@@ -117,8 +117,9 @@ export function buildStoreDatabase({ stores, reports, listings, notices, identif
       addItem.run(id, item.name);
     } else if (keys.get(id) !== line.key) throw new Error('Stock item ID collision: ' + id);
     if (!item.aliases.includes(raw)) item.aliases.push(raw);
-    if (line.previousKey && line.previousKey !== line.key) {
-      const oldId = itemId(line.previousKey);
+    for (const prior of [line.previousKey, line.previousShared]) {
+      if (!prior || prior === line.key) continue;
+      const oldId = itemId(prior);
       if (!previous.has(oldId)) previous.set(oldId, new Set());
       previous.get(oldId)!.add(id);
     }

@@ -1,3 +1,4 @@
+import { shopIndex } from './shops.ts';
 import stockData from './stock-reports.json';
 
 export type StockStatus = 'restock-announced' | 'restock-confirmed' | 'sold-out-reported';
@@ -64,6 +65,7 @@ export interface ClinicInventoryReport {
   edition: string;
   sourceUrl: string;
   soldOutProducts: string[];
+  partial?: boolean;
 }
 
 const source = stockData as {
@@ -77,7 +79,28 @@ export const clinicInventoryReports = source.clinicInventory ?? {};
 export const clinicInventoryHistory = source.clinicInventoryHistory ?? {};
 
 export const stockUpdatedAt = source.updatedAt;
-export const stockReports = [...source.reports].sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
+// A clinic event and a permanent shop in the same city have independent boards.
+// Read both the latest and previous boards; an absent mark never means in stock.
+const reports = [...source.reports];
+const seenBoards = new Set(reports.map(r => r.storeId + '/' + r.sourceUrl));
+for (const id of new Set([...Object.keys(clinicInventoryHistory), ...Object.keys(clinicInventoryReports)])) {
+  const shop = shopIndex.get(id);
+  if (shop?.brand !== 'ちいかわらんど') continue;
+  for (const board of [clinicInventoryReports[id], ...clinicInventoryHistory[id] ?? []]) {
+    if (!board?.soldOutProducts.length || seenBoards.has(id + '/' + board.sourceUrl)) continue;
+    seenBoards.add(id + '/' + board.sourceUrl);
+    const report: StockReport = {
+      id: id + '-clinic-' + board.sourceUrl.split('/').pop(), storeId: id, storeName: shop.name, region: shop.area,
+      products: board.soldOutProducts.map(name => 'ちいかわクリニック ' + name),
+      reportedAt: board.reportedAt, status: 'sold-out-reported', sourceUrl: board.sourceUrl, sourceLabel: 'ちいかわらんど 公式X',
+      note: 'クリニックの在庫表に品切れの表示' + (board.timing ? '（' + board.timing + '）' : '') + '。'
+        + (board.partial ? '画像で確認できた商品のみ掲載。' : ''),
+    };
+    reports.push(report);
+  }
+}
+
+export const stockReports = reports.sort((a, b) => b.reportedAt.localeCompare(a.reportedAt));
 
 export const stockStores: StockStoreSummary[] = Array.from(
   stockReports.reduce((stores, report) => {
@@ -110,7 +133,7 @@ function normalizeProductName(name: string): string {
   return name.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 }
 
-function productRouteId(storeId: string, productName: string): string {
+export function productRouteId(storeId: string, productName: string): string {
   const value = `${storeId}\u0000${normalizeProductName(productName)}`;
   let hash = 0x811c9dc5;
   for (let index = 0; index < value.length; index++) {

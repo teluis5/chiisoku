@@ -5,7 +5,7 @@ import NearbySort from './NearbySort.astro';
 import OdekakeMap from './OdekakeMap.astro';
 import StoreCampaignNotice from './StoreCampaignNotice.astro';
 import { venueEvents } from '../data/event-catalog';
-import { getShopMap, getShopPath, shops } from '../data/shops';
+import { getShopMap, getShopPath, getStockStorePath, shops } from '../data/shops';
 import { getShopCampaigns } from '../data/shop-campaigns';
 import { getVenueCoordinates, venueLocationAttribution } from '../data/venue-locations';
 import { stockReports } from '../data/stock-reports';
@@ -93,7 +93,7 @@ const stockStoreIds = new Set(stockReports.map(report => report.storeId));
         {shop.note && <p class="shop-note">{shop.note}</p>}
         <StoreCampaignNotice shopId={shop.id} />
         <EventPlanButton planId={shop.id} />
-        {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={`/stock/stores/${shop.id}/`}>再入荷・品切れ情報を見る →</a>}
+        {stockStoreIds.has(shop.id) && <a class="stock-info-link" href={getStockStorePath(shop.id)}>再入荷・品切れ情報を見る →</a>}
         {shop.officialUrl && <a class="map-link" data-official href={shop.officialUrl} target="_blank" rel="noopener noreferrer">運営元・公式施設案内 ↗</a>}
         {getShopPath(shop.id) && <p><a href={getShopPath(shop.id)}>行き方・入店案内を見る →</a></p>}
         <a class="map-link" href={getShopMap(shop)} target="_blank" rel="noopener noreferrer">地図 ↗</a>
