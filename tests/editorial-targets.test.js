@@ -52,7 +52,7 @@ test('product bookmarks resolve to inline details instead of generating product 
   const redirects = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').split(/\r?\n/);
   for (const [from, to, file] of [
     ['/stock/items/:item', '/stock/items/#:item', 'stock/items/[itemId]'],
-    ['/stock/stores/:store/products/:product', '/shops/:store/#:product', 'stock/stores/[storeId]/products/[productId]'],
+    ['/stock/stores/:store/products/:product', '/stock/stores/:store/#:product', 'stock/stores/[storeId]/products/[productId]'],
     ['/guides/releases/:product', '/guides/releases/#:product', 'guides/releases/[product]'],
   ]) {
     for (const slash of ['', '/']) assert.ok(redirects.includes(from + slash + ' ' + to + ' 301'));

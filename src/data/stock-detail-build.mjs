@@ -32,3 +32,27 @@ export function splitStockDetails(dir) {
   }
   writeFileSync(file, html.replace(template, (_, id) => '<span hidden data-history="' + urls.get(id) + '"></span>'));
 }
+
+// Cloudflare can match the generic :store rule even when a more specific
+// dynamic rule appears first. Never emit overlapping product patterns.
+export function storeStockRedirects(rules, guides, venues) {
+  const fixed = rules.filter(line => !/[:*]/.test(line.split(' ')[0]));
+  const dynamic = rules.filter(line => /[:*]/.test(line.split(' ')[0]));
+  const other = dynamic.filter(line => !line.startsWith('/stock/stores/:store/products/'));
+  const direct = [];
+  for (const id of [...guides, ...venues]) {
+    const from = '/stock/stores/' + id;
+    const guide = guides.includes(id);
+    if (guide && venues.includes(id)) throw new Error('Duplicate store page ' + from);
+    const to = guide ? '/shops/' + id + '/' : from + '/';
+    for (const slash of ['/', '']) {
+      if (guide) fixed.push(from + slash + ' ' + to + ' 301');
+      direct.push(from + '/products/:product' + slash + ' ' + to + '#:product 301');
+    }
+  }
+  // For a larger directory the original rules route via the store URL.
+  // That extra redirect preserves the product fragment on a permanent guide.
+  const selected = direct.length + other.length <= 100 ? [...direct, ...other] : dynamic;
+  if (fixed.length > 2000 || selected.length > 100) throw new Error('Too many redirects for Workers Static Assets');
+  return [...fixed, ...selected];
+}

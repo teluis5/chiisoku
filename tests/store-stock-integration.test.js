@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync } from 'nod
 import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { splitStockDetails } from '../src/data/stock-detail-build.mjs';
+import { splitStockDetails, storeStockRedirects } from '../src/data/stock-detail-build.mjs';
 import { getStockStorePath, shops } from '../src/data/shops.ts';
 import { storeCollections } from '../src/data/store-assortments.ts';
 import { createIdentifier } from '../src/data/store-product-lines.ts';
@@ -54,4 +54,20 @@ test('the product search loads only the requested batch of pre-rendered historie
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('Cloudflare receives only one matching product rule per venue, with static routes first', () => {
+  const rules = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').trim().split(/\r?\n/);
+  const result = storeStockRedirects(rules, ['kyoto'], ['clinic']);
+  assert.ok(!result.some(line => line.includes(':store/products/')));
+  for (const slash of ['/', '']) {
+    assert.ok(result.includes('/stock/stores/kyoto/products/:product' + slash + ' /shops/kyoto/#:product 301'));
+    assert.ok(result.includes('/stock/stores/clinic/products/:product' + slash + ' /stock/stores/clinic/#:product 301'));
+  }
+  const firstDynamic = result.findIndex(line => line.includes(':'));
+  assert.ok(result.slice(firstDynamic).every(line => line.includes(':')));
+  const large = storeStockRedirects(rules, Array.from({ length: 55 }, (_, i) => 's' + i), ['clinic']);
+  assert.ok(large.some(line => line.includes(':store/products/')));
+  assert.ok(large.filter(line => line.includes(':')).length <= 100);
+  assert.throws(() => storeStockRedirects(rules, ['kyoto'], ['kyoto']), /Duplicate store/);
 });

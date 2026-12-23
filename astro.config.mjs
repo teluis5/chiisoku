@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { splitStockDetails } from './src/data/stock-detail-build.mjs';
+import { splitStockDetails, storeStockRedirects } from './src/data/stock-detail-build.mjs';
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
@@ -40,30 +40,15 @@ export default defineConfig({
           // Keep static paths fragment-free so browsers carry old #p-… bookmarks forward.
           const file = new URL('_redirects', dir);
           const rules = readFileSync(file, 'utf8').trimEnd().split(/\r?\n/);
-          // After the first wildcard Cloudflare counts every following line as dynamic.
-          const fixed = rules.filter(line => !/[:*]/.test(line.split(' ')[0]));
-          const fallback = rules.filter(line => /[:*]/.test(line.split(' ')[0]));
-          const products = [];
-          for (const entry of readdirSync(new URL('shops/', dir), { withFileTypes: true })) {
-            if (!entry.isDirectory() || !existsSync(new URL('shops/' + entry.name + '/index.html', dir))) continue;
-            const from = '/stock/stores/' + entry.name;
-            const to = '/shops/' + entry.name + '/';
-            if (existsSync(new URL('.' + from + '/index.html', dir))) throw new Error('Duplicate store page ' + from);
-            for (const slash of ['/', '']) fixed.push(from + slash + ' ' + to + ' 301');
-          }
-          // Keep the product links of temporary venues on their own stock pages.
-          const venues = new URL('stock/stores/', dir);
-          for (const venue of existsSync(venues) ? readdirSync(venues, { withFileTypes: true }) : []) {
-            if (!venue.isDirectory()) continue;
-            const path = '/stock/stores/' + venue.name;
-            for (const slash of ['/', '']) {
-              products.push(path + '/products/:product' + slash + ' ' + path + '/#:product 301');
-            }
-          }
-          if (fixed.length > 2000 || products.length + fallback.length > 100) {
-            throw new Error('Too many redirects for Workers Static Assets');
-          }
-          writeFileSync(file, [...fixed, ...products, ...fallback, ''].join('\n'));
+          const ids = path => {
+            const folder = new URL(path + '/', dir);
+            if (!existsSync(folder)) return [];
+            return readdirSync(folder, { withFileTypes: true })
+              .filter(entry => entry.isDirectory() && existsSync(new URL(entry.name + '/index.html', folder)))
+              .map(entry => entry.name);
+          };
+          const redirects = storeStockRedirects(rules, ids('shops'), ids('stock/stores'));
+          writeFileSync(file, [...redirects, ''].join('\n'));
         },
       },
     },
