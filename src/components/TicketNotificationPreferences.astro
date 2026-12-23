@@ -10,7 +10,7 @@ const events = getNavigatorEventsWithNotificationControls(today);
 const deadlines = new Map(events.map(event => [event.id, ticketWatchDeadline(event)]));
 const { groups, tickets, receptions, individualReceptions } = getTicketNotificationSchedule(today, events);
 const startsByScope = new Map<string, Set<number>>();
-for (const row of [...individualReceptions.map(row => ({ ...row, scope: 'event/' + row.id })), ...receptions]) {
+for (const row of receptions) {
   if (!row.scope) continue;
   const starts = startsByScope.get(row.scope) ?? new Set<number>();
   starts.add(receptionStart(row));
@@ -18,16 +18,16 @@ for (const row of [...individualReceptions.map(row => ({ ...row, scope: 'event/'
 }
 const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts]) => [scope, [...starts]]));
 ---
-<section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)} data-notice-starts={JSON.stringify(noticeStarts)}>
+<section id="ticket-groups" class="ticket-preferences" aria-labelledby="ticket-groups-title" data-groups={JSON.stringify(groups)} data-notice-starts={JSON.stringify(noticeStarts)} data-individual={JSON.stringify(individualReceptions)} data-ticket-links={JSON.stringify(Object.fromEntries(tickets.map(ticket => [ticket.id, ticket.links])))}>
   <h3>整理券ごとのプッシュ通知</h3>
-  <p>時刻未発表でも登録できます。確定した受付・配布の10分前と5分前に通知します。同じ整理券に日程が追加されると、その分も通知します。個別通知と会場・シリーズの通知は別々に解除できます。</p>
+  <p>来場日を選んで登録すると、確定した受付の10分前と5分前に通知します。前日受付は同じ申込先の間、当日受付は選んだ日だけが対象です。</p>
   <TicketPreferenceNotice />
   <label class="select-label" for="ticket-watch-select">整理券を選択</label>
   <select id="ticket-watch-select" disabled>
     <option value="">選んでください</option>
     {tickets.map(ticket => <option value={'event/' + ticket.id} data-until={deadlines.get(ticket.id)}>{ticket.title}</option>)}
   </select>
-  <div class="preference-row" data-watch-row hidden><div><strong>この整理券の個別通知</strong><TicketNotificationTimes /></div>
+  <div class="preference-row" data-watch-row hidden><div><p data-watch-summary></p><a data-watch-edit>来場日を選んで設定</a><TicketNotificationTimes /></div>
     <button type="button" aria-label="個別プッシュ通知" aria-pressed="false" data-watch-toggle>オフ</button>
   </div>
   <h3 id="ticket-groups-title">会場とシリーズで通知を設定</h3>
@@ -48,7 +48,9 @@ const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts])
 </section>
 <script>
   import type { TicketPreferenceGroup } from '../data/ticket-notification-schedule';
-  import { dateLabel } from '../data/ticket-navigator-view';
+  import { matchesWatchChoice } from '../data/ticket-watch-choice.js';
+  import { receptionStart } from '../data/ticket-notification-times';
+  import { choiceHint, dateLabel, type Reception } from '../data/ticket-navigator-view';
   import { showNotificationTimes } from '../scripts/ticket-notification-times';
   import { createTicketPreferences } from '../scripts/ticket-preferences';
 
@@ -73,12 +75,22 @@ const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts])
     const retry = notice.querySelector<HTMLButtonElement>('[data-preference-retry]')!;
     const preferences = createTicketPreferences(render);
     const starts: Record<string, number[]> = JSON.parse(section.dataset.noticeStarts!);
+    const individual: (Reception & { id: string })[] = JSON.parse(section.dataset.individual!);
+    const links = JSON.parse(section.dataset.ticketLinks!);
+    const savedWatch = () => preferences.savedTickets.find(ticket => ticket.scope === watch.value);
     function updateTimes() {
       const now = Date.now();
       const show = (row: HTMLElement, scope: string) => {
         if (!row.hidden) showNotificationTimes(row.querySelector<HTMLElement>('[data-notification-times]')!, starts[scope] ?? [], now);
       };
-      show(watchRow, watch.value);
+      const saved = savedWatch();
+      const times = watchRow.querySelector<HTMLElement>('[data-notification-times]')!;
+      times.hidden = !saved;
+      if (saved && !watchRow.hidden) {
+        const id = watch.value.slice(6);
+        const rows = individual.filter(row => row.id === id && (!saved.choice || matchesWatchChoice(saved.choice, row, links[id])));
+        showNotificationTimes(times, rows.map(receptionStart), now);
+      }
       show(advanceRow, pick.value + '/advance');
       show(sameDayRow, pick.value + '/' + day.value);
     }
@@ -136,7 +148,14 @@ const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts])
       watchButton.disabled = watch.disabled || !watch.value;
       const on = preferences.isEnabled(watch.value);
       watchButton.disabled ||= preferences.blocked && !on;
-      watchButton.textContent = on ? 'オン' : 'オフ';
+      watchButton.hidden = !on;
+      watchButton.textContent = '通知を解除';
+      const edit = watchRow.querySelector<HTMLAnchorElement>('[data-watch-edit]')!;
+      edit.hidden = !watch.value || watch.selectedOptions[0]?.hasAttribute('data-saved-only') || Number(watch.selectedOptions[0]?.dataset.until) <= Date.now();
+      edit.href = '/tickets/#event=' + encodeURIComponent(watch.value.slice(6));
+      const savedTicket = savedWatch();
+      watchRow.querySelector<HTMLElement>('[data-watch-summary]')!.textContent = savedTicket?.choice ? choiceHint(savedTicket.choice)
+        : on ? '以前の設定で全日程を通知中です。来場日を選ぶと新しい設定に切り替わります。' : '';
       watchButton.setAttribute('aria-pressed', String(on));
       for (const { id, label } of preferences.savedGroups) {
         const existing = groups.get(id);
@@ -170,8 +189,8 @@ const noticeStarts = Object.fromEntries([...startsByScope].map(([scope, starts])
     watch.addEventListener('change', () => { say(''); render(); });
     watchButton.addEventListener('click', async () => {
       render();
-      if (watchRow.hidden || watchButton.disabled) return;
-      const message = await preferences.save(watch.value, !preferences.isEnabled(watch.value));
+      if (watchRow.hidden || watchButton.disabled || !preferences.isEnabled(watch.value)) return;
+      const message = await preferences.save(watch.value, false);
       if (message) say(message);
     });
     pick.addEventListener('change', () => { say(''); render(); });

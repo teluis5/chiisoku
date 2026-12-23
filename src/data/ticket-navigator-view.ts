@@ -1,3 +1,5 @@
+import { watchChoice, matchesWatchChoice } from './ticket-watch-choice.js';
+import type { ApplicationPeriod } from './ticket-application-periods';
 import { individualStarts, upcomingNotificationTimes, notificationDayLabels, noNotificationTime } from './ticket-notification-times';
 import { straightLineDistanceKm } from './distance';
 import type { TicketStatus } from './events';
@@ -15,6 +17,7 @@ export type NavigatorEvent = {
   officialUrl?: string;
   hasApplication: boolean; collectedLinkPeriods?: { start: string; end: string }[]; detail?: string; note?: string; admissionLabel?: string;
   watchUntil?: number;
+  applicationPeriods?: ApplicationPeriod[];
   observedVisitDays?: string[]; observedOnly?: boolean;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
@@ -170,8 +173,15 @@ export function ticketWatchDeadline(event: NavigatorEvent, visit?: string) {
 }
 
 export const ticketWatchLabel = (enabled: boolean) => enabled ? '✓ 通知オン' : '受付前に知らせる';
-export function ticketWatchButton(id: string, until: number, title: string) {
-  return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" data-watch-pending aria-hidden="true" disabled><span data-watch-label>${ticketWatchLabel(false)}</span><span class="ticket-sr">（${escape(title)}）</span></button>`;
+export function choiceHint(choice: string) {
+  const [day, key] = choice.split('/');
+  if (key === 'ended') return '申込先の変更により、前日受付の継続通知は終了しました。';
+  return key === '-' ? '通知対象は' + fullDateLabel(day) + '入場分のみです。'
+    : '前日受付は同じ申込先の間、毎回通知。当日受付は' + fullDateLabel(day) + '分のみ。';
+}
+
+export function ticketWatchButton(id: string, until: number, title: string, visit = '') {
+  return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" data-watch-visit="${escape(visit)}" data-watch-pending aria-hidden="true" disabled><span data-watch-label>${ticketWatchLabel(false)}</span><span class="ticket-sr">（${escape(title)}）</span></button>`;
 }
 
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
@@ -207,19 +217,17 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     ? event.detail ? 'イベント詳細' : '会場案内'
     : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込先を見る' : '参加案内を見る';
   const watchUntil = Math.min(ticketWatchDeadline(event, visitDay), reception ? receptionDeadline(reception, visitDay) : Infinity);
-  const watchButton = watchUntil > now ? ticketWatchButton(event.id, watchUntil, event.title) : '';
+  const choice = visitDay ? watchChoice(visitDay, event.applicationPeriods) : '';
+  const watchButton = watchUntil > now && visitDay ? ticketWatchButton(event.id, watchUntil, event.title, visitDay) : '';
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
   ).join('') || (status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
   let notificationTime = '';
   if (watchButton) {
-    const starts = individualStarts(event, relevant);
+    const starts = individualStarts(event, event.receptions.filter(row => matchesWatchChoice(choice, row, event.applicationPeriods)));
     const times = upcomingNotificationTimes(starts, now);
-    const [nextForEvent] = upcomingNotificationTimes(individualStarts(event, event.receptions), now);
-    const otherTime = nextForEvent !== undefined && nextForEvent !== times[0]
-      ? `<small>整理券全体の次回　${escape(notificationDayLabels([nextForEvent])[0])}</small>` : '';
-    notificationTime = `<div data-card-notification-time hidden><dt>${reception ? 'この受付分の通知' : 'この入場日分の通知'}</dt>
-      <dd>${escape(notificationDayLabels(times).join(' ／ ') || noNotificationTime(starts))}${otherTime}</dd></div>`;
+    notificationTime = `<div data-card-notification-time hidden><dt>通知予定（日本時間）</dt>
+      <dd>${escape(notificationDayLabels(times)[0] || noNotificationTime(starts))}<small data-watch-hint>${escape(choiceHint(choice))}</small></dd></div>`;
   }
   return `<article class="ticket-card" data-event="${escape(event.id)}">
     <div class="ticket-card-top">${top}</div>
@@ -233,7 +241,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
     <dl>${entry}${facts}${notificationTime}</dl>
     <div class="ticket-actions">
       <a class="ticket-primary" href="${escape(detailLink)}">${action} <span aria-hidden="true">›</span></a>
-      ${watchButton}
+      ${watchButton || (watchUntil > now && !visitDay ? `<a class="ticket-notify" href="${escape(href)}">来場日を選んで通知</a>` : '')}
     </div>
     ${watchButton ? `<p class="ticket-notify-status" data-ticket-notification-status role="status"></p>` : ''}
   </article>`;

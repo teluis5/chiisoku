@@ -1,3 +1,4 @@
+import { applicationPeriods } from './ticket-application-periods';
 import { getCollectedTicketLinks } from './collected-ticket-links';
 import { addObservedReceptions, getObservedLineTickets, getStandaloneLineTicketEvents } from './line-ticket-observations';
 import { venueEvents, type VenueEventRecord } from './event-catalog';
@@ -149,6 +150,7 @@ function cardImage(event: VenueEventRecord): NavigatorEvent['image'] {
 
 export function getNavigatorEvents(today: string, { includeObserved = true } = {}): NavigatorEvent[] {
   const standalone = getStandaloneLineTicketEvents(today, { includeObserved });
+  const historicalVenues = new Map(getStandaloneLineTicketEvents('2000-01-01', { includeObserved }).map(event => [event.id, event]));
   const standaloneIds = new Set(standalone.map(event => event.id));
   const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[]; place?: string })[] =
     [...venueEvents, ...storeTicketEvents, ...standalone];
@@ -163,6 +165,9 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
       ? getVenueCoordinates(event.prefecture, venue, locationOptions)
         ?? (venue !== place ? getVenueCoordinates(event.prefecture, place, locationOptions) : undefined)
       : undefined;
+    const history = historicalVenues.get(event.id) ?? event;
+    const links = applicationPeriods(history.start, history.end, includeObserved ? getObservedLineTickets(history, history.start) : [],
+      getCollectedTicketLinks(history, history.start), event.ticketApplicationUrl);
     const periods = getTicketStatusPeriods(event);
     const series = eventSeries(event);
     const observed = includeObserved ? getObservedLineTickets(event, today) : [];
@@ -196,7 +201,7 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
         ...getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
         ...observedVisitDays.map(day => ({ start: day, end: day })),
       ],
-      observedVisitDays,
+      applicationPeriods: links, observedVisitDays,
       observedOnly: standaloneIds.has(event.id),
       detail: (series === 'ちいかわクリニック' ? '/clinic/#ticket' : event.url.startsWith('/news/') ? event.url : undefined),
       periods, receptions: [...knownReceptions, ...xReceptions], freeEntryFrom: event.freeEntryFrom,

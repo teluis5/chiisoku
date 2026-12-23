@@ -1,3 +1,4 @@
+import { matchesWatchChoice, watchChoice } from '../data/ticket-watch-choice.js';
 import ticketEvents from '../data/ticket-reminders.json' with { type: 'json' };
 import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
@@ -24,7 +25,7 @@ async function fetchHandler(request, env) {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (url.pathname === '/ticket-capabilities' && request.method === 'GET') {
-    return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true, eventWatches: true });
+    return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true, eventWatches: true, datedWatches: true });
   }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
   if (url.pathname === '/market-source' && request.method === 'GET') return json({ localSnapshotSync: 1 });
@@ -150,11 +151,11 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
     .bind(id, tokenHash).first();
   if (forbidden) return json({ error: 'Subscription token mismatch' }, 409);
   if (payload.action === 'list') {
-    const { results } = await env.DB.prepare('SELECT scope, enabled, label FROM ticket_notification_preferences WHERE id = ? AND token_hash = ? AND (expires_at IS NULL OR expires_at > ?)')
+    const { results } = await env.DB.prepare('SELECT scope, enabled, label, watch_choice FROM ticket_notification_preferences WHERE id = ? AND token_hash = ? AND (expires_at IS NULL OR expires_at > ?)')
       .bind(id, tokenHash, Date.now()).all();
     return json({
       preferences: Object.fromEntries(results.map(row => [row.scope, Boolean(row.enabled)])),
-      savedTickets: results.filter(row => EVENT_WATCH.test(row.scope) && row.enabled).map(row => ({ scope: row.scope, label: row.label })),
+      savedTickets: results.filter(row => EVENT_WATCH.test(row.scope) && row.enabled).map(row => ({ scope: row.scope, label: row.label, ...(row.watch_choice ? { choice: row.watch_choice } : {}) })),
       savedGroups: results.filter(row => row.scope.endsWith('/advance')).map(row => ({ id: row.scope.split('/')[0], label: row.label })),
     });
   }
@@ -168,18 +169,30 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
     return json({ ok: true });
   }
   const endDay = payload.scope.split('/')[1];
-  const expires = watch || endDay === 'advance' ? null : Date.parse(endDay + 'T23:59:59.999+09:00') + 1;
+  let expires = watch || endDay === 'advance' ? null : Date.parse(endDay + 'T23:59:59.999+09:00') + 1;
   if (expires !== null && (!Number.isFinite(expires) || expires <= now)) return json({ error: 'Setting expired' }, 410);
   const existing = await env.DB.prepare('SELECT label FROM ticket_notification_preferences WHERE scope = ? AND id = ? AND token_hash = ?')
     .bind(payload.scope, id, tokenHash).first();
   let label = existing?.label;
+  let choice = null;
   if (watch) {
     try {
-      const { tickets } = await readTicketSchedule();
+      const { tickets, datedWatches } = await readTicketSchedule();
       const ticket = tickets?.find(ticket => ticket.id === endDay);
       if (!ticket || typeof ticket.title !== 'string') return json({ error: 'Unknown ticket' }, 404);
       const end = Date.parse(ticket.end + 'T23:59:59.999+09:00') + 1;
       if (!Number.isFinite(end) || end <= now) return json({ error: 'Ticket ended' }, 410);
+      if (datedWatches || payload.choice !== undefined) {
+        if (!datedWatches) return json({ error: 'Schedule updating' }, 503);
+        if (typeof payload.choice !== 'string' || !/^\d{4}-\d{2}-\d{2}\/(?:-|[a-f0-9]{32})$/.test(payload.choice)) return json({ error: 'Select an admission date' }, 422);
+        const visit = payload.choice.slice(0, 10);
+        const stamp = Date.parse(visit + 'T00:00:00Z');
+        if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== visit || visit < ticket.start || visit > ticket.end
+          || Date.parse(visit + 'T23:59:59.999+09:00') <= now || ticket.excluded.some(period => period.start <= visit && visit <= period.end)) return json({ error: 'Date unavailable' }, 410);
+        if (watchChoice(visit, ticket.links) !== payload.choice) return json({ error: 'Application changed' }, 412);
+        choice = payload.choice;
+        if (choice.endsWith('/-')) expires = Date.parse(visit + 'T23:59:59.999+09:00') + 1;
+      }
       label = ticket.title.slice(0, 240);
     } catch {
       return json({ error: 'Ticket schedule unavailable' }, 503);
@@ -198,15 +211,37 @@ async function ticketPreferences(env, payload, subscription, id, tokenHash) {
     }
   }
   const saved = await env.DB.prepare(`
-    INSERT INTO ticket_notification_preferences (scope, id, label, endpoint, p256dh, auth, token_hash, enabled, created, expires_at)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    INSERT INTO ticket_notification_preferences (scope, id, label, endpoint, p256dh, auth, token_hash, enabled, created, expires_at, watch_choice)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     WHERE NOT EXISTS (SELECT 1 FROM ticket_notification_preferences WHERE id = ? AND token_hash != ?)
-    ON CONFLICT(scope, id) DO UPDATE SET enabled=excluded.enabled, created=excluded.created, expires_at=excluded.expires_at, label=excluded.label,
+    ON CONFLICT(scope, id) DO UPDATE SET enabled=excluded.enabled, created=excluded.created, expires_at=excluded.expires_at, label=excluded.label, watch_choice=excluded.watch_choice,
       p256dh=excluded.p256dh, auth=excluded.auth
     WHERE ticket_notification_preferences.token_hash = excluded.token_hash
   `).bind(payload.scope, id, label, subscription.endpoint, subscription.keys.p256dh, subscription.keys.auth, tokenHash,
-    Number(payload.enabled), now, expires, id, tokenHash).run();
+    Number(payload.enabled), now, expires, choice, id, tokenHash).run();
   return saved.meta.changes ? json({ ok: true }) : json({ error: 'Subscription token mismatch' }, 409);
+}
+
+// Remember a confirmed change even after the public calendar rolls past that date.
+async function endChangedApplications(env, tickets, now) {
+  const today = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+  const periods = tickets.flatMap(ticket => (ticket.links ?? []).filter(link => link.key)
+    .map(link => ['event/' + ticket.id, link.start, link.end, link.key]));
+  if (!periods.length) return;
+  await env.DB.prepare(`
+    WITH links AS (
+      SELECT value ->> 0 AS scope, value ->> 1 AS first_day, value ->> 2 AS last_day, value ->> 3 AS target FROM json_each(?)
+    )
+    UPDATE ticket_notification_preferences AS pref
+    SET watch_choice = substr(watch_choice, 1, 10) || '/ended',
+        expires_at = unixepoch(substr(watch_choice, 1, 10) || 'T15:00:00Z') * 1000
+    WHERE scope IN (SELECT scope FROM links) AND length(watch_choice) = 43
+      AND EXISTS (
+        SELECT 1 FROM links WHERE links.scope = pref.scope AND links.last_day >= substr(pref.watch_choice, 1, 10)
+          AND links.first_day <= MAX(substr(pref.watch_choice, 1, 10), ?)
+          AND links.target != substr(pref.watch_choice, 12)
+      )
+  `).bind(JSON.stringify(periods), today).run();
 }
 
 async function publishedTicketReceptions(env, scheduledTime) {
@@ -220,8 +255,10 @@ async function publishedTicketReceptions(env, scheduledTime) {
   const useGroupFeed = Boolean(state?.all_subscribed || state?.group_configured);
   if (!useGroupFeed && !state?.individual_watches) return { receptions: null };
   try {
-    const { receptions, individualReceptions = [] } = await readTicketSchedule();
-    const watches = state.individual_watches ? individualReceptions.map(row => ({ ...row, individualOnly: true })) : [];
+    const { receptions, individualReceptions = [], tickets = [] } = await readTicketSchedule();
+    if (state.individual_watches) await endChangedApplications(env, tickets, scheduledTime);
+    const links = new Map(tickets.map(ticket => [ticket.id, ticket.links]));
+    const watches = state.individual_watches ? individualReceptions.map(row => ({ ...row, links: links.get(row.id), individualOnly: true })) : [];
     return { receptions: [...(useGroupFeed ? receptions : []), ...watches], preserveLegacy: !useGroupFeed };
   } catch {
     console.error('Published ticket schedule unavailable');
@@ -255,10 +292,11 @@ export function dueTicketJobs(scheduledTime, receptions, preserveLegacy = false)
         const prior = published.get(reception.id);
         if (prior) {
           prior.watch = 'event/' + reception.id;
+          (prior.watchRows ??= []).push(reception);
         } else {
           published.set(reception.id, {
             id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
-            job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null, all: null, scope: null, watch: 'event/' + reception.id,
+            job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null, all: null, scope: null, watch: 'event/' + reception.id, watchRows: [reception],
           });
         }
         continue;
@@ -284,7 +322,7 @@ async function sendTicketGroup(env, sub, jobs, remaining) {
     title: `整理券受付まであと${remaining}分`,
     body: jobs.length === 1 ? `${first.title}：${first.description}`
       : `${jobs.slice(0, 3).map(job => job.title).join('、')}${jobs.length > 3 ? `ほか${jobs.length - 3}会場` : ''}`,
-    url: jobs.length === 1 ? `/tickets/#event=${first.id}` : '/tickets/',
+    url: jobs.length === 1 ? `/tickets/#event=${first.id}` + (first.visit ? '&visit=' + first.visit : '') : '/tickets/',
   };
   try {
     const request = await buildPushPayload({ data: JSON.stringify(data), options: { ttl: 60 } },
@@ -312,7 +350,7 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
         FROM ticket_reminders_v2
         WHERE event_id IN (SELECT value FROM json_each(?)) AND id > ? AND created <= ?
         UNION ALL
-        SELECT id, endpoint, p256dh, auth, scope, enabled, created
+        SELECT id, endpoint, p256dh, auth, scope, COALESCE(watch_choice, enabled) AS enabled, created
         FROM ticket_notification_preferences
         WHERE scope IN (SELECT value FROM json_each(?)) AND id > ? AND (enabled = 0 OR created <= ?)
           AND (expires_at IS NULL OR expires_at > ?)
@@ -324,10 +362,17 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
     if (!results.length) break;
     const recipients = results.map(sub => {
       const enabled = JSON.parse(sub.scopes);
-      return { sub, enabled, jobs: jobs.filter(job =>
-        (job.watch && enabled[job.watch] === 1) || (job.scope && Object.hasOwn(enabled, job.scope)
-          ? enabled[job.scope] === 1
-          : enabled[job.all] === 1 || enabled[job.individual] === 1)) };
+      const selected = jobs.flatMap(job => {
+        const choice = enabled[job.watch];
+        if (typeof choice === 'string') {
+          const row = job.watchRows?.find(row => matchesWatchChoice(choice, row, row.links));
+          if (row) return [{ ...job, visit: row.visit === (row.visitEnd ?? row.visit) ? row.visit : choice.slice(0, 10), description: row.description }];
+        }
+        const grouped = job.scope && Object.hasOwn(enabled, job.scope) ? enabled[job.scope] === 1
+          : enabled[job.all] === 1 || enabled[job.individual] === 1;
+        return choice === 1 || grouped ? [job] : [];
+      });
+      return { sub, enabled, jobs: selected };
     });
     const candidates = recipients.flatMap(({ sub, jobs }) => jobs.map(job => [job.job, sub.id]));
     const { results: claimed } = await env.DB.prepare(`

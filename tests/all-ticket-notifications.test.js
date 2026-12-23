@@ -24,6 +24,7 @@ function environment(t) {
   t.after(() => db.close());
   db.exec(readFileSync(new URL('../src/server/ticket-reminders.sql', import.meta.url), 'utf8'));
   db.exec(readFileSync(new URL('../workers/push/migrations/0004_ticket_notification_preferences.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../workers/push/migrations/0005_ticket_watch_choice.sql', import.meta.url), 'utf8'));
   return { db, env: { DB: { prepare(query) {
     const stmt = db.prepare(query);
     return { bind(...args) {
@@ -304,4 +305,79 @@ test('an unrelated ticket watch preserves legacy timed deliveries when the feed 
   }
   assert.deepEqual(sent, [subscription.endpoint, subscription.endpoint]);
   assert.equal(db.prepare('SELECT count(*) AS n FROM ticket_deliveries_v2').get().n, 2);
+});
+
+test('one dated choice follows the application for previous-day receptions and only its selected same-day slots', async t => {
+  const { db, env } = environment(t);
+  const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  env.VAPID_PUBLIC = Buffer.from(await crypto.subtle.exportKey('raw', keys.publicKey)).toString('base64url');
+  env.VAPID_PRIVATE = (await crypto.subtle.exportKey('jwk', keys.privateKey)).d;
+  const subscription = { endpoint: 'https://fcm.googleapis.com/fcm/send/dated-local', keys: { p256dh: env.VAPID_PUBLIC, auth: 'a'.repeat(22) } };
+  const token = crypto.randomUUID();
+  const a = 'a'.repeat(32), b = 'b'.repeat(32);
+  const id = 'dated-venue', scope = 'event/' + id;
+  const period = (start, end, key) => ({ start, end, key });
+  const ticket = { id, title: '会場', start: '2026-12-23', end: '2026-12-30', excluded: [], links: [
+    period('2026-12-23', '2026-12-26', a), period('2026-12-27', '2026-12-27', b), period('2026-12-28', '2026-12-30', a),
+  ] };
+  const row = (day, at, visit) => ({ id, title: '会場', description: '受付', day, at, visit });
+  const feed = { version: 2, datedWatches: true, groups: [], receptions: [], tickets: [ticket], individualReceptions: [
+    row('2026-12-24', '19:00', '2026-12-25'), row('2026-12-25', '10:00', '2026-12-25'),
+    row('2026-12-25', '19:00', '2026-12-26'), row('2026-12-26', '10:00', '2026-12-26'),
+    row('2026-12-26', '19:00', '2026-12-27'), row('2026-12-27', '19:00', '2026-12-28'),
+    row('2026-12-28', '19:00', '2026-12-29'),
+  ] };
+  let now = Date.parse('2026-12-23T12:00+09:00');
+  t.mock.method(Date, 'now', () => now);
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url === 'https://chiisoku.com/ticket-notification-schedule.json') return Response.json(feed);
+    assert.equal(url, subscription.endpoint);
+    sent.push(now);
+    return new Response(null, { status: 201 });
+  });
+  const set = (choice, enabled = true) => worker.fetch(new Request('https://notify.chiisoku.com/ticket-preferences', {
+    method: 'POST', headers: { Origin: 'https://chiisoku.com', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'set', scope, enabled, choice, token, subscription }),
+  }), env);
+  const choice = '2026-12-25/' + a;
+  ticket.links[0].key = '';
+  assert.equal((await set('2026-12-25/-')).status, 200);
+  assert.equal(db.prepare('SELECT expires_at FROM ticket_notification_preferences').get().expires_at, Date.parse('2026-12-26T00:00:00+09:00'));
+  ticket.links[0].key = a;
+  assert.equal((await set(undefined)).status, 422);
+  assert.equal((await set('2026-12-25/' + b)).status, 412);
+  assert.equal((await set(choice)).status, 200);
+  async function tick(stamp) {
+    now = Date.parse(stamp + '+09:00');
+    let pending;
+    worker.scheduled({ cron: '* * * * *', scheduledTime: now }, env, { waitUntil(p) { pending = p; } });
+    await pending;
+  }
+  // Ambiguous destinations pause recurring delivery; a confirmed change on the chosen
+  // admission date permanently ends it even when that admission date is still ahead.
+  ticket.links[0].key = '';
+  await tick('2026-12-23T12:01');
+  assert.equal(db.prepare('SELECT watch_choice FROM ticket_notification_preferences').get().watch_choice, choice);
+  ticket.links[0].key = b;
+  await tick('2026-12-23T12:02');
+  assert.equal(db.prepare('SELECT watch_choice FROM ticket_notification_preferences').get().watch_choice, '2026-12-25/ended');
+  ticket.links[0].key = a;
+  assert.equal((await set(choice)).status, 200);
+  for (const stamp of ['2026-12-24T18:50', '2026-12-24T18:55', '2026-12-25T09:50', '2026-12-25T18:50']) await tick(stamp);
+  assert.equal(sent.length, 4);
+  // Public LINE data rolls forward. The old date disappearing is not a destination change.
+  ticket.links[0].start = '2026-12-26';
+  await tick('2026-12-26T09:50');
+  await tick('2026-12-26T18:50');
+  await tick('2026-12-27T18:50');
+  ticket.links = [ticket.links[2]];
+  await tick('2026-12-28T18:50');
+  assert.equal(sent.length, 4);
+  assert.equal(db.prepare('SELECT watch_choice FROM ticket_notification_preferences').get().watch_choice, '2026-12-25/ended');
+  assert.equal((await set('2026-12-29/' + a)).status, 200);
+  await tick('2026-12-28T18:55');
+  assert.equal(sent.length, 5);
+  assert.equal((await set(undefined, false)).status, 200);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM ticket_notification_preferences').get().n, 0);
 });

@@ -17,7 +17,8 @@ function watchableTickets(today: string, events: NavigatorEvent[]) {
   return events.filter(event => !event.periods.length || event.periods.some(period =>
     period.end >= today && period.status !== 'free' && period.status !== 'closed'
   ) || event.receptions.some(row => row.day >= today)).map(event => ({
-    id: event.id, end: event.end,
+    id: event.id, start: event.start, end: event.end, links: event.applicationPeriods ?? [],
+    excluded: event.periods.filter(period => period.status === 'free' || period.status === 'closed'),
     title: event.venue && !event.title.includes(event.venue) ? event.title + ' ' + event.venue : event.title,
   }));
 }
@@ -31,7 +32,7 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
     const title = titles.get(event.id);
     if (!title) return [];
     return event.receptions.filter(row => row.day >= today && individualReceptionIsTimed(event, row)).map(row => ({
-        id: event.id, title, day: row.day, at: row.at,
+        id: event.id, title, day: row.day, at: row.at, visit: row.visit, visitEnd: row.visitEnd,
         description: [row.label, row.slot].filter(Boolean).join('・'),
       }));
   });
@@ -67,7 +68,7 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
     });
   });
   const options = [...groups.values()].sort((a, b) => (a.venue + a.series).localeCompare(b.venue + b.series, 'ja'));
-  return { version: 2, receptions, groups: options, tickets, individualReceptions };
+  return { version: 2, datedWatches: true, receptions, groups: options, tickets, individualReceptions };
 }
 
 export function getNavigatorEventsWithNotificationControls(today: string): NavigatorEvent[] {

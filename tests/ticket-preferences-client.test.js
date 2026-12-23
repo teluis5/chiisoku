@@ -26,7 +26,7 @@ function browser(t) {
     } } },
     fetch: async (url, init) => {
       if (device.failure === 'network') throw new TypeError('offline');
-      if (url.endsWith('/ticket-capabilities')) return Response.json({ preferences: true, eventWatches: true });
+      if (url.endsWith('/ticket-capabilities')) return Response.json({ preferences: true, eventWatches: true, datedWatches: true });
       if (url.endsWith('/key')) return Response.json({ key: 'AAAA' });
       const body = JSON.parse(init.body);
       requests.push(body.action);

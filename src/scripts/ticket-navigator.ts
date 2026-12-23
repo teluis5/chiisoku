@@ -1,9 +1,10 @@
 import { japanDate } from '../data/event-title';
 import { outingRegionFor } from '../data/outing-regions';
+import { watchChoice, matchesWatchChoice } from '../data/ticket-watch-choice.js';
 import { individualStarts } from '../data/ticket-notification-times';
 import { showNotificationTimes } from './ticket-notification-times';
 import { createTicketPreferences } from './ticket-preferences';
-import { dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { choiceHint, dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -100,15 +101,28 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     if (notice.firstElementChild!.textContent !== message) notice.firstElementChild!.textContent = message;
     retryButton.hidden = !preferences.canRetry;
 
-    if (detail) {
+    if (detail && event) {
       detail.hidden = !detailEligible || (!ready && !loading);
-      detail.querySelector<HTMLElement>('[data-watch-hint]')!.hidden = !ready || !detailEligible;
+      const picker = detail.querySelector<HTMLElement>('[data-watch-picker]')!;
+      const date = picker.querySelector('input')!;
+      picker.hidden = !!visitDay || !ready;
+      date.min = today > event.start ? today : event.start;
+      date.max = event.end;
+      const selected = visitDay || date.value;
+      const available = selected && ticketWatchDeadline(event, selected) > Date.now();
+      const button = detail.querySelector<HTMLButtonElement>(notificationSelector)!;
+      button.dataset.watchVisit = available ? selected : '';
+      const hint = detail.querySelector<HTMLElement>('[data-watch-hint]')!;
+      hint.hidden = !ready;
       const times = detail.querySelector<HTMLElement>('[data-notification-times]')!;
-      times.hidden = !ready || !detailEligible;
-      if (!times.hidden && event) {
-        const rows = visitDay ? event.receptions.filter(row => row.visit && row.visit <= visitDay && visitDay <= (row.visitEnd ?? row.visit)) : event.receptions;
-        const starts = individualStarts(event, rows);
-        showNotificationTimes(times, starts, Date.now(), visitDay, visitDay ? individualStarts(event, event.receptions) : starts);
+      times.hidden = !ready || !available;
+      if (available) {
+        const choice = watchChoice(selected, event.applicationPeriods);
+        hint.textContent = choiceHint(choice);
+        const starts = individualStarts(event, event.receptions.filter(row => matchesWatchChoice(choice, row, event.applicationPeriods)));
+        if (ready) showNotificationTimes(times, starts, Date.now());
+      } else {
+        hint.textContent = selected ? 'この日の通知受付は終了しているか、対象外です。' : '来場日を選ぶと通知予定を確認できます。';
       }
     }
     for (const button of root.querySelectorAll<HTMLButtonElement>(notificationSelector)) {
@@ -118,7 +132,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       const cardTime = button.closest('article')?.querySelector<HTMLElement>('[data-card-notification-time]');
       if (cardTime) cardTime.hidden = !ready || button.hidden;
       button.toggleAttribute('data-watch-pending', loading);
-      button.disabled = !ready || button.hidden;
+      button.disabled = !ready || button.hidden || !button.dataset.watchVisit;
       button.setAttribute('aria-disabled', String(button.disabled || preferences.saving));
       button.setAttribute('aria-busy', String(savingScope === scope && preferences.saving));
       if (!ready) {
@@ -127,12 +141,24 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
         continue;
       }
       button.removeAttribute('aria-hidden');
-      const on = preferences.isEnabled(scope);
+      const source = eventsById.get(scope.slice(6))!;
+      const saved = preferences.savedTickets.find(ticket => ticket.scope === scope);
+      const selected = button.dataset.watchVisit;
+      const choice = selected && watchChoice(selected, source.applicationPeriods);
+      const on = !!choice && saved?.choice === choice;
+      const hint = button.closest('[data-event]')?.querySelector<HTMLElement>('[data-watch-hint]');
+      if (choice && hint) {
+        const previous = !saved || on ? '' : saved.choice ? '現在の登録は' + fullDateLabel(saved.choice.slice(0, 10)) + '入場分です。' : '現在は従来の全日程通知です。';
+        hint.textContent = previous + (saved && !on ? '変更後は、' : '') + choiceHint(choice);
+      }
       button.setAttribute('aria-pressed', String(on));
-      button.querySelector<HTMLElement>('[data-watch-label]')!.textContent = ticketWatchLabel(on);
+      button.querySelector<HTMLElement>('[data-watch-label]')!.textContent = saved && !on ? 'この来場日に変更' : ticketWatchLabel(on);
     }
   }
 
+  viewer.addEventListener('input', event => {
+    if ((event.target as HTMLElement).matches('[data-watch-date]')) updateNotificationButtons();
+  });
   retryButton.addEventListener('click', () => void preferences.retry());
   viewer.addEventListener('close', updateNotificationButtons);
   root.addEventListener('ticket-detail-opened', updateNotificationButtons);
@@ -152,7 +178,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const feedback = card.querySelector<HTMLElement>('[data-ticket-notification-status]')!;
     feedback.textContent = '';
     savingScope = scope;
-    const message = await preferences.save(scope, !enabled);
+    const source = eventsById.get(eventId!)!;
+    const message = await preferences.save(scope, !enabled, watchChoice(button.dataset.watchVisit, source.applicationPeriods), source.title);
     savingScope = undefined;
     if (!message) return;
     const current = card.isConnected ? card : [...list.querySelectorAll<HTMLElement>('[data-event]')].find(row =>

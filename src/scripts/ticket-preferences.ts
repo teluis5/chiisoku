@@ -7,10 +7,10 @@ const marker = prefix + 'preferences';
 type Settings = {
   preferences: Record<string, boolean>;
   savedGroups: { id: string; label: string }[];
-  savedTickets?: { scope: string; label: string }[];
+  savedTickets?: { scope: string; label: string; choice?: string }[];
 };
 
-type PreferenceRequest = { action: 'list' } | { action: 'set'; scope: string; enabled: boolean };
+type PreferenceRequest = { action: 'list' } | { action: 'set'; scope: string; enabled: boolean; choice?: string };
 type Availability = 'loading' | 'ready' | 'unsupported' | 'connection' | 'device' | 'unavailable';
 
 async function request(payload: PreferenceRequest, subscription: PushSubscription) {
@@ -83,7 +83,7 @@ export function createTicketPreferences(changed: () => void) {
       if (!caps.ok) throw new Error(String(caps.status));
       const features = await caps.json();
       if (!features.preferences) throw new Error('capabilities');
-      supportsWatches = features.eventWatches === true;
+      supportsWatches = features.datedWatches === true;
       await refresh();
       availability = 'ready';
       changed();
@@ -136,7 +136,7 @@ export function createTicketPreferences(changed: () => void) {
     ));
   }
 
-  async function save(scope: string, enabled: boolean) {
+  async function save(scope: string, enabled: boolean, choice?: string, label = '') {
     if (saving || availability !== 'ready') return '';
     saving = true;
     changed();
@@ -150,7 +150,7 @@ export function createTicketPreferences(changed: () => void) {
         subscription = await current.pushManager.getSubscription() ?? await subscribe(current);
       }
       if (!localStorage.getItem(tokenKey)) localStorage.setItem(tokenKey, crypto.randomUUID());
-      await request({ action: 'set', scope, enabled }, subscription);
+      await request({ action: 'set', scope, enabled, choice }, subscription);
       const changedElsewhere = loadedRevision !== localStorage.getItem(revisionKey);
       settingsRead++;
       if (scope.startsWith('event/') && !enabled) {
@@ -158,6 +158,9 @@ export function createTicketPreferences(changed: () => void) {
         settings.savedTickets = settings.savedTickets?.filter(ticket => ticket.scope !== scope);
       } else {
         settings.preferences[scope] = enabled;
+        if (scope.startsWith('event/')) {
+          settings.savedTickets = [...(settings.savedTickets ?? []).filter(ticket => ticket.scope !== scope), { scope, label, choice }];
+        }
       }
       syncMarker();
       const revision = crypto.randomUUID();
@@ -170,6 +173,7 @@ export function createTicketPreferences(changed: () => void) {
       if (scope.startsWith('event/')) return enabled ? 'この整理券の通知を登録しました。' : 'この整理券の通知を解除しました。';
       return enabled ? '通知をオンにしました。' : '通知をオフにしました。';
     } catch (error) {
+      if (error instanceof Error && ['412', '422'].includes(error.message)) return '受付情報が更新されました。ページを再読み込みして来場日を選んでください。';
       if (error instanceof Error && ['404', '410'].includes(error.message)) return 'この受付の通知期間は終了しました。';
       failed(error);
       return '';
