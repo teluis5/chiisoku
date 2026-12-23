@@ -1,6 +1,91 @@
 {
-  "updatedAt": "2026-12-23T23:00:05+09:00",
+  "updatedAt": "2026-12-24T06:00:07+09:00",
   "reports": [
+    {
+      "id": "chiikawa-bakery-osaka-sold-out-reported-2135718097944486190",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-23T21:44:08+09:00",
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "products": [
+        "ハニーレモネードベースセット",
+        "Tシャツ(パンなモモンガと古本屋)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakeryO/status/2135718097944486190"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2135646898371645599",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-23T17:01:13+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "クリスマスの精マスコット（ちいかわ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135646898371645599"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2135638349100843147",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-23T16:27:15+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "クリスマスの精マスコット（うさぎ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135638349100843147"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2135625431709778374",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-23T15:35:55+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "クリスマスの精マスコット（ハチワレ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135625431709778374"
+    },
+    {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2135242336007594344",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-22T14:13:38+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "ちいかわクリニック 　巾着ポーチ（全５種）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135242336007594344"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2135223031576547762",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-22T12:56:55+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "優しくなったうさぎとお守りセット"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135223031576547762"
+    },
     {
       "id": "chiikawa-bakery-omokado-sold-out-reported-2134986930899353991",
       "status": "sold-out-reported",
@@ -353,6 +438,20 @@
       "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2134537518330876191"
+    },
+    {
+      "id": "chiikawa-land-kanazawa-sold-out-reported-2134537008974635033",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-20T15:30:55+09:00",
+      "storeId": "chiikawa-land-kanazawa",
+      "storeName": "ちいかわらんど 金沢フォーラス店",
+      "region": "北陸・東海",
+      "products": [
+        "マスコットセット（福の神なくりまんじゅう・おかめ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2134537008974635033"
     },
     {
       "id": "chiikawa-land-yokohama-sold-out-reported-2134531815792853352",
@@ -3746,30 +3845,18 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-21T20:35:28+09:00",
+      "reportedAt": "2026-12-23T20:53:28+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2134976040602878323",
+      "sourceUrl": "https://x.com/kiddyevent/status/2135705344093646976",
       "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
-      "reportedAt": "2026-12-18T22:02:12+09:00",
+      "reportedAt": "2026-12-23T21:04:17+09:00",
       "timing": "閉店後",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133910703992078497",
-      "soldOutProducts": [
-        "お薬手帳＆診察券カバー（まけるもんか～！！！）",
-        "お薬手帳＆診察券カバー（ナースなみんな）",
-        "ジェットストリーム",
-        "ナースなみんなのアクリルバインダー付きメモ",
-        "ネックストラップ",
-        "ハンドタオル",
-        "パタパタメモ",
-        "ポケッタブルエコバッグ",
-        "マルチケース",
-        "リール付きキーケース",
-        "レントゲンなレンチキュラーキーホルダー"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2135708069602693215",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-sapporo-2026": {
       "reportedAt": "2026-12-18T09:42:18+09:00",
@@ -3807,30 +3894,22 @@
       "edition": "",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133533150131507467",
       "soldOutProducts": [
-        "歯なみんなのマスコット（ちいかわ）",
-        "歯なみんなのマスコット（ハチワレ）",
         "歯なみんなのマスコット（うさぎ）",
-        "歯なみんなのマスコット（モモンガ）",
         "歯なみんなのマスコット（くりまんじゅう）",
+        "歯なみんなのマスコット（ちいかわ）",
+        "歯なみんなのマスコット（シーサー）",
+        "歯なみんなのマスコット（ハチワレ）",
+        "歯なみんなのマスコット（モモンガ）",
         "歯なみんなのマスコット（ラッコ）",
-        "歯なみんなのマスコット（古本屋）",
-        "歯なみんなのマスコット（シーサー）"
+        "歯なみんなのマスコット（古本屋）"
       ]
     },
     "chiikawa-clinic-kumamoto-2026": {
-      "reportedAt": "2026-12-18T21:55:11+09:00",
+      "reportedAt": "2026-12-23T20:26:18+09:00",
       "timing": "閉店後",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133908938148221433",
-      "soldOutProducts": [
-        "ないぞういろいろチャームマーカー",
-        "ほどよく飲酒する時のステンレスタンブラー",
-        "みんなでみがこう 歯なみんなのマルチスタンド",
-        "アクリルチャームセット",
-        "ペン＆歯ブラシポーチ",
-        "紙コップみたいなメラミンカップ",
-        "食べるのが楽しいお茶碗とレンゲセット"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2135698509546627343",
+      "soldOutProducts": []
     },
     "chiikawa-land-fukuoka": {
       "reportedAt": "2026-12-17T20:45:26+09:00",
@@ -3849,17 +3928,11 @@
       ]
     },
     "chiikawa-clinic-ginza-2026": {
-      "reportedAt": "2026-12-19T20:52:15+09:00",
+      "reportedAt": "2026-12-23T20:09:20+09:00",
       "timing": "閉店後",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2134255488187728207",
-      "soldOutProducts": [
-        "おくすりになっちゃったポーチ",
-        "アクリルチャームセット",
-        "ジェットストリーム",
-        "マルチケース",
-        "食べるのが楽しいお茶碗とレンゲセット"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2135694238172233958",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-sendai-2026": {
       "reportedAt": "2026-12-19T20:09:57+09:00",
@@ -4153,6 +4226,21 @@
     ],
     "chiikawa-clinic-kumamoto-2026": [
       {
+        "reportedAt": "2026-12-18T21:55:11+09:00",
+        "timing": "閉店後",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2133908938148221433",
+        "soldOutProducts": [
+          "ないぞういろいろチャームマーカー",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "みんなでみがこう 歯なみんなのマルチスタンド",
+          "アクリルチャームセット",
+          "ペン＆歯ブラシポーチ",
+          "紙コップみたいなメラミンカップ",
+          "食べるのが楽しいお茶碗とレンゲセット"
+        ]
+      },
+      {
         "reportedAt": "2026-12-17T20:51:59+09:00",
         "timing": "閉店後",
         "edition": "",
@@ -4178,6 +4266,19 @@
       }
     ],
     "chiikawa-clinic-ginza-2026": [
+      {
+        "reportedAt": "2026-12-19T20:52:15+09:00",
+        "timing": "閉店後",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2134255488187728207",
+        "soldOutProducts": [
+          "おくすりになっちゃったポーチ",
+          "アクリルチャームセット",
+          "ジェットストリーム",
+          "マルチケース",
+          "食べるのが楽しいお茶碗とレンゲセット"
+        ]
+      },
       {
         "reportedAt": "2026-12-17T20:15:35+09:00",
         "timing": "閉店後",
@@ -4221,6 +4322,25 @@
       }
     ],
     "chiikawa-clinic-tokyo-2026": [
+      {
+        "reportedAt": "2026-12-18T22:02:12+09:00",
+        "timing": "閉店後",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2133910703992078497",
+        "soldOutProducts": [
+          "お薬手帳＆診察券カバー（まけるもんか～！！！）",
+          "お薬手帳＆診察券カバー（ナースなみんな）",
+          "ジェットストリーム",
+          "ナースなみんなのアクリルバインダー付きメモ",
+          "ネックストラップ",
+          "ハンドタオル",
+          "パタパタメモ",
+          "ポケッタブルエコバッグ",
+          "マルチケース",
+          "リール付きキーケース",
+          "レントゲンなレンチキュラーキーホルダー"
+        ]
+      },
       {
         "reportedAt": "2026-12-18T09:48:08+09:00",
         "timing": "開店前",
@@ -5194,6 +5314,12 @@
     }
   ],
   "storeNotices": [
+    {
+      "storeId": "chiikawa-land-ikebukuro",
+      "kind": "entry-ended",
+      "announcedAt": "2026-12-23T20:00:00+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2135691889949192349"
+    },
     {
       "storeId": "chiikawa-land-nagoya",
       "kind": "entry-ended",
