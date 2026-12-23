@@ -5,7 +5,8 @@ import EventPlanButton from '../../components/EventPlanButton.astro';
 import { shops, getShopPath, shopIndex } from '../../data/shops';
 import { events } from '../../data/events';
 import { getStandaloneLineTicketEvents } from '../../data/line-ticket-observations';
-import { storeTicketEvents } from '../../data/ticket-navigator';
+import { buildVisitPlan, moreVisitDates, visitRows } from '../../data/store-visit-schedule';
+import { getNavigatorEvents, storeTicketEvents } from '../../data/ticket-navigator';
 import { getShopCampaigns } from '../../data/shop-campaigns';
 import { Image } from 'astro:assets';
 import StoreLocationMap from '../../components/StoreLocationMap.astro';
@@ -45,6 +46,16 @@ const tickets = [
   ...getStandaloneLineTicketEvents(today).filter(event => event.id === visit.eventId),
   ...storeTicketEvents.filter(event => event.storeEntry.shopId === shop.id),
 ].filter(event => event.end >= today).sort((a, b) => a.start.localeCompare(b.start));
+const ticketCalendar = tickets.length ? getNavigatorEvents(today) : [];
+const visitEvents = tickets.flatMap(ticket => {
+  const event = ticketCalendar.find(row => row.id === ticket.id);
+  const entry = storeTicketEvents.find(e => e.id === ticket.id)?.storeEntry;
+  return event ? [{ ...event, scope: entry?.scope, endTime: entry?.endTime }] : [];
+});
+const visitPlan = buildVisitPlan(shop.id, visitEvents,
+  notices.filter(n => n.tag === '当日限り').map(({ date, title, url, announcedAt }) => ({ date, title, url, announcedAt })), today);
+const visits = visitRows(visitPlan, today);
+const dailyNotice = visits[0].notice;
 const nearby = (visit.nearby ?? []).map(id => shopIndex.get(id)!);
 const sources = [...new Map([
   [shop.officialUrl!, '店舗の公式案内'],
@@ -93,14 +104,6 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
       <img src={store.illustration} alt="" width="400" height="245" />
     </header>
     <EditorialUpdates />
-    {store.id === 'mogumogu-fushimi' && <aside class="visit-summary" aria-label="来店前の確認">
-      <strong>本日の入店方法は最新情報を確認</strong>
-      <p>土日祝は事前予約制。平日は混雑時に整理券を配布する場合があります。</p>
-      <p data-entry-until="2027-01-11" hidden={today > "2027-01-11"}>2026年12月25日〜2027年1月11日は毎日事前予約制です。</p>
-      <p>当日の入場制限は最新の店舗お知らせをご確認ください。</p>
-      {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知 {recentTickets.map(item => dateLabel(item.date) + ' ' + item.announcedAt!.slice(11, 16)).join('・')}（告知時刻）</p>}
-      <a href="#entry">入店方法を見る ↓</a>　<a href="#news">店舗のお知らせ ↓</a>
-    </aside>}
     <div class="jump-shell">
       <p class="jump-store-name">{store.name}</p>
       <nav class="jump" aria-label="店舗ページの目次">
@@ -112,32 +115,60 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
       <section id="entry">
         <span id="admission" class="legacy" />
         <h2>入店方法・整理券</h2>
-        {store.reservation && (!visit.admissionUntil || visit.admissionUntil >= today) &&
-          <p class="highlight" data-entry-until={visit.admissionUntil}>{store.reservation}</p>}
-        {store.reservationLine && (!visit.admissionUntil || visit.admissionUntil >= today) && <div class="booking" data-entry-until={visit.admissionUntil}>
+        <table class="visit-table" data-visit-plan={JSON.stringify(visitPlan)} aria-label="今日・明日・今週末の入店方法（日本時間）">
+          <thead><tr><th scope="col">来店日</th><th scope="col">入店方法</th><th scope="col">予約受付</th></tr></thead>
+          <tbody>
+            {Array.from({ length: 4 }, (_, i) => {
+              const row = visits[i];
+              return <tr hidden={!row} data-tone={row?.tone}>
+                <th scope="row"><span>{row?.relative}</span><time datetime={row?.day}>{row?.date}</time></th>
+                <td><b>{row?.method}</b></td>
+                <td>{row?.reception}</td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+        <p class="visit-alert" hidden={!dailyNotice}>
+          <strong>{dailyNotice?.title}</strong>
+          <a href={dailyNotice?.url} data-official target="_blank" rel="noopener noreferrer">{dailyNotice?.announcedAt ? dailyNotice.announcedAt.slice(11, 16) + ' 告知 ↗' : '公式の告知 ↗'}</a>
+        </p>
+        {store.reservationLine && <div class="booking">
           <a class="booking-line" href={store.reservationLine} data-official target="_blank" rel="noopener noreferrer">入店予約の公式LINEを開く ↗</a>
-          <p class="note">複数の店舗で共通のアカウントです。予約する店舗名が「{store.branch}」かご確認ください。</p>
-          {store.weekendGuide && <a href={store.weekendGuide} data-official target="_blank" rel="noopener noreferrer">土日祝の予約案内 ↗</a>}
-          {notices.filter(n => n.url !== visit.admissionUrl && n.tag === '入店予約' && n.showUntil && n.showUntil >= today).map(n =>
-            <a href={n.url} data-entry-until={n.showUntil} data-official target="_blank" rel="noopener noreferrer">{n.title} ↗</a>)}
+          <p class="note">公式LINEで「{store.branch}」を選択してください。予約対象日は来店前日の20時から先着順です。</p>
         </div>}
-        {store.entry.length > 0 && <dl class="rules">
-          {store.entry.map(item => <div data-entry-until={item.until} hidden={Boolean(item.until && item.until < today)}>
-            <dt>{item.when}</dt>
-            <dd><strong>{item.rule}</strong><p>{item.detail}</p></dd>
-          </div>)}
-        </dl>}
-        {store.conditions && <p class="note">{store.conditions}</p>}
-        {visit.admissionUrl && (!visit.admissionUntil || visit.admissionUntil >= today) &&
-          <p class="action" data-entry-until={visit.admissionUntil}><a href={visit.admissionUrl} data-official target="_blank" rel="noopener noreferrer">公式の入店案内 ↗</a></p>}
-        {tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.end}>
+        {!store.reservationLine && tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.end}>
           <span>{dateLabel(event.start)}{event.start !== event.end && ' 〜 ' + dateLabel(event.end)}</span>
           <strong>{event.title}</strong>
           <span>対象日と申込方法を確認 →</span>
         </a>)}
-        {!kyoto && <p class="note">日付や売り場によって入店方法が変わることがあります。案内のない日の整理券の要否は<a href={store.officialUrl} data-official target="_blank" rel="noopener noreferrer">店舗の公式情報</a>でご確認ください。</p>}
-         {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知時刻　{recentTickets.map((n, i) => <>{i > 0 && '・'}<a href={n.url} data-official target="_blank" rel="noopener noreferrer">{postTime(n.announcedAt!)}</a></>)}（実際の終了時刻は未確認）</p>}
-        <p class="action"><a href="/tickets/">ほかの会場の整理券も探す →</a></p>
+        {visit.admissionUrl && (!visit.admissionUntil || visit.admissionUntil >= today) &&
+          <p class="action" data-entry-until={visit.admissionUntil}><a href={visit.admissionUrl} data-official target="_blank" rel="noopener noreferrer">公式の入店案内 ↗</a></p>}
+        <details class="visit-details">
+          <summary>今後の入店予定を見る</summary>
+          <p class="extra-visits">{moreVisitDates(visitPlan, today)}</p>
+          {store.reservation && (!visit.admissionUntil || visit.admissionUntil >= today) &&
+            <p class="highlight" data-entry-until={visit.admissionUntil}>{store.reservation}</p>}
+          {store.reservationLine && <div class="booking">
+            {store.weekendGuide && <a href={store.weekendGuide} data-official target="_blank" rel="noopener noreferrer">土日祝の予約案内 ↗</a>}
+            {notices.filter(n => n.url !== visit.admissionUrl && n.tag === '入店予約' && n.showUntil && n.showUntil >= today).map(n =>
+              <a href={n.url} data-entry-until={n.showUntil} data-official target="_blank" rel="noopener noreferrer">{n.title} ↗</a>)}
+          </div>}
+          {store.entry.length > 0 && <dl class="rules">
+            {store.entry.map(item => <div data-entry-until={item.until} hidden={Boolean(item.until && item.until < today)}>
+              <dt>{item.when}</dt>
+              <dd><strong>{item.rule}</strong><p>{item.detail}</p></dd>
+            </div>)}
+          </dl>}
+          {store.conditions && <p class="note">{store.conditions}</p>}
+          {store.reservationLine && tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.end}>
+            <span>{dateLabel(event.start)}{event.start !== event.end && ' 〜 ' + dateLabel(event.end)}</span>
+            <strong>{event.title}</strong>
+            <span>対象日と申込方法を確認 →</span>
+          </a>)}
+          {!kyoto && <p class="note">日付や売り場によって入店方法が変わることがあります。案内のない日の整理券の要否は<a href={store.officialUrl} data-official target="_blank" rel="noopener noreferrer">店舗の公式情報</a>でご確認ください。</p>}
+          {recentTickets.length > 0 && <p class="note">直近の整理券配布終了の告知時刻　{recentTickets.map((n, i) => <>{i > 0 && '・'}<a href={n.url} data-official target="_blank" rel="noopener noreferrer">{postTime(n.announcedAt!)}</a></>)}（実際の終了時刻は未確認）</p>}
+          <p class="action"><a href="/tickets/">ほかの会場の整理券も探す →</a></p>
+        </details>
       </section>
       <section id="news">
         <span id="campaigns" class="legacy" />
@@ -351,6 +382,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
 
 <script>
   import '../../scripts/event-plans';
+  import { moreVisitDates, visitRows, type VisitPlan } from '../../data/store-visit-schedule';
   import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
   import { characterNames, matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
 
@@ -447,9 +479,39 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     noticeArchive.hidden = groups.archive.length === 0;
     noticeArchive.querySelector('summary')!.textContent = `過去のお知らせ（${groups.archive.length}件）`;
   }
+  const table = document.querySelector<HTMLTableElement>('.visit-table')!;
+  const plan: VisitPlan = JSON.parse(table.dataset.visitPlan!);
+  const visitAlert = document.querySelector<HTMLElement>('.visit-alert')!;
+  function updateVisitTable(today: string) {
+    const rows = visitRows(plan, today);
+    document.querySelector<HTMLElement>('.extra-visits')!.textContent = moreVisitDates(plan, today);
+    for (const [i, tr] of [...table.tBodies[0].rows].entries()) {
+      const row = rows[i];
+      tr.hidden = !row;
+      if (!row) continue;
+      tr.dataset.tone = row.tone;
+      tr.querySelector('span')!.textContent = row.relative;
+      const time = tr.querySelector('time')!;
+      time.dateTime = row.day;
+      time.textContent = row.date;
+      tr.querySelector('b')!.textContent = row.method;
+      tr.cells[2].textContent = row.reception;
+    }
+    const notice = rows[0].notice;
+    visitAlert.hidden = !notice;
+    if (notice) {
+      visitAlert.querySelector('strong')!.textContent = notice.title;
+      const source = visitAlert.querySelector('a')!;
+      source.href = notice.url;
+      source.textContent = notice.announcedAt ? notice.announcedAt.slice(11, 16) + ' 告知 ↗' : '公式の告知 ↗';
+    }
+  }
+  let noticeTimer: number;
   function scheduleNoticesUpdate() {
+    window.clearTimeout(noticeTimer);
     updateNotices();
     const today = tokyoDate();
+    updateVisitTable(today);
     for (const entry of document.querySelectorAll<HTMLElement>('[data-entry-until]')) {
       entry.hidden = Boolean(entry.dataset.entryUntil && entry.dataset.entryUntil < today);
     }
@@ -459,9 +521,13 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     updatePlanLabels(today);
     const jstOffset = 9 * 60 * 60 * 1000;
     const untilMidnight = 86400000 - ((Date.now() + jstOffset) % 86400000);
-    setTimeout(scheduleNoticesUpdate, untilMidnight + 1000);
+    noticeTimer = window.setTimeout(scheduleNoticesUpdate, untilMidnight + 100);
   }
   scheduleNoticesUpdate();
+  window.addEventListener('pageshow', e => { if (e.persisted) scheduleNoticesUpdate(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && table.querySelector('time')!.dateTime !== tokyoDate()) scheduleNoticesUpdate();
+  });
 
   const goods = document.querySelector<HTMLElement>('#goods')!;
   function selectVariant(card: HTMLElement, name: string) {
@@ -768,8 +834,34 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   .store-page p, h3, dl, dd, ul { margin: 0; }
   .breadcrumb, .note, .price time, small { color: var(--muted); font-size: 13px; line-height: 1.7; }
   .store-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; background: linear-gradient(115deg, #ffede3, #fff4d9); border-radius: 24px; padding: clamp(20px, 4vw, 38px); margin: 18px 0 14px; }
-  .visit-summary { background: #fff6ef; border: 1px solid var(--line-color); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 14px; }
-  .visit-summary p { margin: 5px 0; }
+  .visit-table { width: 100%; table-layout: fixed; border-spacing: 0; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-color); font-size: 14px; line-height: 1.55; }
+  .visit-table th, .visit-table td { padding: 10px 4px; text-align: center; }
+  .visit-table thead { background: var(--cream); color: #63423b; font-size: 13px; }
+  .visit-table th:first-child { width: 37%; text-align: left; padding-left: 12px; }
+  .visit-table th:nth-child(2) { width: 29%; }
+  .visit-table tbody :is(th, td) { border-top: 1px solid var(--line-color); }
+  .visit-table tbody tr:first-child { background: #fff8f7; }
+  .visit-table th span { color: var(--accent); margin-right: 4px; }
+  .visit-table th span:empty { display: none; }
+  .visit-table time { white-space: nowrap; font-weight: 500; }
+  .extra-visits { white-space: pre-line; font-size: 14px; padding-bottom: 12px; }
+  .visit-table b { display: inline-block; background: #f1efee; color: #625951; padding: 3px 8px; border-radius: 7px; }
+  .visit-table [data-tone="normal"] b { background: #e5f5eb; color: #196142; }
+  .visit-table [data-tone="required"] b { background: #fde5eb; color: #91334d; }
+  .visit-table [data-tone="alert"] b { background: #a33245; color: white; }
+  .visit-alert { font-size: 14px; color: #8a263f; padding: 8px 0; }
+  .visit-alert a { margin-left: 8px; text-decoration: underline; }
+  .visit-details { margin-top: 10px; border-block: 1px solid var(--line-color); }
+  .visit-details[open] { padding-bottom: 12px; }
+  @media (max-width: 960px) {
+    .visit-table { font-size: 13px; }
+    .visit-table th:first-child { padding-left: 8px; }
+    .visit-table b { padding: 3px 5px; }
+  }
+  @media (max-width: 360px) {
+    .visit-table { font-size: 12px; }
+    .visit-table th span { display: block; }
+  }
   .category-choices, .character-choices { flex-basis: 100%; }
   .store-hero img { width: 100%; height: auto; }
   .compact { grid-template-columns: minmax(0,1fr) 112px; }

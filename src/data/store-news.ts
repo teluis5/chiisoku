@@ -35,6 +35,11 @@ include('mogumogu-kamakura', {
   text: '12月21日から、税込3,000円以上でアクリルカード（全3種から1点）、税込8,000円以上でテントクロス撥水サコッシュを用意。数量限定で、現在の配布状況は未確認です。',
   url: 'https://www.chiikawamogumogu.jp/2026/12/14/post-2890/',
 });
+include('baby-castella-nishiki', {
+  date: '2026-12-21', tag: '入店予約', title: '1月4日から31日までは先着予約制',
+  text: '京都錦店は1月3日までの抽選制から先着順に変わります。1月4日〜31日の来店分は、各日の前日20時からもぐもぐ本舗の公式LINEで受け付けます。',
+  url: 'https://x.com/chiikawamgmg/status/2134846590195995087', showUntil: '2027-01-31',
+});
 include('chiikawa-park-store-osaka', {
   date: '2026-10-23', tag: '購入特典', title: '開店記念のチケット風マルチクリアファイル',
   text: '11月24日の開店時に税込3,300円以上で1枚を配布。レシート合算はできません。なくなり次第終了で、現在の配布状況は未確認です。',

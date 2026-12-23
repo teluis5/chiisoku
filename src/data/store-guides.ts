@@ -1,3 +1,4 @@
+import { weekendRules } from './store-visit-schedule.ts';
 import { shops, type ShopItem } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 
@@ -38,7 +39,7 @@ const kyoto = {
     { when: '上記以外の平日', rule: '混雑時は整理券を配布する場合あり', detail: '原則は通常入店です。混み具合によっては当日分の配布が終わることもあります。' },
   ],
   reservationLine: mogumoguLine,
-  weekendGuide: 'https://www.chiikawamogumogu.jp/2026/10/23/post-2472/',
+  weekendGuide: weekendRules[fushimi.id].source,
   reservation: '予約が必要な日は、来店前日の20時から「ちいかわもぐもぐ本舗」公式LINEでデジタルチケットを取得します。受付は先着順です。',
   conditions: 'チケットは1人1枚。小学生以下は同伴できます。会計は申込者のみ1回です。入店できても、希望の商品を購入できるとは限りません。',
   branch: '京都伏見店',
@@ -93,9 +94,8 @@ export function getStoreGuide(shop: ShopItem) {
     facts: [] as string[][], routes: [] as typeof kyoto.routes, landmark: shop.place, map, menu,
     illustration: menu ? '/home-icons/cafe.webp' : '/home-icons/area.webp',
     officialUrl: shop.officialUrl!, faqUrl: mogu ? 'https://www.chiikawamogumogu.jp/contact/' : undefined,
-    reservationLine: ['mogumogu-otaru', 'mogumogu-kawagoe'].includes(shop.id)
-      && visit.admissionUntil === '2027-01-11' ? mogumoguLine : undefined,
-    weekendGuide: undefined,
+    reservationLine: mogu && weekendRules[shop.id] ? mogumoguLine : undefined,
+    weekendGuide: mogu ? weekendRules[shop.id]?.source : undefined,
     entry: [] as typeof kyoto.entry, reservation: visit.admission, conditions: undefined, goodsIntro,
   };
 }
