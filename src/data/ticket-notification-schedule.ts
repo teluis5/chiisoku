@@ -60,7 +60,7 @@ export function getTicketNotificationSchedule(today: string, events = getNavigat
         id: event.id,
         title: event.venue && !event.title.includes(event.venue) ? event.title + ' ' + event.venue : event.title,
         day: reception.day,
-        at: reception.at,
+        at: reception.at, visit: reception.visit, visitEnd: reception.visitEnd,
         description: [reception.label, reception.slot].filter(Boolean).join('・'),
         advance,
         scope: groupId ? groupId + '/' + (advance ? 'advance' : reception.day) : null,

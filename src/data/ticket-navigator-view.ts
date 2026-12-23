@@ -1,3 +1,4 @@
+import { admissionLabel } from './ticket-reminder-dates.js';
 import { watchChoice, matchesWatchChoice } from './ticket-watch-choice.js';
 import type { ApplicationPeriod } from './ticket-application-periods';
 import { individualStarts, upcomingNotificationTimes, notificationDayLabels, noNotificationTime } from './ticket-notification-times';
@@ -62,7 +63,6 @@ function ticketEventTitle({ title, venue }: NavigatorEvent) {
 }
 export const dateLabel = (day: string) => dateFormat.format(new Date(day + 'T00:00:00Z'));
 export const fullDateLabel = (day: string) => fullFormat.format(new Date(day + 'T00:00:00Z'));
-const span = (from: string, to?: string) => to && to !== from ? `${dateLabel(from)}〜${dateLabel(to)}` : dateLabel(from);
 const timestamp = (r: Reception) => {
   const value = r.at ? Date.parse(r.day + 'T' + r.at + ':00+09:00') : NaN;
   return Number.isFinite(value) ? value : Infinity;
@@ -184,7 +184,7 @@ export function ticketWatchButton(id: string, until: number, title: string, visi
   return `<button class="ticket-notify" type="button" data-ticket-notification="event/${escape(id)}" data-notification-until="${until}" data-watch-visit="${escape(visit)}" data-watch-pending aria-hidden="true" disabled><span data-watch-label>${ticketWatchLabel(false)}</span><span class="ticket-sr">（${escape(title)}）</span></button>`;
 }
 
-function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean) {
+function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean, displayDay?: string) {
   const { event, reception, status, relevant } = row;
   const eventTitle = ticketEventTitle(event);
   const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
@@ -210,8 +210,8 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const top = status
     ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : status === 'unknown' && row.hasObservedSlot ? 'LINEで入場枠を確認' : labels[status])}</span>`
     : `<span class="ticket-time">${receptionHeading}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
-  const admissionDay = reception ? (reception.visit ? span(reception.visit, reception.visitEnd) : '一部日程（公式申込ページで確認）') : dateLabel(filters.day);
-  const entry = fact('入場日', admissionDay + (reception?.slot ? ' ／ ' + reception.slot : ''));
+  const admission = reception ? admissionLabel(reception.visit, reception.visitEnd, displayDay, reception.day) : '';
+  const entry = reception ? (reception.slot ? fact('入場枠', reception.slot) : '') : fact('入場日', dateLabel(filters.day));
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
@@ -230,6 +230,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
       <dd>${escape(notificationDayLabels(times)[0] || noNotificationTime(starts))}<small data-watch-hint>${escape(choiceHint(choice))}</small></dd></div>`;
   }
   return `<article class="ticket-card" data-event="${escape(event.id)}">
+    ${admission ? `<p class="ticket-admission">${escape(admission)}</p>` : ''}
     <div class="ticket-card-top">${top}</div>
     <div class="ticket-intro">${imageMarkup(event)}
       <div><p class="ticket-series">${escape(event.series === 'その他' ? 'イベント' : ticketSeriesLabel(event.series))}</p>
@@ -247,7 +248,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   </article>`;
 }
 
-export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates) {
+export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates, relativeDates = true) {
   const rows = rowsFor(events, filters, origin);
   const next = filters.mode === 'reception' && filters.day === today
     ? Math.min(...rows.flatMap(row => row.reception && !row.reception.conditional && timestamp(row.reception) > now
@@ -257,6 +258,6 @@ export function renderResults(events: NavigatorEvent[], filters: Filters, today:
     count: rows.length,
     missing: origin ? rows.filter(row => row.distance === undefined).length : 0,
     untimed: rows.some(row => row.reception ? !Number.isFinite(timestamp(row.reception)) : !Number.isFinite(row.time)),
-    markup: rows.map(row => renderCard(row, filters, now, next, !!origin)).join(''),
+    markup: rows.map(row => renderCard(row, filters, now, next, !!origin, relativeDates ? today : undefined)).join(''),
   };
 }

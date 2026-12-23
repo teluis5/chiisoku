@@ -14,7 +14,7 @@ const now = new Date();
 const today = japanDate(now);
 const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate(today))];
 const events = getNavigatorEventsWithNotificationControls(today);
-const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime());
+const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime(), undefined, false);
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
 const series = Array.from(new Set(events.flatMap(event => [event.series, ...(event.relatedSeries ?? [])].map(ticketSeriesKey)))).sort((a, b) =>
   (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')

@@ -1,6 +1,6 @@
 import { matchesWatchChoice, watchChoice } from '../data/ticket-watch-choice.js';
 import ticketEvents from '../data/ticket-reminders.json' with { type: 'json' };
-import { isTicketReminderDay } from '../data/ticket-reminder-dates.js';
+import { admissionLabel, isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 
 const ORIGIN = 'https://chiisoku.com';
@@ -277,7 +277,8 @@ export function dueTicketJobs(scheduledTime, receptions, preserveLegacy = false)
     for (const event of ticketEvents) {
       const eventTime = [event.hour, event.minute].map(value => String(value).padStart(2, '0')).join(':');
       if (at !== eventTime || !isTicketReminderDay(event.id, day, event.firstReminderDate, event.lastReminderDate)) continue;
-      due.set(event.id, { ...event, job: `${event.id}:${day}:${remaining}`, remaining, individual: event.id, all: null });
+      due.set(event.id, { ...event, job: `${event.id}:${day}:${remaining}`, remaining, individual: event.id, all: null,
+        admissionRows: [{ visit: nextCalendarDate(day) }] });
     }
     if (receptions === null) {
       jobs.push(...due.values());
@@ -309,21 +310,39 @@ export function dueTicketJobs(scheduledTime, receptions, preserveLegacy = false)
         id: reception.id, title: reception.title.slice(0, 120), description: reception.description.slice(0, 120),
         job: `${reception.id}:${day}:${at}:${remaining}`, remaining, individual: null,
       };
-      published.set(reception.id, { ...base, scope, all });
+      const prior = published.get(reception.id);
+      const rows = !reception.visit && existing && reception.advance === true ? existing.admissionRows : [reception];
+      const admissionRows = prior?.scope === scope ? [...(prior.admissionRows ?? []), ...rows] : rows;
+      published.set(reception.id, { ...base, scope, all, admissionRows });
     }
     jobs.push(...published.values());
   }
   return jobs;
 }
 
-async function sendTicketGroup(env, sub, jobs, remaining) {
+export function ticketPushMessage(jobs, remaining, scheduledTime) {
+  const jst = scheduledTime + 9 * 3600000;
+  const today = new Date(jst).toISOString().slice(0, 10);
+  const starts = new Date(jst + remaining * 60000).toISOString().slice(11, 16);
+  const timing = starts + '受付・あと' + remaining + '分';
+  const labels = jobs.map(job => {
+    const rows = job.admissionRows?.length ? job.admissionRows : [{}];
+    const days = [...new Set(rows.map(row => admissionLabel(row.visit, row.visitEnd, today, undefined)))];
+    return days.slice(0, 2).join('・') + (days.length > 2 ? 'ほかの日程' : '');
+  });
+  const common = labels.every(label => label === labels[0]);
   const first = jobs[0];
-  const data = {
-    title: `整理券受付まであと${remaining}分`,
-    body: jobs.length === 1 ? `${first.title}：${first.description}`
-      : `${jobs.slice(0, 3).map(job => job.title).join('、')}${jobs.length > 3 ? `ほか${jobs.length - 3}会場` : ''}`,
-    url: jobs.length === 1 ? `/tickets/#event=${first.id}` + (first.visit ? '&visit=' + first.visit : '') : '/tickets/',
+  const venues = jobs.slice(0, 3).map((job, index) => common ? job.title : labels[index] + ' ' + job.title);
+  return {
+    title: common ? labels[0] + '｜' + timing : '整理券 ' + timing,
+    body: jobs.length === 1 ? first.title + '：' + first.description
+      : venues.join('、') + (jobs.length > 3 ? 'ほか' + (jobs.length - 3) + '会場' : ''),
+    url: jobs.length === 1 ? '/tickets/#event=' + first.id + (first.visit ? '&visit=' + first.visit : '') : '/tickets/',
   };
+}
+
+async function sendTicketGroup(env, sub, jobs, remaining, scheduledTime) {
+  const data = ticketPushMessage(jobs, remaining, scheduledTime);
   try {
     const request = await buildPushPayload({ data: JSON.stringify(data), options: { ttl: 60 } },
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth }, expirationTime: null },
@@ -365,12 +384,17 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
       const selected = jobs.flatMap(job => {
         const choice = enabled[job.watch];
         if (typeof choice === 'string') {
-          const row = job.watchRows?.find(row => matchesWatchChoice(choice, row, row.links));
-          if (row) return [{ ...job, visit: row.visit === (row.visitEnd ?? row.visit) ? row.visit : choice.slice(0, 10), description: row.description }];
+          const rows = job.watchRows?.filter(row => matchesWatchChoice(choice, row, row.links));
+          if (rows?.length) {
+            const visits = [...new Set(rows.map(row => row.visit === (row.visitEnd ?? row.visit) ? row.visit : choice.slice(0, 10)))];
+            return [{ ...job, visit: visits.length === 1 ? visits[0] : undefined,
+              admissionRows: visits.map(visit => ({ visit })), description: rows[0].description }];
+          }
         }
         const grouped = job.scope && Object.hasOwn(enabled, job.scope) ? enabled[job.scope] === 1
           : enabled[job.all] === 1 || enabled[job.individual] === 1;
-        return choice === 1 || grouped ? [job] : [];
+        if (choice === 1) return [{ ...job, admissionRows: job.watchRows }];
+        return grouped ? [job] : [];
       });
       return { sub, enabled, jobs: selected };
     });
@@ -389,7 +413,7 @@ async function deliverTicketJobs(env, jobs, remaining, scheduledTime) {
         // Keep the dedicated notification for individual subscriptions.
         const groups = enabled[ALL_TICKET_EVENTS] === 1 ? [pending] : pending.map(job => [job]);
         for (const group of groups) {
-          if (!await sendTicketGroup(env, sub, group, remaining)) {
+          if (!await sendTicketGroup(env, sub, group, remaining, scheduledTime)) {
             invalid.push(sub.id);
             break;
           }

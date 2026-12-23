@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import worker from '../src/server/push-worker.js';
+import worker, { dueTicketJobs, ticketPushMessage } from '../src/server/push-worker.js';
 import reminders from '../src/data/ticket-reminders.json' with { type: 'json' };
-import { isTicketReminderDay } from '../src/data/ticket-reminder-dates.js';
+import { admissionLabel, isTicketReminderDay } from '../src/data/ticket-reminder-dates.js';
 
 const pocket = (venue) => `chiikawa-pocket5-${venue}-2026`;
 const addedVenues = ['mizonokuchi-popup-2026', 'omiya-popup-2026'];
@@ -63,4 +63,27 @@ test('the Worker only looks up subscriptions for eligible venues at 18:50 and 18
       originalNow.mock.restore();
     }
   }
+});
+
+test('admission labels distinguish the reader day from the reception tab and retain ranges', () => {
+  assert.equal(admissionLabel('2026-12-31', undefined, '2026-12-31', '2026-12-31'), '今日（12/31）の入場分');
+  assert.equal(admissionLabel('2027-01-01', undefined, '2026-12-31', '2027-01-01'), '明日（1/1）の入場分');
+  assert.equal(admissionLabel('2027-01-02', undefined, '2026-12-31', '2027-01-01'), '受付翌日（1/2）の入場分');
+  assert.equal(admissionLabel('2027-01-01', undefined, undefined, '2027-01-01'), '受付当日（1/1）の入場分');
+  assert.equal(admissionLabel('2026-12-31', '2027-01-02', '2026-12-31'), '12/31〜1/2の入場分');
+  assert.match(admissionLabel(undefined, undefined, '2026-12-31'), /公式案内/);
+  assert.match(admissionLabel('2027-02-30', undefined, '2027-02-28'), /公式案内/);
+});
+
+test('push copy uses the JST day of the notification including a midnight reception', () => {
+  const now = Date.parse('2026-12-31T23:50:00+09:00');
+  const row = { id: 'venue', title: '第一会場', description: '先着', day: '2027-01-01', at: '00:00', visit: '2027-01-01' };
+  const jobs = dueTicketJobs(now, [row]);
+  const single = ticketPushMessage(jobs, 10, now);
+  assert.equal(single.title, '明日（1/1）の入場分｜00:00受付・あと10分');
+  assert.match(single.body, /第一会場/);
+  const mixed = dueTicketJobs(now, [row, { ...row, id: 'other', title: '第二会場', visit: '2027-01-03' }]);
+  const message = ticketPushMessage(mixed, 10, now);
+  assert.match(message.body, /明日（1\/1）の入場分 第一会場、1\/3の入場分 第二会場/);
+  assert.equal(message.url, '/tickets/');
 });

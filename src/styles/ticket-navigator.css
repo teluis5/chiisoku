@@ -55,6 +55,7 @@ body:has(.ticket-navigator){overflow-x:clip}
 #ticket-location-info:empty{display:none}
 #ticket-location-info,.ticket-footnote{margin:8px 0 11px;color:var(--ticket-muted);font-size:12px}
 .ticket-card{padding:14px 16px;margin-bottom:12px;border:1px solid #e9ddda;border-radius:17px;background:white}
+.ticket-admission{margin:0 0 4px;color:var(--ink);font-size:16px;font-weight:700;line-height:1.4}
 .ticket-card-top{justify-content:space-between;margin-bottom:10px}
 .ticket-time{color:var(--pink);font-size:13px;font-weight:700}
 .ticket-time b{font:700 clamp(24px,6vw,30px)/1.25 Arial,sans-serif}
