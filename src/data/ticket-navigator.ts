@@ -105,14 +105,6 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
   if (event.id === 'chiikawa-bakery-mini-daimaru-tokyo-2026') {
     push(event.start, '08:00', event.start, 'デジタル整理券');
   }
-  if (event.id === 'chiikawa-mogumogu-kamakura-2026') {
-    // https://www.chiikawamogumogu.jp/2026/12/10/post-2908/
-    for (const [day, end, visit, visitEnd] of [
-      ['2026-12-07', '2026-12-10', '2026-12-21', '2026-12-27'],
-      ['2026-12-14', '2026-12-17', '2026-12-28', '2027-01-03'],
-      ['2026-12-21', '2026-12-24', '2027-01-04', '2027-01-11'],
-    ]) push(day, '18:00', visit, 'LINE抽選', { visitEnd, deadline: jstDateAt(end, '18:00') });
-  }
   if (event.seriesLabel === '9090×ちいかわ' && event.ticketApplicationUrl === 'https://lin.ee/N1YaqvK') {
     // https://yz-store.com/en/pages/9090-chiikawa
     push('2026-12-08', '13:00', event.start, 'LINE抽選', { visitEnd: event.end, deadline: jstDateAt('2026-12-14', '13:59') });

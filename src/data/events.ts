@@ -2,6 +2,7 @@ import { ticketAdmissionClosedDates } from './ticket-reminder-dates.js';
 import { landNewYearTicketEvents } from './land-new-year-tickets.ts';
 import type { Reception } from './ticket-navigator-view';
 import { getXTicketNotice, getXTicketNotices } from './x-ticket-notices.ts';
+import { mogumoguReservationEvents } from './mogumogu-reservations.ts';
 
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
@@ -88,6 +89,7 @@ export const shibuyaRamenReservation = {
 };
 export const events: CalendarEvent[] = [
   ...landNewYearTicketEvents,
+  ...mogumoguReservationEvents,
   {
     id: shibuyaRamenReservation.eventId,
     title: 'ちいかわラーメン 豚 待機列整理券',
@@ -106,7 +108,6 @@ export const events: CalendarEvent[] = [
     participationCheckedAt: '2026-12-17',
   },
   { id: 'chiikawa-bakery-mini-daimaru-tokyo-2026', title: 'ちいかわベーカリー mini 大丸東京店 オープン初日整理券', category: 'イベント', start: '2026-12-18', end: '2026-12-18', url: '/news/chiikawa-bakery-mini-daimaru-tokyo-2026/', officialUrl: 'https://chiikawabakery.jp/information-mini/', prefecture: '東京都', venueLabel: '大丸東京店 地下1階', openingHours: '10:00〜20:00', participationNote: '12月18日の初日は10:00開店。デジタル整理券は当日8:00から発行し、呼び出しから15分以内に来店しなかった場合はキャンセルとなる案内でした。以降の実施日は公式Xで前日までに告知されます。', participationCheckedAt: '2026-12-17', ticketApplicationUrl: 'https://airwait.jp/WCSP/storeDetail/?storeNo=AKR5313708840', ticketPeriods: [{ start: '2026-12-18', end: '2026-12-18' }] },
-  { id: 'chiikawa-mogumogu-kamakura-2026', title: 'ちいかわもぐもぐ本舗 鎌倉店 事前入店予約', category: 'イベント', start: '2026-12-21', end: '2027-01-11', url: '/news/chiikawa-mogumogu-kamakura-2026/', officialUrl: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/', prefecture: '神奈川県', venueLabel: '二の鳥居ビル1F 鎌倉店', openingHours: '10:00〜18:00（変更の場合あり）', participationNote: '12/21〜1/11の入店は公式LINEで事前抽選。12/28〜1/3入店分は12/17 18:00締切、1/4〜11入店分は12/21 18:00〜24日18:00受付予定。1/12以降の制限は公式告知を確認してください。', participationCheckedAt: '2026-12-17', ticketApplicationUrl: 'https://lin.ee/Di0FUyj', ticketPeriods: [{ start: '2026-12-21', end: '2027-01-11' }] },
 
   { id: 'chiikawa-seven-eleven-stamp-rally-2026', title: 'セブン‐イレブン×ちいかわ LINEスタンプラリー', category: 'イベント', start: '2026-12-26', end: '2027-01-04', url: 'https://www.sej.co.jp/cmp/ck2612/', officialUrl: 'https://www.sej.co.jp/cmp/ck2612/', locationScope: 'national', venueLabel: '全国のセブン‐イレブン店舗', seriesLabel: '冬もちいかわとワクワクしよっ！', openingHours: '5:00〜21:59', participationNote: '参加無料。セブン‐イレブン公式LINEを友だち追加し、店舗を巡って二次元コードを読み取り。スタンプ2個でスマホ壁紙、4個でおみくじ券（引換・ダウンロード期限は2027年1月6日）', participationCheckedAt: '2026-12-12', ticketNotRequiredPeriods: [{ start: '2026-12-26', end: '2027-01-04' }] },
   { id: 'chiikawa-tokyo-banana-gransta-2026', title: '「ちいかわ」×「東京ばな奈」期間限定ショップ', category: 'イベント', start: '2026-11-24', end: '2026-12-13', url: 'https://prtimes.jp/main/html/rd/p/000002201.000025606.html', officialUrl: 'https://prtimes.jp/main/html/rd/p/000002201.000025606.html', prefecture: '東京都', venueLabel: 'グランスタ東京 1階 POP UP GRANSTA GREEN', seriesLabel: 'ちいかわ×東京ばな奈', openingHours: '月〜土 8:00〜22:00／日祝 8:00〜21:00（最終日は20:00まで）' },
