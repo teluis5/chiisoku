@@ -18,9 +18,6 @@ export const messages = {
     closed: '休業・休催',
     unknown: '入場方法は未確認',
     applicationEnded: '受付終了',
-    'restock-announced': '再入荷の告知',
-    'restock-confirmed': '再入荷を確認',
-    'sold-out-reported': '品切れの報告',
   },
   ko: {
     visitDate: '방문일',
@@ -37,9 +34,6 @@ export const messages = {
     closed: '휴점·행사 미개최',
     unknown: '입장 방법 미확인',
     applicationEnded: '신청 종료',
-    'restock-announced': '재입고 공지',
-    'restock-confirmed': '재입고 확인',
-    'sold-out-reported': '품절 공지',
   },
   'zh-Hans': {
     visitDate: '到访日期',
@@ -56,9 +50,6 @@ export const messages = {
     closed: '休业或活动暂停',
     unknown: '入场方式尚未确认',
     applicationEnded: '申请已结束',
-    'restock-announced': '补货公告',
-    'restock-confirmed': '已确认补货',
-    'sold-out-reported': '缺货公告',
   },
   'zh-Hant': {
     visitDate: '到訪日期',
@@ -75,9 +66,6 @@ export const messages = {
     closed: '店休或活動暫停',
     unknown: '入場方式尚未確認',
     applicationEnded: '申請已結束',
-    'restock-announced': '補貨公告',
-    'restock-confirmed': '已確認補貨',
-    'sold-out-reported': '缺貨公告',
   },
   en: {
     visitDate: 'Visit date',
@@ -94,8 +82,5 @@ export const messages = {
     closed: 'Closed or event not held',
     unknown: 'Admission requirements unconfirmed',
     applicationEnded: 'Applications have closed',
-    'restock-announced': 'Restock announced',
-    'restock-confirmed': 'Restock confirmed',
-    'sold-out-reported': 'Sold out as reported',
   },
 };

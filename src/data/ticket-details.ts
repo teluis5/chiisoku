@@ -1,6 +1,6 @@
 import ticketEvents from './ticket-reminders.json';
 import archivedTicketPages from './ticket-pages.json';
-import { reminderDescription, ticketLinks } from './ticket-reminders';
+import { reminderDescription } from './ticket-reminders';
 import { news } from './news';
 import { getCollectedTicketLinks } from './collected-ticket-links';
 import { getObservedLineTickets, getStandaloneLineTicketEvents, lineTicketVenues, publicLineTicketKey,
@@ -37,13 +37,15 @@ export function ticketDetails() {
         : calendarEvent && !reminder
           ? `${calendarEvent.start}${calendarEvent.end !== calendarEvent.start ? `〜${calendarEvent.end}` : ''}開催。参加方法や最新の案内は公式情報をご確認ください。`
           : reminderDescription(page.id),
-      ...ticketLinks(calendarEvent, reminder, news.find(item => item.slug === page.id)?.source,
-        communityEvent?.officialUrl, standaloneVenue?.officialUrl),
+      applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl,
       collectedLinks,
       xNotices: calendarEvent ? getEventXTicketNotices(calendarEvent, today) : [],
       isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,
+      officialUrl: (calendarEvent?.reservationPriority ? calendarEvent.officialUrl : undefined)
+        || news.find(item => item.slug === page.id)?.source || communityEvent?.officialUrl || calendarEvent?.officialUrl
+        || standaloneVenue?.officialUrl,
       reminder,
       end: standaloneVenue ? undefined : communityEvent?.end || calendarEvent?.end,
       archived: !standaloneVenue && !calendarEvent && !communityEvent && !reminder,

@@ -6,7 +6,11 @@ import { translationLocales } from './i18n.mjs';
 
 const applicationId = 0x43485452; // CHTR
 
-export function translationSources(shopRecords = shops, reminders = ticketReminders, additional = []) {
+export function pageTextKey(route, text) {
+  return `page.${route}#${createHash('sha256').update(text).digest('hex')}`;
+}
+
+export function translationSources(shopRecords = shops, reminders = ticketReminders, pages = []) {
   const units = new Map();
   function add(key, text, context = []) {
     if (typeof text !== 'string' || !text.trim()) throw new Error(`Missing Japanese source: ${key}`);
@@ -23,7 +27,11 @@ export function translationSources(shopRecords = shops, reminders = ticketRemind
     add(`${key}.access`, shop.visit.access, [shop.name, shop.place, shop.visit.address, shop.visit.accessUrl]);
   }
   for (const reminder of reminders) add(`ticket.${reminder.id}.title`, reminder.title);
-  for (const { key, text, context } of additional) add(key, text, context);
+  for (const page of pages) {
+    for (const text of page.texts) {
+      add(pageTextKey(page.route, text), text);
+    }
+  }
   return units;
 }
 
@@ -82,10 +90,6 @@ export function openTranslationCatalog(path) {
     UPDATE translations SET status = 'approved'
     WHERE locale = ? AND unit_key = ? AND source_revision = ? AND translation = ?
   `);
-  const insertNew = db.prepare(`
-    INSERT INTO translations VALUES (?, ?, ?, ?, 'draft')
-    ON CONFLICT (locale, unit_key, source_revision) DO NOTHING
-  `);
   const assertLocale = (locale) => {
     if (!translationLocales.includes(locale)) throw new Error(`Unsupported translation locale: ${locale}`);
   };
@@ -109,7 +113,7 @@ export function openTranslationCatalog(path) {
     });
   }
 
-  function write(units, locale, rows, mode = 'draft') {
+  function write(units, locale, rows, approve = false) {
     assertLocale(locale);
     if (!Array.isArray(rows) || !rows.length) throw new Error('Expected a nonempty array of translations');
     const seen = new Set();
@@ -122,9 +126,7 @@ export function openTranslationCatalog(path) {
         seen.add(key);
         if (typeof translation !== 'string' || !translation.trim()) throw new Error(`Empty translation: ${key}`);
         const text = translation.trim();
-        if (mode === 'new') {
-          insertNew.run(locale, key, revision, text);
-        } else if (mode === 'draft') {
+        if (!approve) {
           saveDraft.run(locale, key, revision, text);
         } else if (approveDraft.run(locale, key, revision, text).changes !== 1) {
           throw new Error(`No matching draft to approve: ${key}`);
@@ -137,17 +139,10 @@ export function openTranslationCatalog(path) {
   return {
     entries,
     saveDrafts: (units, locale, rows) => write(units, locale, rows),
-    saveNewDrafts: (units, locale, rows) => write(units, locale, rows, 'new'),
-    approve: (units, locale, rows) => write(units, locale, rows, 'approve'),
-    approved: (units, locale) => approvedTranslations(entries(units, locale)),
-    snapshot: (units) => transaction(() => Object.fromEntries(
-      translationLocales.map(locale => [locale, entries(units, locale)]),
-    )),
+    approve: (units, locale, rows) => write(units, locale, rows, true),
+    approved: (units, locale) => Object.fromEntries(entries(units, locale)
+      .filter(row => row.status === 'approved')
+      .map(({ key, revision, translation }) => [key, { revision, translation }])),
     close: () => db.close(),
   };
-}
-
-export function approvedTranslations(rows) {
-  return Object.fromEntries(rows.filter(row => row.status === 'approved')
-    .map(({ key, revision, translation }) => [key, { revision, translation }]));
 }
