@@ -3,16 +3,6 @@
   "notices": [
     {
       "eventId": "chiikawa-sushi-kawagoe-2026",
-      "visitOn": "2026-12-24",
-      "status": "required",
-      "sourceUrl": "https://x.com/chiikawa_popup/status/2133507776601067710",
-      "postedAt": "2026-12-17T19:21:07+09:00",
-      "officialPage": "https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/index.html",
-      "previousDayAt": "19:00",
-      "laterSlotMinutes": 60
-    },
-    {
-      "eventId": "chiikawa-sushi-kawagoe-2026",
       "visitOn": "2026-12-25",
       "status": "required",
       "sourceUrl": "https://x.com/chiikawa_popup/status/2133507776601067710",
@@ -178,16 +168,6 @@
       "sourceUrl": "https://x.com/chiikawa_popup/status/2133507776601067710",
       "postedAt": "2026-12-17T19:21:07+09:00",
       "officialPage": "https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/index.html",
-      "previousDayAt": "19:00",
-      "laterSlotMinutes": 60
-    },
-    {
-      "eventId": "chiikawa-sushi-kyoto-takashimaya-2026",
-      "visitOn": "2026-12-24",
-      "status": "required",
-      "sourceUrl": "https://x.com/chiikawa_popup/status/2133853793586467213",
-      "postedAt": "2026-12-18T18:16:04+09:00",
-      "officialPage": "https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kyoto_tk/index.html",
       "previousDayAt": "19:00",
       "laterSlotMinutes": 60
     },
