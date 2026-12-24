@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-19",
+  "updatedOn": "2026-12-24",
   "notices": {
     "chiikawa-land-sapporo": {
       "badge": {
@@ -77,6 +77,12 @@
       "pen": {
         "announcedOn": "2026-12-19",
         "url": "https://x.com/chiikawa_land/status/2134141272554340792"
+      }
+    },
+    "chiikawa-clinic-tokyo-2026": {
+      "pen": {
+        "announcedOn": "2026-12-24",
+        "url": "https://x.com/kiddyevent/status/2135982085009723558"
       }
     }
   }
