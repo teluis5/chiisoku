@@ -14,6 +14,8 @@ Node.js 22.12 以上で `npm ci`、`npm run dev`。公開先は Cloudflare Worke
 
 コード・公開データ・記事・自動化を変更したら、公開前に独立レビューを行う。手順は [ちいそくの独立レビュー手順](docs/independent-review-process.md) を参照。Codex向けのプロジェクト指示はローカルの `AGENTS.md` にある。
 
+訳文の登録・確認・書き出しには [多言語対応の翻訳管理](docs/multilingual.md) を参照。
+
 ## カレンダーと通知
 
 発売・イベント予定は `src/data/events.ts` に追加し、`category` に `発売` または `イベント` を指定する。`start` と `end` は日本時間の暦日（YYYY-MM-DD）で、終了日を含む。ニュースとイベントは `/feed.json` に出力され、通知 Worker が定期的に参照する。
