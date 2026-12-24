@@ -1,4 +1,4 @@
-import { admissionLabel } from './ticket-reminder-dates.js';
+import { admissionLabel, nextCalendarDate } from './ticket-reminder-dates.js';
 import { watchChoice, matchesWatchChoice } from './ticket-watch-choice.js';
 import type { ApplicationPeriod } from './ticket-application-periods';
 import { individualStarts, upcomingNotificationTimes, notificationDayLabels, noNotificationTime } from './ticket-notification-times';
@@ -24,13 +24,15 @@ export type NavigatorEvent = {
   freeEntryFrom?: Record<string, string>;
   periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
 };
+export const admissionFilters = { all: 'すべての入場分', today: '今日の入場分', tomorrow: '明日の入場分' } as const;
 export type Filters = {
+  admission: keyof typeof admissionFilters;
   day: string; mode: 'reception' | 'visit'; region: string; series: string; required: boolean;
 };
 type Row = {
   event: NavigatorEvent; status?: TicketStatus; reception?: Reception;
   relevant: Reception[]; time: number; distance?: number;
-  hasObservedSlot?: boolean;
+  hasObservedSlot?: boolean; filteredVisit?: string;
 };
 
 const labels: Record<TicketStatus, string> = {
@@ -68,7 +70,16 @@ const timestamp = (r: Reception) => {
   return Number.isFinite(value) ? value : Infinity;
 };
 
-export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coordinates): Row[] {
+export function filteredVisitDay(filters: Filters, today: string) {
+  if (filters.mode !== 'reception') return undefined;
+  if (filters.admission === 'today') return today;
+  if (filters.admission === 'tomorrow') return nextCalendarDate(today);
+}
+
+export function rowsFor(events: NavigatorEvent[], filters: Filters, today: string, origin?: Coordinates): Row[] {
+  const filteredVisit = filteredVisitDay(filters, today);
+  if (filteredVisit && filteredVisit < filters.day) return [];
+  const receptionDayStart = Date.parse(filters.day + 'T00:00:00+09:00');
   const rows: Row[] = [];
   const selectedSeries = ticketSeriesKey(filters.series);
   for (const event of events) {
@@ -77,10 +88,14 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, origin?: Coo
     if (selectedSeries && selectedSeries !== ticketSeriesKey(event.series)
       && !event.relatedSeries?.some(series => ticketSeriesKey(series) === selectedSeries)) continue;
     if (filters.mode === 'reception') {
+      if (filteredVisit && event.periods.some(period => period.start <= filteredVisit && filteredVisit <= period.end
+        && (period.status === 'free' || period.status === 'closed'))) continue;
       for (const reception of event.receptions.filter(item => item.day === filters.day
         || (item.lastReceptionDay && item.day < filters.day && filters.day <= item.lastReceptionDay))) {
+        if (filteredVisit && (!reception.visit || filteredVisit < reception.visit || filteredVisit > (reception.visitEnd ?? reception.visit)
+          || receptionDeadline(reception, filteredVisit) <= receptionDayStart)) continue;
         const time = reception.day === filters.day ? timestamp(reception) : Infinity;
-        rows.push({ event, reception, relevant: [reception], time });
+        rows.push({ event, reception, relevant: [reception], time, filteredVisit });
       }
       continue;
     }
@@ -187,7 +202,7 @@ export function ticketWatchButton(id: string, until: number, title: string, visi
 function renderCard(row: Row, filters: Filters, now: number, next: number, useDistance: boolean, displayDay?: string) {
   const { event, reception, status, relevant } = row;
   const eventTitle = ticketEventTitle(event);
-  const visitDay = reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day;
+  const visitDay = row.filteredVisit ?? (reception ? (reception.visitEnd && reception.visitEnd !== reception.visit ? undefined : reception.visit) : filters.day);
   const matchingLink = visitDay && event.collectedLinkPeriods?.some(period => period.start <= visitDay && period.end >= visitDay);
   const href = '/tickets/#event=' + encodeURIComponent(event.id) + (visitDay ? '&visit=' + encodeURIComponent(visitDay) : '');
   const ongoing = reception?.lastReceptionDay && reception.day < filters.day;
@@ -210,7 +225,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const top = status
     ? `<span class="ticket-state ${status}">${escape(status === 'required' ? (freeEntryFrom ? `${freeEntryFrom}から整理券不要` : event.admissionLabel ?? labels[status]) : status === 'unknown' && row.hasObservedSlot ? 'LINEで入場枠を確認' : labels[status])}</span>`
     : `<span class="ticket-time">${receptionHeading}</span><span class="ticket-hint">${escape(badge ?? '')}</span>`;
-  const admission = reception ? admissionLabel(reception.visit, reception.visitEnd, displayDay, reception.day) : '';
+  const admission = reception ? admissionLabel(visitDay ?? reception.visit, visitDay ?? reception.visitEnd, displayDay, reception.day) : '';
   const entry = reception ? (reception.slot ? fact('入場枠', reception.slot) : '') : fact('入場日', dateLabel(filters.day));
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
   const action = status === 'free' || status === 'closed'
@@ -249,7 +264,7 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
 }
 
 export function renderResults(events: NavigatorEvent[], filters: Filters, today: string, now: number, origin?: Coordinates, relativeDates = true) {
-  const rows = rowsFor(events, filters, origin);
+  const rows = rowsFor(events, filters, today, origin);
   const next = filters.mode === 'reception' && filters.day === today
     ? Math.min(...rows.flatMap(row => row.reception && !row.reception.conditional && timestamp(row.reception) > now
       ? [timestamp(row.reception)] : []))

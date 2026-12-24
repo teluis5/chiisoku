@@ -4,7 +4,7 @@ import TicketDialog from '../../components/TicketDialog.astro';
 import Layout from '../../layouts/Layout.astro';
 import { outingRegions } from '../../data/outing-regions';
 import { getNavigatorEventsWithNotificationControls } from '../../data/ticket-notification-schedule';
-import { dateLabel, renderResults, ticketSeriesKey, ticketSeriesLabel } from '../../data/ticket-navigator-view';
+import { admissionFilters, dateLabel, renderResults, ticketSeriesKey, ticketSeriesLabel } from '../../data/ticket-navigator-view';
 import { japanDate } from '../../data/event-title';
 import { nextCalendarDate } from '../../data/ticket-reminder-dates.js';
 import { venueLocationAttribution } from '../../data/venue-locations';
@@ -14,7 +14,7 @@ const now = new Date();
 const today = japanDate(now);
 const dates = [today, nextCalendarDate(today), nextCalendarDate(nextCalendarDate(today))];
 const events = getNavigatorEventsWithNotificationControls(today);
-const initial = renderResults(events, { day: today, mode: 'reception', region: '', series: '', required: false }, today, now.getTime(), undefined, false);
+const initial = renderResults(events, { day: today, mode: 'reception', admission: 'all', region: '', series: '', required: false }, today, now.getTime(), undefined, false);
 const pinned = ['ちいかわクリニック', 'ちいかわ寿司', 'ちいぽけ', 'POP UP STORE', '撮影会'];
 const series = Array.from(new Set(events.flatMap(event => [event.series, ...(event.relatedSeries ?? [])].map(ticketSeriesKey)))).sort((a, b) =>
   (pinned.includes(a) ? pinned.indexOf(a) : pinned.length) - (pinned.includes(b) ? pinned.indexOf(b) : pinned.length) || a.localeCompare(b, 'ja')
@@ -72,6 +72,11 @@ const json = JSON.stringify(events).replace(/</g, '\\u003c');
       <form method="dialog"><button type="submit">閉じる</button></form>
     </dialog>
     <section id="ticket-results" role="tabpanel" aria-labelledby="ticket-day-0">
+      <div class="ticket-admission-filters" role="group" aria-label="入場分で絞り込む" hidden>
+        {Object.entries(admissionFilters).map(([value, label]) =>
+          <button type="button" data-admission-filter={value} aria-pressed={value === 'all' ? 'true' : 'false'} aria-controls="ticket-list" disabled>{label}</button>
+        )}
+      </div>
       <div class="ticket-result-toolbar">
         <h2 id="ticket-result-title">今日の受付予定 <span>{initial.count}件</span></h2>
         <div class="ticket-sort">

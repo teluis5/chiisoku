@@ -4,7 +4,7 @@ import { watchChoice, matchesWatchChoice } from '../data/ticket-watch-choice.js'
 import { individualStarts } from '../data/ticket-notification-times';
 import { showNotificationTimes } from './ticket-notification-times';
 import { createTicketPreferences } from './ticket-preferences';
-import { choiceHint, dateLabel, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
+import { admissionFilters, choiceHint, dateLabel, filteredVisitDay, fullDateLabel, renderResults, rowsFor, ticketSeriesKey, ticketWatchDeadline, ticketWatchLabel, type Filters, type NavigatorEvent } from '../data/ticket-navigator-view';
 
 type SortOrder = 'near' | 'time';
 
@@ -33,6 +33,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const date = find<HTMLInputElement>('#ticket-date');
   const region = find<HTMLSelectElement>('#ticket-region');
   const results = find<HTMLElement>('#ticket-results');
+  const admissionGroup = find<HTMLElement>('.ticket-admission-filters');
+  const admissionButtons = [...admissionGroup.querySelectorAll<HTMLButtonElement>('button')];
   const only = find<HTMLInputElement>('#ticket-only');
   const title = find<HTMLHeadingElement>('#ticket-result-title');
   const count = find<HTMLElement>('#ticket-count');
@@ -52,7 +54,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   const addDays = (value: string, delta: number) =>
     new Date(Date.parse(value + 'T00:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
   let today = japanDate();
-  let filters: Filters = { day: today, mode: 'reception', region: '', series: '', required: false };
+  let filters: Filters = { day: today, mode: 'reception', admission: 'all', region: '', series: '', required: false };
   const firstDay = (mode: Filters['mode']) => mode === 'visit' ? today : events.reduce((earliest, event) => {
     if (event.end < today) return earliest;
     return event.receptions.reduce((first, item) => item.day < first ? item.day : first, earliest);
@@ -65,7 +67,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       const savedRegion = [...region.options].some(option => option.value === saved.region)
         ? saved.region : outingRegionFor(saved.region) ?? '';
       const minimum = firstDay(saved.mode);
-      filters = { day: saved.day >= minimum ? saved.day : today, mode: saved.mode, region: savedRegion, series: ticketSeriesKey(saved.series), required: saved.required };
+      const admission = Object.hasOwn(admissionFilters, saved.admission) ? saved.admission : 'all';
+      filters = { admission, day: saved.day >= minimum ? saved.day : today, mode: saved.mode, region: savedRegion, series: ticketSeriesKey(saved.series), required: saved.required };
       if (saved.sort === 'time') sort = 'time';
     }
   }
@@ -205,6 +208,9 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     only.checked = filters.required;
     const visit = filters.mode === 'visit';
     find('#ticket-only-label').hidden = !visit;
+    admissionGroup.hidden = visit;
+    for (const button of admissionButtons) button.setAttribute('aria-pressed', String(button.dataset.admissionFilter === filters.admission));
+    const admissionDay = filteredVisitDay(filters, today);
     for (const [index, tab] of tabs.entries()) {
       const day = immediate ? addDays(today, index) : addDays(filters.day, index - 1);
       tab.dataset.ticketDay = day;
@@ -225,7 +231,7 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
     const dateName = immediate ? dayNames[tabs.findIndex(tab => tab.dataset.ticketDay === filters.day)] : dateLabel(filters.day);
     const label = dateName + (visit ? 'の入場案内' : 'の受付予定');
     const quantity = result.count + (visit ? '件の会場案内' : '件');
-    const countLabel = label + '、' + quantity;
+    const countLabel = [label, admissionDay && admissionFilters[filters.admission], quantity].filter(Boolean).join('、');
     if (count.textContent !== countLabel) {
       title.replaceChildren(label + ' ', Object.assign(document.createElement('span'), { textContent: result.count + '件' }));
       count.textContent = countLabel;
@@ -247,11 +253,14 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
       listMarkup = result.markup;
     } else updateNotificationButtons();
     empty.hidden = result.count > 0;
-    empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。' : 'この日に該当する受付開始予定の掲載はありません。';
-    clear.hidden = !filters.region && !filters.series && !(visit && filters.required);
+    empty.querySelector('p')!.textContent = visit ? 'この日に該当する会場案内の掲載はありません。'
+      : admissionDay ? dateLabel(filters.day) + 'の受付予定に、' + admissionFilters[filters.admission] + 'の掲載はありません。'
+      : 'この日に該当する受付開始予定の掲載はありません。';
+    clear.hidden = !filters.region && !filters.series && !(visit && filters.required) && !admissionDay;
     const visitCount = !visit && filters.series === 'ちいかわクリニック'
-      ? rowsFor(events, { ...filters, mode: 'visit' }).length : 0;
-    const visitLabel = visitCount ? '来場日で見る（' + visitCount + '会場）' : '来場日で見る';
+      ? rowsFor(events, { ...filters, day: admissionDay ?? filters.day, mode: 'visit' }, today).length : 0;
+    const visitAction = admissionDay ? dateLabel(admissionDay) + 'の来場案内を見る' : '来場日で見る';
+    const visitLabel = visitCount ? visitAction + '（' + visitCount + '会場）' : visitAction;
     otherMode.textContent = visit ? '受付日で見る' : visitLabel;
     visitPreview.hidden = !result.count || visitCount <= result.count;
     if (!visitPreview.hidden) visitPreview.textContent = visitLabel;
@@ -321,6 +330,8 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   date.addEventListener('click', () => { try { date.showPicker?.(); } catch { /* native date control stays available */ } });
   region.addEventListener('change', () => setHeaderFilters({ region: region.value }));
   only.addEventListener('change', () => setFilters({ required: only.checked }));
+  for (const button of admissionButtons) button.addEventListener('click', () =>
+    setFilters({ admission: button.dataset.admissionFilter as Filters['admission'] }));
   for (const mode of modes) mode.addEventListener('click', () => setHeaderFilters({ mode: mode.dataset.ticketMode === 'visit' ? 'visit' : 'reception' }));
   for (const chip of chips) chip.addEventListener('click', () => {
     const label = chip.dataset.ticketSeries!;
@@ -330,11 +341,11 @@ function setup(root: HTMLElement, events: NavigatorEvent[]) {
   });
   seriesOpen.addEventListener('click', () => dialog.showModal());
   clear.addEventListener('click', () => {
-    setFilters({ region: '', series: '', required: false });
+    setFilters({ region: '', series: '', required: false, admission: 'all' });
     find<HTMLButtonElement>('.ticket-chip-row [data-ticket-series=""]').focus();
   });
   const switchView = () => {
-    setHeaderFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit' });
+    setHeaderFilters({ mode: filters.mode === 'visit' ? 'reception' : 'visit', day: filteredVisitDay(filters, today) ?? filters.day });
     modes.find(mode => mode.dataset.ticketMode === filters.mode)?.focus();
   };
   otherMode.addEventListener('click', switchView);
