@@ -1,5 +1,5 @@
-import data from './collected-ticket-links.json';
-import { getTicketStatus, type CalendarEvent } from './events';
+import data from './collected-ticket-links.json' with { type: 'json' };
+import { getTicketStatus, type CalendarEvent } from './events.ts';
 import { nextCalendarDate } from './ticket-reminder-dates.js';
 
 export type CollectedTicketLink = { start: string; end: string; url: string };

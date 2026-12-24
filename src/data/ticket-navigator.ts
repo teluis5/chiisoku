@@ -8,7 +8,7 @@ import { clinicSecondReleaseReservations, getEventXTicketNotices, getTicketStatu
 import { shops } from './shops';
 import { getVenueCoordinates } from './venue-locations';
 import reminders from './ticket-reminders.json';
-import { isTicketReminderDay } from './ticket-reminder-dates.js';
+import { reminderReceptions } from './ticket-reminders';
 import type { NavigatorEvent, Reception } from './ticket-navigator-view';
 
 function storeReceptionNote(entry: StoreEntryEvent['storeEntry']) {
@@ -48,7 +48,6 @@ const announcedPopups = new Map([
   ['nara-popup-2026', '2026-12-18'],
 ]);
 const naraTicketSource = 'https://x.com/chiikawa_popup/status/2133054862615355424';
-const clock = (hour: number, minute: number) => `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 const jstDateAt = (day: string, at: string) => day + 'T' + at + ':00+09:00';
 function previousDay(day: string, days = 1) {
   return new Date(Date.parse(day + 'T00:00:00Z') - days * 86400000).toISOString().slice(0, 10);
@@ -65,14 +64,9 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
     for (let day = period.start; day <= period.end; day = new Date(Date.parse(day + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10)) {
       if (day < today) continue;
       const eve = previousDay(day);
-      if (reminder && isTicketReminderDay(event.id, eve, reminder.firstReminderDate, reminder.lastReminderDate)) {
-        for (const slot of reminder.entryRules.slots) {
-          if (slot.useReminderTime) {
-            push(eve, clock(reminder.hour, reminder.minute), day, 'LINE整理券', { slot: slot.entry, notify: true });
-          } else if (slot.application) {
-            push(day, '', day, 'LINE整理券', { slot: slot.entry, note: slot.application });
-          }
-        }
+      const slots = reminderReceptions(reminder, day);
+      if (slots.length) {
+        result.push(...slots);
       } else if (announcedFrom && day >= announcedFrom && day <= '2026-12-20') {
         const sourceUrl = event.id === 'nara-popup-2026' ? naraTicketSource : undefined;
         const notify = sourceUrl ? false : undefined;

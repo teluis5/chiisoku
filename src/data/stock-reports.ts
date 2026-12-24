@@ -1,5 +1,5 @@
 import { shopIndex } from './shops.ts';
-import stockData from './stock-reports.json';
+import stockData from './stock-reports.json' with { type: 'json' };
 
 export type StockStatus = 'restock-announced' | 'restock-confirmed' | 'sold-out-reported';
 
@@ -129,7 +129,7 @@ export function getStockReportsForStore(storeId: string): StockReport[] {
   return stockReports.filter((report) => report.storeId === storeId);
 }
 
-function normalizeProductName(name: string): string {
+export function normalizeProductName(name: string): string {
   return name.normalize('NFKC').replace(/\s+/gu, ' ').trim();
 }
 

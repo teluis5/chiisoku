@@ -1,6 +1,6 @@
-import data from './line-ticket-observations.json';
-import venues from './line-ticket-venues.json';
-import { getTicketStatus, type CalendarEvent } from './events';
+import data from './line-ticket-observations.json' with { type: 'json' };
+import venues from './line-ticket-venues.json' with { type: 'json' };
+import { getTicketStatus, type CalendarEvent } from './events.ts';
 import type { Reception } from './ticket-navigator-view';
 
 type LineSlot = { slot: string; startsAt?: string };
