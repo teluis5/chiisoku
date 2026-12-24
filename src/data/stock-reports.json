@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T06:00:07+09:00",
+  "updatedAt": "2026-12-24T21:00:07+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2135718097944486190",
@@ -3845,10 +3845,10 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-23T20:53:28+09:00",
+      "reportedAt": "2026-12-24T20:44:10+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2135705344093646976",
+      "sourceUrl": "https://x.com/kiddyevent/status/2136065391390781693",
       "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
@@ -3859,19 +3859,11 @@
       "soldOutProducts": []
     },
     "chiikawa-clinic-sapporo-2026": {
-      "reportedAt": "2026-12-18T09:42:18+09:00",
-      "timing": "開店前",
+      "reportedAt": "2026-12-24T09:36:25+09:00",
+      "timing": "開店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2133724500818903344",
-      "soldOutProducts": [
-        "3枚セットタオル",
-        "GPSBOX ナースになっちゃった・・・！お助けフィギュアコレクションvol.1",
-        "ダイカットマスキングテープ",
-        "リール付きキーケース",
-        "歯なみんなのマスコット（うさぎ）",
-        "歯なみんなのマスコット（モモンガ）",
-        "歯なみんなのマスコット（ラッコ）"
-      ]
+      "sourceUrl": "https://x.com/kiddyevent/status/2135897346823401828",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-nagoya-2026": {
       "reportedAt": "2026-12-20T09:51:28+09:00",
@@ -4427,6 +4419,23 @@
           "レントゲンなレンチキュラーキーホルダー"
         ],
         "partial": true
+      }
+    ],
+    "chiikawa-clinic-sapporo-2026": [
+      {
+        "reportedAt": "2026-12-18T09:42:18+09:00",
+        "timing": "開店前",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2133724500818903344",
+        "soldOutProducts": [
+          "3枚セットタオル",
+          "GPSBOX ナースになっちゃった・・・！お助けフィギュアコレクションvol.1",
+          "ダイカットマスキングテープ",
+          "リール付きキーケース",
+          "歯なみんなのマスコット（うさぎ）",
+          "歯なみんなのマスコット（モモンガ）",
+          "歯なみんなのマスコット（ラッコ）"
+        ]
       }
     ]
   },
@@ -5314,6 +5323,12 @@
     }
   ],
   "storeNotices": [
+    {
+      "storeId": "chiikawa-land-solamachi",
+      "kind": "entry-ended",
+      "announcedAt": "2026-12-24T20:49:22+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2136066699610976352"
+    },
     {
       "storeId": "chiikawa-land-ikebukuro",
       "kind": "entry-ended",
