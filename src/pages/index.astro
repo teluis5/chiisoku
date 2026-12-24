@@ -7,8 +7,6 @@ import LatestNews from '../components/LatestNews.astro';
 import HomeFeatures from '../components/HomeFeatures.astro';
 import WeeklyOutings from '../components/WeeklyOutings.astro';
 import '@fontsource/allura/latin-400.css';
-import '@fontsource/shippori-mincho/700.css';
-import '@fontsource/zen-maru-gothic/700.css';
 const discovery = [
   { href:'/tickets/', icon:'/home-icons/ticket.webp', label:'整理券' },
   { href:'/popup/', icon:'/home-icons/popup.webp', label:'ポップアップ' },
@@ -48,8 +46,8 @@ const discovery = [
   :global(body:has(.home-page) .site-header) { background: var(--paper) !important; border: none }
   :global(body:has(.home-page) .mobile-bar a[aria-current=page]) { background: transparent; box-shadow: inset 0 2px #bf6171; border-radius: 0 }
   .home-page {
-    --round: 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;
-    --serif: 'Shippori Mincho','Yu Mincho',serif;
+    --round: 'Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+    --serif: 'Yu Mincho','Hiragino Mincho ProN',serif;
     --hero-height: 270px;
     max-width: 1050px; padding-top: 18px;
   }
