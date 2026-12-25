@@ -37,6 +37,18 @@ test('only published batches are translated and changes to numbers are rejected'
   assert.equal(calls, 1);
 });
 
+test('edition brackets in article titles survive translation without HTML', async () => {
+  const env = {
+    ASSETS: { fetch: async () => Response.json(['＜第5弾＞ 1月17日まで']) },
+    AI: { run: async (_, input) => {
+      assert.deepEqual(JSON.parse(input.messages[1].content), ['【第5弾】 1月17日まで']);
+      return { response: { translations: ['<Edition 5> Until 1/17'] } };
+    } },
+  };
+  const result = await worker.fetch(new Request(endpoint), env, {});
+  assert.deepEqual(await result.json(), ['【Edition 5】 Until 1/17']);
+});
+
 test('a missing or invalid translation does not replace the original with unverified data', async () => {
   const env = { ASSETS: { fetch: async () => Response.json(['入場案内']) },
     AI: { run: async () => ({ response: { translations: [] } }) } };

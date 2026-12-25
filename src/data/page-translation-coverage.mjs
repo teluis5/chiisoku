@@ -167,7 +167,8 @@ export function writePageTranslations(dir, pages) {
     function flush() {
       if (!batch.length) return;
       const payload = JSON.stringify(batch);
-      const hash = digest(payload);
+      // Invalidate previously cached failures for titles with edition brackets.
+      const hash = digest(/[＜＞<>]/u.test(payload) ? 'brackets-v2:' + payload : payload);
       const file = new URL(hash + '.json', folder);
       if (!existsSync(file)) writeFileSync(file, payload);
       batches.push([hash, batch]);
