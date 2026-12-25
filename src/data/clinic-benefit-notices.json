@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-12-24",
+  "updatedOn": "2026-12-25",
   "notices": {
     "chiikawa-land-sapporo": {
       "badge": {
@@ -19,6 +19,10 @@
       "badge": {
         "announcedOn": "2026-12-13",
         "url": "https://x.com/chiikawa_land/status/2131944422346776921"
+      },
+      "card": {
+        "announcedOn": "2026-12-25",
+        "url": "https://x.com/chiikawa_land/status/2136426075404304427"
       }
     },
     "chiikawa-land-shinjuku": {
