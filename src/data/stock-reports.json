@@ -1,6 +1,79 @@
 {
-  "updatedAt": "2026-12-25T06:00:06+09:00",
+  "updatedAt": "2026-12-25T08:00:05+09:00",
   "reports": [
+    {
+      "id": "mogumogu-kamakura-sold-out-reported-2136233805526790323",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-25T07:53:23+09:00",
+      "storeId": "mogumogu-kamakura",
+      "storeName": "ちいかわもぐもぐ本舗 鎌倉店",
+      "region": "関東",
+      "products": [
+        "おいしい季節のシャカシャカキーホルダーくりまんじゅう"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2136233805526790323"
+    },
+    {
+      "id": "mogumogu-kamakura-restock-announced-2136233728896872932",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-25T07:53:04+09:00",
+      "storeId": "mogumogu-kamakura",
+      "storeName": "ちいかわもぐもぐ本舗 鎌倉店",
+      "region": "関東",
+      "products": [
+        "天削箸和装なうさぎ"
+      ],
+      "note": "公式Xで2026-12-25の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2136233728896872932",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-25"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2136233642590720425",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-25T07:52:44+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "ちいかわもぐもぐ本舗 京都伏見店",
+      "region": "関西",
+      "products": [
+        "焼きかま（くりまんじゅう）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2136233642590720425"
+    },
+    {
+      "id": "mogumogu-otaru-sold-out-reported-2136233451397485031",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-25T07:51:58+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "小樽限定 レトロなマスコット (くりまんじゅう)"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2136233451397485031"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2136233210677957016",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-25T07:51:01+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "金ピカお守り 和装なくりまんじゅうとシーサー",
+        "和装なみんな パタパタメモ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2136233210677957016"
+    },
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2136079627898814571",
       "status": "sold-out-reported",
@@ -57,6 +130,21 @@
       "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
       "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
       "sourceUrl": "https://x.com/chiikawamgmg/status/2135874983444545568"
+    },
+    {
+      "id": "mogumogu-fushimi-sold-out-reported-2135874750341898627",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-24T08:06:37+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "ちいかわもぐもぐ本舗 京都伏見店",
+      "region": "関西",
+      "products": [
+        "ふくれジャガード ワイヤーポーチ ハチワレ",
+        "伏見店限定 伏見稲荷なぬいぐるみ （ラッコ　古本屋）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2135874750341898627"
     },
     {
       "id": "mogumogu-kawagoe-restock-announced-2135874545622151529",
