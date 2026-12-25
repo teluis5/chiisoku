@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T23:59:29+09:00",
+  "updatedAt": "2026-12-26T06:00:05+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2136431556617183364",
@@ -9325,10 +9325,10 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-25T10:01:49+09:00",
-      "timing": "開店時",
+      "reportedAt": "2026-12-25T21:18:53+09:00",
+      "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2136266126904762870",
+      "sourceUrl": "https://x.com/kiddyevent/status/2136436516700455125",
       "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
