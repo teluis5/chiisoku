@@ -83,7 +83,6 @@ type ReleaseProduct = {
   price: string;
   description: string;
   sales: readonly SalesListing[];
-  mercariKeyword?: string;
 };
 
 const pocketSales = [
@@ -108,31 +107,26 @@ const sevenSales = [
 export const releaseProducts: readonly ReleaseProduct[] = [
   {
     id: 'snow-mascot', series: 'snow-white', name: '白雪姫なマスコット', category: 'マスコット',
-    mercariKeyword: 'ちいぽけ 白雪姫 マスコット',
     date: '2026-12-19', price: '各2,200円', description: '白雪姫をモチーフにした衣装のマスコット。全7種です。',
     sales: pocketSales,
   },
   {
     id: 'circus-stand', series: 'circus', name: 'サーカスなトレーディングアクリルスタンド', category: '雑貨',
-    mercariKeyword: 'ちいぽけ サーカス アクリルスタンド',
     date: '2026-12-19', price: '単品495円／BOX 3,465円', description: 'サーカス衣装のアクリルスタンド。全7種で、単品はランダムです。',
     sales: pocketSales,
   },
   {
     id: 'snow-mug', series: 'snow-white', name: '白雪姫なりんごのマグカップ', category: '食器',
-    mercariKeyword: 'ちいぽけ 白雪姫 マグカップ',
     date: '2026-12-19', price: '各2,200円', description: 'りんごをモチーフにしたマグカップ。全3種です。',
     sales: pocketSales,
   },
   {
     id: 'snow-badge', series: 'snow-white', name: '白雪姫なトレーディング刺繍缶バッジ', category: '雑貨',
-    mercariKeyword: 'ちいぽけ 白雪姫 刺繍缶バッジ',
     date: '2026-12-19', price: '単品385円／BOX 2,695円', description: '白雪姫モチーフの刺繍缶バッジ。全7種で、単品はランダムです。',
     sales: pocketSales,
   },
   {
     id: 'circus-file', series: 'circus', name: 'サーカスなクリアファイル', category: '文具',
-    mercariKeyword: 'ちいぽけ サーカス クリアファイル',
     date: '2026-12-19', price: '440円', description: 'サーカスモチーフのイラストを使ったクリアファイルです。',
     sales: pocketSales,
   },
@@ -143,13 +137,11 @@ export const releaseProducts: readonly ReleaseProduct[] = [
   },
   {
     id: 'nagoya-momonga', series: 'bakery-nagoya', name: 'スタッフさんなマスコット（モモンガ）', category: 'マスコット',
-    mercariKeyword: 'ちいかわベーカリー スタッフ モモンガ マスコット',
     date: '2026-12-11', dateLabel: '名古屋会場で販売開始', price: '2,200円', description: 'ベーカリースタッフの制服を着たモモンガのマスコットです。',
     sales: bakerySales,
   },
   {
     id: 'nagoya-sand', series: 'bakery-nagoya', name: 'サンドなマスコット（ハチワレ）', category: 'マスコット',
-    mercariKeyword: 'ちいかわベーカリー サンド ハチワレ マスコット',
     date: '2026-12-11', dateLabel: '名古屋会場で販売開始', price: '2,200円', description: 'ハチワレがパンに挟まれたデザインのマスコットです。',
     sales: bakerySales,
   },
@@ -165,19 +157,16 @@ export const releaseProducts: readonly ReleaseProduct[] = [
   },
   {
     id: 'clinic-mascot', series: 'clinic', name: 'ナースなマスコット', category: 'マスコット',
-    mercariKeyword: 'ちいかわクリニック ナース マスコット',
     date: '2026-11-27', price: '1,650円〜', description: '全12種。ちいかわ・ハチワレ・うさぎなど9種は各1,980円、オデとポシェットの鎧さんは各1,870円、カブトムシは1,650円です。',
     sales: clinicSales,
   },
   {
     id: 'clinic-xray-pouch', series: 'clinic', name: 'ぬいぐるみも入る！レントゲンなクリアポーチ', category: '雑貨',
-    mercariKeyword: 'ちいかわクリニック レントゲン ポーチ',
     date: '2026-11-27', price: '1,430円', description: 'レントゲン写真をモチーフにした、ぬいぐるみを入れられるポーチです。',
     sales: clinicSales,
   },
   {
     id: 'clinic-medicine-pouch', series: 'clinic', name: 'ぬいぐるみも入る！おくすり袋風なポーチ', category: '雑貨',
-    mercariKeyword: 'ちいかわクリニック おくすり袋 ポーチ',
     date: '2026-11-27', price: '1,980円', description: 'おくすり袋をモチーフにした、ぬいぐるみを入れられるポーチです。',
     sales: clinicSales,
   },

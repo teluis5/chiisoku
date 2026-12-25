@@ -3,7 +3,6 @@ import EditorialUpdates from '../../../components/EditorialUpdates.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { guides } from '../../../data/guides';
 import { marketAnnouncements } from '../../../data/market-announcements';
-import { releaseMercariUrl } from '../../../data/mercari-search';
 import { releaseImages } from '../../../data/release-catalog-images';
 import { releaseCatalogChecked, releaseDateLabel, releaseProducts, releaseSeries, salesChannels } from '../../../data/release-catalog';
 
@@ -66,7 +65,6 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
           <ul class="release-grid">
           {products.filter(product => product.series === id).map(product => {
             const image = releaseImages[product.id];
-            const mercariUrl = releaseMercariUrl(product);
             return <li data-product data-sale-channels={product.sales.map(listing => listing.channel).join(' ')} data-release-date={product.date}>
             <details id={product.id}>
               <summary class="release-card">
@@ -77,7 +75,7 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
               <strong>{product.name}</strong>
               <span class="release-price">{product.price}<span>（税込）</span></span>
               <span class="release-tags">{product.sales.map(listing => <span>{salesChannels[listing.channel]}</span>)}</span>
-                <span class="release-open">{mercariUrl ? '販売場所・メルカリ検索' : '販売場所・詳しい情報'}</span>
+                <span class="release-open">販売場所・詳しい情報</span>
               </summary>
               <div class="release-detail">
                 <p>{product.category}　{product.description}</p>
@@ -86,15 +84,6 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
                   <a href={listing.url} data-official>{listing.name} ↗</a>
                   {listing.timing && <p>{listing.timing}</p>}
                 </div>)}
-                {mercariUrl && <div class="release-resale">
-                  <strong>買えなかったときは</strong>
-                  <p>メルカリでは出品者が価格を決めます。種類や個数を確かめて、送料を含めた総額を公式価格と比べてみてください。</p>
-                  <a href={mercariUrl} target="_blank" rel="noopener nofollow"
-                    data-sales-channel="mercari" data-link-position="release_catalog"
-                    aria-label={`${product.name}をメルカリで探す（販売中のみ）`}>
-                    メルカリで探す（販売中のみ）<span aria-hidden="true">↗</span>
-                  </a>
-                </div>}
               </div>
             </details>
             <small class="release-credit">画像出典　<a href={series.source} data-official>{series.credit}</a></small>
@@ -114,7 +103,7 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
     <section class="release-more-info" aria-labelledby="release-announcements">
       <h2 id="release-announcements">公式通販の発売・予約告知</h2>
       <ul>{recentMarketAnnouncements.map(entry => <li><a href={entry.officialUrl} data-official>{entry.title} ↗</a></li>)}</ul>
-      <p><a href="/news/chiikawa-chiipla-bicycle-2026/">ちいプラ 自転車2商品の価格・販売先と買えなかったときの探し方</a></p>
+      <p><a href="/news/chiikawa-chiipla-bicycle-2026/">ちいプラ 自転車2商品の先行予約と発売日</a></p>
       <nav aria-label="関連するグッズ情報">
         <a href="/official-market/">公式通販の再入荷・予約</a>
         <a href="/stock/">店舗別の再入荷・品切れ</a>
@@ -176,10 +165,6 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
   .release-detail div { padding: 10px 0; border-top: 1px dashed var(--line); }
   .release-detail a { display: block; color: var(--pink); font-weight: 700; }
   .release-detail p { margin: 0 0 8px; }
-  .release-detail .release-resale { padding: 12px; background: var(--cream); border: 0; border-radius: 10px; }
-  .release-resale p { margin-top: 4px; font-size: 13px; }
-  .release-resale a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 12px; border: 1px solid; border-radius: 8px; background: #fff; }
-  .release-resale a:hover { text-decoration: underline; }
   .release-grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
   .release-grid li { border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0 10px 8px; gap: 5px; flex-grow: 1; text-decoration: none; line-height: 1.45; }
