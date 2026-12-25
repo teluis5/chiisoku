@@ -17,7 +17,7 @@ function toJstIso(date = new Date()) {
   return jst.toISOString().replace('Z', '+09:00');
 }
 
-async function appendKvLog(kv, key, entry, maxItems = 100) {
+async function appendKvLog(kv, key, entry, maxItems = 500) {
   try {
     const raw = await kv.get(key);
     const list = raw ? JSON.parse(raw) : [];
@@ -56,7 +56,7 @@ export default {
       const kv = env?.CRAWLER_LOG_KV;
       if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
         const key = botType === 'googlebot' ? 'recent:googlebot' : 'recent:ads';
-        ctx.waitUntil(appendKvLog(kv, key, entry, 100));
+        ctx.waitUntil(appendKvLog(kv, key, entry, 500));
       }
     } catch {
       // 計測処理の例外は完全に無視し、本来のレスポンスをそのまま返す
