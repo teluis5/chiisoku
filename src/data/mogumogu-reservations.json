@@ -49,6 +49,45 @@
     "closesAt": "18:00"
   },
   {
+    "store": "mogumogu-kamakura",
+    "source": "https://www.chiikawamogumogu.jp/2026/12/25/post-3024/",
+    "lineUrl": "https://lin.ee/Di0FUyj",
+    "publishedOn": "2026-12-25",
+    "start": "2027-01-12",
+    "end": "2027-01-17",
+    "at": "18:00",
+    "method": "lottery",
+    "opens": "2026-12-28",
+    "closes": "2026-12-31",
+    "closesAt": "18:00"
+  },
+  {
+    "store": "mogumogu-kamakura",
+    "source": "https://www.chiikawamogumogu.jp/2026/12/25/post-3024/",
+    "lineUrl": "https://lin.ee/Di0FUyj",
+    "publishedOn": "2026-12-25",
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "at": "18:00",
+    "method": "lottery",
+    "opens": "2027-01-04",
+    "closes": "2027-01-07",
+    "closesAt": "18:00"
+  },
+  {
+    "store": "mogumogu-kamakura",
+    "source": "https://www.chiikawamogumogu.jp/2026/12/25/post-3024/",
+    "lineUrl": "https://lin.ee/Di0FUyj",
+    "publishedOn": "2026-12-25",
+    "start": "2027-01-25",
+    "end": "2027-01-31",
+    "at": "18:00",
+    "method": "lottery",
+    "opens": "2027-01-11",
+    "closes": "2027-01-14",
+    "closesAt": "18:00"
+  },
+  {
     "store": "mogumogu-kawagoe",
     "source": "https://www.chiikawamogumogu.jp/2026/12/04/post-2863/",
     "lineUrl": "https://lin.ee/Di0FUyj",
