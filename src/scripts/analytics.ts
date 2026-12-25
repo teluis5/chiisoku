@@ -4,7 +4,7 @@ type EventName = 'chiisoku_navigation' | 'ticket_apply_click' | 'official_site_c
   | 'favorite_add' | 'favorite_remove' | 'outing_save' | 'outing_remove'
   | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder'
   | 'ticket_notification_impression' | 'ticket_notification_click' | 'ticket_notification_result'
-  | 'ticket_calendar_add' | 'affiliate_impression' | 'affiliate_click';
+  | 'ticket_calendar_add' | 'affiliate_impression' | 'affiliate_click' | 'mercari_search_click';
 type Fields = { navigation_type?: string; destination_path?: string; link_domain?: string; link_position?: string; item_count?: number; event_id?: string; outcome?: string; sales_channel?: string };
 
 export function track(name: EventName, fields: Fields = {}) {
@@ -23,6 +23,10 @@ export function trackLink(event: MouseEvent) {
   const source = location.pathname;
   if (link.origin !== location.origin) {
     const salesChannel = link.dataset.salesChannel;
+    if (salesChannel === 'mercari' && link.origin === 'https://jp.mercari.com' && link.pathname === '/search') {
+      track('mercari_search_click', { sales_channel: salesChannel, link_position: link.dataset.linkPosition });
+      return;
+    }
     if (salesChannel === 'rakuten' || salesChannel === 'amazon') {
       track('affiliate_click', { sales_channel: salesChannel, link_position: link.dataset.linkPosition });
     }

@@ -1,8 +1,9 @@
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
+import { mercariSearchUrl } from '../../../data/mercari-search';
 
-export const articleIntro = "ちいプラに自転車をテーマにした2商品が登場。公式通販は12月18日11時から先行予約予定で、一般発売は12月25日からです。";
-export const guideMenu = [{ href: "#compare", label: "2商品の違い" }, { href: "#order", label: "予約とお届け" }];
+export const articleIntro = "12月25日発売のちいプラ「ちいかわと自転車」と「ハチワレと自転車」。ハチワレには、自転車のほかに二輪自転車も付いています。";
+export const guideMenu = [{ href: "#compare", label: "2商品の違い" }, { href: "#order", label: "販売先とお届け" }, { href: "#missed", label: "買えなかったときは" }];
 
 <PopupGuide>
 
@@ -19,10 +20,17 @@ export const guideMenu = [{ href: "#compare", label: "2商品の違い" }, { hre
 
 「ちいプラ」は組み立てて作品の場面を再現するプラキットです。2商品のセット内容と価格が異なるので、選ぶ際はそれぞれの商品ページで内容を確認してください。
 
-<h2 id="order">予約とお届け</h2>
+<h2 id="order">販売先とお届け</h2>
 
-ちいかわマーケットでは12月18日（金）11:00から先行予約予定です。両商品とも1会計につき各1個まで、12月25日以降に順次お届けと案内されています。
+ちいかわマーケットでの先行予約は12月18日（金）から。どちらも12月25日（金）以降に順次お届けと案内されています。店頭での取り扱いや発売日は店舗ごとにご確認ください。
 
-ちいかわらんどほかでは12月25日（金）から順次発売予定です。店頭の取り扱いや発売日は店舗ごとに確認してください。
+<h2 id="missed">買えなかったときは</h2>
+
+まずは[上の表にある公式商品ページ](#compare)で在庫を確認してみてください。再入荷を待つ場合は、[ちいかわマーケットの再入荷情報](/official-market/)もチェックできます。
+
+メルカリで探すときは、単品か2点セットか、組み立て済みかを確認しましょう。送料を含めた総額と比べる目安は、ちいかわが税込1,650円、ハチワレが税込1,980円です。
+
+- <a href={mercariSearchUrl('ちいプラ ちいかわと自転車')} target="_blank" rel="noopener nofollow" data-sales-channel="mercari" data-link-position="chiipla_article">「ちいかわと自転車」をメルカリで探す（販売中のみ）↗</a>
+- <a href={mercariSearchUrl('ちいプラ ハチワレと自転車')} target="_blank" rel="noopener nofollow" data-sales-channel="mercari" data-link-position="chiipla_article">「ハチワレと自転車」をメルカリで探す（販売中のみ）↗</a>
 
 </PopupGuide>
