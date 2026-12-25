@@ -1,4 +1,3 @@
-import TicketPeriodSummary from '../../../components/TicketPeriodSummary.astro';
 import TicketEntryRules from '../../../components/TicketEntryRules.astro';
 import PopupGuide from '../../../components/PopupGuide.astro';
 import PopupContents from '../../../components/PopupContents.astro';
@@ -6,7 +5,7 @@ import PopupAction from '../../../components/PopupAction.astro';
 import EventInfo from '../../../components/EventInfo.astro';
 import ArticleNote from '../../../components/ArticleNote.astro';
 
-export const articleIntro = '埼玉県のそごう大宮店7階催事場で2026年12月18日（金）〜2027年1月12日（火）に開催される「ちいかわPOP UP STORE」の会期・営業時間・整理券・購入特典をまとめました。';
+export const articleIntro = '埼玉県のそごう大宮店7階催事場で2026年12月18日（金）〜2027年1月12日（火）に開催される「ちいかわPOP UP STORE」の会期・営業時間・整理券・購入特典をまとめました。12月25日（金）は開店時はデジタル整理券制（店頭配布なし）、13:00からフリー入場に切り替わりました。下の日程表の「要確認」については、12月25日分のみこの最新案内を優先してください。';
 export const articleMenu = [
   { href: '#section-1', label: '開催期間と会場' },
   { href: '#ticket', label: '入場整理券' },
@@ -36,9 +35,17 @@ export const articleMenu = [
 
 <h2 id="ticket">入場整理券</h2>
 
-<TicketPeriodSummary eventId="omiya-popup-2026" />
+12月18日〜20日は整理券の対象日です。12月25日（金）も開店時は整理券制でしたが、13:00からフリー入場に切り替わりました。1月1日は休館日です。その他の日程は最新の公式案内をご確認ください。
 
 [主催者の12月14日の案内](https://x.com/chiikawa_popup/status/2132376852174143696)で、12月18〜20日入場分のLINE整理券が案内されています。12月18日の12:30入場までの枠は、12月17日19:00から受け付けます。最新の入場方法は[そごう大宮店の公式ページ](https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612)でも確認できます。
+
+<ArticleNote title="12月25日（金）の入場方法（12月25日確認）">
+
+[そごう大宮店の公式案内](https://www.sogo-seibu.jp/omiya/topics/chiikawa-2612)により、12月25日は開店からデジタル入場整理券制（店頭での配布なし）、13:00から整理券不要のフリー入場に変更されました。この案内は12月25日のみです。12月26日以降の入場方法は、最新の会場公式案内をご確認ください。
+
+</ArticleNote>
+
+以下の申込み受付時刻・入場回数・有効期限は12月18日〜20日の主催者案内です。12月25日の受付時刻を示すものではありません。
 
 <TicketEntryRules eventId="omiya-popup-2026" />
 
