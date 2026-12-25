@@ -33,6 +33,12 @@ test('encoded home event data contributes its display text but not internal iden
   assert.deepEqual(pageSource(html('ja', markup)).texts, ['催事', '池袋', 'A & B']);
 });
 
+test('search results include the text inserted after a query, without collecting user input', () => {
+  const entries = [{ title: '新着記事', summary: '会場案内', date: '2026-12-26', category: 'イベント' }];
+  assert.deepEqual(pageSource(html('ja', '<input value="検索語">'), entries).texts,
+    ['新着記事', '会場案内', '2026.12.26 イベント']);
+});
+
 test('all new page routes enter the queue and incomplete or stale language sets fail', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'chiisoku-coverage-'));
   const dir = pathToFileURL(root);
@@ -56,6 +62,7 @@ test('all new page routes enter the queue and incomplete or stale language sets 
   }
   put('news/new-article', html('ja', '新しい記事'));
   const first = pageCoverage(dir);
+  assert.throws(() => pageCoverage(dir, false, undefined, true), /Missing language switch/);
   assert.equal(first.missing.length, translationLocales.length);
   assert.throws(() => pageCoverage(dir, true), /Missing translations/);
   const units = translationSources([], [], first.pages);

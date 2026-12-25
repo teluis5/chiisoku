@@ -1,6 +1,11 @@
 export const defaultLocale = 'ja';
 export const translationLocales = Object.freeze(['ko', 'zh-Hans', 'zh-Hant', 'en']);
 
+export function preservesNumbers(source, translation) {
+  const numbers = text => text.normalize('NFKC').replace(/(?<=\d),(?=\d)/g, '').match(/\d+/g)?.map(Number).join(',') ?? '';
+  return numbers(source) === numbers(translation);
+}
+
 // Admission status and application status describe different things.
 export const messages = {
   ja: {

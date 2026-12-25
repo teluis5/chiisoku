@@ -1,3 +1,5 @@
+import { marketLabels } from '../data/market-labels.mjs';
+
 type Listing = {
   title: string;
   product_url: string;
@@ -78,10 +80,9 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
     const [,tone, path] = symbols.find(([pattern]) => pattern.test(title)) ?? [null, 'rose', gift] as const;
     link.dataset.tone = /ハチワレ/.test(title) ? 'sky' : /うさぎ/.test(title) ? 'honey' : /モモンガ/.test(title) ? 'lilac' : tone;
     element.querySelector('path')!.setAttribute('d', path);
-    const conditions = title.match(/(?:【[^】]+】)+$/)?.[0] ?? '';
-    element.querySelector('strong')!.textContent = title.slice(0, title.length - conditions.length) || item.title;
-    const prefix = item.title.match(/^(?:【[^】]+】)+/)?.[0] ?? '';
-    element.querySelector('small')!.textContent = (title === item.title ? '' : prefix) + conditions;
+    const labels = marketLabels(item.title);
+    element.querySelector('strong')!.textContent = labels.name;
+    element.querySelector('small')!.textContent = labels.details;
     const badge = element.querySelector('.badge')!;
     if (item.preorder) badge.textContent = item.order_status === 'confirmed' ? '受注商品' : '予約商品';
     else if (item.restocked_at && Number.isFinite(item.restocked_at)) badge.textContent = clock.format(item.restocked_at) + ' 販売再開を確認';
@@ -97,7 +98,7 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
       button.querySelector('span')!.textContent = String(matches.filter(p => Boolean(p.preorder) === kind).length);
     }
     for (const chip of keywords.querySelectorAll('button')) {
-      chip.setAttribute('aria-pressed', String(normalize(chip.textContent!) === normalize(query.value.trim())));
+      chip.setAttribute('aria-pressed', String(normalize(chip.dataset.word!) === normalize(query.value.trim())));
     }
     clear.hidden = !query.value;
     const current = matches.filter(p => Boolean(p.preorder) === preorders);
@@ -193,6 +194,7 @@ export function setupMarketCatalog(api: string, onHealth: (ready: boolean) => vo
         if (!products.some(p => matchesWord(p.title, normalize(word)))) continue;
         const chip = document.createElement('button');
         chip.type = 'button';
+        chip.dataset.word = word;
         chip.textContent = word;
         chip.addEventListener('click', () => {
           query.value = chip.getAttribute('aria-pressed') === 'true' ? '' : word;

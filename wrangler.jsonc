@@ -2,10 +2,12 @@
   "name": "chiisoku",
   "main": "workers/crawler-logger.js",
   "compatibility_date": "2026-12-17",
+  "ai": { "binding": "AI" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": [
+      "/api/translate/*",
       "/",
       "/ads.txt",
       "/robots.txt",

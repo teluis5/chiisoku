@@ -1,0 +1,62 @@
+---
+import { defaultLocale, translationLocales } from '../data/i18n.mjs';
+const names = { ja: '日本語', ko: '한국어', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', en: 'English' };
+---
+<div class="language-switch" data-language-control hidden>
+  <span aria-hidden="true">🌐</span>
+  <select data-language-switch aria-label="言語 / Language">
+    {[defaultLocale, ...translationLocales].map(code =>
+      <option value={code} lang={code} translate="no">{names[code as keyof typeof names]}</option>
+    )}
+  </select>
+  <span role="status" translate="no" hidden></span>
+</div>
+
+<script>
+  import { startTranslation } from '../scripts/page-translation.mjs';
+  startTranslation(document.querySelector('[data-language-control]'));
+</script>
+
+<style>
+  .language-switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-inline: 4px;
+    color: #703b46;
+  }
+  .language-switch > span:first-child { font-size: 20px; line-height: 1; }
+  select {
+    min-height: 44px;
+    background: transparent;
+    color: inherit;
+    font: 700 13px/1.4 system-ui, sans-serif;
+    border: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 0 2px;
+  }
+  select:focus-visible { outline: 2px solid var(--pink); }
+  [role="status"] {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: max-content;
+    max-width: min(250px, 68vw);
+    padding: 7px 12px;
+    background: #fff;
+    color: #703b46;
+    border: 1px solid #ead6d9;
+    border-radius: 10px;
+    font: 13px/1.5 system-ui, sans-serif;
+    box-shadow: 0 3px 12px #342d2c1a;
+    pointer-events: none;
+  }
+  @media (max-width: 480px) {
+    .language-switch { margin: 0; width: 44px; height: 44px; justify-content: center; }
+    select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
+    .language-switch:focus-within { outline: 2px solid var(--pink); border-radius: 8px; }
+    [role="status"] { right: -36px; }
+  }
+</style>
