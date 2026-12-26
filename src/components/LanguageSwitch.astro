@@ -1,11 +1,12 @@
 ---
 import { defaultLocale, translationLocales } from '../data/i18n.mjs';
 const names = { ja: '日本語', ko: '한국어', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', en: 'English' };
-const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '語言', en: 'Language' };
+const labels = { ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '語言', en: 'Language' };
 ---
 <div class="language-switch" data-language-control hidden>
   <span class="language-icon" aria-hidden="true">🌐</span>
   <span class="language-label" aria-hidden="true" translate="no">
+    <span class="language-hint" lang="en">Language</span>
     {Object.entries(labels).map(([code, text]) => <span lang={code}>{text}</span>)}
   </span>
   <select data-language-switch aria-label="言語 / Language">
@@ -18,7 +19,16 @@ const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '�
 
 <script>
   import { startTranslation } from '../scripts/page-translation.mjs';
-  startTranslation(document.querySelector('[data-language-control]'));
+  const control = document.querySelector('[data-language-control]');
+  const hint = control?.querySelector<HTMLElement>('.language-hint');
+  if (hint) {
+    const preferred = navigator.language.split('-')[0].toLowerCase();
+    if (preferred === 'ko' || preferred === 'zh') {
+      hint.lang = preferred;
+      hint.textContent = preferred === 'ko' ? '한국어' : '中文';
+    }
+  }
+  startTranslation(control);
 </script>
 
 <style>
@@ -32,6 +42,9 @@ const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '�
   }
   .language-icon { font-size: 20px; line-height: 1; }
   .language-label, .language-label span { display: none; }
+  .language-label:lang(ja) { display: block; font: 700 13px/1.4 system-ui, sans-serif; }
+  .language-label:lang(ja) .language-hint { display: inline; }
+  .language-label:lang(ja)::after { content: '▾'; margin-left: 4px; }
   select {
     min-height: 44px;
     background: transparent;
@@ -43,6 +56,9 @@ const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '�
     padding: 0 2px;
   }
   select:focus-visible { outline: 2px solid var(--pink); }
+  .language-switch:lang(ja) { min-height: 44px; gap: 4px; }
+  .language-switch:lang(ja) select { position: absolute; inset: 0; width: 100%; opacity: 0; }
+  .language-switch:focus-within { outline: 2px solid var(--pink); border-radius: 8px; }
   [role="status"] {
     position: absolute;
     top: 100%;
@@ -59,15 +75,14 @@ const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '�
     pointer-events: none;
   }
   @media (max-width: 480px) {
-    .language-switch { margin: 0; width: 56px; height: 44px; flex-direction: column; justify-content: center; gap: 2px; }
-    .language-label { display: block; font: 700 12px/1.2 system-ui, sans-serif; }
-    .language-label:lang(ja) [lang="ja"],
-    .language-label:lang(ko) [lang="ko"],
+    .language-switch, .language-switch:lang(ja) { margin: 0; width: 56px; height: 44px; flex-direction: column; justify-content: center; gap: 2px; }
+    .language-label, .language-label:lang(ja) { display: block; font: 700 12px/1.2 system-ui, sans-serif; }
+    .language-label:lang(ja)::after { content: none; }
+    .language-label:lang(ko) [lang="ko"]:not(.language-hint),
     .language-label:lang(zh-Hans) [lang="zh-Hans"],
     .language-label:lang(zh-Hant) [lang="zh-Hant"],
-    .language-label:lang(en) [lang="en"] { display: inline; }
+    .language-label:lang(en) [lang="en"]:not(.language-hint) { display: inline; }
     select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
-    .language-switch:focus-within { outline: 2px solid var(--pink); border-radius: 8px; }
     [role="status"] { right: -36px; }
   }
 </style>
