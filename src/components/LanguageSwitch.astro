@@ -1,9 +1,13 @@
 ---
 import { defaultLocale, translationLocales } from '../data/i18n.mjs';
 const names = { ja: '日本語', ko: '한국어', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', en: 'English' };
+const labels = { ja: '言語', ko: '언어', 'zh-Hans': '语言', 'zh-Hant': '語言', en: 'Language' };
 ---
 <div class="language-switch" data-language-control hidden>
-  <span aria-hidden="true">🌐</span>
+  <span class="language-icon" aria-hidden="true">🌐</span>
+  <span class="language-label" aria-hidden="true" translate="no">
+    {Object.entries(labels).map(([code, text]) => <span lang={code}>{text}</span>)}
+  </span>
   <select data-language-switch aria-label="言語 / Language">
     {[defaultLocale, ...translationLocales].map(code =>
       <option value={code} lang={code} translate="no">{names[code as keyof typeof names]}</option>
@@ -26,7 +30,8 @@ const names = { ja: '日本語', ko: '한국어', 'zh-Hans': '简体中文', 'zh
     margin-inline: 4px;
     color: #703b46;
   }
-  .language-switch > span:first-child { font-size: 20px; line-height: 1; }
+  .language-icon { font-size: 20px; line-height: 1; }
+  .language-label, .language-label span { display: none; }
   select {
     min-height: 44px;
     background: transparent;
@@ -54,7 +59,13 @@ const names = { ja: '日本語', ko: '한국어', 'zh-Hans': '简体中文', 'zh
     pointer-events: none;
   }
   @media (max-width: 480px) {
-    .language-switch { margin: 0; width: 44px; height: 44px; justify-content: center; }
+    .language-switch { margin: 0; width: 56px; height: 44px; flex-direction: column; justify-content: center; gap: 2px; }
+    .language-label { display: block; font: 700 12px/1.2 system-ui, sans-serif; }
+    .language-label:lang(ja) [lang="ja"],
+    .language-label:lang(ko) [lang="ko"],
+    .language-label:lang(zh-Hans) [lang="zh-Hans"],
+    .language-label:lang(zh-Hant) [lang="zh-Hant"],
+    .language-label:lang(en) [lang="en"] { display: inline; }
     select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; }
     .language-switch:focus-within { outline: 2px solid var(--pink); border-radius: 8px; }
     [role="status"] { right: -36px; }
