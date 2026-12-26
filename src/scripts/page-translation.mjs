@@ -37,6 +37,11 @@ export function phrase(text, dictionary) {
 
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
+  const datedWeekday = /^(\d{4}年\d{1,2}月\d{1,2}日)([月火水木金土日]曜日)$/u.exec(text);
+  if (datedWeekday && dictionary.has(datedWeekday[2])) {
+    const date = phrase(datedWeekday[1], dictionary);
+    if (date) return date + ' ' + dictionary.get(datedWeekday[2]);
+  }
   const schedule = /^(.+) (\d{4}-\d{2}-\d{2}(?:〜\d{4}-\d{2}-\d{2})?) (.+)$/u.exec(text);
   if (schedule && dictionary.has(schedule[1]) && dictionary.has(schedule[3])) {
     return [dictionary.get(schedule[1]), schedule[2], dictionary.get(schedule[3])].join(' ');
@@ -145,8 +150,13 @@ export function startTranslation(control) {
   function scan() {
     scheduled = false;
     const state = active;
+    let untranslated = false;
     const check = (node, attribute) => {
       const text = display(node, attribute, state, originals);
+      if (text && state.locale !== defaultLocale && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) {
+        const element = attribute ? node : node.parentElement;
+        if (element.getClientRects().length) untranslated = true;
+      }
       if (!state.sources.has(text)) return;
       const element = attribute ? node : node.parentElement;
       if (element.tagName !== 'TITLE' && !state.visible.has(element)) {
@@ -165,6 +175,7 @@ export function startTranslation(control) {
     visit(document.querySelector('title'));
     visit(document.body);
     if (!state.running && state.queue.length) void translate(state);
+    return untranslated;
   }
   const refresh = () => {
     if (!scheduled) {
@@ -238,7 +249,7 @@ export function startTranslation(control) {
       refresh();
       const languages = { sourceLanguage: 'ja', targetLanguage: locale };
       if (!globalThis.Translator || await Translator.availability(languages) !== 'available') {
-        if (active === state) report(statusText[locale][1], true);
+        if (active === state && scan()) report(statusText[locale][1], true);
         return;
       }
       if (active !== state) return;
