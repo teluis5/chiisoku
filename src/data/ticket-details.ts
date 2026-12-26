@@ -31,8 +31,8 @@ export function ticketDetails() {
     ];
     const event = {
       id: page.id,
-      title: reminder?.title || (calendarEvent?.reservationPriority ? calendarEvent.title : page.title),
-      description: standaloneVenue ? '公式案内で最新の入場方法をご確認ください。' : communityEvent
+      title: reminder?.title || (calendarEvent?.reservationPriority || calendarEvent?.ongoingTicketGuide ? calendarEvent.title : page.title),
+      description: calendarEvent?.ongoingTicketGuide ? '来店日の整理券の実施状況は、公式Xでご確認ください。' : standaloneVenue ? '公式案内で最新の入場方法をご確認ください。' : communityEvent
         ? `${communityEvent.start}${communityEvent.end !== communityEvent.start ? `〜${communityEvent.end}` : ''}開催。会場での参加方法をご案内します。`
         : calendarEvent && !reminder
           ? `${calendarEvent.start}${calendarEvent.end !== calendarEvent.start ? `〜${calendarEvent.end}` : ''}開催。参加方法や最新の案内は公式情報をご確認ください。`
@@ -47,12 +47,15 @@ export function ticketDetails() {
         || news.find(item => item.slug === page.id)?.source || communityEvent?.officialUrl || calendarEvent?.officialUrl
         || standaloneVenue?.officialUrl,
       reminder,
-      end: standaloneVenue ? undefined : communityEvent?.end || calendarEvent?.end,
+      // A permanent store's application page remains available after the last announced date.
+      end: standaloneVenue || calendarEvent?.ongoingTicketGuide ? undefined : communityEvent?.end || calendarEvent?.end,
       archived: !standaloneVenue && !calendarEvent && !communityEvent && !reminder,
       showOfficialConfirmation: Boolean(collectedLinks.length || reminder || communityEvent || calendarEvent?.ticketApplicationUrl),
       hasArticle: Boolean(reminder?.articleUrl || news.some(item => item.slug === page.id) || page.articleUrl?.startsWith('/news/')),
       articleUrl: reminder?.articleUrl || page.articleUrl,
-      closedText: formatClosedDates(calendarEvent),
+      closedText: calendarEvent?.ongoingTicketGuide
+        ? formatClosedDates({ closedDates: calendarEvent.closedDates?.filter(day => day >= today) })
+        : formatClosedDates(calendarEvent),
       communityEvent,
     };
     return event;

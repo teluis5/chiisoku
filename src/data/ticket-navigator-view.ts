@@ -20,6 +20,7 @@ export type NavigatorEvent = {
   watchUntil?: number;
   applicationPeriods?: ApplicationPeriod[];
   observedVisitDays?: string[]; observedOnly?: boolean;
+  ongoingTicketGuide?: boolean;
   image?: { src: string; credit: string; source: string };
   freeEntryFrom?: Record<string, string>;
   periods: { start: string; end: string; status: TicketStatus }[]; receptions: Reception[];
@@ -100,7 +101,7 @@ export function rowsFor(events: NavigatorEvent[], filters: Filters, today: strin
       continue;
     }
     const day = filters.day;
-    if (day < event.start || day > event.end) continue;
+    if (day < event.start || (day > event.end && !event.ongoingTicketGuide)) continue;
     const status = event.periods.find(period => period.start <= day && period.end >= day)?.status ?? 'unknown';
     const hasObservedSlot = event.observedVisitDays?.includes(day);
     if (event.observedOnly && status === 'unknown' && !hasObservedSlot) continue;
@@ -230,13 +231,14 @@ function renderCard(row: Row, filters: Filters, now: number, next: number, useDi
   const detailLink = status === 'free' || status === 'closed' ? event.detail ?? href : href;
   const action = status === 'free' || status === 'closed'
     ? event.detail ? 'イベント詳細' : '会場案内'
-    : (matchingLink || event.hasApplication && status !== 'unknown') ? '申込先を見る' : '参加案内を見る';
+    : (matchingLink || event.hasApplication && (status !== 'unknown' || event.ongoingTicketGuide)) ? '申込先を見る' : '参加案内を見る';
   const watchUntil = Math.min(ticketWatchDeadline(event, visitDay), reception ? receptionDeadline(reception, visitDay) : Infinity);
   const choice = visitDay ? watchChoice(visitDay, event.applicationPeriods) : '';
   const watchButton = watchUntil > now && visitDay ? ticketWatchButton(event.id, watchUntil, event.title, visitDay) : '';
   const facts = status === 'closed' || status === 'free' ? '' : relevant.map(r =>
     fact(r === reception ? '受付' : r.slot ?? '受付', receptionText(r) + (r !== reception && r.label ? `（${r.label}）` : ''))
-  ).join('') || (status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
+  ).join('') || (status === 'unknown' && event.ongoingTicketGuide && event.note ? fact('入店案内', event.note)
+    : status === 'required' || row.hasObservedSlot ? fact('受付', event.note ?? (row.hasObservedSlot ? '受付時刻は公式LINEで確認' : '受付時刻は要確認')) : '');
   let notificationTime = '';
   if (watchButton) {
     const starts = individualStarts(event, event.receptions.filter(row => matchesWatchChoice(choice, row, event.applicationPeriods)));

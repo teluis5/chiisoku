@@ -71,7 +71,8 @@ const newsItems: NewsInput[] = [
     source: 'https://chiikawabakery.jp/information-mini/', sourceLabel: 'ちいかわベーカリー公式｜mini 店舗・整理券案内',
     extraSources: [
       { label: 'ちいかわベーカリー公式｜オープン告知', url: 'https://chiikawabakery.jp/topics/20261127/' },
-      { label: 'POP UP CARAVAN公式X｜整理券実施日の告知', url: 'https://x.com/chiikawabakeryC' },
+      { label: 'ちいかわベーカリーTOKYO公式X｜整理券実施日の告知', url: 'https://x.com/chiikawabakery' },
+      { label: '公式X｜12月26日のデジタル整理券', url: 'https://x.com/chiikawabakery/status/2136416666577666414' },
       { label: '公式X｜12月18日のデジタル整理券', url: 'https://x.com/chiikawabakery/status/2133117429933072473' },
       { label: '公式X｜店舗へのアクセス', url: 'https://x.com/chiikawabakery/status/2133124991940173985' },
     ],

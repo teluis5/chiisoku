@@ -55,7 +55,8 @@ function previousDay(day: string, days = 1) {
 }
 
 function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicketStatusPeriods>, today: string): Reception[] {
-  const result: Reception[] = [...(event.ticketReceptions ?? [])];
+  const result: Reception[] = (event.ticketReceptions ?? []).filter(row =>
+    !event.ongoingTicketGuide || (row.lastReceptionDay ?? row.day) >= today);
   const push = (day: string, at: string, visit: string | undefined, label: string, options: Partial<Reception> = {}) => {
     result.push({ day, at, visit, label, ...options });
   };
@@ -102,9 +103,6 @@ function receptions(event: VenueEventRecord, periods: ReturnType<typeof getTicke
       });
     }
   }
-  if (event.id === 'chiikawa-bakery-mini-daimaru-tokyo-2026') {
-    push(event.start, '08:00', event.start, 'デジタル整理券');
-  }
   if (event.seriesLabel === '9090×ちいかわ' && event.ticketApplicationUrl === 'https://lin.ee/N1YaqvK') {
     // https://yz-store.com/en/pages/9090-chiikawa
     push('2026-12-08', '13:00', event.start, 'LINE抽選', { visitEnd: event.end, deadline: jstDateAt('2026-12-14', '13:59') });
@@ -146,7 +144,7 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
   const standaloneIds = new Set(standalone.map(event => event.id));
   const records: (VenueEventRecord & { storeEntry?: StoreEntryEvent['storeEntry']; relatedSeries?: string[]; place?: string })[] =
     [...venueEvents, ...storeTicketEvents, ...standalone];
-  return records.filter(event => event.end >= today).map(event => {
+  return records.filter(event => event.end >= today || event.ongoingTicketGuide).map(event => {
     const community = event.communityDetails;
     const venue = event.venueLabel ?? '';
     const shop = shops.find(shop => event.storeEntry ? shop.id === event.storeEntry.shopId
@@ -161,6 +159,12 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
     const links = applicationPeriods(history.start, history.end, includeObserved ? getObservedLineTickets(history, history.start) : [],
       getCollectedTicketLinks(history, history.start), event.ticketApplicationUrl);
     const periods = getTicketStatusPeriods(event);
+    if (event.ongoingTicketGuide) {
+      // Keep published closures after the last confirmed admission day visible in the visit view.
+      for (const day of event.closedDates ?? []) {
+        if (day > event.end) periods.push({ start: day, end: day, status: 'closed' });
+      }
+    }
     const series = eventSeries(event);
     const observed = includeObserved ? getObservedLineTickets(event, today) : [];
     const observedVisitDays = [...new Set(observed.map(ticket => ticket.day))];
@@ -189,6 +193,7 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
       officialUrl: event.officialUrl ?? reminderById.get(event.id)?.lineUrl
         ?? (event.url.startsWith('https://') ? event.url : event.ticketApplicationUrl),
       hasApplication: Boolean(event.ticketApplicationUrl || reminderById.has(event.id)),
+      ongoingTicketGuide: event.ongoingTicketGuide,
       collectedLinkPeriods: [
         ...getCollectedTicketLinks(event, today).map(({ start, end }) => ({ start, end })),
         ...observedVisitDays.map(day => ({ start: day, end: day })),
@@ -199,7 +204,7 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
       periods, receptions: [...knownReceptions, ...xReceptions], freeEntryFrom: event.freeEntryFrom,
       admissionLabel: community?.admission.ticket === 'same-day' ? '当日整理券が必要'
         : event.id === 'chiikawa-christmas-market-2026' ? '有料入場券が必要' : undefined,
-      note: community?.admission.distributionNote ?? (event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),
+      note: community?.admission.distributionNote ?? (event.ongoingTicketGuide || event.storeEntry || event.id === 'chiikawa-christmas-market-2026' ? event.participationNote : undefined),
     };
   });
 }

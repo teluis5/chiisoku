@@ -7,7 +7,7 @@ import { mogumoguReservationEvents } from './mogumogu-reservations.ts';
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
 export type CalendarCategory = '発売' | 'イベント';
 export type TicketStatus = 'required' | 'reservation-priority' | 'entry-required' | 'free' | 'closed' | 'unknown';
-export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string; ticketReceptions?: Reception[] };
+export type CalendarEvent = { id: string; title: string; category: CalendarCategory; dateLabel?: '予約開始'; start: string; end: string; url: string; officialUrl?: string; prefecture?: string; locationScope?: 'national'; venueLabel?: string; seriesLabel?: string; openingHours?: string; participationNote?: string; participationCheckedAt?: string; entryRequired?: boolean; reservationPriority?: boolean; closedDates?: string[]; ticketPeriods?: { start: string; end: string }[]; ticketNotRequiredPeriods?: { start: string; end: string }[]; freeEntryFrom?: Record<string, string>; ticketApplicationUrl?: string; ongoingTicketGuide?: boolean; ticketReceptions?: Reception[] };
 
 function getBaseTicketStatus(event: CalendarEvent, date: string): TicketStatus {
   if (event.closedDates?.includes(date)) return 'closed';
@@ -107,7 +107,30 @@ export const events: CalendarEvent[] = [
     participationNote: '渋谷PARCO地下1階のちいかわラーメン 豚は事前予約優先です。LivePocketで無料の待機列整理券を先着で受け付け、締切は各来店日の2日前です。事前枠が定員に達した日は当日席の案内がありません。券面の集合時間内に店頭の待機列へお越しください。入店時刻は混雑状況により前後します。希望日の空き状況はLivePocketで確認してください。',
     participationCheckedAt: '2026-12-17',
   },
-  { id: 'chiikawa-bakery-mini-daimaru-tokyo-2026', title: 'ちいかわベーカリー mini 大丸東京店 オープン初日整理券', category: 'イベント', start: '2026-12-18', end: '2026-12-18', url: '/news/chiikawa-bakery-mini-daimaru-tokyo-2026/', officialUrl: 'https://chiikawabakery.jp/information-mini/', prefecture: '東京都', venueLabel: '大丸東京店 地下1階', openingHours: '10:00〜20:00', participationNote: '12月18日の初日は10:00開店。デジタル整理券は当日8:00から発行し、呼び出しから15分以内に来店しなかった場合はキャンセルとなる案内でした。以降の実施日は公式Xで前日までに告知されます。', participationCheckedAt: '2026-12-17', ticketApplicationUrl: 'https://airwait.jp/WCSP/storeDetail/?storeNo=AKR5313708840', ticketPeriods: [{ start: '2026-12-18', end: '2026-12-18' }] },
+  {
+    id: 'chiikawa-bakery-mini-daimaru-tokyo-2026',
+    title: 'ちいかわベーカリー mini 大丸東京店 地下1階',
+    category: 'イベント', start: '2026-12-18', end: '2026-12-26',
+    url: '/news/chiikawa-bakery-mini-daimaru-tokyo-2026/',
+    officialUrl: 'https://chiikawabakery.jp/information-mini/',
+    prefecture: '東京都', venueLabel: '大丸東京店 地下1階', openingHours: '10:00〜20:00（12月23〜25日は20:30まで）',
+    participationNote: '開店から当面はデジタル整理券で入店を案内しています。実施日は前日までに公式Xで告知されます。実施日の朝8時からAirウェイトで発券できます。',
+    closedDates: ['2027-01-01', '2027-01-02'],
+    participationCheckedAt: '2026-12-26',
+    ticketApplicationUrl: 'https://airwait.jp/WCSP/storeDetail/?storeNo=AKR5313708840',
+    ongoingTicketGuide: true,
+    ticketPeriods: [
+      { start: '2026-12-18', end: '2026-12-19' },
+      { start: '2026-12-23', end: '2026-12-23' },
+      { start: '2026-12-26', end: '2026-12-26' },
+    ],
+    ticketReceptions: [
+      { day: '2026-12-18', visit: '2026-12-18', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133117429933072473' },
+      { day: '2026-12-19', visit: '2026-12-19', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133517564848590982' },
+      { day: '2026-12-23', visit: '2026-12-23', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2135329521238745447' },
+      { day: '2026-12-26', visit: '2026-12-26', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2136416666577666414' },
+    ],
+  },
 
   { id: 'chiikawa-seven-eleven-stamp-rally-2026', title: 'セブン‐イレブン×ちいかわ LINEスタンプラリー', category: 'イベント', start: '2026-12-26', end: '2027-01-04', url: 'https://www.sej.co.jp/cmp/ck2612/', officialUrl: 'https://www.sej.co.jp/cmp/ck2612/', locationScope: 'national', venueLabel: '全国のセブン‐イレブン店舗', seriesLabel: '冬もちいかわとワクワクしよっ！', openingHours: '5:00〜21:59', participationNote: '参加無料。セブン‐イレブン公式LINEを友だち追加し、店舗を巡って二次元コードを読み取り。スタンプ2個でスマホ壁紙、4個でおみくじ券（引換・ダウンロード期限は2027年1月6日）', participationCheckedAt: '2026-12-12', ticketNotRequiredPeriods: [{ start: '2026-12-26', end: '2027-01-04' }] },
   { id: 'chiikawa-tokyo-banana-gransta-2026', title: '「ちいかわ」×「東京ばな奈」期間限定ショップ', category: 'イベント', start: '2026-11-24', end: '2026-12-13', url: 'https://prtimes.jp/main/html/rd/p/000002201.000025606.html', officialUrl: 'https://prtimes.jp/main/html/rd/p/000002201.000025606.html', prefecture: '東京都', venueLabel: 'グランスタ東京 1階 POP UP GRANSTA GREEN', seriesLabel: 'ちいかわ×東京ばな奈', openingHours: '月〜土 8:00〜22:00／日祝 8:00〜21:00（最終日は20:00まで）' },

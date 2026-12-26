@@ -3,7 +3,7 @@ import EditorialUpdates from '../../components/EditorialUpdates.astro';
 import Layout from '../../layouts/Layout.astro';
 import EventPlanButton from '../../components/EventPlanButton.astro';
 import { shops, getShopPath, shopIndex } from '../../data/shops';
-import { events } from '../../data/events';
+import { events, type CalendarEvent } from '../../data/events';
 import { getStandaloneLineTicketEvents } from '../../data/line-ticket-observations';
 import { buildVisitPlan, moreVisitDates, visitRows } from '../../data/store-visit-schedule';
 import { getNavigatorEvents, storeTicketEvents } from '../../data/ticket-navigator';
@@ -40,12 +40,12 @@ const sourceList = new Map<string, string>();
 for (const item of products) {
   if (item.source) sourceList.set(item.source, item.onlinePrice ? item.name + 'の通販参考価格' : (item.series ?? item.name) + 'の商品案内');
 }
-const tickets = [
+const tickets: CalendarEvent[] = [
   ...events.filter(event => event.category === 'イベント' &&
     (event.id === visit.eventId || (event.venueLabel === shop.name && (!event.prefecture || event.prefecture === shop.prefecture)))),
   ...getStandaloneLineTicketEvents(today).filter(event => event.id === visit.eventId),
   ...storeTicketEvents.filter(event => event.storeEntry.shopId === shop.id),
-].filter(event => event.end >= today).sort((a, b) => a.start.localeCompare(b.start));
+].filter(event => event.end >= today || ('ongoingTicketGuide' in event && event.ongoingTicketGuide)).sort((a, b) => a.start.localeCompare(b.start));
 const ticketCalendar = tickets.length ? getNavigatorEvents(today) : [];
 const visitEvents = tickets.flatMap(ticket => {
   const event = ticketCalendar.find(row => row.id === ticket.id);
@@ -136,8 +136,8 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
           <a class="booking-line" href={store.reservationLine} data-official target="_blank" rel="noopener noreferrer">入店予約の公式LINEを開く ↗</a>
           <p class="note">公式LINEで「{store.branch}」を選択してください。予約対象日は来店前日の20時から先着順です。</p>
         </div>}
-        {!store.reservationLine && tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.end}>
-          <span>{dateLabel(event.start)}{event.start !== event.end && ' 〜 ' + dateLabel(event.end)}</span>
+        {!store.reservationLine && tickets.map(event => <a class="ticket" href={'/tickets/#event=' + event.id} data-entry-until={event.ongoingTicketGuide ? undefined : event.end}>
+          {!event.ongoingTicketGuide && <span>{dateLabel(event.start)}{event.start !== event.end && ' 〜 ' + dateLabel(event.end)}</span>}
           <strong>{event.title}</strong>
           <span>対象日と申込方法を確認 →</span>
         </a>)}
