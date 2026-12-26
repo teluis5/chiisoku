@@ -3,6 +3,32 @@ import { test } from 'node:test';
 import worker from '../workers/crawler-logger.js';
 import { labelDictionary } from '../src/data/translation-labels.mjs';
 import { preservesNumbers, translationLocales } from '../src/data/i18n.mjs';
+import { places } from '../src/data/place-labels.mjs';
+import shops from '../src/data/shop-master.json' with { type: 'json' };
+
+test('place labels cover all prefectures and store locations, preserving floor and street numbers', () => {
+  const keys = new Set(places.map(row => row[0]));
+  assert.equal(keys.size, places.length);
+  assert.equal([...keys].filter(key => /^(北海道|.{2,3}[都府県])$/u.test(key)).length, 47);
+  for (const locale of translationLocales) {
+    const labels = labelDictionary(locale);
+    for (const [source] of places) {
+      const value = labels.get(source);
+      assert.ok(value, source);
+      if (/\d/.test(source)) assert.ok(preservesNumbers(source, value), source);
+      if (locale === 'ko' || locale === 'en') {
+        assert.doesNotMatch(value, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, source);
+      }
+    }
+    for (const shop of shops) {
+      for (const text of [shop.prefecture, shop.name, shop.place, shop.visit?.address]) {
+        if (text && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) {
+          assert.ok(labels.has(text), text);
+        }
+      }
+    }
+  }
+});
 
 test('the retired translation endpoint has no special Worker handling', async () => {
   const request = new Request('https://chiisoku.com/api/translate/ko/' + 'a'.repeat(64));

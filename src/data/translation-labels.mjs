@@ -1,4 +1,5 @@
 import { messages, translationLocales } from './i18n.mjs';
+import { places } from './place-labels.mjs';
 
 // Keep application terms and time-sensitive statuses independent of machine translation.
 const labels = [
@@ -60,9 +61,6 @@ const labels = [
   ['ちいかわぽけっと', '치이카와 포켓', '吉伊卡哇口袋', '吉伊卡哇口袋', 'Chiikawa Pocket'],
   ['ちいかわぽけっと POP UP STORE 西武池袋本店', '치이카와 포켓 팝업 스토어 세이부 이케부쿠로 본점', '吉伊卡哇口袋快闪店 西武池袋本店', '吉伊卡哇口袋快閃店 西武池袋本店', 'Chiikawa Pocket POP UP STORE · Seibu Ikebukuro Main Store'],
   ['西武池袋本店', '세이부 이케부쿠로 본점', '西武池袋本店', '西武池袋本店', 'Seibu Ikebukuro Main Store'],
-  ['東京都', '도쿄도', '东京都', '東京都', 'Tokyo'],
-  ['大阪府', '오사카부', '大阪府', '大阪府', 'Osaka'],
-  ['京都府', '교토부', '京都府', '京都府', 'Kyoto'],
   ['ちいかわもぐもぐ本舗 京都伏見店', '치이카와 모구모구혼포 교토 후시미점', '吉伊卡哇Mogumogu本铺 京都伏见店', '吉伊卡哇Mogumogu本舖 京都伏見店', 'Chiikawa Mogumogu Honpo · Kyoto Fushimi'],
   ['JR稲荷駅から徒歩約5分、京阪伏見稲荷駅から徒歩約10分です。', 'JR 이나리역에서 도보 약 5분, 게이한 후시미이나리역에서 도보 약 10분입니다.', '从JR稻荷站步行约5分钟，从京阪伏见稻荷站步行约10分钟。', '從 JR 稻荷站步行約 5 分鐘，從京阪伏見稻荷站步行約 10 分鐘。', 'About a 5-minute walk from JR Inari Station and a 10-minute walk from Keihan Fushimi-inari Station.'],
   ['日時は日本時間です。プッシュ通知は時刻未発表でも登録でき、確定した受付・配布の10分前と5分前にお知らせします。最新の受付状況は、各会場の参加案内から公式情報をご確認ください。', '모든 날짜와 시간은 일본 기준입니다. 시간이 미정이어도 알림을 설정할 수 있으며, 확정된 신청·배부 시작 10분 전과 5분 전에 알려드립니다. 최신 상황은 각 장소의 공식 안내를 확인하세요.', '日期和时间均为日本时间。时间尚未公布也可订阅推送，确认后将在申请或发放开始前10分钟和5分钟提醒。最新情况请查看各会场的官方指南。', '日期和時間均為日本時間。時間尚未公布也可訂閱推播，確認後將在申請或發放開始前10分鐘和5分鐘提醒。最新情況請查看各會場的官方指南。', 'All times are in Japan time. You can subscribe before times are announced. Alerts arrive 10 and 5 minutes before confirmed application or distribution times. Check each venue’s official notice for updates.'],
@@ -224,7 +222,7 @@ const labels = [
 export function labelDictionary(locale) {
   const index = translationLocales.indexOf(locale);
   if (index < 0) throw new Error('Unsupported language');
-  const dictionary = new Map(labels.map(row => [row[0], row[index + 1]]));
+  const dictionary = new Map([...places, ...labels].map(row => [row[0], row[index + 1]]));
   for (const [key, source] of Object.entries(messages.ja)) dictionary.set(source, messages[locale][key]);
   dictionary.set('ほーむ', dictionary.get('ホーム'));
   return dictionary;

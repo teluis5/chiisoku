@@ -14,6 +14,30 @@ const normalize = text => text.replace(/\s+/gu, ' ').trim();
 
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
+  const location = /^([^/]+) \/ (.+)$/.exec(text);
+  if (location && dictionary.has(location[1]) && dictionary.has(location[2])) {
+    return dictionary.get(location[1]) + ' / ' + dictionary.get(location[2]);
+  }
+  const venue = /^会場：(.+)$/.exec(text);
+  if (venue && dictionary.has(venue[1])) return dictionary.get('会場') + ': ' + dictionary.get(venue[1]);
+  const facility = /^(.+)（([^（）]+)）$/.exec(text);
+  if (facility && dictionary.has(facility[1]) && dictionary.has(facility[2])) {
+    return dictionary.get(facility[1]) + '（' + dictionary.get(facility[2]) + '）';
+  }
+  const stock = /^(.+) · STOCK UPDATES$/.exec(text);
+  if (stock && dictionary.has(stock[1])) return dictionary.get(stock[1]) + ' · STOCK UPDATES';
+  const area = /^(.+)のイベント・常設店を見る →$/.exec(text);
+  if (area && dictionary.has(area[1])) {
+    const name = dictionary.get(area[1]);
+    return ({ ko: name + ' 이벤트·상설 매장 보기 →', 'zh-Hans': '查看' + name + '的活动和常设店 →',
+      'zh-Hant': '查看' + name + '的活動和常設店 →', en: 'Events & permanent stores in ' + name + ' →' })[locale];
+  }
+  const reference = /^（(.+)）$/.exec(text);
+  if (reference && dictionary.has(reference[1])) return '（' + dictionary.get(reference[1]) + '）';
+  const link = /^(.+) →$/.exec(text);
+  if (link && dictionary.has(link[1])) return dictionary.get(link[1]) + ' →';
+  const store = /^(.+) (入店予約|ちいかわクリニック入店制限|12月18日新商品・再販 入店制限)$/.exec(text);
+  if (store && dictionary.has(store[1])) return dictionary.get(store[1]) + ' · ' + dictionary.get(store[2]);
   const count = /^(\d+)件$/.exec(text);
   if (count) return count[1] + ({ ko: '건', 'zh-Hans': '条', 'zh-Hant': '筆', en: '' })[locale];
   const matches = /^(\d+)件の情報が見つかりました。$/.exec(text);
@@ -58,7 +82,9 @@ function display(node, attribute, state, originals) {
   if (translated) {
     records.set(attribute, { original, translated: next });
     originals.set(node, records);
-  } else records.delete(attribute);
+    return;
+  }
+  records.delete(attribute);
   return text;
 }
 
@@ -82,7 +108,7 @@ export function startTranslation(control) {
     const state = active;
     const check = (node, attribute) => {
       const text = display(node, attribute, state, originals);
-      if (!state.sources.has(text) || state.dictionary.has(text)) return;
+      if (!state.sources.has(text)) return;
       const element = attribute ? node : node.parentElement;
       if (element.tagName !== 'TITLE' && !state.visible.has(element)) {
         state.intersection.observe(element);
