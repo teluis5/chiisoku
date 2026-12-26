@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-26T21:00:04+09:00",
+  "updatedAt": "2026-12-26T22:00:05+09:00",
   "reports": [
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2136795392167883028",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-26T21:04:55+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "ジャム（ちいかわのいちごバター）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2136795392167883028"
+    },
     {
       "id": "chiikawa-clinic-hiroshima-2026-sold-out-reported-2136788553745244328",
       "status": "sold-out-reported",
