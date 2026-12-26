@@ -80,16 +80,16 @@ export function startTranslation(control) {
   function scan() {
     scheduled = false;
     const state = active;
-    const wanted = new Set();
     const check = (node, attribute) => {
       const text = display(node, attribute, state, originals);
-      if (!text || state.dictionary.has(text) || !(state.lookup.has(text) || state.fragments.has(text))) return;
+      if (!state.sources.has(text) || state.dictionary.has(text)) return;
       const element = attribute ? node : node.parentElement;
       if (element.tagName !== 'TITLE' && !state.visible.has(element)) {
         state.intersection.observe(element);
         return;
       }
-      for (const part of state.fragments.get(text) ?? [text]) wanted.add(state.lookup.get(part));
+      state.sources.delete(text);
+      state.queue.push(text);
     };
     const visit = node => {
       if (node.nodeType === Node.TEXT_NODE) return check(node, '');
@@ -99,9 +99,6 @@ export function startTranslation(control) {
     };
     visit(document.querySelector('title'));
     visit(document.body);
-    for (const batch of wanted) {
-      if (batch && !state.done.has(batch) && !state.queue.includes(batch)) state.queue.push(batch);
-    }
     if (!state.running && state.queue.length) void translate(state);
   }
   const refresh = () => {
@@ -111,44 +108,16 @@ export function startTranslation(control) {
     }
   };
   const observer = new MutationObserver(refresh);
-  async function getBatch(state, hash, texts) {
-    if (!state.local) {
-      try {
-        const response = await fetch('/api/translate/' + state.locale + '/' + hash, { signal: state.abort.signal });
-        if (!response.ok) throw new Error('Translation unavailable');
-        return await response.json();
-      } catch (error) {
-        if (state.abort.signal.aborted || !globalThis.Translator) throw error;
-        const options = { sourceLanguage: 'ja', targetLanguage: state.locale };
-        if (await Translator.availability(options) !== 'available') throw error;
-        state.local = await Translator.create(options);
-      }
-    }
-    const output = [];
-    for (const text of texts) output.push(await state.local.translate(text, { signal: state.abort.signal }));
-    return output;
-  }
-
   async function translate(state) {
     state.running = true;
     report(statusText[state.locale][0]);
     while (state.queue.length && state === active) {
-      const batch = state.queue.shift();
-      const [hash, texts] = batch;
-      state.done.add(batch);
+      const text = state.queue.shift();
       try {
-        const values = await getBatch(state, hash, texts);
-        if (!Array.isArray(values) || values.length !== texts.length) throw new Error('Incomplete batch');
-        for (const [i, value] of values.entries()) {
-          if (typeof value === 'string' && value.trim() && preservesNumbers(texts[i], value)) {
-            if (!state.dictionary.has(texts[i])) state.dictionary.set(texts[i], value);
-          } else state.partial = true;
-        }
-        for (const [text, parts] of state.fragments) {
-          if (!state.dictionary.has(text) && parts.every(part => state.dictionary.has(part))) {
-            state.dictionary.set(text, parts.map(part => state.dictionary.get(part)).join(' '));
-          }
-        }
+        const value = await state.local.translate(text, { signal: state.abort.signal });
+        if (typeof value === 'string' && value.trim() && preservesNumbers(text, value)) {
+          state.dictionary.set(text, value);
+        } else state.partial = true;
       } catch {
         if (state !== active) return;
         state.partial = true;
@@ -165,7 +134,7 @@ export function startTranslation(control) {
     active?.intersection?.disconnect();
     observer.disconnect();
     const state = active = {
-      locale, abort: new AbortController(), lookup: new Map(), fragments: new Map(), done: new Set(), queue: [],
+      locale, abort: new AbortController(), sources: new Set(), queue: [],
       dictionary: locale === defaultLocale ? new Map() : labelDictionary(locale),
     };
     select.value = locale;
@@ -184,13 +153,21 @@ export function startTranslation(control) {
     }, { rootMargin: '200px 0px 350px' });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
     try {
-      const response = await fetch('/_i18n/pages' + location.pathname.replace(/\/?$/, '/') + 'index.json', { signal: state.abort.signal });
+      const response = await fetch('/_i18n/pages' + location.pathname.replace(/\/?$/, '/') + 'translations.json', { signal: state.abort.signal });
       if (!response.ok) throw new Error('Missing source');
-      const { batches, overrides, fragments } = await response.json();
+      const { sources, overrides } = await response.json();
       if (active !== state) return;
       for (const [text, value] of Object.entries(overrides[locale] ?? {})) state.dictionary.set(text, value);
-      for (const batch of batches) for (const text of batch[1]) state.lookup.set(text, batch);
-      state.fragments = new Map(Object.entries(fragments));
+      refresh();
+      const options = { sourceLanguage: 'ja', targetLanguage: locale };
+      if (!globalThis.Translator || await Translator.availability(options) !== 'available') {
+        if (active === state) report(statusText[locale][1], true);
+        return;
+      }
+      if (active !== state) return;
+      state.local = await Translator.create({ ...options, signal: state.abort.signal });
+      if (active !== state) return state.local.destroy();
+      state.sources = new Set(sources);
       refresh();
     } catch {
       if (active === state) report(statusText[locale][1], true);

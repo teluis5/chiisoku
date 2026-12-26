@@ -1,5 +1,3 @@
-import { translateBatch } from './translate.js';
-
 const BOT_RULES = [
   { type: 'adsense', pattern: /Mediapartners-Google/i },
   { type: 'adsbot', pattern: /AdsBot-Google|Google-Display-Ads-Bot|Google-AdWords/i },
@@ -34,9 +32,6 @@ async function appendKvLog(kv, key, entry, maxItems = 500) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname.startsWith('/api/translate/')) {
-      return translateBatch(request, env, ctx);
-    }
     const response = await env.ASSETS.fetch(request);
 
     try {

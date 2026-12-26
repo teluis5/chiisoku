@@ -147,10 +147,8 @@ export function pageCoverage(dir, requireAll = false, loadApproved = approvedExp
   return { locales: translationLocales, pages, missing: sameUrl ? [] : missing };
 }
 
-// Each browser can request only a fixed, content-addressed batch of public text.
+// Only published text can enter the browser's on-device translator.
 export function writePageTranslations(dir, pages) {
-  const folder = new URL('_i18n/text/', dir);
-  mkdirSync(folder, { recursive: true });
   const known = labelDictionary('en');
   const approved = new Map();
   for (const locale of translationLocales) {
@@ -158,23 +156,8 @@ export function writePageTranslations(dir, pages) {
     if (existsSync(file)) approved.set(locale, approvedExport(locale));
   }
   for (const page of pages) {
-    const batches = [];
+    const sources = [];
     const overrides = {};
-    const fragments = {};
-    const included = new Set();
-    let batch = [];
-    let size = 0;
-    function flush() {
-      if (!batch.length) return;
-      const payload = JSON.stringify(batch);
-      // Invalidate previously cached failures for titles with edition brackets.
-      const hash = digest(/[＜＞<>]/u.test(payload) ? 'brackets-v2:' + payload : payload);
-      const file = new URL(hash + '.json', folder);
-      if (!existsSync(file)) writeFileSync(file, payload);
-      batches.push([hash, batch]);
-      batch = [];
-      size = 0;
-    }
     for (const unit of translationSources([], [], [page]).values()) {
       const text = unit.source;
       for (const [locale, entries] of approved) {
@@ -184,29 +167,11 @@ export function writePageTranslations(dir, pages) {
         }
       }
       if (known.has(text) || !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) continue;
-      const parts = [];
-      let remainder = text;
-      while (remainder.length > 600) {
-        const prefix = remainder.slice(0, 600);
-        const boundary = Math.max(prefix.lastIndexOf('。'), prefix.lastIndexOf('、')) + 1;
-        const end = boundary > 0 ? boundary : 600;
-        parts.push(remainder.slice(0, end));
-        remainder = remainder.slice(end);
-      }
-      parts.push(remainder);
-      if (parts.length > 1) fragments[text] = parts;
-      for (const part of parts) {
-        if (included.has(part)) continue;
-        included.add(part);
-        if (batch.length === 24 || size + part.length > 1300) flush();
-        batch.push(part);
-        size += part.length;
-      }
+      sources.push(text);
     }
-    flush();
     const target = new URL('_i18n/pages' + page.route, dir);
     mkdirSync(target, { recursive: true });
-    writeFileSync(new URL('index.json', target), JSON.stringify({ batches, overrides, fragments }));
+    writeFileSync(new URL('translations.json', target), JSON.stringify({ sources, overrides }));
   }
 }
 
