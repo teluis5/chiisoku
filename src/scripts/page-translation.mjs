@@ -30,10 +30,23 @@ export function phrase(text, dictionary) {
   // A whole hour written as 19時 may appear as 19:00 in English.
   const hours = text.replace(/(\d{1,2})時(?!\d|間)/gu, '$1:00');
   if (preservesNumbers(hours, result)) return result;
+  // Japanese prices in units of ten thousand yen may be written in yen.
+  const yen = text.replace(/(\d+)万円/gu, '$10000');
+  if (preservesNumbers(yen, result)) return result;
 }
 
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
+  const schedule = /^(.+) (\d{4}-\d{2}-\d{2}(?:〜\d{4}-\d{2}-\d{2})?) (.+)$/u.exec(text);
+  if (schedule && dictionary.has(schedule[1]) && dictionary.has(schedule[3])) {
+    return [dictionary.get(schedule[1]), schedule[2], dictionary.get(schedule[3])].join(' ');
+  }
+  const details = /^(.+)の(整理券の詳細と通知|施設入場案内|整理券案内)$/u.exec(text);
+  if (details && dictionary.has(details[1]) && dictionary.has(details[2])) {
+    return dictionary.get(details[1]) + ' · ' + dictionary.get(details[2]);
+  }
+  const weekday = /^[（(]([月火水木金土日])[）)]$/u.exec(text);
+  if (weekday && dictionary.has(weekday[1])) return '(' + dictionary.get(weekday[1]) + ')';
   const location = /^([^/]+) \/ (.+)$/.exec(text);
   if (location && dictionary.has(location[1]) && dictionary.has(location[2])) {
     return dictionary.get(location[1]) + ' / ' + dictionary.get(location[2]);
