@@ -2,7 +2,7 @@ import { defaultLocale, preservesNumbers, translationLocales } from '../data/i18
 import { labelDictionary } from '../data/translation-labels.mjs';
 
 const preference = 'chiisoku:language:v1';
-const excluded = 'script,style,svg,code,pre,textarea,[translate="no"],[data-language-control],[contenteditable],.admin-badge,#admin-source';
+const excluded = 'script,style,svg,code,pre,[translate="no"],[data-language-control],[contenteditable],.admin-badge,#admin-source';
 const attributes = ['alt', 'title', 'aria-label', 'placeholder'];
 const statusText = {
   ko: ['번역 중…', '일부 내용은 일본어로 표시됩니다.'],
@@ -43,8 +43,9 @@ function dynamicLabel(text, locale, dictionary) {
     if (date) return date + ' ' + dictionary.get(datedWeekday[2]);
   }
   const schedule = /^(.+) (\d{4}-\d{2}-\d{2}(?:〜\d{4}-\d{2}-\d{2})?) (.+)$/u.exec(text);
-  if (schedule && dictionary.has(schedule[1]) && dictionary.has(schedule[3])) {
-    return [dictionary.get(schedule[1]), schedule[2], dictionary.get(schedule[3])].join(' ');
+  if (schedule && dictionary.has(schedule[3])) {
+    const venue = dictionary.get(schedule[1]) ?? phrase(schedule[1], dictionary);
+    if (venue) return [venue, schedule[2], dictionary.get(schedule[3])].join(' ');
   }
   const details = /^(.+)の(整理券の詳細と通知|施設入場案内|整理券案内)$/u.exec(text);
   if (details && dictionary.has(details[1]) && dictionary.has(details[2])) {
@@ -170,6 +171,8 @@ export function startTranslation(control) {
       if (node.nodeType === Node.TEXT_NODE) return check(node, '');
       if (node.nodeType !== Node.ELEMENT_NODE || node.matches(excluded)) return;
       for (const attr of attributes) if (node.hasAttribute(attr)) check(node, attr);
+      // Translate the placeholder, but preserve the user's note and the default value.
+      if (node.tagName === 'TEXTAREA') return;
       for (const child of node.childNodes) visit(child);
     };
     visit(document.querySelector('title'));
