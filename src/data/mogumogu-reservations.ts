@@ -57,7 +57,7 @@ export const mogumoguReservationEvents = [...new Set(notices.map(notice => notic
     participationNote: '公式LINEのトーク画面で店舗を選ぶと、その店舗の申込案内が表示されます。'
       + (latest.method === 'previous-day' ? '対象日は来店前日の' + latest.at + 'から先着受付です。' : '')
       + (store === kamakura && periods.some(notice => notice.source === kamakuraLotterySource)
-        ? '事前抽選の対象日は、空き枠があれば来店前日20:00に先着で取得できます。' : '')
+        ? '1月11日までの入店分は、空き枠があれば来店前日20:00から先着で取得できます。' : '')
       + (store !== kamakura && latest.end === '2027-01-11'
         ? '年末年始の公式案内では、対象期間外の土・日・祝日も先着のデジタルチケットが必要と案内されています。' : ''),
   };

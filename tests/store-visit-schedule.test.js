@@ -83,7 +83,11 @@ test('a conditional second round is never shown as an unconditional opening', ()
   const rows = visitRows(plan, today);
   assert.equal(rows[0].method, '抽選制');
   assert.equal(rows[1].reception, '空き枠のみ 12/23 20時〜');
-  assert.equal(visitRows(plan, '2027-01-12')[0].method, '未確認');
+  const january = visitRows(plan, '2027-01-12')[0];
+  assert.equal(january.method, '抽選制');
+  assert.equal(january.reception, '抽選締切 12/31 18時');
+  assert.equal(visitRows(plan, '2027-01-31')[0].reception, '抽選締切 1/14 18時');
+  assert.equal(visitRows(plan, '2027-02-01')[0].method, '未確認');
 });
 
 test('venue scope, different time slots and explicit free dates are preserved', () => {

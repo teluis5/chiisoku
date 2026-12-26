@@ -27,6 +27,10 @@ for (const shop of shops.filter(s => ['mogumogu-otaru', 'mogumogu-kawagoe'].incl
   });
 }
 include('mogumogu-kamakura', {
+  date: '2026-12-25', showUntil: '2027-01-31', tag: '入店予約', title: '1月12日〜31日も事前抽選',
+  text: '1月12日〜17日分は12月28日〜31日、1月18日〜24日分は1月4日〜7日、1月25日〜31日分は1月11日〜14日に公式LINEで受け付けます。各回とも初日の18時から最終日の18時までです。',
+  url: 'https://www.chiikawamogumogu.jp/2026/12/25/post-3024/',
+}, {
   date: '2026-12-10', showUntil: '2027-01-11', tag: '入店予約', title: '12月21日から1月11日までは事前抽選',
   text: '1月4日〜11日の入店分は12月21日18時から24日18時まで公式LINEで抽選受付。結果発表は12月26日です。',
   url: 'https://www.chiikawamogumogu.jp/2026/12/10/post-2908/',
