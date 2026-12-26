@@ -7,7 +7,9 @@ const { title = 'ちいそく｜ちいかわポップアップ・整理券・新
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const currentPath = Astro.url.pathname;
-const showAdSense = currentPath !== '/community' && !currentPath.startsWith('/community/');
+const adExcludedPaths = ['/contact', '/privacy', '/stock/items', '/guides/market', '/guides/gifts', '/guides/bakery', '/guides/sushi'];
+const showAdSense = !noindex && !adExcludedPaths.includes(currentPath.replace(/\/$/, ''))
+  && currentPath !== '/community' && !currentPath.startsWith('/community/');
 const websiteSchema = currentPath === '/' ? {
   '@context': 'https://schema.org',
   '@type': 'WebSite',

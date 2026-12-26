@@ -17,7 +17,7 @@ const groups = clinicObservationGroups(stockData as unknown as ClinicStockData, 
   <p class="note">公式報告を新しい順に表示します。日時は公式投稿時刻です。来店時の在庫は各会場でご確認ください。札のない商品を在庫ありとは判断していません。</p>
   {groups.length ? (
     <ul class="observations">
-      {groups.map(group => (
+      {groups.map((group, index) => (
         <li>
           <details>
             <summary>
@@ -30,28 +30,39 @@ const groups = clinicObservationGroups(stockData as unknown as ClinicStockData, 
               </span>
               <span class="venue">{group.latest.venue.kind} {group.latest.venue.name} · {group.venueCount}会場</span>
             </summary>
-            <ul class="venues">
-              {group.observations.map(row => (
-                <li>
-                  <strong>{row.venue.kind} {row.venue.name}</strong>
-                  <span class:list={['status', row.status]}>{clinicStatusLabels[row.status]}</span>
-                  <span><time datetime={row.reportedAt}>{formatClinicObservationTime(row.reportedAt)} 投稿時点</time>
-                    {row.timing && <span> · {row.timing}</span>}</span>
-                  {(row.sources ?? [row.sourceUrl]).map((url, index) => (
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      公式投稿{row.sources && row.sources.length > 1 ? ` ${index + 1}` : ''} ↗
-                    </a>
-                  ))}
-                </li>
-              ))}
-            </ul>
+            <template data-clinic-history={index}>
+              <ul class="venues">
+                {group.observations.map(row => (
+                  <li>
+                    <strong>{row.venue.kind} {row.venue.name}</strong>
+                    <span class:list={['status', row.status]}>{clinicStatusLabels[row.status]}</span>
+                    <span><time datetime={row.reportedAt}>{formatClinicObservationTime(row.reportedAt)} 投稿時点</time>
+                      {row.timing && <span> · {row.timing}</span>}</span>
+                    {(row.sources ?? [row.sourceUrl]).map((url, index) => (
+                      <a href={url} target="_blank" rel="noopener noreferrer">
+                        公式投稿{row.sources && row.sources.length > 1 ? ` ${index + 1}` : ''} ↗
+                      </a>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </template>
+            <p class="note" role="status" data-history-message></p>
+            <noscript><a href={group.latest.sourceUrl} rel="noopener noreferrer">最新の公式投稿を確認する ↗</a></noscript>
           </details>
         </li>
       ))}
     </ul>
   ) : <p>確認できた公式報告はまだありません。</p>}
 </section>
+<script>
+  import { loadClinicHistory } from '../scripts/clinic-history';
+  const root = document.getElementById('clinic-stock-observations');
+  if (root) loadClinicHistory(root);
+</script>
 <style>
+  [data-history-message]{margin:0;padding:0 12px 12px}
+  [data-history-message]:empty{display:none}
   section{margin:36px 0;scroll-margin-top:80px}
   h2{font-size:22px;margin:0 0 8px}
   .note,.venue,time{font-size:13px;color:var(--muted);line-height:1.65}

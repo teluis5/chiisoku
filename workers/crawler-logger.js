@@ -32,14 +32,20 @@ async function appendKvLog(kv, key, entry, maxItems = 500) {
 
 export default {
   async fetch(request, env, ctx) {
-    const response = await env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    let response = await env.ASSETS.fetch(request);
+    if ((url.pathname === '/events/' || url.pathname === '/events') && url.searchParams.has('q')
+      && response.status === 200 && response.headers.get('content-type')?.includes('text/html')) {
+      response = new HTMLRewriter().on('script[src*="adsbygoogle.js"]', {
+        element(script) { script.remove(); },
+      }).transform(response);
+    }
 
     try {
       const ua = request.headers.get('user-agent') || '';
       const botType = classifyBot(ua);
       if (!botType) return response;
 
-      const url = new URL(request.url);
       const entry = {
         at: toJstIso(),
         bot: botType,

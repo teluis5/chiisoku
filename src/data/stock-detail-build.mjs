@@ -1,5 +1,56 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Run after translation coverage so deferred content is included in the dictionaries.
+export function splitPageAssets(dir) {
+  const assets = new Set();
+  function save(type, json) {
+    const hash = createHash('sha256').update(json).digest('hex').slice(0, 20);
+    const path = '/_astro/' + type + '-' + hash + '.json';
+    if (!assets.has(path)) writeFileSync(new URL('.' + path, dir), json);
+    assets.add(path);
+    return path;
+  }
+  const clinic = new URL('clinic/index.html', dir);
+  const history = /<template\b[^>]*\bdata-clinic-history="(?:\d+|catalog)"[^>]*>([\s\S]*?)<\/template>/g;
+  const clinicHtml = readFileSync(clinic, 'utf8').replace(history, (_, body) => {
+    if (!body.includes('class="venues"') && !body.includes('class="notices"')) throw new Error('Invalid clinic history');
+    return '<span hidden data-clinic-history="' + save('clinic', JSON.stringify(body)) + '"></span>';
+  });
+  if (/<template\b[^>]*data-clinic-history=/.test(clinicHtml)) throw new Error('Unsplit clinic history');
+  writeFileSync(clinic, clinicHtml);
+
+  const stock = new URL('stock/index.html', dir);
+  const cards = /<article\b[^>]*\bdata-stock-card\b[^>]*>[\s\S]*?<\/article>/g;
+  const stockHtml = readFileSync(stock, 'utf8');
+  const archive = [];
+  let count = 0;
+  const initial = stockHtml.replace(cards, card => {
+    if (++count <= 12) return card;
+    archive.push(card);
+    return '';
+  });
+  if (count !== Number(stockHtml.match(/data-stock-total="(\d+)"/)?.[1])) throw new Error('Stock card count mismatch');
+  if (archive.length) {
+    const path = save('stock-archive', JSON.stringify(archive.join('')));
+    writeFileSync(stock, initial.replace('data-stock-list', 'data-stock-list data-stock-archive="' + path + '"'));
+  }
+
+  const pool = /<script\b[^>]*data-role="showcase-pool"[^>]*>([\s\S]*?)<\/script>/g;
+  for (const file of readdirSync(fileURLToPath(dir), { recursive: true })) {
+    if (!file.endsWith('.html')) continue;
+    const path = new URL(file, dir);
+    const html = readFileSync(path, 'utf8');
+    if (!html.includes('data-role="showcase-pool"')) continue;
+    const updated = html.replace(pool, (_, json) => {
+      if (!Array.isArray(JSON.parse(json))) throw new Error('Invalid showcase pool in ' + file);
+      return '<span hidden data-showcase-src="' + save('showcase', json) + '"></span>';
+    });
+    if (updated.includes('data-role="showcase-pool"')) throw new Error('Unsplit showcase in ' + file);
+    writeFileSync(path, updated);
+  }
+}
 
 // Astro renders the same accessible markup in dev and production. Move the
 // heavy parts into small immutable assets only after CSS scoping and escaping.

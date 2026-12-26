@@ -36,7 +36,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
     <p class="stock-snapshot">データ更新：<time datetime={stockUpdatedAt}>{formatDate(stockUpdatedAt)}</time></p>
   </div>
 
-  <div class="stock-grid" data-stock-list>
+  <div class="stock-grid" data-stock-list data-stock-total={visibleReports.length}>
     {visibleReports.map(report => <article
       class="stock-card"
       data-stock-card
@@ -66,6 +66,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
     </article>)}
   </div>
 
+  {!compact && !storeId && <button type="button" data-stock-more hidden>過去の投稿をすべて表示</button>}
   {!compact && <p class="stock-empty" data-stock-empty hidden>条件に合う報告はありません。検索語や絞り込みを変えてください。</p>}
   {compact && <p class="stock-footnote">品切れ情報は投稿時点の報告です。再入荷が告知された日を過ぎた商品も、販売状況は未確認です。</p>}
 </section>
@@ -87,33 +88,68 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
     if (status && params.has('status')) status.value = params.get('status') || '';
     if (store && params.has('store')) store.value = params.get('store') || '';
 
-    for (const card of cards) {
-      const ageHours = Math.max(0, (Date.now() - Date.parse(card.dataset.reportedAt || '')) / 3_600_000);
-      const freshness = card.querySelector<HTMLElement>('[data-stock-freshness]');
-      const label = card.querySelector<HTMLElement>('[data-stock-label]');
-      if (ageHours < 24) {
-        if (freshness) freshness.textContent = '24時間以内の投稿';
-      } else if (ageHours < 72) {
-        if (freshness) freshness.textContent = `${Math.floor(ageHours / 24)}日前の投稿`;
-      } else {
-        if (freshness) freshness.textContent = '古い情報';
-        if (label?.dataset && card.dataset.status === 'sold-out-reported') label.textContent = '過去の品切れ報告';
-      }
+    function updateAges(items: HTMLElement[]) {
+      for (const card of items) {
+        const ageHours = Math.max(0, (Date.now() - Date.parse(card.dataset.reportedAt || '')) / 3_600_000);
+        const freshness = card.querySelector<HTMLElement>('[data-stock-freshness]');
+        const label = card.querySelector<HTMLElement>('[data-stock-label]');
+        if (ageHours < 24) {
+          if (freshness) freshness.textContent = '24時間以内の投稿';
+        } else if (ageHours < 72) {
+          if (freshness) freshness.textContent = `${Math.floor(ageHours / 24)}日前の投稿`;
+        } else {
+          if (freshness) freshness.textContent = '古い情報';
+          if (label?.dataset && card.dataset.status === 'sold-out-reported') label.textContent = '過去の品切れ報告';
+        }
 
-      if (card.dataset.status === 'restock-announced' && card.dataset.announcementWording === '再入荷予定' && card.dataset.restockDate) {
-        const today = tokyoDate();
-        const planned = card.dataset.restockDate;
-        if (planned < today) {
-          if (label) label.textContent = '再入荷予定日を経過';
-          if (freshness) freshness.textContent = '販売状況は未確認';
-        } else if (planned === today && label) {
-          label.textContent = '本日再入荷予定';
+        if (card.dataset.status === 'restock-announced' && card.dataset.announcementWording === '再入荷予定' && card.dataset.restockDate) {
+          const today = tokyoDate();
+          const planned = card.dataset.restockDate;
+          if (planned < today) {
+            if (label) label.textContent = '再入荷予定日を経過';
+            if (freshness) freshness.textContent = '販売状況は未確認';
+          } else if (planned === today && label) {
+            label.textContent = '本日再入荷予定';
+          }
         }
       }
     }
-
+    updateAges(cards);
+    const list = root.querySelector<HTMLElement>('[data-stock-list]')!;
+    const more = root.querySelector<HTMLButtonElement>('[data-stock-more]');
+    const archive = list.dataset.stockArchive;
+    let loaded = !archive;
+    async function loadArchive() {
+      if (!more || !archive || loaded || more.disabled) return;
+      more.disabled = true;
+      more.textContent = '過去の投稿を読み込んでいます…';
+      try {
+        const response = await fetch(archive);
+        if (!response.ok) throw new Error('Stock request failed');
+        const html = await response.json();
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        const extra = [...template.content.querySelectorAll<HTMLElement>('[data-stock-card]')];
+        if (cards.length + extra.length !== Number(list.dataset.stockTotal)) throw new Error('Incomplete archive');
+        updateAges(extra);
+        cards.push(...extra);
+        list.append(template.content);
+        loaded = true;
+        more.hidden = true;
+        render();
+      } catch {
+        more.textContent = '過去の投稿を読み込めませんでした。再試行する';
+      } finally {
+        more.disabled = false;
+      }
+    }
+    more?.addEventListener('click', loadArchive);
     const render = () => {
       const query = search?.value.trim().toLocaleLowerCase('ja-JP') || '';
+      if (!loaded && more) {
+        more.hidden = false;
+        if (query || status?.value || store?.value) void loadArchive();
+      }
       let visible = 0;
       let products = 0;
       for (const card of cards) {
@@ -126,8 +162,10 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
           products += card.querySelectorAll('.stock-product-list li').length;
         }
       }
-      if (count && root.dataset.filterable === 'true') count.textContent = `${visible}件の投稿・${products}商品`;
-      if (empty) empty.hidden = visible > 0;
+      if (count && root.dataset.filterable === 'true') {
+        count.textContent = loaded ? `${visible}件の投稿・${products}商品` : `全${list.dataset.stockTotal}件のうち最新${cards.length}件を表示`;
+      }
+      if (empty) empty.hidden = !loaded || visible > 0;
     };
 
     search?.addEventListener('input', render);
@@ -138,6 +176,8 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('ja-JP', {
 </script>
 
 <style>
+  [data-stock-more] { margin: 16px auto; padding: 12px 20px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); font-weight: 700; cursor: pointer; }
+  [data-stock-more]:not([hidden]) { display: block; }
   .stock-reports { margin: 48px 0; }
   .stock-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .stock-kicker { margin: 0 0 4px; color: var(--pink); font-size: 10px; font-weight: 800; letter-spacing: .15em; }

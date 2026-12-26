@@ -94,21 +94,28 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
         <h4>{product.name}</h4>
         {product.variants?.length && <p class="variants">{product.variants.join('、')}</p>}
         {product.infoUrl && <a class="product-info" href={product.infoUrl}>商品情報を見る ↗</a>}
-        <details data-clinic-notices hidden={!product.notices.length}>
+        <details data-clinic-notices hidden={!product.notices.length}
+          data-notice-keys={JSON.stringify(product.notices.map(({ venue, variants }) => [venue.id, variants]))}>
           <summary><span class="sold">品切れ報告</span> <span data-clinic-count>{product.notices.length}件</span></summary>
-          <ul class="notices">
-            {product.notices.map(({ venue, report, variants }) => (
-              <li data-clinic-notice data-venue={venue.id} data-variants={variants.join('|')}>
-                <p class="notice-title">{venue.kind} {venue.name}{venue.endedOn && <small>会期終了</small>}</p>
-                {variants.length > 0 && <p class="notice-variants">{variants.map(variant => <span data-clinic-variant={variant}>{variant}</span>)}</p>}
-                <p class="notice-source">
-                  <time datetime={report.reportedAt}>{formatTime.format(new Date(report.reportedAt))} 投稿</time>
-                  {report.timing && <span>{report.timing}</span>}
-                  <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿 ↗</a>
-                </p>
-              </li>
-            ))}
-          </ul>
+          {product.notices.length > 0 && <>
+            <template data-clinic-history="catalog">
+            <ul class="notices">
+              {product.notices.map(({ venue, report, variants }) => (
+                <li data-clinic-notice data-venue={venue.id} data-variants={variants.join('|')}>
+                  <p class="notice-title">{venue.kind} {venue.name}{venue.endedOn && <small>会期終了</small>}</p>
+                  {variants.length > 0 && <p class="notice-variants">{variants.map(variant => <span data-clinic-variant={variant}>{variant}</span>)}</p>}
+                  <p class="notice-source">
+                    <time datetime={report.reportedAt}>{formatTime.format(new Date(report.reportedAt))} 投稿</time>
+                    {report.timing && <span>{report.timing}</span>}
+                    <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">公式投稿 ↗</a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            </template>
+            <p role="status" data-history-message></p>
+            <noscript><a href={product.notices[0].report.sourceUrl}>最新の公式投稿を確認する ↗</a></noscript>
+          </>}
         </details>
         <p class="unknown" data-clinic-unknown hidden={product.notices.length > 0}>品切れ報告は未確認</p>
       </li>
@@ -118,10 +125,15 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
 </div>
 
 <script>
+  import { loadClinicHistory } from '../scripts/clinic-history';
   const catalog = document.getElementById('clinic-products');
   const filters = catalog?.querySelector<HTMLFormElement>('[data-clinic-filters]');
   if (catalog && filters) {
     const cards = [...catalog.querySelectorAll<HTMLElement>('[data-clinic-product]')];
+    const keys = cards.map(card => {
+      const reports = card.querySelector<HTMLDetailsElement>('[data-clinic-notices]')!;
+      return JSON.parse(reports.dataset.noticeKeys!) as [string, string[]][];
+    });
     const result = catalog.querySelector<HTMLElement>('[data-clinic-result]');
     const empty = catalog.querySelector<HTMLElement>('[data-clinic-empty]');
     const applyFilters = () => {
@@ -131,13 +143,14 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
       const character = String(form.get('character') ?? '');
       const venue = form.get('venue');
       let visible = 0;
-      for (const card of cards) {
-        let count = 0;
+      for (const [index, card] of cards.entries()) {
+        const count = keys[index].filter(([id, variants]) =>
+          (!venue || id === venue) && (!character || variants.includes(character))
+        ).length;
         card.querySelectorAll<HTMLElement>('[data-clinic-notice]').forEach(notice => {
           const matches = (!venue || notice.dataset.venue === venue) &&
             (!character || notice.dataset.variants?.split('|').includes(character));
           notice.hidden = !matches;
-          if (matches) count++;
           notice.querySelectorAll<HTMLElement>('[data-clinic-variant]').forEach(variant => {
             variant.hidden = Boolean(character && variant.dataset.clinicVariant !== character);
           });
@@ -158,6 +171,7 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
       if (empty) empty.hidden = visible > 0;
     };
     filters.addEventListener('input', applyFilters);
+    loadClinicHistory(catalog, applyFilters);
     filters.addEventListener('submit', event => event.preventDefault());
     filters.addEventListener('reset', () => requestAnimationFrame(applyFilters));
     filters.hidden = false;
@@ -166,6 +180,7 @@ const formatTime = new Intl.DateTimeFormat('ja-JP', {
 </script>
 
 <style>
+  [data-history-message]:empty{display:none}
   [hidden]{display:none!important}
   #clinic-products{margin-top:18px}
   .catalog-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 18px}

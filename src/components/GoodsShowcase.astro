@@ -223,8 +223,11 @@ const goodsLink = characters.length === 1
     return best;
   }
 
+  const pools = new Map<string, Promise<PoolItem[]>>();
+  let revision = 0;
   function applyPersonalization() {
-    document.querySelectorAll<HTMLElement>('.goods-showcase[data-personalize="true"]').forEach((box) => {
+    const current = ++revision;
+    document.querySelectorAll<HTMLElement>('.goods-showcase[data-personalize="true"]').forEach(async (box) => {
       const poolEl = box.querySelector<HTMLScriptElement>('script[data-role="showcase-pool"]');
       const gridEl = box.querySelector<HTMLElement>('[data-role="showcase-grid"]');
       const titleEl = box.querySelector<HTMLElement>('[data-role="showcase-title"]');
@@ -232,10 +235,7 @@ const goodsLink = characters.length === 1
       const allLinkEl = box.querySelector<HTMLAnchorElement>('[data-role="all-link"]');
       const oshiLinkEl = box.querySelector<HTMLAnchorElement>('[data-role="oshi-goods"]');
       if (oshiLinkEl) oshiLinkEl.hidden = true;
-      if (!poolEl || !gridEl || !titleEl) return;
-
-      const pool: PoolItem[] = JSON.parse(poolEl.textContent || '[]');
-      if (!pool.length) return;
+      if (!gridEl || !titleEl) return;
 
       const limit = Number(box.dataset.limit || '4');
       const pageChars: string[] = JSON.parse(box.dataset.pageChars || '[]');
@@ -247,6 +247,26 @@ const goodsLink = characters.length === 1
       // 記事固有キャラがある場合はそれを重視しつつ、推しキャラと閲覧傾向でスコアリング
       const hasPersonalSignal = oshiChars.length > 0 || Boolean(favScene) || Boolean(favCat);
       if (!hasPersonalSignal) return;
+
+      const src = box.querySelector<HTMLElement>('[data-showcase-src]')?.dataset.showcaseSrc;
+      let pool: PoolItem[];
+      try {
+        if (src) {
+          if (!pools.has(src)) {
+            pools.set(src, fetch(src).then(response => {
+              if (!response.ok) throw new Error('Showcase request failed');
+              return response.json();
+            }));
+          }
+          pool = await pools.get(src)!;
+        } else {
+          pool = JSON.parse(poolEl?.textContent || '[]');
+        }
+      } catch {
+        if (src) pools.delete(src);
+        return;
+      }
+      if (current !== revision || !Array.isArray(pool) || !pool.length) return;
 
       const scored = pool.map((item, idx) => {
         let score = getGoodsRelevanceScore(item) * 2 + (pool.length - idx) * 0.1;

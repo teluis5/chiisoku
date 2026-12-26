@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { splitStockDetails, storeStockRedirects } from './src/data/stock-detail-build.mjs';
+import { splitPageAssets, splitStockDetails, storeStockRedirects } from './src/data/stock-detail-build.mjs';
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import { checkPageTranslations } from './src/data/page-translation-coverage.mjs';
@@ -33,7 +33,10 @@ export default defineConfig({
     checkPageTranslations(),
     {
       name: 'stock-detail-assets',
-      hooks: { 'astro:build:done': ({ dir }) => splitStockDetails(dir) },
+      hooks: { 'astro:build:done': ({ dir }) => {
+        splitStockDetails(dir);
+        splitPageAssets(dir);
+      } },
     },
     {
       name: 'merge-store-stock',
