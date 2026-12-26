@@ -1,6 +1,43 @@
 {
-  "updatedAt": "2026-12-26T09:00:04+09:00",
+  "updatedAt": "2026-12-26T10:00:05+09:00",
   "reports": [
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-sold-out-reported-2136628188243701998",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-26T10:00:31+09:00",
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "3枚セットタオル（対象の種類は公式画像参照）",
+        "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+        "Tシャツ（対象のサイズは公式画像参照）",
+        "【カプセルトイ】ナースなみんなのアクリルスタンド（対象の種類は公式画像参照）",
+        "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+        "おだいじにね。マスコット（ナースなカブトムシ）",
+        "ないぞういろいろチャームマーカー（対象の種類は公式画像参照）",
+        "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+        "アクリルチャームセット（対象の種類は公式画像参照）",
+        "スウェットカーディガン（対象のサイズは公式画像参照）",
+        "トートバッグ（対象の種類は公式画像参照）",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "ボンボンドロップシール（対象の種類は公式画像参照）",
+        "マルチケース",
+        "メタルクリアファイル（対象の種類は公式画像参照）",
+        "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+        "レイヤーアクリルスタンド（対象の種類は公式画像参照）",
+        "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+        "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+        "絶対よくなる守り",
+        "臓器磁器（対象の種類は公式画像参照）",
+        "近況報告マグネット（対象の種類は公式画像参照）"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "キデイランド催事 公式X",
+      "sourceUrl": "https://x.com/kiddyevent/status/2136628188243701998"
+    },
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2136431556617183364",
       "status": "sold-out-reported",
@@ -9388,11 +9425,37 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-25T21:18:53+09:00",
-      "timing": "閉店時",
+      "sourceUrl": "https://x.com/kiddyevent/status/2136628188243701998",
+      "reportedAt": "2026-12-26T10:00:31+09:00",
+      "timing": "開店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2136436516700455125",
-      "soldOutProducts": []
+      "soldOutProducts": [
+        "3枚セットタオル（対象の種類は公式画像参照）",
+        "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+        "Tシャツ（対象のサイズは公式画像参照）",
+        "【カプセルトイ】ナースなみんなのアクリルスタンド（対象の種類は公式画像参照）",
+        "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+        "おだいじにね。マスコット（ナースなカブトムシ）",
+        "ないぞういろいろチャームマーカー（対象の種類は公式画像参照）",
+        "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+        "アクリルチャームセット（対象の種類は公式画像参照）",
+        "スウェットカーディガン（対象のサイズは公式画像参照）",
+        "トートバッグ（対象の種類は公式画像参照）",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "ボンボンドロップシール（対象の種類は公式画像参照）",
+        "マルチケース",
+        "メタルクリアファイル（対象の種類は公式画像参照）",
+        "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+        "レイヤーアクリルスタンド（対象の種類は公式画像参照）",
+        "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+        "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+        "絶対よくなる守り",
+        "臓器磁器（対象の種類は公式画像参照）",
+        "近況報告マグネット（対象の種類は公式画像参照）"
+      ],
+      "partial": true
     },
     "chiikawa-clinic-tokyo-2026": {
       "reportedAt": "2026-12-23T21:04:17+09:00",
@@ -9402,14 +9465,11 @@
       "soldOutProducts": []
     },
     "chiikawa-clinic-sapporo-2026": {
-      "reportedAt": "2026-12-25T09:38:16+09:00",
+      "reportedAt": "2026-12-26T09:37:41+09:00",
       "timing": "開店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2136260200587997281",
-      "soldOutProducts": [
-        "巾着ポーチ（全5種）"
-      ],
-      "partial": true
+      "sourceUrl": "https://x.com/kiddyevent/status/2136622444681343126",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-nagoya-2026": {
       "reportedAt": "2026-12-20T09:51:28+09:00",
@@ -9840,6 +9900,13 @@
   },
   "clinicInventoryHistory": {
     "chiikawa-clinic-hiroshima-2026": [
+      {
+        "reportedAt": "2026-12-25T21:18:53+09:00",
+        "timing": "閉店時",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2136436516700455125",
+        "soldOutProducts": []
+      },
       {
         "sourceUrl": "https://x.com/kiddyevent/status/2136266126904762870",
         "reportedAt": "2026-12-25T10:01:49+09:00",
@@ -12423,6 +12490,16 @@
     ],
     "chiikawa-clinic-sapporo-2026": [
       {
+        "reportedAt": "2026-12-25T09:38:16+09:00",
+        "timing": "開店時",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2136260200587997281",
+        "soldOutProducts": [
+          "巾着ポーチ（全5種）"
+        ],
+        "partial": true
+      },
+      {
         "reportedAt": "2026-12-24T09:36:25+09:00",
         "timing": "開店時",
         "edition": "",
@@ -12956,6 +13033,119 @@
     ]
   },
   "imageStockSnapshots": [
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-2136628188243701998",
+      "reportedAt": "2026-12-26T10:00:31+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2136628188243701998",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "channel": "store",
+      "items": [
+        {
+          "name": "3枚セットタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "Tシャツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "【カプセルトイ】ナースなみんなのアクリルスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おだいじにね。マスコット（ナースなカブトムシ）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ないぞういろいろチャームマーカー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "アクリルチャームセット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スウェットカーディガン（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トートバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ボンボンドロップシール（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "メタルクリアファイル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絶対よくなる守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "臓器磁器（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
     {
       "id": "chiikawa-clinic-hiroshima-2026-2136266126904762870",
       "reportedAt": "2026-12-25T10:01:49+09:00",
