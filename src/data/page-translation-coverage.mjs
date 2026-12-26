@@ -151,7 +151,12 @@ export function pageCoverage(dir, requireAll = false, loadApproved = approvedExp
 export function writePageTranslations(dir, pages) {
   const known = labelDictionary('en');
   const approved = new Map();
-  for (const locale of translationLocales) {
+  const phrases = JSON.parse(readFileSync(new URL('./translations/phrases.json', import.meta.url), 'utf8'));
+  const shared = new URL('_i18n/phrases/', dir);
+  mkdirSync(shared, { recursive: true });
+  for (const [index, locale] of translationLocales.entries()) {
+    const translations = Object.fromEntries(Object.entries(phrases).map(([source, row]) => [source, row[index]]));
+    writeFileSync(new URL(locale + '.json', shared), JSON.stringify(translations));
     const file = new URL(`./translations/${locale}.json`, import.meta.url);
     if (existsSync(file)) approved.set(locale, approvedExport(locale));
   }

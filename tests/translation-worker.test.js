@@ -5,6 +5,27 @@ import { labelDictionary } from '../src/data/translation-labels.mjs';
 import { preservesNumbers, translationLocales } from '../src/data/i18n.mjs';
 import { places } from '../src/data/place-labels.mjs';
 import shops from '../src/data/shop-master.json' with { type: 'json' };
+import phrases from '../src/data/translations/phrases.json' with { type: 'json' };
+import { phrase } from '../src/scripts/page-translation.mjs';
+
+test('shared translations cover each language and keep the original numeric slots in order', () => {
+  for (const [source, row] of Object.entries(phrases)) {
+    assert.equal(row.length, translationLocales.length, source);
+    for (const value of row) {
+      assert.ok(value.trim(), source);
+      assert.deepEqual(value.match(/\{\d+\}/gu), source.match(/\{\d+\}/gu), source);
+    }
+  }
+  for (const [index, locale] of translationLocales.entries()) {
+    const dictionary = new Map(Object.entries(phrases).map(([source, row]) => [source, row[index]]));
+    for (const text of ['12/26(土) 19:00から', '12月19日〜12月31日入場分', '12:30入場までの入場枠は前日19:00に受付開始']) {
+      const translated = phrase(text, dictionary);
+      assert.ok(translated && preservesNumbers(text, translated), locale + ' ' + text);
+      assert.doesNotMatch(translated, /入場分|入場枠|受付開始|\(土\)/u);
+    }
+    assert.ok(dictionary.has('URLコピー') && dictionary.has('♡ 行きたい'));
+  }
+});
 
 test('place labels cover all prefectures and store locations, preserving floor and street numbers', () => {
   const keys = new Set(places.map(row => row[0]));

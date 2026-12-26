@@ -12,6 +12,26 @@ const statusText = {
 };
 const normalize = text => text.replace(/\s+/gu, ' ').trim();
 
+// Reuse the same translated phrase for changing dates, times and counts.
+export function phrase(text, dictionary) {
+  const values = [];
+  const numericKey = text.replace(/[0-9０-９]+/gu, value => '{' + values.push(value) + '}');
+  let template = dictionary.get(numericKey);
+  if (!template && /[（(][月火水木金土日][）)]/u.test(text)) {
+    values.length = 0;
+    const weekdayKey = text.replace(/[0-9０-９]+|(?<=[（(])[月火水木金土日](?=[）)])/gu, value =>
+      '{' + values.push(dictionary.get(value) ?? value) + '}');
+    template = dictionary.get(weekdayKey);
+  }
+  if (!template) return;
+  const result = template.replace(/\{(\d+)\}/gu, (slot, number) => values[Number(number) - 1] ?? slot);
+  if (/\{\d+\}/u.test(result)) return;
+  if (preservesNumbers(text, result)) return result;
+  // A whole hour written as 19時 may appear as 19:00 in English.
+  const hours = text.replace(/(\d{1,2})時(?!\d|間)/gu, '$1:00');
+  if (preservesNumbers(hours, result)) return result;
+}
+
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
   const location = /^([^/]+) \/ (.+)$/.exec(text);
@@ -73,7 +93,8 @@ function display(node, attribute, state, originals) {
   const previous = records.get(attribute);
   const original = previous?.translated === value ? previous.original : value;
   const text = normalize(original);
-  const translated = state.dictionary.get(text) ?? dynamicLabel(text, state.locale, state.dictionary);
+  const translated = state.dictionary.get(text) ?? dynamicLabel(text, state.locale, state.dictionary)
+    ?? phrase(text, state.dictionary);
   const next = translated ? original.replace(original.trim(), () => translated) : original;
   if (next !== value) {
     if (attribute) node.setAttribute(attribute, next);
@@ -179,19 +200,31 @@ export function startTranslation(control) {
     }, { rootMargin: '200px 0px 350px' });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
     try {
-      const response = await fetch('/_i18n/pages' + location.pathname.replace(/\/?$/, '/') + 'translations.json', { signal: state.abort.signal });
+      const options = { signal: state.abort.signal };
+      const [response, shared] = await Promise.all([
+        fetch('/_i18n/pages' + location.pathname.replace(/\/?$/, '/') + 'translations.json', options),
+        fetch('/_i18n/phrases/' + locale + '.json', options)
+          .then(response => response.ok ? response.json() : null).catch(() => null),
+      ]);
+      if (active !== state) return;
+      if (shared) {
+        for (const [text, value] of Object.entries(shared)) {
+          if (!state.dictionary.has(text)) state.dictionary.set(text, value);
+        }
+        refresh();
+      }
       if (!response.ok) throw new Error('Missing source');
       const { sources, overrides } = await response.json();
       if (active !== state) return;
       for (const [text, value] of Object.entries(overrides[locale] ?? {})) state.dictionary.set(text, value);
       refresh();
-      const options = { sourceLanguage: 'ja', targetLanguage: locale };
-      if (!globalThis.Translator || await Translator.availability(options) !== 'available') {
+      const languages = { sourceLanguage: 'ja', targetLanguage: locale };
+      if (!globalThis.Translator || await Translator.availability(languages) !== 'available') {
         if (active === state) report(statusText[locale][1], true);
         return;
       }
       if (active !== state) return;
-      state.local = await Translator.create({ ...options, signal: state.abort.signal });
+      state.local = await Translator.create({ ...languages, signal: state.abort.signal });
       if (active !== state) return state.local.destroy();
       state.sources = new Set(sources);
       refresh();
