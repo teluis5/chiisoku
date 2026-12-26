@@ -174,11 +174,15 @@ export function getNavigatorEvents(today: string, { includeObserved = true } = {
     ], observed);
     const xReceptions = getEventXTicketNotices(event, today).flatMap((notice): Reception[] => {
       const visit = notice.visitOn;
-      if (!notice.previousDayAt || event.freeEntryFrom?.[visit] || observedVisitDays.includes(visit)
+      if (event.freeEntryFrom?.[visit] || observedVisitDays.includes(visit)
         || knownReceptions.some(reception => reception.visit
           ? reception.visit <= visit && (reception.visitEnd ?? reception.visit) >= visit
           : reception.day <= visit)) return [];
       const sourceUrl = notice.sourceUrl;
+      if (notice.sameDayAt) {
+        return [{ day: visit, at: notice.sameDayAt, visit, label: 'Airウェイト整理券', sourceUrl, notify: false }];
+      }
+      if (!notice.previousDayAt) return [];
       return [
         { day: previousDay(visit), at: notice.previousDayAt, visit, label: 'LINE整理券', slot: '12:30入場まで',
           sourceUrl, notify: false },

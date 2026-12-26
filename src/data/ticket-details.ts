@@ -9,6 +9,7 @@ import { japanDate } from './event-title';
 import { events, formatClosedDates, getEventXTicketNotices } from './events';
 import { storeTicketEvents } from './ticket-navigator';
 import { communityEvents } from './community-events';
+import { bakeryMiniId } from './x-ticket-notices';
 export function ticketDetails() {
   const pages = new Map(archivedTicketPages.map(page => [page.id, page]));
   for (const entry of events.filter(event => event.category === 'イベント')) pages.set(entry.id, { id: entry.id, title: entry.venueLabel || entry.title, articleUrl: entry.url });
@@ -29,6 +30,7 @@ export function ticketDetails() {
       ...observed.map(ticket => ({ start: ticket.day, end: ticket.day, url: ticket.url, observed: ticket })),
       ...(calendarEvent ? getCollectedTicketLinks(calendarEvent, today) : []),
     ];
+    const xNotices = calendarEvent ? getEventXTicketNotices(calendarEvent, today) : [];
     const event = {
       id: page.id,
       title: reminder?.title || (calendarEvent?.reservationPriority || calendarEvent?.ongoingTicketGuide ? calendarEvent.title : page.title),
@@ -39,7 +41,11 @@ export function ticketDetails() {
           : reminderDescription(page.id),
       applicationUrl: calendarEvent?.ticketApplicationUrl || reminder?.lineUrl,
       collectedLinks,
-      xNotices: calendarEvent ? getEventXTicketNotices(calendarEvent, today) : [],
+      xNotices,
+      receptionSources: page.id === bakeryMiniId
+        ? calendarEvent?.ticketReceptions?.filter(row => row.day >= today && row.sourceUrl
+          && !xNotices.some(notice => notice.visitOn === row.day)) ?? []
+        : [],
       isLineFriendUrl: Boolean(calendarEvent?.ticketApplicationUrl?.startsWith('https://lin.ee/') || calendarEvent?.ticketApplicationUrl?.startsWith('https://page.line.me/')),
       participationNote: calendarEvent?.participationNote,
       participationCheckedAt: calendarEvent?.participationCheckedAt,

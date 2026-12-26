@@ -50,6 +50,7 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
         <a class:list={['ticket-link', event.collectedLinks.length ? 'alternate-link' : 'apply-button']} href={event.applicationUrl}>
           <span>{event.isLineFriendUrl
             ? (event.collectedLinks.length ? '公式LINEアカウントを開く' : '公式LINEで申込案内を開く')
+            : event.applicationUrl.startsWith('https://airwait.jp/') ? 'Airウェイトで整理券を取得'
             : event.applicationUrl.startsWith('https://miniapp.line.me/') ? 'LINEで整理券を申し込む' : '整理券を申し込む'}</span>
           <span aria-hidden="true">›</span>
         </a>
@@ -81,11 +82,14 @@ const xSources = [...new Map(event.xNotices.map(notice => [notice.sourceUrl, not
     </>}
     {event.closedText && <p><strong>休館日（お休み）：</strong>{event.closedText}は会場が休業するため入場できません。</p>}
     {event.participationNote && <p class="participation-note">{event.participationNote}{event.participationCheckedAt && <>（確認日：{event.participationCheckedAt}）</>}</p>}
+    {event.receptionSources.map(row => <p>
+      <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">{formatShortDate(row.day)}の発券案内（公式X） ↗</a>
+    </p>)}
     {!event.communityEvent && <p>受付開始時刻や入場条件は変更される場合があります。来場前に最新の案内をご確認ください。</p>}
     {event.xNotices.length > 0 && <section aria-labelledby="x-ticket-notices-title">
       <h3 id="x-ticket-notices-title">公式Xの整理券案内</h3>
       <ul>{event.xNotices.map(notice => <li>
-        {formatShortDate(notice.visitOn)}入場分 ／ 整理券が必要
+        {formatShortDate(notice.visitOn)}入場分 ／ 整理券が必要{notice.sameDayAt && `（当日${notice.sameDayAt}から）`}
       </li>)}</ul>
       <ul>{xSources.map(source => <li>
         <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">公式Xの告知を見る ↗</a>

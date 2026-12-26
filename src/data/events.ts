@@ -1,7 +1,7 @@
 import { ticketAdmissionClosedDates } from './ticket-reminder-dates.js';
 import { landNewYearTicketEvents } from './land-new-year-tickets.ts';
 import type { Reception } from './ticket-navigator-view';
-import { getXTicketNotice, getXTicketNotices } from './x-ticket-notices.ts';
+import { bakeryMiniId, bakeryMiniReviewDates, getXTicketNotice, getXTicketNotices } from './x-ticket-notices.ts';
 import { mogumoguReservationEvents } from './mogumogu-reservations.ts';
 
 /** 日付は日本時間の暦日。終了日は開催最終日を含む。 */
@@ -87,6 +87,14 @@ export const shibuyaRamenReservation = {
     { start: '2026-12-11', at: '12:00', visitStart: '2026-12-26', visitEnd: '2027-01-31' },
   ],
 };
+const bakeryMiniReceptions: Reception[] = [
+  { day: '2026-12-18', visit: '2026-12-18', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133117429933072473' },
+  { day: '2026-12-19', visit: '2026-12-19', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133517564848590982' },
+  { day: '2026-12-23', visit: '2026-12-23', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2135329521238745447' },
+  { day: '2026-12-25', visit: '2026-12-25', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2136054301671952513' },
+  { day: '2026-12-26', visit: '2026-12-26', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2136416666577666414' },
+].filter(row => !bakeryMiniReviewDates.has(row.day));
+
 export const events: CalendarEvent[] = [
   ...landNewYearTicketEvents,
   ...mogumoguReservationEvents,
@@ -108,28 +116,21 @@ export const events: CalendarEvent[] = [
     participationCheckedAt: '2026-12-17',
   },
   {
-    id: 'chiikawa-bakery-mini-daimaru-tokyo-2026',
+    id: bakeryMiniId,
     title: 'ちいかわベーカリー mini 大丸東京店 地下1階',
-    category: 'イベント', start: '2026-12-18', end: '2026-12-26',
+    category: 'イベント', start: '2026-12-18',
+    end: getXTicketNotices(bakeryMiniId).reduce((last, notice) =>
+      notice.visitOn > last ? notice.visitOn : last, '2026-12-26'),
     url: '/news/chiikawa-bakery-mini-daimaru-tokyo-2026/',
     officialUrl: 'https://chiikawabakery.jp/information-mini/',
     prefecture: '東京都', venueLabel: '大丸東京店 地下1階', openingHours: '10:00〜20:00（12月23〜25日は20:30まで）',
-    participationNote: '開店から当面はデジタル整理券で入店を案内しています。実施日は前日までに公式Xで告知されます。実施日の朝8時からAirウェイトで発券できます。',
+    participationNote: '開店から当面はデジタル整理券で入店を案内しています。実施日は前日までに公式Xで告知されます。実施日の朝8時からAirウェイトで発券できます。呼び出しから15分以内に店頭へお越しください。発券後の日程変更はできません。',
     closedDates: ['2027-01-01', '2027-01-02'],
     participationCheckedAt: '2026-12-26',
     ticketApplicationUrl: 'https://airwait.jp/WCSP/storeDetail/?storeNo=AKR5313708840',
     ongoingTicketGuide: true,
-    ticketPeriods: [
-      { start: '2026-12-18', end: '2026-12-19' },
-      { start: '2026-12-23', end: '2026-12-23' },
-      { start: '2026-12-26', end: '2026-12-26' },
-    ],
-    ticketReceptions: [
-      { day: '2026-12-18', visit: '2026-12-18', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133117429933072473' },
-      { day: '2026-12-19', visit: '2026-12-19', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2133517564848590982' },
-      { day: '2026-12-23', visit: '2026-12-23', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2135329521238745447' },
-      { day: '2026-12-26', visit: '2026-12-26', at: '08:00', label: 'Airウェイト整理券', sourceUrl: 'https://x.com/chiikawabakery/status/2136416666577666414' },
-    ],
+    ticketPeriods: bakeryMiniReceptions.map(({ day }) => ({ start: day, end: day })),
+    ticketReceptions: bakeryMiniReceptions,
   },
 
   { id: 'chiikawa-seven-eleven-stamp-rally-2026', title: 'セブン‐イレブン×ちいかわ LINEスタンプラリー', category: 'イベント', start: '2026-12-26', end: '2027-01-04', url: 'https://www.sej.co.jp/cmp/ck2612/', officialUrl: 'https://www.sej.co.jp/cmp/ck2612/', locationScope: 'national', venueLabel: '全国のセブン‐イレブン店舗', seriesLabel: '冬もちいかわとワクワクしよっ！', openingHours: '5:00〜21:59', participationNote: '参加無料。セブン‐イレブン公式LINEを友だち追加し、店舗を巡って二次元コードを読み取り。スタンプ2個でスマホ壁紙、4個でおみくじ券（引換・ダウンロード期限は2027年1月6日）', participationCheckedAt: '2026-12-12', ticketNotRequiredPeriods: [{ start: '2026-12-26', end: '2027-01-04' }] },
