@@ -2,7 +2,7 @@ import { defaultLocale, preservesNumbers, translationLocales } from '../data/i18
 import { labelDictionary } from '../data/translation-labels.mjs';
 
 const preference = 'chiisoku:language:v1';
-const excluded = 'script,style,svg,code,pre,textarea,option:not([value]),[translate="no"],[data-language-control],[contenteditable],.admin-badge,#admin-source';
+const excluded = 'script,style,svg,code,pre,textarea,[translate="no"],[data-language-control],[contenteditable],.admin-badge,#admin-source';
 const attributes = ['alt', 'title', 'aria-label', 'placeholder'];
 const statusText = {
   ko: ['번역 중…', '일부 내용은 일본어로 표시됩니다.'],
@@ -110,6 +110,11 @@ function display(node, attribute, state, originals) {
     ?? phrase(text, state.dictionary);
   const next = translated ? original.replace(original.trim(), () => translated) : original;
   if (next !== value) {
+    // An option without a value attribute normally submits its visible label.
+    if (!attribute && node.parentElement?.matches('option:not([value])')) {
+      const option = node.parentElement;
+      option.setAttribute('value', option.value);
+    }
     if (attribute) node.setAttribute(attribute, next);
     else node.nodeValue = next;
   }
