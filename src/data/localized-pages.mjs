@@ -89,11 +89,12 @@ export function renderLanguage(html, route, routes, locale, dictionary, missing)
 }
 
 // Run after deferred stock and clinic assets have been split. They remain shared between languages.
-export function localizedPages() {
+export function localizedPages(site, localizedUrls) {
   return {
     name: 'localized-pages',
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
+        localizedUrls.length = 0;
         const report = new URL('../../.astro/', import.meta.url);
         const { pages } = JSON.parse(readFileSync(new URL('translation-pages.json', report), 'utf8'));
         const routes = new Set(pages.map(page => page.route));
@@ -112,10 +113,12 @@ export function localizedPages() {
           for (const [locale, shared] of dictionaries) {
             const dictionary = overrides[locale] ? new Map([...shared, ...Object.entries(overrides[locale])]) : shared;
             for (const text of texts) translated(text, locale, dictionary, missing);
-            const target = new URL('.' + pathFor(locale, route), dir);
+            const path = pathFor(locale, route);
+            const target = new URL('.' + path, dir);
             mkdirSync(target, { recursive: true });
             const result = renderLanguage(html, route, routes, locale, dictionary, missing);
             writeFileSync(new URL('index.html', target), result);
+            localizedUrls.push(new URL(path, site).href);
           }
           writeFileSync(file, renderLanguage(html, route, routes, defaultLocale));
         }

@@ -4,6 +4,7 @@ import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import { checkPageTranslations } from './src/data/page-translation-coverage.mjs';
 import { localizedPages } from './src/data/localized-pages.mjs';
+import { defaultLocale, originalPath, translationLocales } from './src/data/i18n.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -14,21 +15,12 @@ import './src/data/editorial-targets.ts';
 const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/', '/community/', '/search/', '/tags/', '/stock/stores/', '/stock/items/', '/stock/images/', '/events/monthly/', '/categories/', '/guides/restaurant/', '/guides/trip/', '/anime-movie/', '/games/'];
 const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
 const site = 'https://chiisoku.com';
+const localizedUrls = [];
 
 export default defineConfig({
   site,
   trailingSlash: 'always',
   integrations: [mdxSanitize(), rakutenAffiliateIds(), 
-    sitemap({
-      filter: (page) => {
-        const pathname = new URL(page).pathname;
-        if (pathname !== '/tickets/' && NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
-        if (pathname.startsWith('/guides/releases/') && pathname !== '/guides/releases/') return false;
-        const newsMatch = pathname.match(/^\/news\/([^/]+)\/$/);
-        if (newsMatch && NOINDEX_NEWS_SLUGS.has(newsMatch[1])) return false;
-        return true;
-      },
-    }),
     mdx(),
     checkNewsSocialImages(news, site),
     checkPageTranslations(),
@@ -69,6 +61,22 @@ export default defineConfig({
         },
       },
     },
-    localizedPages(),
+    // The translated HTML is generated after Astro collects its own routes.
+    localizedPages(site, localizedUrls),
+    sitemap({
+      customPages: localizedUrls,
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries([defaultLocale, ...translationLocales].map(code => [code.toLowerCase(), code])),
+      },
+      filter: (page) => {
+        const pathname = originalPath(new URL(page).pathname);
+        if (pathname !== '/tickets/' && NOINDEX_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+        if (pathname.startsWith('/guides/releases/') && pathname !== '/guides/releases/') return false;
+        const newsMatch = pathname.match(/^\/news\/([^/]+)\/$/);
+        if (newsMatch && NOINDEX_NEWS_SLUGS.has(newsMatch[1])) return false;
+        return true;
+      },
+    }),
   ],
 });
