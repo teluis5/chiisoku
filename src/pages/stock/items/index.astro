@@ -96,6 +96,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
 <script>
   import { tokyoDate } from '../../../data/store-notice-display';
   import { dateLabel, matchHistory, normalizeSearch as norm, searchedCharacter, updatePlanLabels } from '../../../data/store-stock-display';
+  import { originalPath } from '../../../data/i18n.mjs';
   function updateDates() {
     const today = tokyoDate();
     updatePlanLabels(today);
@@ -174,7 +175,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
       const link = store.querySelector<HTMLAnchorElement>('h2 a')!;
       const label = link.textContent!.replace(/\s*→$/u, '');
       const url = new URL(link.href);
-      if (url.pathname.startsWith('/shops/')) {
+      if (originalPath(url.pathname).startsWith('/shops/')) {
         if (character) url.searchParams.set('character', character);
         else url.searchParams.delete('character');
         link.href = url.href;

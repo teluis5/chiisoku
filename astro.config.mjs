@@ -3,6 +3,7 @@ import { splitPageAssets, splitStockDetails, storeStockRedirects } from './src/d
 import mdxSanitize from './src/data/mdx-sanitize-build.mjs';
 import { checkNewsSocialImages } from './src/data/news-social-images.mjs';
 import { checkPageTranslations } from './src/data/page-translation-coverage.mjs';
+import { localizedPages } from './src/data/localized-pages.mjs';
 import rakutenAffiliateIds from './src/data/rakuten-affiliate-build.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -68,5 +69,6 @@ export default defineConfig({
         },
       },
     },
+    localizedPages(),
   ],
 });

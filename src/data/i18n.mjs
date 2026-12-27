@@ -1,6 +1,21 @@
 export const defaultLocale = 'ja';
 export const translationLocales = Object.freeze(['ko', 'zh-Hans', 'zh-Hant', 'en']);
 
+export function originalPath(path) {
+  return path.replace(/^\/(?:ko|zh-hans|zh-hant|en)(?=\/|$)/u, '') || '/';
+}
+
+export function pathFor(locale, route) {
+  return locale === defaultLocale ? route : '/' + locale.toLowerCase() + route;
+}
+
+export function localLink(href, routes, locale) {
+  if (!href?.startsWith('/') || href.startsWith('//')) return href;
+  const path = href.split(/[?#]/u)[0];
+  if (!routes.has(path.replace(/\/?$/u, '/'))) return href;
+  return pathFor(locale, href);
+}
+
 export function preservesNumbers(source, translation) {
   const numbers = text => text.normalize('NFKC').replace(/(?<=\d),(?=\d)/g, '').match(/\d+/g)?.map(Number).join(',') ?? '';
   return numbers(source) === numbers(translation);

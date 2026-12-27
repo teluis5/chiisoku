@@ -1,7 +1,6 @@
-import { defaultLocale, preservesNumbers, translationLocales } from '../data/i18n.mjs';
+import { defaultLocale, localLink, originalPath, pathFor, preservesNumbers, translationLocales } from '../data/i18n.mjs';
 import { labelDictionary } from '../data/translation-labels.mjs';
 
-const preference = 'chiisoku:language:v1';
 const excluded = 'script,style,svg,code,pre,[translate="no"],[data-language-control],[contenteditable],.admin-badge,#admin-source';
 const attributes = ['alt', 'title', 'aria-label', 'placeholder'];
 const statusText = {
@@ -37,6 +36,17 @@ export function phrase(text, dictionary) {
 
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
+  const opening = /^(?:(.+)で)?(開催|スタート)$/u.exec(text);
+  if (opening) {
+    const venue = opening[1] && (lookupTranslation(opening[1], locale, dictionary)
+      ?? (!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(opening[1]) ? opening[1] : undefined));
+    const action = dictionary.get(opening[2]);
+    if (action && !opening[1]) return action;
+    if (venue && action) return ({
+      ko: venue + '에서 ' + action, 'zh-Hans': '在' + venue + action, 'zh-Hant': '在' + venue + action,
+      en: action + ' at ' + venue,
+    })[locale];
+  }
   const datedWeekday = /^(\d{4}年\d{1,2}月\d{1,2}日)([月火水木金土日]曜日)$/u.exec(text);
   if (datedWeekday && dictionary.has(datedWeekday[2])) {
     const date = phrase(datedWeekday[1], dictionary);
@@ -93,7 +103,11 @@ function dynamicLabel(text, locale, dictionary) {
   }
   const market = /^(検索結果|掲載商品) (\d+)件$/.exec(text);
   if (market) return dictionary.get(market[1]) + ' ' + market[2];
-  if (text.endsWith(' 販売再開を確認')) return text.replace('販売再開を確認', dictionary.get('販売再開を確認'));
+  if (text.endsWith(' 販売再開を確認')) {
+    const name = text.slice(0, -' 販売再開を確認'.length);
+    const product = dictionary.get(name) ?? phrase(name, dictionary);
+    if (product) return product + ' ' + dictionary.get('販売再開を確認');
+  }
   const day = /^(来場日)\s+(\d{4}\/\d{2}\/\d{2})$/.exec(text);
   if (day) return dictionary.get(day[1]) + ' ' + day[2];
   const time = /^(\d{2}:\d{2})から整理券不要$/.exec(text);
@@ -104,7 +118,23 @@ function dynamicLabel(text, locale, dictionary) {
     'zh-Hant': report[1] + '天前發布', en: report[1] + (report[1] === '1' ? ' day ago' : ' days ago') })[locale];
 }
 
-// Keep the Japanese text in the live controls so changing language never resets a filter or a dialog.
+export function lookupTranslation(text, locale, dictionary) {
+  const direct = dictionary.get(text) ?? dynamicLabel(text, locale, dictionary) ?? phrase(text, dictionary);
+  if (direct || locale === defaultLocale) return direct;
+  // The ticket list joins a date, a distribution note and an optional application method.
+  const parts = text.split(' ／ ');
+  if (parts.length > 1) {
+    const values = parts.map(part => lookupTranslation(part, locale, dictionary));
+    if (values.every(Boolean)) return values.join(' ／ ');
+  }
+  const method = /^(.+)（([^（）]+)）$/u.exec(text);
+  if (method && dictionary.has(method[2])) {
+    const note = lookupTranslation(method[1], locale, dictionary);
+    if (note) return note + '（' + dictionary.get(method[2]) + '）';
+  }
+}
+
+// Keep the original values of filters and controls when replacing display text.
 function display(node, attribute, state, originals) {
   const value = attribute ? node.getAttribute(attribute) : node.nodeValue;
   if (!value?.trim()) return;
@@ -112,8 +142,7 @@ function display(node, attribute, state, originals) {
   const previous = records.get(attribute);
   const original = previous?.translated === value ? previous.original : value;
   const text = normalize(original);
-  const translated = state.dictionary.get(text) ?? dynamicLabel(text, state.locale, state.dictionary)
-    ?? phrase(text, state.dictionary);
+  const translated = lookupTranslation(text, state.locale, state.dictionary);
   const next = translated ? original.replace(original.trim(), () => translated) : original;
   if (next !== value) {
     // An option without a value attribute normally submits its visible label.
@@ -137,6 +166,8 @@ export function startTranslation(control) {
   if (!control) return;
   const select = control.querySelector('select');
   const status = control.querySelector('[role="status"]');
+  const route = originalPath(location.pathname);
+  const current = document.documentElement.lang;
   const originals = new WeakMap();
   let active;
   let scheduled = false;
@@ -170,6 +201,11 @@ export function startTranslation(control) {
     const visit = node => {
       if (node.nodeType === Node.TEXT_NODE) return check(node, '');
       if (node.nodeType !== Node.ELEMENT_NODE || node.matches(excluded)) return;
+      if (state.routes && node.tagName === 'A') {
+        const href = node.getAttribute('href');
+        const local = localLink(href, state.routes, state.locale);
+        if (local !== href) node.setAttribute('href', local);
+      }
       for (const attr of attributes) if (node.hasAttribute(attr)) check(node, attr);
       // Translate the placeholder, but preserve the user's note and the default value.
       if (node.tagName === 'TEXTAREA') return;
@@ -230,15 +266,17 @@ export function startTranslation(control) {
         refresh();
       }
     }, { rootMargin: '200px 0px 350px' });
-    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...attributes, 'href'] });
     try {
       const options = { signal: state.abort.signal };
-      const [response, shared] = await Promise.all([
-        fetch('/_i18n/pages' + location.pathname.replace(/\/?$/, '/') + 'translations.json', options),
+      const [routes, response, shared] = await Promise.all([
+        fetch('/_i18n/routes.json', options).then(result => result.json()),
+        fetch('/_i18n/pages' + route.replace(/\/?$/, '/') + 'translations.json', options),
         fetch('/_i18n/phrases/' + locale + '.json', options)
           .then(response => response.ok ? response.json() : null).catch(() => null),
       ]);
       if (active !== state) return;
+      state.routes = new Set(routes);
       if (shared) {
         for (const [text, value] of Object.entries(shared)) {
           if (!state.dictionary.has(text)) state.dictionary.set(text, value);
@@ -264,19 +302,10 @@ export function startTranslation(control) {
       if (active === state) report(statusText[locale][1], true);
     }
   }
-  let locale = defaultLocale;
-  try { locale = localStorage.getItem(preference); } catch {}
   control.hidden = false;
   select.addEventListener('change', () => {
-    try { localStorage.setItem(preference, select.value); } catch {}
-    void change(select.value);
+    location.assign(pathFor(select.value, route) + location.search + location.hash);
   });
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted) return;
-    try {
-      const current = localStorage.getItem(preference);
-      if (translationLocales.includes(current) || current === defaultLocale) void change(current);
-    } catch {}
-  });
-  void change(translationLocales.includes(locale) ? locale : defaultLocale);
+  window.addEventListener('pageshow', () => { select.value = current; });
+  void change(translationLocales.includes(current) ? current : defaultLocale);
 }

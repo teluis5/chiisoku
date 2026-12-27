@@ -6,10 +6,38 @@ import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { translationLocales } from '../src/data/i18n.mjs';
 import { pageCoverage, pageSource } from '../src/data/page-translation-coverage.mjs';
+import { checkNewRows, renderLanguage } from '../src/data/localized-pages.mjs';
 import { translationSources } from '../src/data/translation-catalog.mjs';
 
 const html = (lang, text, revision = '') =>
   `<html lang="${lang}"><head><meta name="translation-source-revision" content="${revision}"></head><body>${text}</body></html>`;
+
+test('four-language publication rejects missing rows, residual Japanese and changed times', () => {
+  const source = '受付19:00';
+  const row = ['접수 19:00', '受理19:00', '受理19:00', 'Apply at 19:00'];
+  assert.doesNotThrow(() => checkNewRows({ [source]: row }));
+  assert.throws(() => checkNewRows({ [source]: row.slice(1) }), /Incomplete/);
+  for (const [index, value] of [[0, '受付19:00'], [1, '受付です19:00'], [2, '受付です19:00'], [3, 'Apply at 18:00']]) {
+    const invalid = [...row];
+    invalid[index] = value;
+    assert.throws(() => checkNewRows({ [source]: invalid }));
+  }
+});
+
+test('localized HTML keeps public links, form values, script data and language alternatives', () => {
+  const markup = html('ja', '<a href="/tickets/#event=one">整理券</a><option>整理券</option>' +
+    '<script type="application/json">{"label":"整理券"}</script><img alt="整理券">');
+  const missing = new Set();
+  const result = renderLanguage(markup, '/', new Set(['/', '/tickets/']), 'ko',
+    new Map([['整理券', '입장권 & "예약"']]), missing);
+  assert.equal(missing.size, 0);
+  assert.match(result, /lang="ko"/);
+  assert.match(result, /href="\/ko\/tickets\/#event=one"/);
+  assert.match(result, /value="整理券">입장권 &amp; &quot;예약&quot;/);
+  assert.match(result, /alt="입장권 &amp; &quot;예약&quot;"/);
+  assert.match(result, /{"label":"整理券"}/);
+  assert.match(result, /hreflang="zh-Hant" href="https:\/\/chiisoku.com\/zh-hant\/"/);
+});
 
 test('rendered page text includes stock templates and excludes scripts and raw URLs', () => {
   const page = pageSource(html('ja', '<h1>商品</h1><template>品切れ</template><img alt="店舗"><script>秘密</script>'));

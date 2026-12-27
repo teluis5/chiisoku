@@ -6,7 +6,18 @@ import { preservesNumbers, translationLocales } from '../src/data/i18n.mjs';
 import { places } from '../src/data/place-labels.mjs';
 import shops from '../src/data/shop-master.json' with { type: 'json' };
 import phrases from '../src/data/translations/phrases.json' with { type: 'json' };
-import { phrase } from '../src/scripts/page-translation.mjs';
+import { lookupTranslation, phrase } from '../src/scripts/page-translation.mjs';
+
+test('dynamic ticket details and upcoming events reuse all four language dictionaries', () => {
+  for (const [index, locale] of translationLocales.entries()) {
+    const dictionary = new Map([...Object.entries(phrases).map(([key, row]) => [key, row[index]]), ...labelDictionary(locale)]);
+    const text = '1/9(土) 09:00から ／ 9:00、地下1階中央入口（当日会場で配布）';
+    const result = lookupTranslation(text, locale, dictionary);
+    assert.ok(result && preservesNumbers(text, result), locale);
+    assert.doesNotMatch(result, /[ぁ-ゖァ-ヺ]/u);
+    assert.match(lookupTranslation('0%NAHAで開催', locale, dictionary), /0%NAHA/u);
+  }
+});
 
 test('shared translations cover each language and keep the original numeric slots in order', () => {
   for (const [source, row] of Object.entries(phrases)) {

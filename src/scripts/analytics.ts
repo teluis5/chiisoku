@@ -1,5 +1,8 @@
+import { originalPath } from '../data/i18n.mjs';
+
 // The existing GTM container loads this Google tag. Do not issue a second config/page_view.
 const measurementId = 'G-60QR8DNX5H';
+
 type EventName = 'chiisoku_navigation' | 'ticket_apply_click' | 'official_site_click'
   | 'favorite_add' | 'favorite_remove' | 'outing_save' | 'outing_remove'
   | 'planner_open' | 'planner_add' | 'planner_remove' | 'planner_reorder'
@@ -20,7 +23,7 @@ export function trackLink(event: MouseEvent) {
   if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
   const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
   if (!link || !/^https?:$/.test(link.protocol)) return;
-  const source = location.pathname;
+  const source = originalPath(location.pathname);
   if (link.origin !== location.origin) {
     const salesChannel = link.dataset.salesChannel;
     if (salesChannel === 'rakuten' || salesChannel === 'amazon') {
@@ -35,7 +38,7 @@ export function trackLink(event: MouseEvent) {
     }
     return;
   }
-  const destination = link.pathname;
+  const destination = originalPath(link.pathname);
   const action = link.dataset.navigationType || (source === '/popup/' && destination.startsWith('/news/') ? 'popup_to_article'
     : source.startsWith('/news/') && destination.startsWith('/tickets/') ? 'article_to_ticket'
     : destination === '/stock/' && source !== destination ? 'to_stock'

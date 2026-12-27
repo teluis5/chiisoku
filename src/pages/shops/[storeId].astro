@@ -382,6 +382,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
 
 <script>
   import '../../scripts/event-plans';
+  import { originalPath } from '../../data/i18n.mjs';
   import { moreVisitDates, visitRows, type VisitPlan } from '../../data/store-visit-schedule';
   import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
   import { characterNames, matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
@@ -790,7 +791,8 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
     };
   }
   goods.addEventListener('click', event => {
-    if (event.target instanceof Element && event.target.closest('a[href^="/stock/items/"]')) {
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+    if (link && link.origin === location.origin && originalPath(link.pathname) === '/stock/items/') {
       history.replaceState({ ...history.state, catalog: catalogState() }, '');
     }
   });

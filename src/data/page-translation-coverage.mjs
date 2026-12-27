@@ -55,7 +55,7 @@ export function pageSource(html, searchEntries = []) {
         sourceParts.push(data);
         collectLabels(data);
       }
-      if (['script', 'style', 'svg', 'noscript'].includes(node.name)) return;
+      if (['script', 'style', 'svg'].includes(node.name)) return;
       for (const attribute of publicDataAttributes) {
         if (!attrs[attribute]) continue;
         const data = JSON.parse(decodeHTMLAttribute(attrs[attribute]));
@@ -208,13 +208,13 @@ export function checkPageTranslations() {
     name: 'page-translation-coverage',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
-        const coverage = pageCoverage(dir, process.env.CHIISOKU_REQUIRE_TRANSLATIONS === '1', approvedExport, true);
-        await collectMarketLabels(coverage.pages, logger);
-        writePageTranslations(dir, coverage.pages);
+        const coverage = pageCoverage(dir, false, approvedExport, true);
         const output = new URL('../../.astro/', import.meta.url);
         mkdirSync(output, { recursive: true });
         writeFileSync(new URL('translation-pages.json', output), JSON.stringify(coverage) + '\n');
-        logger.info(`同一URLの言語切り替えを ${coverage.pages.length} ページで確認（${translationLocales.length} 言語）`);
+        await collectMarketLabels(coverage.pages, logger);
+        writePageTranslations(dir, coverage.pages);
+        logger.info(`翻訳元の ${coverage.pages.length} ページを確認（${translationLocales.length} 言語）`);
       },
     },
   };
