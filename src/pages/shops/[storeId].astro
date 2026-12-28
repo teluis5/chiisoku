@@ -11,6 +11,7 @@ import { getShopCampaigns } from '../../data/shop-campaigns';
 import { Image } from 'astro:assets';
 import StoreLocationMap from '../../components/StoreLocationMap.astro';
 import StoreStockHistory from '../../components/StoreStockHistory.astro';
+import SoldOutSearch from '../../components/SoldOutSearch.astro';
 import { getStoreGuide } from '../../data/store-guides';
 import { getStoreGoods, getStoreNotices, getStoreReports, legacyStockTargets } from '../../data/stock-items';
 import { categoryFor, characterNames, dateLabel, latestStatusLabel, namedCharacters, planDate, postTime, stockStatusLabel } from '../../data/store-stock-display';
@@ -316,6 +317,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
                 <StoreStockHistory events={item.events} />
               </div>
             </details>)}
+            <SoldOutSearch storeId={store.id} itemId={product.id} position="store" />
           </div>}
           <p class="note variant-unknown" hidden></p>
         </li>)}
@@ -385,7 +387,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
   import { originalPath } from '../../data/i18n.mjs';
   import { moreVisitDates, visitRows, type VisitPlan } from '../../data/store-visit-schedule';
   import { splitStoreNotices, tokyoDate } from '../../data/store-notice-display';
-  import { characterNames, matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
+  import { characterNames, filterSoldOutLinks, matchHistory, normalizeSearch as normalize, searchedCharacter, updatePlanLabels } from '../../data/store-stock-display';
 
   const shopNavigation = document.querySelector<HTMLElement>('.store-page .jump-shell')!;
   const header = document.querySelector<HTMLElement>('.site-header');
@@ -592,6 +594,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
         || (requested && !element.dataset.characters?.includes(requested))
         || !terms.every(term => text.includes(term))) return false;
       const selected = element.dataset.selectedVariant || requested;
+      filterSoldOutLinks(element, selected);
       item.allVariants.hidden = !element.dataset.selectedVariant;
       if (!item.allVariants.hidden) {
         item.allVariants.textContent = requested ? requested + 'の検索結果に戻す' : 'すべての種類を見る';

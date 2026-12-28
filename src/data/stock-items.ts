@@ -9,6 +9,8 @@ import { storeNews } from './store-news';
 import { storeCollections } from './store-assortments';
 import { buildStoreDatabase, itemId, type Listing } from './store-database';
 import { createIdentifier, normal } from './store-product-lines';
+import { buildSoldOutSearch } from './mercari-search';
+import stockData from './stock-reports.json';
 
 const verifiedPrices: Record<string, [number, string]> = {
   '伏見店限定 伏見稲荷なぬいぐるみ（モモンガ）': [2530, 'chgs-0125'],
@@ -110,6 +112,7 @@ if (destination && !existsSync(destination)) {
 data.db.close();
 
 export const stockItems = [...data.items.values()].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+export const soldOutSearch = buildSoldOutSearch(stockItems, stockData);
 export const getStockItemPath = (name: string, storeId: string) => '/stock/items/#' + itemId(identify(storeId, name).key);
 // Direct old store-specific bookmarks to the same product and variant as the catalog.
 export function legacyStockTargets(storeId: string) {

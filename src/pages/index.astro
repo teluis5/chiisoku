@@ -29,6 +29,13 @@ const discovery = [
           <strong>{x.label}</strong>
         </a>)}
       </nav>
+      <div class="goods-finder">
+        <a href="/stock/items/" data-navigation-type="home_discovery" data-link-position="goods_finder">あのグッズを探す <span aria-hidden="true">→</span></a>
+        <form role="search" hidden>
+          <input type="search" aria-label="商品名・キャラクター名・店舗名で検索" placeholder="例　うさぎ クリスマス" maxlength="100" autocomplete="off" />
+          <button type="submit">検索</button>
+        </form>
+      </div>
       <p class="feature-guide-link"><a href="/features/">ちいそくの機能紹介 <span aria-hidden="true">→</span></a></p>
     </section>
     <WeeklyOutings />
@@ -41,6 +48,23 @@ const discovery = [
   <section class="home-section"><h2>みんなの投稿</h2><p>グッズの写真や感想を見てみよう。</p><a href="/community/">みんなの投稿を見る →</a></section>
 </main>
 </Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.goods-finder form')!;
+  form.hidden = false;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const url = new URL(document.querySelector<HTMLAnchorElement>('.goods-finder a')!.href);
+    const query = form.querySelector('input')!.value.trim();
+    // Do not expose free text in analytics, server logs, or outbound referrers.
+    if (query) {
+      try {
+        sessionStorage.setItem('chiisoku:find-goods', query);
+        url.hash = 'find-goods';
+      } catch { /* The catalog is still available if storage is blocked. */ }
+    }
+    location.assign(url);
+  });
+</script>
 <style>
   :global(body:has(.home-page)) { --paper: #fffcf9; --pink: #a54158; --line: #eadeda }
   :global(body:has(.home-page) .site-header) { background: var(--paper) !important; border: none }
@@ -54,6 +78,12 @@ const discovery = [
   .home-page :global(.sr-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .home-lead { display: grid; grid-template-columns: minmax(0,3fr) minmax(330px,2fr); grid-template-areas: "hero week" "menu menu"; gap: 20px 24px }
   .directions { grid-area: menu }
+  .goods-finder, .goods-finder form:not([hidden]) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .goods-finder { background: #fff0e9; border-radius: 16px; padding: 12px 16px; margin: 18px auto 0; gap: 8px 20px; }
+  .goods-finder a { font-size: 16px; font-weight: 700; color: #903e51; }
+  .goods-finder form { min-width: 0; flex: 1 1 290px; }
+  .goods-finder input { border-radius: 10px; background: white; border: 1px solid #d9bdb1; padding: 9px; min-width: 0; flex: 1; font-size: 16px; min-height: 44px; }
+  .goods-finder button { border: 0; background: #a54158; color: white; border-radius: 10px; padding: 9px 16px; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
   .feature-guide-link { margin: 12px 0 0; text-align: right; font-size: 14px }
   .feature-guide-link a { color: #903e51; font-weight: 700 }
   .discovery { display: grid; grid-template-columns: repeat(6,1fr); gap: 14px 6px }

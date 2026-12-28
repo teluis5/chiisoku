@@ -1,0 +1,36 @@
+---
+import { soldOutSearch } from '../data/stock-items';
+interface Props {
+  storeId: string; itemId: string; position: 'store' | 'product' | 'venue';
+  report?: { name: string; reportedAt: string };
+}
+const { storeId, itemId, position, report } = Astro.props;
+const choices = soldOutSearch(storeId, itemId, report);
+---
+{choices.length > 0 && <div class="sold-search">
+  <strong>買えなかった推しを探す</strong>
+  <span>メルカリで販売中の商品を検索</span>
+  <div>
+    {choices.map(({character, url}) => <a href={url} target="_blank" rel="noopener noreferrer nofollow"
+      data-search-character={character} data-sales-channel="mercari" data-link-position={position}>
+      <i aria-hidden="true"></i>{character}<span aria-hidden="true">↗</span>
+    </a>)}
+  </div>
+  <small>出品の有無や価格はリンク先でご確認ください。</small>
+</div>}
+<style>
+  .sold-search { margin: 10px 0 3px; padding: 12px; border: 1px solid #f4d9d4; border-radius: 13px; background: #fff5f2; text-align: center; line-height: 1.5; color: #704c45; font-size: 13px; }
+  .sold-search:not(:has(a:not([hidden]))), .sold-search a[hidden] { display: none; }
+  .sold-search strong { display: block; font-size: 15px; color: #8e3548; }
+  .sold-search div { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px auto; }
+  .sold-search a { flex: 1 1 115px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px; color: #89374b; font-weight: 700; background: #fff; font-size: 14px; min-height: 44px; border: 1px solid #e9b1b3; border-radius: 10px; text-decoration: none; box-shadow: 0 2px #f5d5d3; }
+  .sold-search a:hover, .sold-search a:focus-visible { background: #ffe6e7; text-decoration: underline; }
+  .sold-search small { display: block; font-size: 12px; }
+  .sold-search i { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #f4bed0; }
+  [data-search-character="ハチワレ"] i { background: #89c7e9; }
+  [data-search-character="うさぎ"] i { background: #ffda66; }
+  [data-search-character="モモンガ"] i { background: #c5bce5; }
+  [data-search-character="くりまんじゅう"] i { background: #b8cd85; }
+  [data-search-character="ラッコ"] i { background: #eabc84; }
+  [data-search-character="シーサー"] i { background: #f4a973; }
+</style>

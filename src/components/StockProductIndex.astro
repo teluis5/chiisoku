@@ -1,11 +1,13 @@
 ---
-import { getStockItemPath } from '../data/stock-items';
+import { getStockItemPath, legacyStockTargets } from '../data/stock-items';
+import SoldOutSearch from './SoldOutSearch.astro';
 import StockTimeline from './StockTimeline.astro';
 import { getStockProductsForStore, getStockStatusLabel, type StockStatus } from '../data/stock-reports';
 
 interface Props { storeId: string }
 const { storeId } = Astro.props;
 const products = getStockProductsForStore(storeId);
+const targets = legacyStockTargets(storeId);
 const dateFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' });
 const timeFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
 const latestReports = products.map(product => product.events[product.events.length - 1]);
@@ -26,6 +28,7 @@ const count = (status: StockStatus) => latestReports.filter(report => report.sta
   <div class="product-index-grid">
     {products.map((product) => {
       const latest = product.events[product.events.length - 1];
+      const target = targets.get(product.id);
       return (
         <article class="product-index-card" id={product.id}>
           <span class:list={['product-index-status', latest.status === 'sold-out-reported' ? 'status-sold-out' : 'status-restock']}>
@@ -47,6 +50,8 @@ const count = (status: StockStatus) => latestReports.filter(report => report.sta
             </p>)}
             <p class="product-index-meta">記載の日付は投稿日です。店頭で販売していた期間は未確認です。</p>
           </details>}
+          {target && latest.status === 'sold-out-reported' && <SoldOutSearch storeId={storeId} itemId={target.id}
+            position="venue" report={{ name: product.name, reportedAt: latest.reportedAt }} />}
         </article>
       );
     })}

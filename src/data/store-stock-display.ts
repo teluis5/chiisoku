@@ -37,7 +37,10 @@ export const stockNoteDetails = (note: string, reportedAt: string, restockDate?:
   return note;
 };
 
-export const characterNames = ['ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋'];
+export const characterNames = [
+  'ちいかわ', 'ハチワレ', 'うさぎ', 'モモンガ', 'くりまんじゅう', 'ラッコ', 'シーサー', '古本屋',
+  'ポシェットの鎧さん', 'オデ', 'カブトムシ', 'あのこ',
+];
 export const normalizeSearch = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/gu, '')
   .replace(/[ァ-ヶ]/gu, char => String.fromCharCode(char.charCodeAt(0) - 96));
 export function namedCharacters(value: string) {
@@ -50,6 +53,12 @@ export function searchedCharacter(value: string) {
 }
 export function matchHistory(variant: string, character: string) {
   return !character || namedCharacters(variant).includes(character);
+}
+
+export function filterSoldOutLinks(container: HTMLElement, character: string) {
+  for (const a of container.querySelectorAll<HTMLAnchorElement>('a[data-search-character]')) {
+    a.hidden = !!character && a.dataset.searchCharacter !== character;
+  }
 }
 
 export function categoryFor(rawName: string) {

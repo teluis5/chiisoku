@@ -1,12 +1,19 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import { guideIllustration } from '../../../data/store-illustrations';
+import SoldOutSearch from '../../../components/SoldOutSearch.astro';
 import { stockItems } from '../../../data/stock-items';
-import { latestStatusLabel, matchHistory, namedCharacters, planDate, dateLabel } from '../../../data/store-stock-display';
+import { characterNames, latestStatusLabel, matchHistory, namedCharacters, planDate, dateLabel } from '../../../data/store-stock-display';
 import StoreStockHistory from '../../../components/StoreStockHistory.astro';
 import { getShopPath, shopIndex } from '../../../data/shops';
 
 import { tokyoDate } from '../../../data/store-notice-display';
 const today = tokyoDate();
+const quickGroups = [
+  { label: '推しから探す', words: characterNames },
+  { label: '種類から探す', words: ['マスコット', 'ぬいぐるみ', 'ポーチ', 'キーホルダー', 'タオル'] },
+];
 const items = stockItems.map(item => {
   const stores = item.stores.map(store => {
     const shop = shopIndex.get(store.storeId);
@@ -25,7 +32,9 @@ const items = stockItems.map(item => {
       .filter((value): value is string => !!value).sort().reverse();
     return times.length ? times[0].slice(0, 10) + ',' + times.length : '';
   });
-  return { ...item, stores, characters, byCharacter, latest: stores[0]?.latest, reported: stores.filter(s => s.latest).length };
+  const art = stores.flatMap(store => store.listings).find(listing => listing.name === item.name && listing.illustration)?.illustration;
+  const tile = !art ? guideIllustration(item.name) : undefined;
+  return { ...item, stores, characters, byCharacter, art, tile, latest: stores[0]?.latest, reported: stores.filter(s => s.latest).length };
 }).sort((a, b) => (b.latest?.reportedAt ?? '').localeCompare(a.latest?.reportedAt ?? ''));
 const locations = [...new Map(items.flatMap(item => item.stores.map(store =>
   [store.storeId, { id: store.storeId, label: store.label, area: store.area, place: store.place }] as const))).values()];
@@ -36,18 +45,36 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
     <noscript><p>商品ごとの履歴は<a href="/shops/">店舗ガイド</a>でも確認できます。</p></noscript>
     <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / 商品から探す</p>
     <h1>商品から探す</h1>
-    <p>店舗名も入力すると、そのお店の情報を先に表示します。店舗名を押すと、お店の商品欄に移動できます。</p>
-    <p class="notice">掲載しているのは投稿時点の情報です。現在の店頭在庫や、掲載のない店舗での取り扱いは未確認です。</p>
     <label for="item-search">商品名・キャラクター名・店舗名で検索</label>
     <input id="item-search" type="search" placeholder="例　うさぎ ポーチ" autocomplete="off" />
+    <div id="quick-find" hidden>
+      {quickGroups.map(({label, words}) =>
+        <div class="quick-group" role="group" aria-label={label}>
+          <b>{label}</b>
+          {words.map(word => <button type="button" data-word={word} aria-pressed="false">{word}</button>)}
+        </div>)}
+      <div class="visual-links">
+        <label><input id="illustrated" type="checkbox" /> イラスト付きのみ</label>
+        <a href="/guides/releases/">新商品を写真で探す →</a>
+        <button type="button" id="clear-find" hidden>条件をクリア</button>
+      </div>
+    </div>
+    <p class="notice">掲載しているのは投稿時点の情報です。現在の店頭在庫や、掲載のない店舗での取り扱いは未確認です。</p>
+    <p>店舗名も入力すると、そのお店の情報を先に表示します。店舗名を押すと、お店の商品欄に移動できます。</p>
     <p id="item-count" aria-live="polite">{items.length}件</p>
     <ul id="item-list" data-locations={JSON.stringify(locations)}>
-      {items.map(item => <li data-by-character={item.byCharacter.join('|') || undefined} data-characters={item.characters.join(' ') || undefined}
+      {items.map(item => <li data-art={!!(item.art || item.tile) || undefined} data-by-character={item.byCharacter.join('|') || undefined} data-characters={item.characters.join(' ') || undefined}
         data-locations={item.stores.map(store => locationIndex.get(store.storeId)).join(' ')}
         data-search={[...new Set([item.name, ...item.aliases, ...item.stores.flatMap(store => store.listings.flatMap(l => [l.detail, l.series]))])].filter(Boolean).join(' ')}>
         {item.previousIds.map(id => <span hidden id={id} data-target={item.id} />)}
         <details id={item.id}>
           <summary>
+            {(item.art || item.tile) && <span class="thumb">
+              {item.art && <Image src={item.art.src} alt="" width={180} format="webp" loading="lazy" />}
+              {item.tile && <span class="tile"><Image src={item.tile.src} alt="" width={720} format="webp" loading="lazy"
+                style={'transform:translate(-' + item.tile.x + '%,-' + item.tile.y + '%)'} /></span>}
+              <small>AI生成イメージ</small>
+            </span>}
             <span class="latest" data-default-latest>{item.latest
               ? <><time datetime={item.latest.reportedAt}>{dateLabel(item.latest.reportedAt)}</time> 最新の投稿　{item.reported}店舗で告知</>
               : '取扱情報のみ'}　全{item.stores.length}店舗</span>
@@ -57,6 +84,10 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
           </summary>
           <noscript>{item.stores.map(store => <a href={store.path}>{store.label} → </a>)}</noscript>
           <template data-stock-detail={item.id}>
+          <div class="shop-options">
+            <a href={'https://chiikawamarket.jp/search?q=' + encodeURIComponent(item.name)} data-market-name={item.name} data-official target="_blank" rel="noopener noreferrer">公式通販で検索 ↗</a>
+            <a href="/official-market/#subscribe">公式通販の再入荷・予約通知を設定 →</a>
+          </div>
           {item.stores.map(store => <section data-shop={store.storeId}>
             <h2><a href={store.path}>{store.label} →</a></h2>
             {store.variants.map(variant => {
@@ -83,6 +114,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
               {listing.detail && <span class="listing-note">{listing.detail}</span>}
               <a href={listing.source} data-official target="_blank" rel="noopener noreferrer">商品情報の出典</a>
             </p>)}
+            <SoldOutSearch storeId={store.storeId} itemId={item.id} position="product" />
           </section>)}
           </template>
           <details class="other-stores" hidden><summary></summary></details>
@@ -95,7 +127,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
 </Layout>
 <script>
   import { tokyoDate } from '../../../data/store-notice-display';
-  import { dateLabel, matchHistory, normalizeSearch as norm, searchedCharacter, updatePlanLabels } from '../../../data/store-stock-display';
+  import { dateLabel, filterSoldOutLinks, matchHistory, namedCharacters, normalizeSearch as norm, searchedCharacter, updatePlanLabels } from '../../../data/store-stock-display';
   import { originalPath } from '../../../data/i18n.mjs';
   function updateDates() {
     const today = tokyoDate();
@@ -111,6 +143,10 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
   }
   refreshDates();
   const search = document.querySelector<HTMLInputElement>('#item-search')!;
+  const quick = document.getElementById('quick-find')!;
+  const illustrated = document.querySelector<HTMLInputElement>('#illustrated')!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear-find')!;
+  const chips = [...quick.querySelectorAll<HTMLButtonElement>('[data-word]')];
   const rows = [...document.querySelectorAll<HTMLElement>('#item-list > li')];
   const count = document.querySelector<HTMLElement>('#item-count')!;
   const more = document.querySelector<HTMLButtonElement>('#more-items')!;
@@ -125,7 +161,15 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
     const stores = row.dataset.locations!.split(' ').map(i => locations[Number(i)]);
     return [row, { product: norm(row.dataset.search ?? ''), stores }] as const;
   }));
-  const searchTerms = () => search.value.trim().split(/\s+/u).map(norm).filter(Boolean);
+  // The catalog uses Japanese identifiers, even when a chip has a localized label.
+  const aliases = new Map(chips.map(b => [norm(b.textContent ?? ''), b.dataset.word!]));
+  for (const word of ['Christmas', '크리스마스', '圣诞节', '聖誕節']) aliases.set(norm(word), 'クリスマス');
+  aliases.set('pouch', 'ポーチ');
+  const searchWords = () => search.value.trim().replace(/\bplush\s+toys?\b/giu, 'ぬいぐるみ')
+    .replace(/\bpochette\s+armor\b/giu, 'ポシェットの鎧さん')
+    .replace(/포셰트\s+갑옷\s+씨/gu, 'ポシェットの鎧さん')
+    .split(/\s+/u).filter(Boolean).map(w => aliases.get(norm(w)) ?? w);
+  const searchTerms = () => searchWords().map(norm);
   function matchingStores(row: HTMLElement, terms: string[]) {
     const { product, stores } = index.get(row)!;
     // A branch can also be part of a listing series, e.g. 大丸東京店の取扱グッズ.
@@ -163,6 +207,10 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
       summary.textContent = character + '　' + (date ? dateLabel(date) + ' 最新の投稿　' + n + '店舗で告知' : '告知未確認');
       return;
     }
+    filterSoldOutLinks(row, character);
+    const market = row.querySelector<HTMLAnchorElement>('[data-market-name]')!;
+    const name = market.dataset.marketName!;
+    market.href = 'https://chiikawamarket.jp/search?q=' + encodeURIComponent(character && !namedCharacters(name).includes(character) ? name + ' ' + character : name);
     const stores = [...row.querySelectorAll<HTMLElement>('section[data-shop]')].map(store => {
       let latest = '';
       for (const group of store.querySelectorAll<HTMLElement>('.histories')) {
@@ -202,8 +250,11 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
   }
   function render() {
     const terms = searchTerms();
-    const character = searchedCharacter(search.value);
-    const matches = rows.filter(row => (!character || row.dataset.characters?.includes(character))
+    chips.forEach(b => b.setAttribute('aria-pressed', String(terms.includes(norm(b.dataset.word!)))));
+    clear.hidden = !terms.length && !illustrated.checked;
+    const character = searchedCharacter(terms.join(' '));
+    const matches = rows.filter(row => (!illustrated.checked || row.hasAttribute('data-art'))
+      && (!character || row.dataset.characters?.includes(character))
       && matchingStores(row, terms)?.length !== 0);
     const pin = selected?.parentElement;
     if (pin && matches.includes(pin)) matches.unshift(...matches.splice(matches.indexOf(pin), 1));
@@ -243,7 +294,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
         placeholder.remove();
       }
       delete row.dataset.selection;
-      if (!row.hidden) showSelection(row, searchedCharacter(search.value), matchingStores(row, searchTerms()));
+      if (!row.hidden) showSelection(row, searchedCharacter(searchTerms().join(' ')), matchingStores(row, searchTerms()));
       updateDates();
       status.remove();
     } catch {
@@ -276,16 +327,17 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
       histories: [...row.querySelectorAll<HTMLDetailsElement>('.histories[open]')].map(group =>
         [group.closest<HTMLElement>('[data-shop]')!.dataset.shop, group.dataset.variant]),
     }));
-    const comparison = { query: search.value, limit, expanded, y: window.scrollY, hash: location.hash };
+    const comparison = { query: search.value, illustrated: illustrated.checked, limit, expanded, y: window.scrollY, hash: location.hash };
     history.replaceState({ ...history.state, comparison }, '');
   }
   type Comparison = {
-    query: string; limit: number; y: number; hash: string;
+    query: string; illustrated?: boolean; limit: number; y: number; hash: string;
     expanded: { id: string; others: boolean; histories: string[][] }[];
   };
   async function restoreComparison(saved: Comparison) {
     limit = saved.limit;
     search.value = saved.query;
+    illustrated.checked = !!saved.illustrated;
     render();
     await Promise.all(saved.expanded.map(async entry => {
       const target = document.getElementById(entry.id);
@@ -316,6 +368,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
       return;
     }
     if (selected) {
+      illustrated.checked = false;
       const character = new URLSearchParams(location.search).get('character') ?? '';
       search.value = selected.parentElement?.dataset.characters?.split(' ').includes(character) ? character : '';
       selected.open = true;
@@ -323,7 +376,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
     render();
     selected?.scrollIntoView({ block: 'start' });
   }
-  search.addEventListener('input', () => {
+  function changeSearch() {
     limit = 30;
     if (selected) {
       selected.open = false;
@@ -334,7 +387,30 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
       history.replaceState(history.state, '', url);
     }
     render();
+  }
+  search.addEventListener('input', changeSearch);
+  illustrated.addEventListener('change', changeSearch);
+  chips.forEach(button => button.addEventListener('click', () => {
+    const peers = [...button.parentElement!.querySelectorAll<HTMLButtonElement>('[data-word]')].map(b => norm(b.dataset.word!));
+    const words = searchWords().filter(w => !peers.includes(norm(w)));
+    if (button.getAttribute('aria-pressed') !== 'true') words.push(button.dataset.word!);
+    search.value = words.join(' ');
+    changeSearch();
+  }));
+  clear.addEventListener('click', () => {
+    illustrated.checked = false;
+    search.value = '';
+    changeSearch();
+    search.focus();
   });
+  if (location.hash === '#find-goods') {
+    try {
+      search.value = sessionStorage.getItem('chiisoku:find-goods') ?? '';
+      sessionStorage.removeItem('chiisoku:find-goods');
+    } catch { /* Manual search remains available. */ }
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
+  quick.hidden = false;
   window.addEventListener('hashchange', () => openItem());
   more.addEventListener('click', () => { limit += 30; render(); });
   openItem(history.state?.comparison);
@@ -373,4 +449,23 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
   .item-index .state { background: #e0eee9; color: #2d6458; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
   .item-index .sold { background: #ffebef; color: #913a50; }
   .item-index button { display: block; margin: 18px auto; border: 0; border-radius: 10px; padding: 12px 24px; color: #fff; background: var(--pink); font: inherit; cursor: pointer; }
+  .item-index .quick-group, .item-index .visual-links, .item-index .shop-options { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; font-size: 14px; }
+  .item-index .quick-group b { flex: 0 0 6.5em; }
+  .item-index #quick-find button { color: #833950; background: white; border: 1px solid #e8c6c3; font-weight: 700; margin: 0; padding: 7px 12px; border-radius: 28px; min-height: 40px; }
+  .item-index #quick-find button[aria-pressed="true"] { color: white; background: #a54158; border-color: #a54158; }
+  .item-index #quick-find button:hover { text-decoration: underline; }
+  .item-index .visual-links, .item-index .shop-options { gap: 8px 16px; font-weight: 700; }
+  .item-index .visual-links label { margin: 0; display: flex; align-items: center; gap: 5px; cursor: pointer; min-height: 40px; }
+  .item-index #illustrated { width: 18px; height: 18px; accent-color: #a54158; margin: 0; }
+  .item-index .shop-options { padding: 0 16px 12px; margin: 0; }
+  .item-index [data-art] > details > summary { grid-template-columns: 84px 1fr; column-gap: 12px; align-content: center; }
+  .item-index .thumb { grid-column: 1; grid-row: 1 / span 3; text-align: center; align-self: center; color: var(--muted); line-height: 1.2; font-size: 12px; }
+  .item-index .tile { display: block; overflow: hidden; aspect-ratio: 1; border-radius: 9px; }
+  .item-index .thumb img { display: block; width: 100%; height: auto; border-radius: 9px; }
+  .item-index .tile img { width: 400%; max-width: none; border-radius: 0; }
+  @media (max-width: 600px) {
+    .item-index .quick-group b { flex-basis: 100%; }
+    .item-index #quick-find button { padding: 6px 10px; }
+    .item-index [data-art] > details > summary { padding: 12px 32px 12px 12px; grid-template-columns: 70px 1fr; }
+  }
 </style>

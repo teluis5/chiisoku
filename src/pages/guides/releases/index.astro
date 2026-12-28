@@ -4,6 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import { guides } from '../../../data/guides';
 import { marketAnnouncements } from '../../../data/market-announcements';
 import { releaseImages } from '../../../data/release-catalog-images';
+import { releaseMercariUrl } from '../../../data/mercari-search';
 import { releaseCatalogChecked, releaseDateLabel, releaseProducts, releaseSeries, salesChannels } from '../../../data/release-catalog';
 
 const guide = guides.find(entry => entry.slug === 'releases')!;
@@ -65,6 +66,7 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
           <ul class="release-grid">
           {products.filter(product => product.series === id).map(product => {
             const image = releaseImages[product.id];
+            const search = releaseMercariUrl(product);
             return <li data-product data-sale-channels={product.sales.map(listing => listing.channel).join(' ')} data-release-date={product.date}>
             <details id={product.id}>
               <summary class="release-card">
@@ -84,6 +86,11 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
                   <a href={listing.url} data-official>{listing.name} ↗</a>
                   {listing.timing && <p>{listing.timing}</p>}
                 </div>)}
+                {search && <div class="release-resale">
+                  <strong>買えなかったときは</strong>
+                  <a href={search} target="_blank" rel="noopener noreferrer nofollow" data-sales-channel="mercari" data-link-position="release_catalog">メルカリで販売中の商品を検索 <span aria-hidden="true">↗</span></a>
+                  <small>出品の有無や価格はリンク先でご確認ください。</small>
+                </div>}
               </div>
             </details>
             <small class="release-credit">画像出典　<a href={series.source} data-official>{series.credit}</a></small>
@@ -165,6 +172,8 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
   .release-detail div { padding: 10px 0; border-top: 1px dashed var(--line); }
   .release-detail a { display: block; color: var(--pink); font-weight: 700; }
   .release-detail p { margin: 0 0 8px; }
+  .release-detail .release-resale { padding: 12px; border: 0; border-radius: 10px; background: #fff5f2; }
+  .release-resale a { padding: 10px; margin: 6px 0; border: 1px solid #e9b1b3; border-radius: 10px; background: white; }
   .release-grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
   .release-grid li { border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0 10px 8px; gap: 5px; flex-grow: 1; text-decoration: none; line-height: 1.45; }
