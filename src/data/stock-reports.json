@@ -1,6 +1,50 @@
 {
-  "updatedAt": "2026-12-27T07:00:05+09:00",
+  "updatedAt": "2026-12-30T16:00:06+09:00",
   "reports": [
+    {
+      "id": "baby-castella-nishiki-sold-out-reported-2138055708566487072",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-30T08:32:58+09:00",
+      "storeId": "baby-castella-nishiki",
+      "storeName": "ちいかわベビーカステラ 京都錦店",
+      "region": "関西",
+      "products": [
+        "アイスキャンディ ハチワレ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138055708566487072"
+    },
+    {
+      "id": "mogumogu-fushimi-restock-announced-2138055627750683103",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-30T08:32:39+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "ちいかわもぐもぐ本舗 京都伏見店",
+      "region": "関西",
+      "products": [
+        "伏見店限定 芸妓さんなみんなのマスコット(うさぎ)"
+      ],
+      "note": "公式Xで2026-12-30の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138055627750683103",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-30"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2138055314352361614",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-30T08:31:24+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "店員さんなマスコット うさぎ"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138055314352361614"
+    },
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2136809293651599780",
       "status": "sold-out-reported",
@@ -9862,10 +9906,10 @@
       "partial": true
     },
     "chiikawa-clinic-sapporo-2026": {
-      "reportedAt": "2026-12-26T09:37:41+09:00",
+      "reportedAt": "2026-12-30T09:33:34+09:00",
       "timing": "開店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2136622444681343126",
+      "sourceUrl": "https://x.com/kiddyevent/status/2138070958573539761",
       "soldOutProducts": []
     },
     "chiikawa-clinic-nagoya-2026": {
