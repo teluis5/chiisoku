@@ -1,6 +1,70 @@
 {
-  "updatedAt": "2026-12-30T16:00:06+09:00",
+  "updatedAt": "2026-12-31T07:00:06+09:00",
   "reports": [
+    {
+      "id": "mogumogu-fushimi-restock-announced-2138241837815214202",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-30T20:52:35+09:00",
+      "storeId": "mogumogu-fushimi",
+      "storeName": "ちいかわもぐもぐ本舗 京都伏見店",
+      "region": "関西",
+      "products": [
+        "スマホに貼れるサイズの和紙ステッカー （和装なうさぎ）",
+        "伏見店限定 不織布バッグ きつね面"
+      ],
+      "note": "公式Xで2026-12-31の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138241837815214202",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-31"
+    },
+    {
+      "id": "mogumogu-otaru-restock-announced-2138241623721181332",
+      "status": "restock-announced",
+      "reportedAt": "2026-12-30T20:51:44+09:00",
+      "storeId": "mogumogu-otaru",
+      "storeName": "ちいかわもぐもぐ本舗 小樽店",
+      "region": "北海道・東北",
+      "products": [
+        "箸 （ロゴ）",
+        "Tシャツ 和装なみんな ホワイト（M.L.XL）"
+      ],
+      "note": "公式Xで2026-12-31の再入荷を告知。実際の入荷・現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138241623721181332",
+      "announcementWording": "再入荷いたします",
+      "restockDate": "2026-12-31"
+    },
+    {
+      "id": "mogumogu-kawagoe-sold-out-reported-2138241416140886262",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-30T20:50:54+09:00",
+      "storeId": "mogumogu-kawagoe",
+      "storeName": "ちいかわもぐもぐ本舗 川越店",
+      "region": "関東",
+      "products": [
+        "レースパッチンピン（ちいかわ）",
+        "枡入り巾着ボーロ（うさぎ）"
+      ],
+      "note": "品切れとして告知。再入荷予定ですが、日付は未定です。",
+      "sourceLabel": "ちいかわもぐもぐ本舗 公式X",
+      "sourceUrl": "https://x.com/chiikawamgmg/status/2138241416140886262"
+    },
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2138238102057677048",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-30T20:37:44+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "ジャム（ちいかわのいちごバター）",
+        "ミニトレー（サンドなトリオ）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2138238102057677048"
+    },
     {
       "id": "baby-castella-nishiki-sold-out-reported-2138055708566487072",
       "status": "sold-out-reported",
@@ -4745,7 +4809,12 @@
         "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
         "負け知らず守り",
         "近況報告マグネット（対象の種類は公式画像参照）",
-        "食べるのが楽しいお茶碗とレンゲセット"
+        "食べるのが楽しいお茶碗とレンゲセット",
+        "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+        "Tシャツ（対象のサイズは公式画像参照）",
+        "お薬手帳＆診察券カバー（対象の種類は公式画像参照）",
+        "こんな時は！！ホログラムステッカーセット",
+        "レントゲンなみんなの蓄光ステッカーセット"
       ],
       "note": "公式画像の品切れ表示を確認できた商品のみ掲載しています。現在の販売状況は未確認です。",
       "sourceLabel": "キデイランド催事 公式X",
@@ -9851,31 +9920,11 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "sourceUrl": "https://x.com/kiddyevent/status/2136788553745244328",
-      "reportedAt": "2026-12-26T20:37:45+09:00",
+      "reportedAt": "2026-12-30T20:36:35+09:00",
       "timing": "閉店時",
       "edition": "",
-      "soldOutProducts": [
-        "Tシャツ（対象のサイズは公式画像参照）",
-        "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
-        "ほどよく飲酒する時のステンレスタンブラー",
-        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
-        "アクリルチャームセット（対象の種類は公式画像参照）",
-        "スウェットカーディガン（対象のサイズは公式画像参照）",
-        "スマホに貼れるサイズのステッカー（対象の種類は公式画像参照）",
-        "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
-        "トートバッグ（対象の種類は公式画像参照）",
-        "ペン＆歯ブラシポーチ（歯をみがこう）",
-        "ボンボンドロップシール（対象の種類は公式画像参照）",
-        "マルチケース 視力検査 クリーム",
-        "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
-        "リール付きキーケース（対象の種類は公式画像参照）",
-        "レンチキュラートートバッグ レントゲン グレー",
-        "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
-        "紙コップみたいなメラミンカップ（歯なみんな）",
-        "近況報告マグネット（対象の種類は公式画像参照）"
-      ],
-      "partial": true
+      "sourceUrl": "https://x.com/kiddyevent/status/2138237813741293724",
+      "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
       "reportedAt": "2026-12-23T21:04:17+09:00",
@@ -10358,6 +10407,33 @@
   },
   "clinicInventoryHistory": {
     "chiikawa-clinic-hiroshima-2026": [
+      {
+        "sourceUrl": "https://x.com/kiddyevent/status/2136788553745244328",
+        "reportedAt": "2026-12-26T20:37:45+09:00",
+        "timing": "閉店時",
+        "edition": "",
+        "soldOutProducts": [
+          "Tシャツ（対象のサイズは公式画像参照）",
+          "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "アクリルチャームセット（対象の種類は公式画像参照）",
+          "スウェットカーディガン（対象のサイズは公式画像参照）",
+          "スマホに貼れるサイズのステッカー（対象の種類は公式画像参照）",
+          "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
+          "トートバッグ（対象の種類は公式画像参照）",
+          "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "ボンボンドロップシール（対象の種類は公式画像参照）",
+          "マルチケース 視力検査 クリーム",
+          "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "リール付きキーケース（対象の種類は公式画像参照）",
+          "レンチキュラートートバッグ レントゲン グレー",
+          "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
+          "紙コップみたいなメラミンカップ（歯なみんな）",
+          "近況報告マグネット（対象の種類は公式画像参照）"
+        ],
+        "partial": true
+      },
       {
         "sourceUrl": "https://x.com/kiddyevent/status/2136628188243701998",
         "reportedAt": "2026-12-26T10:00:31+09:00",
@@ -17680,6 +17756,107 @@
         },
         {
           "name": "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-clinic-nagoya-2026-2133723538372899066",
+      "reportedAt": "2026-12-18T09:38:28+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2133723538372899066",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-nagoya-2026",
+      "storeName": "ちいかわクリニック 名古屋パルコ催事",
+      "region": "北陸・東海",
+      "channel": "store",
+      "items": [
+        {
+          "name": "2サイズ巾着セット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "3枚セットタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "Tシャツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "お薬手帳＆診察券カバー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "こんな時は！！ホログラムステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "アクリルチャームセット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スマホに貼れるサイズのステッカー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングこそっとひとことコメントミニキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トートバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ミニバスタオル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなみんなの蓄光ステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絶対よくなる守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "近況報告マグネット（対象の種類は公式画像参照）",
           "status": "sold-out-reported"
         }
       ],
