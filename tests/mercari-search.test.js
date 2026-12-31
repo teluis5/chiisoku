@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSoldOutSearch, releaseMercariUrl } from '../src/data/mercari-search.ts';
+import { buildSoldOutSearch, mercariSearchUrl, releaseMercariUrl } from '../src/data/mercari-search.ts';
 import { releaseProducts } from '../src/data/release-catalog.ts';
 import { filterSoldOutLinks, searchedCharacter } from '../src/data/store-stock-display.ts';
 
@@ -26,7 +26,24 @@ test('only the sold-out characters at the named shop have a public search link',
   assert.equal(url.origin + url.pathname, 'https://jp.mercari.com/search');
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     keyword: 'クリスマスの精 マスコット ハチワレ', status: 'on_sale', exclude_keyword: 'セット',
+    afid: '6029139991',
   });
+});
+
+test('one trailing Ambassador ID for each eligible release and character search, without losing filters', () => {
+  const urls = releaseProducts.map(p => releaseMercariUrl(p, Date.parse('2026-12-31T00:00:00+09:00'))).filter(Boolean);
+  assert.ok(urls.length);
+  const keyword = 'テスト?&afid=other マスコット';
+  const mascot = mercariSearchUrl(keyword);
+  for (const href of [...urls, mascot, mercariSearchUrl('ポーチ')]) {
+    const url = new URL(href);
+    assert.equal(url.origin + url.pathname, 'https://jp.mercari.com/search');
+    assert.equal(url.searchParams.get('status'), 'on_sale');
+    assert.deepEqual(url.searchParams.getAll('afid'), ['6029139991']);
+    assert.ok(href.endsWith('&afid=6029139991'));
+  }
+  assert.equal(new URL(mascot).searchParams.get('keyword'), keyword);
+  assert.equal(new URL(mascot).searchParams.get('exclude_keyword'), 'セット');
 });
 
 test('a restock for the whole product, or a newer image for this design, supersedes an earlier notice', () => {

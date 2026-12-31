@@ -88,7 +88,7 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
                 </div>)}
                 {search && <div class="release-resale">
                   <strong>買えなかったときは</strong>
-                  <a href={search} target="_blank" rel="noopener noreferrer nofollow" data-sales-channel="mercari" data-link-position="release_catalog">メルカリで販売中の商品を検索 <span aria-hidden="true">↗</span></a>
+                  <a href={search} target="_blank" rel="sponsored nofollow noopener noreferrer" data-sales-channel="mercari" data-link-position="release_catalog"><b>PR</b> メルカリで販売中の商品を検索 <span aria-hidden="true">↗</span></a>
                   <small>出品の有無や価格はリンク先でご確認ください。</small>
                 </div>}
               </div>
@@ -174,6 +174,7 @@ const recentMarketAnnouncements = marketAnnouncements.filter(entry => entry.kind
   .release-detail p { margin: 0 0 8px; }
   .release-detail .release-resale { padding: 12px; border: 0; border-radius: 10px; background: #fff5f2; }
   .release-resale a { padding: 10px; margin: 6px 0; border: 1px solid #e9b1b3; border-radius: 10px; background: white; }
+  .release-resale b { display: inline-block; font-size: 12px; padding: 1px 5px; border-radius: 4px; background: #92364e; color: #fff; }
   .release-grid { display: grid; align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 10px 0 0; padding: 0; gap: 18px 14px; }
   .release-grid li { border: 1px solid var(--line); border-radius: 13px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .release-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0 10px 8px; gap: 5px; flex-grow: 1; text-decoration: none; line-height: 1.45; }

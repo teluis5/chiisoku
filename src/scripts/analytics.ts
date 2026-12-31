@@ -28,6 +28,9 @@ export function trackLink(event: MouseEvent) {
     const salesChannel = link.dataset.salesChannel;
     if (salesChannel === 'mercari' && link.origin === 'https://jp.mercari.com' && link.pathname === '/search') {
       track('mercari_search_click', { sales_channel: salesChannel, link_position: link.dataset.linkPosition });
+      if (link.relList.contains('sponsored') && new URL(link.href).searchParams.get('afid')) {
+        track('affiliate_click', { sales_channel: salesChannel, link_position: link.dataset.linkPosition });
+      }
       return;
     }
     if (salesChannel === 'rakuten' || salesChannel === 'amazon') {

@@ -2,7 +2,9 @@ import type { StockItem } from './store-database';
 import type { ClinicStockData } from './clinic-stock-observations';
 import { characterNames } from './store-stock-display.ts';
 
-// Public search URLs only. Never rewrite a supplied Ambassador link or attach an ID.
+// Apply attribution only to the search URLs we build here. Do not alter externally issued URLs.
+const ambassadorId = '6029139991';
+
 export function mercariSearchUrl(keyword: string) {
   const encoded = encodeURIComponent(keyword).replaceAll('!', '%21');
   let url = 'https://jp.mercari.com/search?keyword=' + encoded + '&status=on_sale';
@@ -10,7 +12,7 @@ export function mercariSearchUrl(keyword: string) {
     const exclude = keyword === 'クリスマスの精 マスコット ちいかわ' ? 'セット ハチワレ うさぎ' : 'セット';
     url += '&exclude_keyword=' + encodeURIComponent(exclude);
   }
-  return url;
+  return url + '&afid=' + ambassadorId;
 }
 
 export function releaseMercariUrl(product: {date: string; category: string; mercariKeyword?: string}, now = Date.now()) {
