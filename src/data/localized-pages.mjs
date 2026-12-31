@@ -3,6 +3,7 @@ import { parse, renderSync, ELEMENT_NODE, TEXT_NODE } from 'ultrahtml';
 import { decodeHTML, decodeHTMLAttribute } from 'entities';
 import { defaultLocale, localLink, pathFor, preservesNumbers, translationLocales } from './i18n.mjs';
 import { labelDictionary } from './translation-labels.mjs';
+import { checkTerminology } from './translation-glossary.mjs';
 import { lookupTranslation } from '../scripts/page-translation.mjs';
 
 const japanese = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
@@ -25,6 +26,7 @@ export function checkNewRows(rows) {
     for (const [index, locale] of translationLocales.entries()) {
       const value = row[index];
       checkTranslation(text, value, locale);
+      checkTerminology(text, value, locale);
       if (!preservesNumbers(text, value) || /<[^>]+>/u.test(value)
           || String(text.match(/\{\d+\}/gu)) !== String(value.match(/\{\d+\}/gu))) {
         throw new Error('Unsafe translation: ' + text);
@@ -43,6 +45,25 @@ function translated(text, locale, dictionary, missing) {
   }
   checkTranslation(source, value, locale);
   return text.replace(text.trim(), () => value);
+}
+
+// Japanese articles often have no spaces around inline links or emphasis.
+function spaceEnglishWords(children) {
+  const edge = (node, last) => {
+    if (node.type === TEXT_NODE) return node.value;
+    if (['a', 'strong', 'em', 'b'].includes(node.name)) {
+      const child = node.children.at(last ? -1 : 0);
+      if (child) return edge(child, last);
+    }
+    return '';
+  };
+  for (let i = 1; i < children.length; i++) {
+    const left = children[i - 1];
+    const right = children[i];
+    if (!/[a-zA-Z0-9.,!?)]$/u.test(edge(left, true)) || !/^[a-zA-Z0-9]/u.test(edge(right, false))) continue;
+    if (right.type === TEXT_NODE) right.value = ' ' + right.value;
+    else if (left.type === TEXT_NODE) left.value += ' ';
+  }
 }
 
 export function renderLanguage(html, route, routes, locale, dictionary, missing) {
@@ -79,6 +100,7 @@ export function renderLanguage(html, route, routes, locale, dictionary, missing)
       if (node.name === 'textarea') return;
     }
     for (const child of node.children ?? []) visit(child);
+    if (locale === 'en' && ['p', 'li', 'dd'].includes(node.name)) spaceEnglishWords(node.children);
   }
   if (locale !== defaultLocale) visit(doc);
   const links = [defaultLocale, ...translationLocales, 'x-default'].map(code => {
@@ -108,6 +130,7 @@ export function localizedPages(site, localizedUrls) {
           const dictionary = labelDictionary(locale);
           const rows = JSON.parse(readFileSync(new URL('_i18n/phrases/' + locale + '.json', dir), 'utf8'));
           for (const [text, value] of Object.entries(rows)) if (!dictionary.has(text)) dictionary.set(text, value);
+          for (const [text, value] of dictionary) checkTerminology(text, value, locale);
           return [locale, dictionary];
         }));
         for (const { route, texts } of pages) {
@@ -115,6 +138,7 @@ export function localizedPages(site, localizedUrls) {
           const html = readFileSync(file, 'utf8');
           const { overrides } = JSON.parse(readFileSync(new URL('_i18n/pages' + route + 'translations.json', dir), 'utf8'));
           for (const [locale, shared] of dictionaries) {
+            for (const [text, value] of Object.entries(overrides[locale] ?? {})) checkTerminology(text, value, locale);
             const dictionary = overrides[locale] ? new Map([...shared, ...Object.entries(overrides[locale])]) : shared;
             for (const text of texts) translated(text, locale, dictionary, missing);
             const path = pathFor(locale, route);

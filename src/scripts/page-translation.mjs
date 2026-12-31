@@ -36,6 +36,12 @@ export function phrase(text, dictionary) {
 
 function dynamicLabel(text, locale, dictionary) {
   if (locale === defaultLocale) return;
+  // A rolling ticket calendar contains a variable number of daily summaries.
+  const days = text.split(/ (?=\d{1,2}\/\d{1,2}（[月火水木金土日]） (?:予約制|抽選制|整理券必要|通常入店|休業))/u);
+  if (days.length > 1 && days.every(day => /^\d{1,2}\/\d{1,2}（[月火水木金土日]） /u.test(day))) {
+    const translated = days.map(day => dictionary.get(day) ?? phrase(day, dictionary));
+    if (translated.every(Boolean)) return translated.join(' | ');
+  }
   const opening = /^(?:(.+)で)?(開催|スタート)$/u.exec(text);
   if (opening) {
     const venue = opening[1] && (lookupTranslation(opening[1], locale, dictionary)
@@ -112,7 +118,7 @@ function dynamicLabel(text, locale, dictionary) {
   if (day) return dictionary.get(day[1]) + ' ' + day[2];
   const time = /^(\d{2}:\d{2})から整理券不要$/.exec(text);
   if (time) return ({ ko: time[1] + '부터 정리권 불필요', 'zh-Hans': time[1] + '起无需整理券',
-    'zh-Hant': time[1] + '起無須整理券', en: 'No ticket needed from ' + time[1] })[locale];
+    'zh-Hant': time[1] + '起無須整理券', en: 'No numbered ticket required from ' + time[1] })[locale];
   const report = /^(\d+)日前の投稿$/.exec(text);
   if (report) return ({ ko: report[1] + '일 전 게시물', 'zh-Hans': report[1] + '天前发布',
     'zh-Hant': report[1] + '天前發布', en: report[1] + (report[1] === '1' ? ' day ago' : ' days ago') })[locale];
