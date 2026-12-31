@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T07:00:06+09:00",
+  "updatedAt": "2026-12-31T10:00:04+09:00",
   "reports": [
     {
       "id": "mogumogu-fushimi-restock-announced-2138241837815214202",
@@ -5006,6 +5006,23 @@
       "restockDate": "2026-12-18"
     },
     {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2133533150131507467",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-17T21:01:56+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "トレーディングこそっとひとことコメントミニキーホルダー（対象の種類は公式画像参照）",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "レンチキュラートートバッグ レントゲン グレー"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133533150131507467"
+    },
+    {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2133532674807775600",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-17T21:00:03+09:00",
@@ -5509,7 +5526,9 @@
         "蓄光ウォールステッカー",
         "血行促進リラクシングウェア（一部の種類・サイズ）",
         "負け知らず守り",
-        "食べるのが楽しいお茶碗とレンゲセット"
+        "食べるのが楽しいお茶碗とレンゲセット",
+        "Tシャツ（対象のサイズは公式画像参照）",
+        "血行促進リラクシングウェア（対象のサイズは公式画像参照）"
       ],
       "note": "公式画像の品切れ表示を確認できた商品のみ掲載しています。現在の販売状況は未確認です。",
       "sourceLabel": "キデイランド催事 公式X",
@@ -10024,14 +10043,11 @@
       "partial": true
     },
     "chiikawa-clinic-kumamoto-2026": {
-      "reportedAt": "2026-12-25T09:38:55+09:00",
+      "reportedAt": "2026-12-31T09:31:07+09:00",
       "timing": "開店前",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2136260365004771358",
-      "soldOutProducts": [
-        "巾着ポーチ（全5種）"
-      ],
-      "partial": true
+      "sourceUrl": "https://x.com/kiddyevent/status/2138432727468970224",
+      "soldOutProducts": []
     },
     "chiikawa-land-fukuoka": {
       "reportedAt": "2026-12-17T20:45:26+09:00",
@@ -11377,6 +11393,16 @@
       }
     ],
     "chiikawa-clinic-kumamoto-2026": [
+      {
+        "reportedAt": "2026-12-25T09:38:55+09:00",
+        "timing": "開店前",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2136260365004771358",
+        "soldOutProducts": [
+          "巾着ポーチ（全5種）"
+        ],
+        "partial": true
+      },
       {
         "reportedAt": "2026-12-24T20:51:02+09:00",
         "timing": "閉店後",
@@ -17987,6 +18013,39 @@
       "partial": true
     },
     {
+      "id": "chiikawa-land-yokohama-2133533150131507467",
+      "reportedAt": "2026-12-17T21:01:56+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133533150131507467",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングこそっとひとことコメントミニキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レンチキュラートートバッグ レントゲン グレー",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
       "id": "chiikawa-bakery-popup-laforet-2026-2133366574320947392",
       "reportedAt": "2026-12-17T10:00:02+09:00",
       "sourceUrl": "https://x.com/chiikawabakery/status/2133366574320947392",
@@ -18300,6 +18359,59 @@
           "status": "sold-out-reported"
         }
       ]
+    },
+    {
+      "id": "chiikawa-clinic-tokyo-2026-2133358241098932371",
+      "reportedAt": "2026-12-17T09:26:55+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2133358241098932371",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-tokyo-2026",
+      "storeName": "ちいかわクリニック 東京駅いちばんプラザ",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "Tシャツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レイヤーアクリルスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなみんなの蓄光ステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
     },
     {
       "id": "chiikawa-bakery-popup-laforet-2026-2133004190490530286",
