@@ -85,7 +85,15 @@ export function buildVisitPlan(shopId: string, events: VisitEvent[], notices: Vi
   }
   // Dated shop rules without a navigator event. See each shop's linked admission notice.
   if (shopId === 'chiikawa-yaki-makuhari') {
-    for (let day = '2026-11-27'; day <= '2026-12-25'; day = shift(day, 1)) days[day] ??= reservation(day, '10:00');
+    // Official 12/24 notice and 12/25 press release: https://x.com/chiikawayaki/status/2136038913110372484
+    // The website also lists reservation links for January 22–26, despite conflicting text for January 22–25.
+    for (let day = '2026-11-27'; day <= '2027-01-11'; day = shift(day, 1)) days[day] ??= reservation(day, '10:00');
+    days['2027-01-01'] = { method: '9〜10時 店頭整理券・10時以降 予約制', reception: '予約分 ' + opening('2026-12-31', '10:00'), tone: 'required' };
+    for (let day = '2027-01-12'; day <= '2027-01-21'; day = shift(day, 1)) days[day] ??= normal;
+    for (let day = '2027-01-22'; day <= '2027-01-25'; day = shift(day, 1)) {
+      days[day] ??= { ...reservation(day, '10:00'), method: '予約制の案内あり（要公式確認）' };
+    }
+    days['2027-01-26'] ??= reservation('2027-01-26', '10:00');
   }
   if (shopId === 'chiikawa-yaki-yokohama') days['2026-12-23'] ??= normal;
   if (shopId === 'baby-castella-nishiki') {
