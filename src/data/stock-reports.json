@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-31T15:00:04+09:00",
+  "updatedAt": "2026-12-31T17:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-bakery-mini-sold-out-reported-2138518729415852354",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-31T15:12:51+09:00",
+      "storeId": "chiikawa-bakery-mini",
+      "storeName": "ちいかわベーカリー mini",
+      "region": "関東",
+      "products": [
+        "コーヒー入り巾着（カフェインレス）"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2138518729415852354"
+    },
     {
       "id": "chiikawa-bakery-mini-sold-out-reported-2138489106783166662",
       "status": "sold-out-reported",
