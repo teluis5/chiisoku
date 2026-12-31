@@ -33,12 +33,11 @@ export function visitDays(today: string) {
 }
 
 // Regular rules confirmed 2026-12-23. A special dated notice takes precedence.
-// Sources: the three linked shop notices, and https://www.chiikawa-yaki.com/#reserve-info1.
+// Sources: the three linked shop notices.
 export const weekendRules: Record<string, { start: string; at: string; weekdays?: boolean; source: string }> = {
   'mogumogu-fushimi': { start: '2026-10-31', at: '20:00', weekdays: true, source: 'https://www.chiikawamogumogu.jp/2026/10/23/post-2472/' },
   'mogumogu-kawagoe': { start: '2026-10-31', at: '20:00', weekdays: true, source: 'https://www.chiikawamogumogu.jp/2026/10/23/post-2486/' },
   'mogumogu-otaru': { start: '2026-12-05', at: '20:00', source: 'https://www.chiikawamogumogu.jp/2026/11/27/post-2850/' },
-  'chiikawa-yaki-nagoya': { start: '2026-12-23', at: '10:00', source: 'https://www.chiikawa-yaki.com/#reserve-info1' },
 };
 const knownHolidayYears = new Set(Object.keys(holidays).map(day => day.slice(0, 4)));
 function regularEntry(shopId: string, day: string): Entry {
@@ -98,8 +97,11 @@ export function buildVisitPlan(shopId: string, events: VisitEvent[], notices: Vi
       days[day] ??= { method: '抽選制', reception: '抽選締切 ' + deadline + ' 18時', tone: 'required' };
     }
   }
-  // The complex has a special holiday calendar. No shop-specific admission confirmed.
-  if (shopId === 'chiikawa-yaki-nagoya') days['2027-01-01'] ??= unknown;
+  // Official announcement and 12/25 release: https://x.com/chiikawayaki/status/2136038913110372484
+  if (shopId === 'chiikawa-yaki-nagoya') {
+    for (let day = '2026-12-26'; day <= '2027-01-26'; day = shift(day, 1)) days[day] ??= reservation(day, '10:00');
+    days['2026-12-31'] = days['2027-01-01'] = closed;
+  }
   // Same year-end closures as the official opening-hours notices in store-news.ts.
   if (['chiikawa-bakery-omokado', 'chiikawa-bakery-osaka', 'chiikawa-bakery-mini'].includes(shopId)) days['2027-01-01'] = closed;
   if (shopId === 'chiikawa-bakery-mini') days['2027-01-02'] = closed;

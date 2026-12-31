@@ -61,6 +61,11 @@ for (const id of ['chiikawa-yaki-nagoya', 'chiikawa-yaki-yokohama']) {
     url: 'https://www.chiikawa-yaki.com/',
   });
 }
+include('chiikawa-yaki-nagoya', {
+  date: '2026-12-25', showUntil: '2027-01-26', tag: '入店予約', title: '名古屋店は1月26日まで営業日すべて予約制',
+  text: '12月26日〜1月26日は公式サイトで来店前日の10時から先着受付。当日も空き枠があれば予約できます。12月31日・1月1日は全館休館に伴い休業です。',
+  url: 'https://prtimes.com/main/html/rd/p/000000030.000157539.html',
+});
 for (const id of ['chiikawa-bakery-omokado', 'chiikawa-bakery-osaka', 'chiikawa-bakery-mini']) {
   include(id, {
     date: '2026-12-22', tag: '新商品', title: '1月8日にボンボンドロップシールが登場',
