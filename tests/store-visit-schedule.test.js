@@ -53,8 +53,15 @@ test('missing evidence stays unknown, exceptions never apply to another branch',
 
 test('holiday exceptions and lottery deadlines apply only to their own shop and dates', () => {
   const nagoya = buildVisitPlan('chiikawa-yaki-nagoya', [], [], today);
-  assert.equal(visitRows(nagoya, '2027-01-01')[0].method, '未確認');
+  assert.equal(visitRows(nagoya, '2026-12-30')[0].method, '予約制');
+  assert.equal(visitRows(nagoya, '2026-12-31')[0].method, '休業');
+  assert.equal(visitRows(nagoya, '2027-01-01')[0].method, '休業');
   assert.equal(visitRows(nagoya, '2027-01-02')[0].reception, '1/1 10時〜');
+  assert.equal(visitRows(nagoya, '2027-01-04')[0].method, '予約制');
+  assert.match(moreVisitDates(nagoya, '2027-01-04'), /1\/6（水）　予約制　1\/5 10時〜/);
+  assert.equal(visitRows(nagoya, '2027-01-26')[0].reception, '1/25 10時〜');
+  assert.equal(visitRows(nagoya, '2027-01-27')[0].method, '未確認');
+  assert.equal(visitRows(nagoya, '2027-01-30')[0].method, '未確認');
   const kyotoNishiki = buildVisitPlan('baby-castella-nishiki', [], [], today);
   assert.equal(visitRows(kyotoNishiki, '2026-12-27')[0].reception, '抽選締切 12/12 18時');
   assert.equal(visitRows(kyotoNishiki, '2026-12-27')[1].reception, '抽選締切 12/19 18時');

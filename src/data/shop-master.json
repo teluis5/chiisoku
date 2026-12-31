@@ -701,13 +701,14 @@
       "access": "地下鉄名城線の矢場町駅から名古屋PARCO東館の地下1階へ直結。ちいかわ焼きは西館の地下1階です。",
       "tip": "同じ名古屋PARCOの東館には、まじかるちいかわストアとちいかわらんどもあります。食べ歩きと買い物で館を間違えないようにしましょう。",
       "accessUrl": "https://chiikawabakery.jp/information-popup_nagoya/",
-      "admission": "土日祝は先着予約制です。来店前日の午前10時から申し込めます。予約時刻の15分前から受付が始まり、15分以上遅れると予約は無効になります。",
+      "admission": "2026年12月26日〜2027年1月26日は、休業日を除き毎日先着予約制です。公式サイトで来店前日の10時から受付、当日も空き枠があれば予約できます。予約時刻の15分前から入店受付、15分以上遅れると予約は無効です。12月31日・1月1日は名古屋PARCO全館休館に伴い休業します。1月27日以降の入店方法は公式案内をご確認ください。",
+      "admissionUntil": "2027-01-26",
       "admissionUrl": "https://www.chiikawa-yaki.com/#reserve-info1",
       "nearby": [
         "chiikawa-land-nagoya",
         "magical-nagoya"
       ],
-      "checkedAt": "2026-12-22",
+      "checkedAt": "2027-01-01",
       "point": {
         "lat": 35.1642,
         "lng": 136.907303,
