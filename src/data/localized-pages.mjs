@@ -85,7 +85,11 @@ export function renderLanguage(html, route, routes, locale, dictionary, missing)
     const path = pathFor(code === 'x-default' ? defaultLocale : code, route);
     return '<link rel="alternate" hreflang="' + code + '" href="https://chiisoku.com' + path + '">';
   }).join('');
-  return (locale === defaultLocale ? html : renderSync(doc)).replace('</head>', links + '</head>');
+  // Temporarily disable AdSense script on localized routes while focusing review on Japanese pages.
+  const output = locale === defaultLocale
+    ? html
+    : renderSync(doc).replace(/<script[^>]+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^"]*"[^>]*><\/script>/giu, '');
+  return output.replace('</head>', links + '</head>');
 }
 
 // Run after deferred stock and clinic assets have been split. They remain shared between languages.
