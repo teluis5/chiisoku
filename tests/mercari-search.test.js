@@ -30,7 +30,7 @@ test('only the sold-out characters at the named shop have a public search link',
   });
 });
 
-test('one trailing Ambassador ID for each eligible release and character search, without losing filters', () => {
+test('search links start with the Ambassador ID and encoded keyword, preserving all filters', () => {
   const urls = releaseProducts.map(p => releaseMercariUrl(p, Date.parse('2026-12-31T00:00:00+09:00'))).filter(Boolean);
   assert.ok(urls.length);
   const keyword = 'テスト?&afid=other マスコット';
@@ -40,10 +40,12 @@ test('one trailing Ambassador ID for each eligible release and character search,
     assert.equal(url.origin + url.pathname, 'https://jp.mercari.com/search');
     assert.equal(url.searchParams.get('status'), 'on_sale');
     assert.deepEqual(url.searchParams.getAll('afid'), ['6029139991']);
-    assert.ok(href.endsWith('&afid=6029139991'));
+    assert.ok(href.startsWith('https://jp.mercari.com/search?afid=6029139991&keyword='));
   }
   assert.equal(new URL(mascot).searchParams.get('keyword'), keyword);
   assert.equal(new URL(mascot).searchParams.get('exclude_keyword'), 'セット');
+  assert.equal(mercariSearchUrl('てきすお'),
+    'https://jp.mercari.com/search?afid=6029139991&keyword=%E3%81%A6%E3%81%8D%E3%81%99%E3%81%8A&status=on_sale');
 });
 
 test('a restock for the whole product, or a newer image for this design, supersedes an earlier notice', () => {

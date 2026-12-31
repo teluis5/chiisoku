@@ -7,12 +7,12 @@ const ambassadorId = '6029139991';
 
 export function mercariSearchUrl(keyword: string) {
   const encoded = encodeURIComponent(keyword).replaceAll('!', '%21');
-  let url = 'https://jp.mercari.com/search?keyword=' + encoded + '&status=on_sale';
+  let url = 'https://jp.mercari.com/search?afid=' + ambassadorId + '&keyword=' + encoded + '&status=on_sale';
   if (keyword.includes('マスコット') && !keyword.includes('セット')) {
     const exclude = keyword === 'クリスマスの精 マスコット ちいかわ' ? 'セット ハチワレ うさぎ' : 'セット';
     url += '&exclude_keyword=' + encodeURIComponent(exclude);
   }
-  return url + '&afid=' + ambassadorId;
+  return url;
 }
 
 export function releaseMercariUrl(product: {date: string; category: string; mercariKeyword?: string}, now = Date.now()) {
