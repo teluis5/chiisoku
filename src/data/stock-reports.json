@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T10:00:04+09:00",
+  "updatedAt": "2026-12-31T12:00:05+09:00",
   "reports": [
     {
       "id": "mogumogu-fushimi-restock-announced-2138241837815214202",
@@ -9946,10 +9946,10 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-30T20:36:35+09:00",
-      "timing": "閉店時",
+      "reportedAt": "2026-12-31T11:19:09+09:00",
+      "timing": "開店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2138237813741293724",
+      "sourceUrl": "https://x.com/kiddyevent/status/2138459918911090916",
       "soldOutProducts": []
     },
     "chiikawa-clinic-tokyo-2026": {
@@ -18044,6 +18044,23 @@
         }
       ],
       "partial": true
+    },
+    {
+      "id": "chiikawa-bakery-osaka-2133532674807775600",
+      "reportedAt": "2026-12-17T21:00:03+09:00",
+      "sourceUrl": "https://x.com/chiikawabakeryo/status/2133532674807775600",
+      "sourceLabel": "ちいかわベーカリー OSAKA 公式X",
+      "keywords": [],
+      "storeId": "chiikawa-bakery-osaka",
+      "storeName": "ちいかわベーカリー OSAKA",
+      "region": "関西",
+      "channel": "store",
+      "items": [
+        {
+          "name": "紅茶缶（アールグレイティー）",
+          "status": "sold-out-reported"
+        }
+      ]
     },
     {
       "id": "chiikawa-bakery-popup-laforet-2026-2133366574320947392",
