@@ -46,7 +46,7 @@ test('missing evidence stays unknown, exceptions never apply to another branch',
   }
   assert.equal(visitRows(buildVisitPlan('chiikawa-yaki-nagoya', [], [], today), today)[2].reception, '12/25 10時〜');
   const rows = visitRows(buildVisitPlan('chiikawa-yaki-makuhari', [], [], today), today);
-  assert.deepEqual(rows.map(row => row.method), ['予約制', '予約制', '未確認', '未確認']);
+  assert.deepEqual(rows.map(row => row.method), ['予約制', '予約制', '予約制', '予約制']);
   const bakery = buildVisitPlan('chiikawa-bakery-mini', [], [], today);
   assert.deepEqual(visitRows(bakery, '2027-01-01').map(row => row.method), ['休業', '休業', '未確認']);
 });
@@ -61,6 +61,22 @@ test('holiday exceptions and lottery deadlines apply only to their own shop and 
   assert.equal(visitRows(kyotoNishiki, '2027-01-04')[0].reception, '1/3 20時〜');
   assert.equal(visitRows(kyotoNishiki, '2027-01-31')[0].method, '予約制');
   assert.equal(visitRows(kyotoNishiki, '2027-02-01')[0].method, '未確認');
+});
+
+test('Makuhari year-end admission has confirmed daily bookings, an opening-hour exception, free dates, and conflicting dates', () => {
+  const plan = buildVisitPlan('chiikawa-yaki-makuhari', [], [], today);
+  const row = day => visitRows(plan, day)[0];
+  assert.equal(row('2026-12-31').reception, '12/30 10時〜');
+  assert.equal(row('2027-01-01').method, '9〜10時 店頭整理券・10時以降 予約制');
+  assert.equal(row('2027-01-01').reception, '予約分 12/31 10時〜');
+  assert.equal(row('2027-01-02').reception, '1/1 10時〜');
+  assert.equal(row('2027-01-11').method, '予約制');
+  assert.equal(row('2027-01-12').method, '通常入店');
+  assert.equal(row('2027-01-21').method, '通常入店');
+  assert.equal(row('2027-01-22').method, '予約制の案内あり（要公式確認）');
+  assert.equal(row('2027-01-25').reception, '1/24 10時〜');
+  assert.equal(row('2027-01-26').method, '予約制');
+  assert.equal(row('2027-01-27').method, '未確認');
 });
 
 test('same-day restrictions override a booking only today, with linked announcement time', () => {

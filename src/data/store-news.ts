@@ -50,6 +50,14 @@ include('chiikawa-park-store-osaka', {
   url: 'https://chiikawapark-tokyo.jp/news/x0e64eb94v/',
 });
 include('chiikawa-yaki-makuhari', {
+  date: '2026-12-24', showUntil: '2027-01-01', tag: '営業時間', title: '大みそかは短縮営業、元日は9時開店',
+  text: '12月31日は10:00〜20:00、1月1日は9:00〜21:00です。元日は9:00〜10:00のみ店頭整理券を配布し、10:00からは事前予約制です。',
+  url: 'https://x.com/chiikawayaki/status/2136038913110372484',
+}, {
+  date: '2026-12-25', showUntil: '2027-01-26', tag: '入店予約', title: '幕張の1月の入店予定',
+  text: '運営会社の発表では1月11日までと1月22日〜26日が先着予約制、1月12日〜21日は自由入店です。1月22日〜25日は公式サイトの記載が重複しているため、予約リンクと最新案内をご確認ください。',
+  url: 'https://prtimes.com/main/html/rd/p/000000030.000157539.html',
+}, {
   date: '2026-12-14', showUntil: '2027-01-11', tag: '販売期間', title: '期間限定の3種類がそろう日程',
   text: '公式の販売予定では12月14日〜翌年1月11日が、モモンガ（メープルバターあん）・くりまんじゅう（甘酒ミルククリーム）・ラッコ（キャラメルクリーム）の重なる期間です。',
   url: 'https://www.chiikawa-yaki.com/',
