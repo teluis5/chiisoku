@@ -1,0 +1,14 @@
+button[data-life-mark] {
+  padding: 9px 13px; border: 1px solid #dfced0; background: #fff; color: #714251;
+  border-radius: 22px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1.45;
+}
+button[data-life-mark][aria-pressed=true] { background: #ffe5ee; border-color: #cf8197; color: #8b254d; }
+button[data-life-mark]:focus-visible { outline: 3px solid #b44d74; outline-offset: 3px; }
+[data-life-feedback]:not(:empty) {
+  position: fixed; z-index: 1050; left: 50%; transform: translateX(-50%);
+  bottom: calc(90px + env(safe-area-inset-bottom)); max-width: 90vw; width: max-content; padding: 12px 18px;
+  border-radius: 12px; background: #513d41; color: white; font-size: 14px; box-shadow: 0 4px 16px #4c2a3920;
+  pointer-events: none;
+}
+.life-save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; font-size: 13px; }
+.life-save-actions a { color: #8b3152; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+import LifeMarks from '../components/LifeMarks.astro';
+---
+<Layout title="ほしいグッズの取扱店を比較｜ちいそく" noindex>
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>ほしいものをどこで探す？</h1><p>選んだ商品の取扱記録が多い順にお店を並べます。品切れや再入荷の告知も一緒に確認できます。</p></div>
+      <img src="/home-icons/popup.webp" width="96" height="96" alt="" />
+    </header>
+    <div id="compare-loading" role="status">取扱情報を読み込んでいます…</div>
+    <div id="compare" hidden>
+      <section class="life-tint">
+        <div class="life-row"><h2>比較するグッズ</h2><a href="/collection/?view=want">リストを編集</a></div>
+        <div id="compare-choices"></div>
+        <label>ほしいものに追加<input id="add-query" type="search" placeholder="商品名やキャラクターで検索" /></label>
+        <div id="add-results"></div>
+        <p class="life-muted">チェックを外しても、ほしいものリストには残ります。</p>
+      </section>
+      <div class="life-filters">
+        <label>来店日<input id="compare-day" type="date" required /></label>
+        <label>都道府県<select id="compare-pref"><option value="">すべて</option></select></label>
+        <label class="life-check"><input type="checkbox" id="compare-follow" /> フォロー店だけ</label>
+        <label class="life-check"><input type="checkbox" id="compare-all" /> 全商品に取扱記録あり</label>
+      </div>
+      <h2 id="compare-summary" aria-live="polite"></h2>
+      <section id="future-shops" class="life-panel" hidden>
+        <h3>来店日には発売前・取扱開始前</h3>
+        <p class="life-muted">次の商品は取扱品数と小計から外しています。日付を変更して比較できます。</p>
+        <div id="future-list"></div>
+      </section>
+      <p class="life-muted">取扱記録は今買えることを保証しません。金額は発表時の店頭価格が分かる商品を各1点で集計。通販と店頭の品揃え・条件は異なります。</p>
+      <div class="life-grid" id="compare-results"></div>
+      <button type="button" class="life-btn life-more" id="compare-more" hidden>さらに表示</button>
+      <details class="life-panel" id="stopped-shops" hidden>
+        <summary>休業・受付終了・整理券終了の案内があるお店</summary>
+        <div class="life-grid" id="stopped-list"></div>
+      </details>
+      <details class="life-panel" id="past-shops" hidden>
+        <summary>開催期間外・日程未確認の会場</summary>
+        <div id="past-list"></div>
+      </details>
+    </div>
+    <div class="life-actions"><a href="/map/">全国マップで探す</a><a href="/my/#alerts">再入荷通知を設定</a></div>
+    <LifeMarks />
+  </main>
+</Layout>
+<script>import '../scripts/shopping';</script>

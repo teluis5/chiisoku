@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+import LifeMarks from '../components/LifeMarks.astro';
+import { venueLocationAttribution } from '../data/venue-locations';
+---
+<Layout title="全国ちい活マップ｜ちいかわのお店・カフェとイベント｜ちいそく" noindex>
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>全国ちい活マップ</h1><p>行きたい日の店舗とイベントを探して、おでかけ計画に追加できます。</p></div>
+      <img src="/home-icons/area.webp" width="96" height="96" alt="" />
+    </header>
+    <div id="place-loading" role="status">おでかけ先を読み込んでいます…</div>
+    <div id="place-body" hidden>
+      <div class="life-tint">
+        <div class="life-filters">
+          <label>おでかけ日<input type="date" id="place-day" required /></label>
+          <label>都道府県<select id="place-area"><option value="">全国</option></select></label>
+          <label>種類<select id="place-kind">
+            <option value="">すべて</option><option value="shop">お店・カフェ</option>
+            <option value="event">イベント</option><option value="follow">フォロー中</option>
+            <option value="saved">保存した予定</option>
+          </select></label>
+          <label>キーワード<input type="search" id="place-text" placeholder="店名・地名など" /></label>
+        </div>
+        <div class="life-actions">
+          <button type="button" class="life-btn" id="place-near" aria-pressed="false">現在地に近い順</button>
+          <button type="button" class="life-text" id="place-reset">条件をリセット</button>
+        </div>
+        <p class="life-muted" id="place-notice" role="status">現在地は距離の計算にのみ使い、保存しません。地図の表示にOpenStreetMapの地図画像を利用します。</p>
+      </div>
+      <div class="life-row">
+        <h2 id="place-count" aria-live="polite"></h2>
+        <div class="map-key"><span>● お店・カフェ</span>　<span>● イベント</span></div>
+      </div>
+      <div id="place-map" aria-label="おでかけ先の地図" role="region"></div>
+      <p class="life-muted" id="place-map-status"></p>
+      <p class="life-muted">位置は目安です。ピンの数字は同じ位置の件数です。会場の座標を確認できない予定も一覧に掲載します。位置情報の出典　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{venueLocationAttribution}</a></p>
+      <div class="life-grid" id="place-list"></div>
+      <button type="button" id="place-more" hidden class="life-btn life-more">さらに表示</button>
+      <p class="life-muted">日程は掲載済みの情報が対象です。表示のない日は入店条件が未確認の場合があります。休業・整理券・営業時間は来店前に公式案内をご確認ください。</p>
+    </div>
+    <LifeMarks />
+  </main>
+</Layout>
+<script>import '../scripts/places';</script>
+<style>
+  #place-map { height: clamp(320px, 52vh, 570px); border-radius: 18px; isolation: isolate; z-index: 0; background: #edece6; }
+  .map-key { font-size: .88rem; font-weight: 700; }
+  .map-key span:first-child { color: #ac3d63; }
+  .map-key span+span { color: #216d70; }
+  #place-map :global(.place-marker) {
+    display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: #ac3d63;
+    border: 2px solid #fff; box-shadow: 0 2px 5px #3f2c243d; border-radius: 50%;
+  }
+  #place-map :global(.place-event) { background: #216d70; }
+  #place-map :global(.place-both) { background: linear-gradient(45deg, #ac3d63 50%, #216d70 50%); }
+  #place-map :global(.leaflet-popup-content a) { display: block; padding: 7px 0; color: #77513b; text-decoration: underline; }
+  #place-map :global(.leaflet-control-attribution a) { font-size: 11px; }
+</style>

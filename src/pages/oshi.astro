@@ -6,6 +6,7 @@ import { oshiCharacters as characters } from '../data/oshi-characters';
 <Layout title="推しキャラで探す｜ちいそく" description="推しキャラクターに関連するちいかわのグッズ情報を探せます。" noindex>
   <main class="wrap oshi-page">
     <p class="eyebrow">FIND YOUR FAVORITE</p><h1>推しキャラで探す</h1>
+    <p><a href="/my/#alerts">選んだ推しの新着記事を通知する →</a></p>
     <p>気になるキャラクターを選ぶと、関連が確認できた記事を表示します。複数選んだ場合は、最後に選んだキャラクターの色がサイト全体に反映されます。選択はこのブラウザに保存されます。</p>
     <div class="character-list" role="group" aria-label="推しキャラクター">{characters.map(character => <button type="button" data-character={character} aria-pressed="false">{character}</button>)}</div>
     <p id="oshi-status" aria-live="polite">キャラクターを選んでください。</p>

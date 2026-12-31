@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+import LifeMarks from '../components/LifeMarks.astro';
+import { oshiCharacters } from '../data/oshi-characters';
+---
+<Layout title="マイちいそく｜推しとお店、ほしいものの新着" noindex>
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>マイちいそく</h1><p>推し、よく行くお店、ほしいもの。気になる情報をひとつの画面で。</p></div>
+      <img src="/home-icons/favorite.webp" width="96" height="96" alt="" />
+    </header>
+    <div id="my-wait" role="status">あなたのリストを読み込んでいます…</div>
+    <div id="my-content" hidden>
+      <nav class="life-zones" id="my-counts" aria-label="保存した情報"></nav>
+      <div class="life-tint">
+        <div class="life-row"><h2>前回からの変化</h2><a href="#alerts">通知を設定 →</a></div>
+        <p class="life-muted" id="my-since"></p>
+        <div id="my-new"></div>
+      </div>
+      <details class="life-panel" id="settings">
+        <summary>推しとお店を選ぶ</summary>
+        <h2>推しキャラクター</h2>
+        <div class="life-actions" id="my-characters">
+          {oshiCharacters.map(name => <button type="button" class="life-btn" aria-pressed="false" data-oshi={name}>{name}</button>)}
+        </div>
+        <label>店舗をフォロー<select id="my-select"><option value="">お店を選択</option></select></label>
+        <div class="life-actions" id="my-add"></div>
+        <a class="life-btn primary" href="/collection/">ほしいグッズを選ぶ</a>
+      </details>
+      <div class="life-columns">
+        <section class="life-panel" id="want">
+          <div class="life-row"><h2>ほしいものの告知</h2><a href="/shopping/">お店を比較 →</a></div>
+          <div id="my-want"></div>
+          <a href="/collection/?view=want">ほしいものリスト →</a>
+        </section>
+        <section class="life-panel" id="shops">
+          <div class="life-row"><h2>フォロー中のお店</h2><a href="#settings">お店を選ぶ</a></div>
+          <div id="my-shops"></div>
+          <div id="my-posts"></div>
+        </section>
+        <section class="life-panel">
+          <div class="life-row"><h2>推しの新着</h2><a href="/oshi/">推しキャラ →</a></div>
+          <div class="life-actions" id="my-tags"></div>
+          <div id="my-news"></div>
+        </section>
+        <section class="life-panel">
+          <div class="life-row"><h2>おでかけ予定</h2><a href="/planner/">計画を編集 →</a></div>
+          <div id="my-saved"></div>
+          <h3>今日からの整理券受付</h3>
+          <div id="my-tickets"></div>
+        </section>
+      </div>
+      <section id="alerts" class="life-panel">
+        <h2>再入荷・推しの通知</h2>
+        <p>受け取りたいものだけオンにできます。商品の再入荷予定と入荷報告、フォロー店の再入荷情報、推しが登場する新着記事が対象です。</p>
+        <p class="life-muted">商品の通知は同じ商品の別の絵柄・店舗も対象です。</p>
+        <p class="life-muted">通知はこの端末ごとの設定です。ほしいものやフォローを外しても、通知はここでオフにするまで続きます。全ニュースの通知がオンの場合、同じ記事は重ねて送りません。</p>
+        <div id="my-alerts"></div>
+        <p id="my-result" role="status" aria-live="polite"></p>
+        <a href="/notifications/">ほかの通知設定を見る →</a>
+      </section>
+      <p class="life-muted">リスト・予定・購入記録はこのブラウザだけに保存されます。サイトデータを消すと元に戻せません。通知をオンにした項目と配信に必要な情報の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
+    </div>
+    <LifeMarks />
+  </main>
+</Layout>
+<script>import '../scripts/my';</script>

@@ -6,6 +6,18 @@ const title = 'ちいそくの機能紹介';
 const breadcrumbs = [{ name: 'ホーム', path: '/' }, { name: title, path: '/features/' }];
 const groups = [
   {
+    id: 'life', title: '毎日のちい活とコレクション', icon: '/home-icons/favorite.webp',
+    features: [
+      { name: '今日のちい活', href: '/today/', text: '本日の発売、予約、整理券受付、終了間近のイベントと昨日からの更新を確認できます。' },
+      { name: 'マイちいそく', href: '/my/', text: 'フォローした店舗や推しの新着をまとめて、再入荷や新着記事の通知を選べます。' },
+      { name: 'グッズ図鑑', href: '/collection/', text: 'ほしいものと持っているグッズを記録して、シリーズごとの収集率を見られます。' },
+      { name: '購入記録・予算', href: '/collection/?view=budget', text: '月ごとの予算、使った金額、残りの予算を確認できます。' },
+      { name: '取扱店を比較', href: '/shopping/', text: '複数のグッズの取扱記録、店頭価格、来店日の入店方法を並べて比べます。' },
+      { name: '全国ちい活マップ', href: '/map/', text: '行きたい日の店舗・カフェ・イベントを地図と一覧で探せます。' },
+      { name: 'データ分析', href: '/trends/', text: '品切れと再入荷の投稿間隔や、整理券の配布終了を知らせた時刻を集計しました。' },
+    ],
+  },
+  {
     id: 'outing', title: 'おでかけの予定を立てる', icon: '/home-icons/ticket.webp',
     features: [
       { name: '整理券ナビ', href: '/tickets/', text: '受付日と来場日を切り替えて、行きたい会場の整理券や入店予約の案内を確認できます。' },

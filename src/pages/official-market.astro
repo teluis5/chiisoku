@@ -135,7 +135,7 @@ const preorder = 'https://chiikawamarket.jp/collections/preorder?filter.v.availa
       }
       localStorage.removeItem(key);
       const hasTicketReminder = Object.keys(localStorage).some(name => name.startsWith('chiisoku:ticket-reminder-enabled:v2:') && localStorage.getItem(name) === '1');
-      if (subscription && !localStorage.getItem(generalKey) && !hasTicketReminder) await subscription.unsubscribe();
+      if (subscription && !localStorage.getItem(generalKey) && !hasTicketReminder && !localStorage.getItem('chiisoku:watch-token:v1')) await subscription.unsubscribe();
       await refresh();
     } catch { say('通知を停止できませんでした。時間をおいてお試しください。'); }
     finally { disable.disabled = false; }

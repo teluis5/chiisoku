@@ -12,7 +12,7 @@ import mdx from '@astrojs/mdx';
 import { news } from './src/data/news';
 import './src/data/editorial-targets.ts';
 
-const NOINDEX_PREFIXES = ['/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/', '/community/', '/search/', '/tags/', '/stock/stores/', '/stock/items/', '/stock/images/', '/events/monthly/', '/categories/', '/guides/restaurant/', '/guides/trip/', '/anime-movie/', '/games/'];
+const NOINDEX_PREFIXES = ['/my/', '/today/', '/collection/', '/shopping/', '/map/', '/favorites/', '/notifications/', '/oshi/', '/tickets/', '/items/', '/planner/', '/community/', '/search/', '/tags/', '/stock/stores/', '/stock/items/', '/stock/images/', '/events/monthly/', '/categories/', '/guides/restaurant/', '/guides/trip/', '/anime-movie/', '/games/'];
 const NOINDEX_NEWS_SLUGS = new Set(news.filter((item) => item.noindex).map((item) => item.slug));
 const site = 'https://chiisoku.com';
 const localizedUrls = [];

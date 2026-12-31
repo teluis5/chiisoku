@@ -1,0 +1,114 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+import LifeMarks from '../components/LifeMarks.astro';
+import { characterNames } from '../data/store-stock-display';
+---
+<Layout title="グッズ図鑑・コレクションと購入予算｜ちいそく" noindex>
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>グッズ図鑑</h1><p>ほしいもの、集めたグッズ、使った金額をこのブラウザに記録できます。</p></div>
+      <img src="/home-icons/release.webp" alt="" width="96" height="96" />
+    </header>
+    <nav class="life-tabs" aria-label="図鑑の表示" id="library-tabs">
+      <a href="/collection/" data-view="all">すべて</a>
+      <a href="?view=want" data-view="want">ほしい</a>
+      <a href="?view=own" data-view="own">持っている</a>
+      <a href="?view=star" data-view="star">お気に入り</a>
+      <a href="?view=budget" data-view="budget">購入記録・予算</a>
+    </nav>
+    <p id="library-status" role="status">商品情報を読み込んでいます…</p>
+    <section id="library" hidden>
+      <form id="library-form" role="search" class="life-tint">
+        <label>商品・キャラクター・店舗を検索
+          <input type="search" id="library-query" autocomplete="off" placeholder="例　うさぎ ポーチ" />
+        </label>
+        <details id="library-extra">
+          <summary>キャラクター・種類・シリーズ・店舗で絞り込む</summary>
+          <div class="life-filters">
+          <label>キャラクター<select id="library-character"><option value="">すべて</option>{characterNames.map(name => <option value={name}>{name}</option>)}</select></label>
+          <label>種類<select id="library-kind"><option value="">すべて</option></select></label>
+          <label class="wide">シリーズ<select id="library-series"><option value="">すべて</option></select></label>
+          <label class="wide">店舗<select id="library-shop"><option value="">すべて</option></select></label>
+          </div>
+          <div class="life-row">
+          <label class="life-check"><input type="checkbox" id="library-incomplete" /> まだ持っていないもの</label>
+          <button type="reset" class="life-text">絞り込みを解除</button>
+          </div>
+        </details>
+      </form>
+      <details id="completion" hidden>
+        <summary><span id="completion-title"></span>　<span id="completion-text"></span></summary>
+        <progress aria-labelledby="completion-title" id="progress"></progress>
+        <p class="life-muted">図鑑に掲載した商品単位で計算します。絵柄違いがまとまった商品は1品目です。</p>
+      </details>
+      <div class="life-row">
+        <p id="library-count" role="status"></p>
+        <a href="/shopping/" class="life-text">取扱店を比較 →</a>
+      </div>
+      <p class="life-muted">保存・通知は商品単位で、絵柄違いも含みます。現在の在庫は各店舗でご確認ください。</p>
+      <div id="products" class="life-grid"></div>
+      <button class="life-btn life-more" type="button" id="library-more" hidden>続きを表示</button>
+    </section>
+    <section id="account-book" hidden>
+      <div class="life-row">
+        <h2>月の予算と購入記録</h2>
+        <label>対象月<input id="book-month" type="month" required pattern="[0-9]{4}-(0[1-9]|1[0-2])" /></label>
+      </div>
+      <div class="life-zones" id="book-summary" aria-live="polite"></div>
+      <form id="budget-form" class="life-filters">
+        <label>予算（円）<input type="number" id="budget" min="0" max="999999999" step="1" placeholder="未設定" /></label>
+        <button type="submit" class="life-btn">予算を保存</button>
+      </form>
+      <p class="life-muted">空欄で保存すると予算を解除します。金額は購入時に入力した合計額で集計します。</p>
+      <div class="life-panel">
+        <div class="life-row"><h2>買ったもの</h2><a href="/collection/">図鑑から記録する</a></div>
+        <button class="life-btn" id="custom-purchase" type="button">図鑑にない商品を記録</button>
+        <ul id="receipts" class="life-list"></ul>
+      </div>
+    </section>
+    <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+      <form id="receipt-form">
+        <div class="life-row"><h2 id="receipt-title">購入を記録</h2><button type="button" class="life-text" id="cancel-receipt">閉じる ×</button></div>
+        <p id="receipt-name"></p>
+        <label id="custom-name" hidden>商品名<input name="title" type="text" maxlength="100" pattern=".*\S.*" /></label>
+        <label>購入日<input type="date" name="date" required /></label>
+        <div class="life-filters">
+          <label>個数<input type="number" name="quantity" min="1" max="9999" value="1" step="1" required /></label>
+          <label>購入合計（税込・円）<input type="number" name="amount" min="0" max="999999999" step="1" required /></label>
+        </div>
+        <label>購入店や絵柄のメモ（任意）<input type="text" name="memo" maxlength="100" /></label>
+        <p id="receipt-ownership" class="life-muted">新しい記録は「持っている」にも追加します。購入記録を削除しても所持マークは残ります。</p>
+        <button type="submit" class="life-btn primary">記録を保存</button>
+      </form>
+    </dialog>
+    <LifeMarks />
+    <noscript>図鑑と記録の利用にはJavaScriptを有効にしてください。</noscript>
+  </main>
+</Layout>
+<script>
+  import '../scripts/collection';
+</script>
+<style is:global>
+  #library-extra { padding-top: 7px; font-size: 13px; }
+  #library-extra .life-filters { margin: 12px 0 8px; }
+  #completion { margin: 8px 0; font-size: 14px; }
+  #completion summary { padding: 6px 0; }
+  #completion progress { margin-top: 6px; }
+  #custom-purchase { margin: 10px 0; }
+  #library-form .life-filters { margin-block: 12px; }
+  #products .life-card { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+  #products .life-actions { margin-top: auto; padding-top: 6px; }
+  #products h3 { font-size: 16px; margin: 5px 0; }
+  #products .life-product-title { display: flex; gap: 12px; align-items: start; }
+  #products .life-art { position: relative; width: 86px; height: 86px; flex: none; overflow: hidden; border-radius: 12px; }
+  #products .life-art img { width: 100%; max-width: none; display: block; }
+  #products .life-art small { position: absolute; bottom: 0; left: 0; font-size: 10px; color: #584445; background: #fffc; }
+  #products details { font-size: 14px; padding-top: 10px; border-top: 1px dashed #ddcfd0; }
+  #products .listing-shop { margin-top: 12px; }
+  #receipt-dialog { padding: 20px; width: min(92vw, 450px); border: 0; border-radius: 18px; color: inherit; }
+  #receipt-dialog::backdrop { background: #37212677; }
+  #receipt-form { display: grid; gap: 14px; }
+  #receipt-name { font-weight: 700; }
+</style>

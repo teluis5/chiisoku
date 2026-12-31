@@ -2,6 +2,7 @@ import { matchesWatchChoice, watchChoice } from '../data/ticket-watch-choice.js'
 import ticketEvents from '../data/ticket-reminders.json' with { type: 'json' };
 import { admissionLabel, isTicketReminderDay, nextCalendarDate } from '../data/ticket-reminder-dates.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
+import { deliverWatches, lifePreferences } from './life-watches.js';
 
 const ORIGIN = 'https://chiisoku.com';
 const ALL_TICKET_EVENTS = '*';
@@ -28,6 +29,10 @@ async function fetchHandler(request, env) {
     return json({ events: ticketEvents.map(event => event.id), allEvents: true, preferences: true, eventWatches: true, datedWatches: true });
   }
   if (url.pathname === '/key' && request.method === 'GET') return json({ key: env.VAPID_PUBLIC });
+  if (url.pathname === '/life-capabilities' && request.method === 'GET') {
+    await env.DB.prepare('SELECT 1 FROM life_devices,life_topics,life_deliveries LIMIT 0').all();
+    return json({ version: 1, topics: ['item', 'store', 'character'] });
+  }
   if (url.pathname === '/market-source' && request.method === 'GET') return json({ localSnapshotSync: 1 });
   if (url.pathname === '/market-events' && request.method === 'GET') {
     const [{ results }, health] = await Promise.all([
@@ -50,7 +55,7 @@ async function fetchHandler(request, env) {
     }
     return json({ events: results, ...health });
   }
-  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/ticket-preferences', '/test', '/market-subscribe', '/market-unsubscribe'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
+  if (request.method !== 'POST' || !['/subscribe', '/unsubscribe', '/ticket-subscribe', '/ticket-unsubscribe', '/ticket-test', '/ticket-preferences', '/test', '/market-subscribe', '/market-unsubscribe', '/life-watch'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (request.headers.get('Origin') !== ORIGIN) return json({ error: 'Forbidden' }, 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json({ error: 'Invalid content type' }, 415);
   if (Number(request.headers.get('content-length') || 0) > 8192) return json({ error: 'Too large' }, 413);
@@ -67,6 +72,7 @@ async function fetchHandler(request, env) {
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.port || !ALLOWED_HOSTS.test(endpoint.hostname)) return json({ error: 'Unsupported endpoint' }, 400);
   const id = await digest(subscription.endpoint), tokenHash = await digest(token);
   if (url.pathname === '/ticket-preferences') return ticketPreferences(env, payload, subscription, id, tokenHash);
+  if (url.pathname === '/life-watch') return lifePreferences(env, payload, id, tokenHash, json);
   if (url.pathname === '/test') {
     if (!/^[A-Za-z0-9_-]{80,100}$/.test(subscription.keys?.p256dh || '') || !/^[A-Za-z0-9_-]{16,40}$/.test(subscription.keys?.auth || '')) return json({ error: 'Invalid keys' }, 400);
     const now = Date.now();
@@ -472,7 +478,14 @@ async function scheduledNews(env) {
       await env.DB.prepare('INSERT OR IGNORE INTO jobs (id, title, body, url, created) VALUES (?, ?, ?, ?, ?)').bind(`event:${item.id}:${item.start}`, '明日の予定', item.title.slice(0, 120), item.url, now).run();
     }
   }
-  const { results: jobs } = await env.DB.prepare('SELECT * FROM jobs WHERE created > ? ORDER BY created ASC LIMIT 5').bind(now - 86400000).all();
+  // A completed batch must not block later articles for general news
+  // subscribers, who are intentionally excluded from the character alerts.
+  const { results: jobs } = await env.DB.prepare(
+    'SELECT j.* FROM jobs j WHERE j.created > ? AND EXISTS ('
+    + 'SELECT 1 FROM subscriptions s WHERE s.created <= j.created AND NOT EXISTS ('
+    + 'SELECT 1 FROM deliveries d WHERE d.job_id=j.id AND d.subscription_id=s.id)) '
+    + 'ORDER BY j.created ASC,j.id LIMIT 5'
+  ).bind(now - 86400000).all();
   let remaining = 20;
   for (const job of jobs) {
     if (remaining <= 0) break;
@@ -491,6 +504,7 @@ async function scheduledNews(env) {
   }
   await env.DB.prepare('DELETE FROM deliveries WHERE job_id IN (SELECT id FROM jobs WHERE created < ?)').bind(now - 604800000).run();
   await env.DB.prepare('DELETE FROM jobs WHERE created < ?').bind(now - 604800000).run();
+  await deliverWatches(env, feed.news, now).catch(() => console.error('Personal notification check failed'));
 }
 
 const MARKET_COLLECTIONS = [

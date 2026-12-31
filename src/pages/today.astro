@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+---
+<Layout title="今日のちい活｜発売・整理券受付・イベントと昨日からの変化｜ちいそく" noindex>
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>今日のちい活</h1><p id="daily-date">日本時間の予定と、昨日から届いたお知らせをまとめました。</p></div>
+      <img src="/home-icons/ticket.webp" width="96" height="96" alt="" />
+    </header>
+    <div id="daily-wait" role="status">予定を読み込んでいます…</div>
+    <div id="daily-body" hidden>
+      <nav class="life-zones" id="daily-counts" aria-label="今日の予定"></nav>
+      <div class="life-columns">
+        <section class="life-panel" id="receptions">
+          <div class="life-row"><h2>今日の整理券受付</h2><a href="/tickets/">整理券ナビ →</a></div>
+          <p class="life-muted">受付日と入場日は別です。予定時刻を過ぎても空き枠があるとは限りません。</p>
+          <div id="daily-tickets"></div>
+        </section>
+        <section class="life-panel" id="releases">
+          <div class="life-row"><h2>発売・予約開始</h2><a href="/calendar/?view=releases">発売日一覧 →</a></div>
+          <div id="daily-releases"></div>
+        </section>
+        <section class="life-panel" id="openings">
+          <div class="life-row"><h2>今日からのイベント</h2><a href="/map/">全国マップ →</a></div>
+          <div id="daily-openings"></div>
+        </section>
+        <section class="life-panel" id="closing">
+          <div class="life-row"><h2>3日以内に終了</h2><a href="/events/">イベント一覧 →</a></div>
+          <div id="daily-closing"></div>
+        </section>
+        <section class="life-panel" id="changes">
+          <div class="life-row"><h2>昨日からの店舗・整理券告知</h2><a href="/stock/">在庫情報 →</a></div>
+          <div id="daily-changes"></div>
+        </section>
+        <section class="life-panel" id="updates">
+          <div class="life-row"><h2>昨日からの新着・更新記事</h2><a href="/news/">ニュース →</a></div>
+          <div id="daily-articles"></div>
+        </section>
+      </div>
+      <div class="life-tint"><h2>明日の予定</h2><div id="daily-tomorrow"></div></div>
+      <p class="life-muted">掲載済みの情報が対象です。日程や入店条件は、お出かけ前にリンク先の公式案内をご確認ください。</p>
+    </div>
+  </main>
+</Layout>
+<script>import '../scripts/today';</script>

@@ -6,6 +6,7 @@ import StockReports from '../components/StockReports.astro';
 import LatestNews from '../components/LatestNews.astro';
 import HomeFeatures from '../components/HomeFeatures.astro';
 import WeeklyOutings from '../components/WeeklyOutings.astro';
+import HomeLife from '../components/HomeLife.astro';
 import '@fontsource/allura/latin-400.css';
 const discovery = [
   { href:'/tickets/', icon:'/home-icons/ticket.webp', label:'整理券' },
@@ -40,6 +41,7 @@ const discovery = [
     </section>
     <WeeklyOutings />
   </div>
+  <HomeLife />
   <LatestNews />
   <div class="home-section"><DailyBrief /></div>
   <section class="home-section"><div class="section-head"><h2>特集から探す</h2><a href="/events/">一覧へ →</a></div><p><a href="/events/#venues">開催中・これからのおでかけ先</a>　<a href="/guides/releases/">新商品・発売日</a></p></section>

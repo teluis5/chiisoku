@@ -1,5 +1,6 @@
 ---
 import EditorialUpdates from '../../components/EditorialUpdates.astro';
+import LifeMarks from '../../components/LifeMarks.astro';
 import Layout from '../../layouts/Layout.astro';
 import EventPlanButton from '../../components/EventPlanButton.astro';
 import { shops, getShopPath, shopIndex } from '../../data/shops';
@@ -93,6 +94,11 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
         <p class="eyebrow">{store.prefecture}　/　{store.place}</p>
         <h1>{store.name.split(/ (.+)/).filter(Boolean).map(part => <span>{part} </span>)}</h1>
         <p class="intro">{store.intro}</p>
+        <div class="life-save-actions">
+          <button type="button" data-life-mark="shop" data-id={shop.id} aria-pressed="false">お店をフォロー</button>
+          <a href="/my/#shops">マイちいそく</a>
+          {products.length > 0 && <a href={'/collection/?shop=' + shop.id}>このお店のグッズ図鑑</a>}
+        </div>
         <div class="quick">
           <a href="#info"><small>営業時間</small><b>{store.hours}</b></a>
           {kyoto ? <a href="#access"><small>{store.routes[0].line} {store.routes[0].stop}</small><b>徒歩{store.routes[0].minutes}分</b></a>
@@ -379,6 +385,7 @@ const description = store.name + 'の営業時間、入店方法、整理券、�
       </details>
     </section>
     <nav class="back"><a href="/shops/#store-guides">← 店舗別ガイド一覧</a><a href="#shop-top">ページの先頭へ ↑</a></nav>
+    <LifeMarks />
   </main>
 </Layout>
 

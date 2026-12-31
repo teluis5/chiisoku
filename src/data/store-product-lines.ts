@@ -19,7 +19,7 @@ function matchedVariant(name: string, pattern: RegExp, product: string) {
   return match && { name: product, variant: match[1] };
 }
 
-function forLand(raw: string) {
+function forLand(raw: string): {name: string; variant?: string} | null | undefined {
   const compact = raw.normalize('NFKC').replace(/\s+/gu, '');
   const line = matchedVariant(compact, /^ふわふわヘアバンド\((ちいかわ|ハチワレ|うさぎ|モモンガ)\)$/, 'ふわふわヘアバンド')
     ?? matchedVariant(compact, /^クリスマスの精マスコット\((ちいかわ|ハチワレ|うさぎ)\)$/, 'クリスマスの精マスコット')

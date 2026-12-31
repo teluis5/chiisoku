@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeNav from '../components/LifeNav.astro';
+import { characterNames } from '../data/store-stock-display';
+import { makeTrends } from '../data/life-trends';
+import { mid, groupCounts, summarizeStops } from '../data/life-stats';
+import { momentLabel } from '../data/life-dates';
+const data = makeTrends();
+const sold = data.posts.filter(row => row.status === 'sold-out-reported');
+const confirmed = data.posts.filter(row => row.status === 'restock-confirmed');
+const planned = data.posts.filter(row => row.status === 'restock-announced');
+const arrivals = data.pairs.filter(row => row.restocked);
+const gone = data.pairs.filter(row => !row.restocked);
+const stores = new Map(data.shops.map(shop => [shop.id,shop]));
+const top = groupCounts(data.stops, row => row.shop)[0];
+const shop = top && stores.get(top[0]);
+const sample = data.stops.filter(row => row.shop === shop?.id);
+const summary = summarizeStops(sample);
+const example = arrivals.slice().sort((a,b) => a.days - b.days)[0];
+const from = data.posts.find(p => p.id === example?.from);
+const to = data.posts.find(p => p.id === example?.to);
+const date = (stamp?: string) => stamp?.slice(0,10).replaceAll('-', '/') ?? '—';
+---
+<Layout title="ちいかわの再入荷は何日後？ 整理券の配布終了は何時ごろ？｜ちいそくのデータ分析" description="公式の品切れ・再入荷投稿と、入場整理券の配布終了告知を同じ店舗ごとに照合。日数や投稿時刻の中央値、曜日別の件数、元の告知を確認できます。">
+  <main class="wrap life">
+    <LifeNav />
+    <header class="life-title">
+      <div><h1>再入荷は何日後？<br/>整理券の終了告知は何時ごろ？</h1><p>ちいそくが集めた公式の店舗告知を、商品と日付で照合しました。</p></div>
+      <img src="/home-icons/popup.webp" width="96" height="96" alt="" />
+    </header>
+    <nav class="life-tabs" aria-label="分析の目次"><a href="#restocks">品切れと再入荷</a><a href="#stock-filter">お店で絞り込む</a><a href="#ticket-stops">整理券の配布終了</a></nav>
+    <article class="life-story">
+      <section id="restocks">
+        <h2>品切れから再入荷報告まで</h2>
+        <p class="life-muted">在庫告知の対象期間　{date(data.posts.at(-1)?.at)} 〜 {date(data.posts[0]?.at)}（日本時間）</p>
+        <div class="life-zones">
+          <div>品切れ告知<b>{sold.length}件</b></div>
+          <div>再入荷の予定・予告<b>{planned.length}件</b></div>
+          <div>入荷済みの報告<b>{confirmed.length}件</b></div>
+        </div>
+        <p>「再入荷します」と「再入荷しました」では、来店を決める材料が違います。そこで、同じお店の同じ商品・種類で、品切れのあとに入荷済みと分かる投稿が出た例を数えました。予定日の案内だけでは、入荷したと判断していません。</p>
+        <div class="life-tint">
+          <h3>投稿の日付を比較した結果</h3>
+          <p>品切れ → 再入荷報告　<strong>{arrivals.length}例</strong>　中央値 <strong>{mid(arrivals.map(p => p.days)) ?? '—'}日</strong></p>
+          <p>再入荷報告 → 品切れ　<strong>{gone.length}例</strong>　中央値 <strong>{mid(gone.map(p => p.days)) ?? '—'}日</strong></p>
+        </div>
+        {example && from && to && <p>短い間隔で告知が続いた例が、<a href={stores.get(example.shop)?.href}>{stores.get(example.shop)?.name}</a>の<a href={'/stock/items/#' + example.item}>{example.name}</a>です。
+          <a href={from.source} target="_blank" rel="noopener noreferrer">{momentLabel(from.at)}の品切れ告知</a>から、
+          <a href={to.source} target="_blank" rel="noopener noreferrer">{momentLabel(to.at)}の再入荷報告</a>までの日付の差は{example.days}日でした。</p>}
+        <p>同じお店で何度も品切れ一覧が出ると、売り切れの回数が多く見えます。この集計では、同じ状態の告知が続いたら最初の1件だけを起点にします。一つの投稿に複数の商品があれば、日数は商品ごとに数えます。</p>
+        <p>両方の投稿を見つけられた商品だけの集計です。再入荷の投稿がない商品が、ずっと品切れだったかどうかは分かりません。次の入荷日の予測や在庫があった日数としては使えません。</p>
+        <p><a href="/shopping/">ほしいものの取扱店を比べる →</a></p>
+      </section>
+      <div id="trend-wait" role="status">絞り込みデータを読み込んでいます…</div>
+      <section class="life-panel" id="stock-filter" hidden>
+        <h2>お店・キャラクター別の在庫告知</h2>
+        <div class="life-filters">
+          <label>店舗<select id="trend-shop"><option value="">すべての店舗</option></select></label>
+          <label>キャラクター<select id="trend-character"><option value="">全商品</option>{characterNames.map(name => <option value={name}>{name}</option>)}</select></label>
+          <label>告知の種類<select id="trend-status"><option value="">すべて</option><option value="sold-out-reported">品切れ</option><option value="restock-confirmed">再入荷報告</option><option value="restock-announced">再入荷の予告</option></select></label>
+        </div>
+        <p class="life-muted">件数は店舗・投稿・告知の種類ごとに集計。商品名にキャラクター名がある場合に絞り込めます。複数の名前があれば、それぞれの集計に含みます。</p>
+        <div id="trend-total" aria-live="polite"></div>
+        <div class="life-columns"><div><h3>投稿の曜日</h3><div id="trend-week"></div></div><div><h3>投稿の時間帯</h3><div id="trend-hours"></div></div></div>
+        <h3>店舗ごとの件数</h3>
+        <div id="trend-ranking"></div>
+        <h3>照合できた商品の履歴</h3>
+        <p class="life-muted">選択した種類で終わる組を表示します。予告だけの告知は日数に含めません。</p>
+        <div id="trend-pairs"></div>
+        <details><summary>集計に使った公式の投稿を見る</summary><div id="trend-sources"></div></details>
+      </section>
+      <section id="ticket-stops">
+        <h2>整理券の配布終了を知らせた時刻</h2>
+        <p>先着の当日整理券が配り終わったと、公式が知らせた投稿を集めました。「入店受付を終了」「今並んでいる人で締め切り」は、整理券を配り終えたとは限らないため、分けて扱っています。</p>
+        {shop && <div class="life-tint">
+          <h3><a href={shop.href}>{shop.name}</a></h3>
+          <p>集計内で終了告知の日数が最も多い店舗です。{date(sample.at(-1)?.at)} 〜 {date(sample[0]?.at)}のうち、終了を確認できたのは<strong>{summary.count}日</strong>。投稿時刻は<strong>{summary.early} 〜 {summary.late}</strong>で、中央値は<strong>{summary.median}</strong>でした。</p>
+          <p>このうち{summary.paired}日は、整理券による入場制限に切り替えた告知も同じ日に確認できました。</p>
+        </div>}
+        <p>終了の投稿には時間差があります。中央値の少し前に着いても、券が残っているとは限りません。前日までの予約と当日の現地配布を整理券ナビで区別し、当日は店舗の最新投稿を確認してください。</p>
+        <p><a href="/tickets/">行きたい日の入場方法を調べる →</a></p>
+        <div class="life-panel" id="stop-filter" hidden>
+          <div class="life-filters">
+            <label>終了告知のある店舗<select id="stop-shop"><option value="">すべての店舗</option></select></label>
+            <label>曜日<select id="stop-day"><option value="">すべての曜日</option>{[...'日月火水木金土'].map((s,i) => <option value={i}>{s}曜日</option>)}</select></label>
+          </div>
+          <div id="stop-summary" class="life-zones" aria-live="polite"></div>
+          <p class="life-muted">店舗ごとに1日1件、最初の配布終了告知を使います。中央値は分単位で四捨五入しています。時刻はすべて日本時間です。</p>
+          <div id="stop-list"></div>
+        </div>
+      </section>
+    </article>
+  </main>
+</Layout>
+<script>import '../scripts/trends';</script>
+<style>
+  .life-story { max-width: 850px; margin: 24px auto 50px; }
+  .life-story section { margin-bottom: 34px; }
+  .life-story section > p { line-height: 1.95; margin: 15px 0; }
+  .life-story :global(.trend-bar) { display: grid; grid-template-columns: 65px 1fr 3.4em; gap: 9px; margin: 6px 0; align-items: center; font-size: .9em; }
+  .life-story :global(.trend-bar span:last-child) { text-align: right; }
+  .life-story :global(meter) { width: 100%; height: 17px; accent-color: #bb5574; }
+  .life-story :global(.life-zones b) { font-variant-numeric: tabular-nums; }
+</style>

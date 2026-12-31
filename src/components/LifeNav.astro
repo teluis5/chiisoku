@@ -1,0 +1,10 @@
+---
+import '../styles/life.css';
+const links = [
+  ['/today/', '今日のちい活'], ['/my/', 'マイちいそく'], ['/collection/', 'グッズ図鑑'],
+  ['/shopping/', 'お店を比較'], ['/map/', '全国マップ'], ['/trends/', 'データ分析'],
+];
+---
+<nav class="life-nav" aria-label="ちい活メニュー">
+  {links.map(([url, title]) => <a href={url} aria-current={Astro.url.pathname === url ? 'page' : undefined}>{title}</a>)}
+</nav>

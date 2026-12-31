@@ -44,7 +44,7 @@ export function describeParticipation(event: CommunityEvent): string {
   return `${details.join('。')}。`;
 }
 
-export const communityEvents: CommunityEvent[] = [
+export const communityEvents: CommunityEvent[] = ([
   {
     id: 'chiikawa-photo-party-tempozan-2026-12-19',
     title: 'ちいかわ むちゃフォトパーティ!!（撮影会・ARラリー）',
@@ -258,7 +258,7 @@ export const communityEvents: CommunityEvent[] = [
     additionalNotes: ['ちいかわの温浴エリア、サウナ、フォトスポット、限定フード・グッズを展開'],
     officialUrl: 'https://web.everland.com/pick/2026/winter-spa-cabi/index.html',
   },
-].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
+] satisfies CommunityEvent[]).sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
 
 const communityEventIds = new Set<string>();
 for (const event of communityEvents) {

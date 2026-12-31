@@ -1,0 +1,59 @@
+---
+import { makeActivity } from '../data/life-activity';
+const activity = makeActivity();
+const days = activity.receptionDays.map(({day, receptions}) => ({
+  day, tickets: receptions.length,
+  goods: activity.calendar.filter(e => e.type !== 'イベント' && e.start === day).length,
+  events: activity.calendar.filter(e => e.type === 'イベント' && e.start === day && !e.closed?.includes(day)).length,
+}));
+---
+<section class="home-life" data-life-days={JSON.stringify(days)} aria-label="ちい活の予定と記録">
+  <div class="life-lead">
+    <a href="/today/"><strong>今日のちい活</strong> <span data-summary>発売・受付・イベントをチェック</span> →</a>
+    <a href="/my/"><strong>マイちいそく</strong> <span data-personal>推し・ほしいもの・通知</span> →</a>
+  </div>
+  <nav aria-label="ちい活ツール">
+    <a href="/collection/">グッズ図鑑</a><a href="/shopping/">お店を比較</a>
+    <a href="/map/">全国マップ</a><a href="/trends/">データ分析</a>
+  </nav>
+</section>
+<script>
+  import { japanDate } from '../data/event-title';
+  import { dayRollover, onChange } from '../scripts/life-local';
+  const root = document.querySelector<HTMLElement>('[data-life-days]')!;
+  const days = JSON.parse(root.dataset.lifeDays!) as { day:string; tickets:number; goods:number; events:number }[];
+  function render() {
+    const today = days.find(row => row.day === japanDate());
+    const info = root.querySelector<HTMLElement>('[data-summary]')!;
+    info.textContent = today ? '受付 ' + today.tickets + '件　発売・予約 ' + today.goods + '件　開幕 ' + today.events + '件' : '発売・受付・イベントをチェック';
+    try {
+      const keys = Object.keys(localStorage);
+      const wanted = keys.filter(k => k.startsWith('chiisoku:life:v1:want:')).length;
+      const shops = keys.filter(k => k.startsWith('chiisoku:life:v1:shop:')).length;
+      root.querySelector<HTMLElement>('[data-personal]')!.textContent = wanted || shops
+        ? 'ほしい ' + wanted + '品　フォロー ' + shops + '店舗' : '推し・ほしいもの・通知';
+    } catch { /* The links are usable without browser storage. */ }
+  }
+  render();
+  dayRollover(render);
+  onChange(render);
+</script>
+<style>
+  .home-life { padding: 13px 16px; border: 1px solid #efdfd6; border-radius: 18px; margin: 18px 0; background: #fff9f1; }
+  .life-lead,nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .home-life a { text-decoration: none; color: #71433e; line-height: 1.45; font-size: 13px; }
+  .life-lead a { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px; }
+  .life-lead strong { font-size: 17px; color: #9b3457; }
+  .life-lead span { flex: 1 1 auto; }
+  nav { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 9px; }
+  nav a { background: white; border-radius: 12px; font-weight: 700; text-align: center; padding: 10px 2px; border: 1px solid #f1e5da; }
+  .home-life a:hover { text-decoration: underline; }
+  @media(max-width: 760px) {
+    .home-life { padding: 10px; }
+    .life-lead { grid-template-columns: 1fr; gap: 1px; }
+    .life-lead a { font-size: 12px; }
+    .life-lead strong { font-size: 15px; }
+    nav { gap: 4px; }
+    nav a { font-size: 12px!important; }
+  }
+</style>

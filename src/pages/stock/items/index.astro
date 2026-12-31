@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import LifeMarks from '../../../components/LifeMarks.astro';
 import { Image } from 'astro:assets';
 import { guideIllustration } from '../../../data/store-illustrations';
 import SoldOutSearch from '../../../components/SoldOutSearch.astro';
@@ -45,6 +46,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
     <noscript><p>商品ごとの履歴は<a href="/shops/">店舗ガイド</a>でも確認できます。</p></noscript>
     <p class="breadcrumb"><a href="/stock/">再入荷・品切れ</a> / 商品から探す</p>
     <h1>商品から探す</h1>
+    <div class="life-save-actions"><a href="/collection/">グッズ図鑑・購入記録</a><a href="/shopping/">ほしいものの取扱店を比較</a></div>
     <label for="item-search">商品名・キャラクター名・店舗名で検索</label>
     <input id="item-search" type="search" placeholder="例　うさぎ ポーチ" autocomplete="off" />
     <div id="quick-find" hidden>
@@ -84,6 +86,11 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
           </summary>
           <noscript>{item.stores.map(store => <a href={store.path}>{store.label} → </a>)}</noscript>
           <template data-stock-detail={item.id}>
+          <div class="life-save-actions">
+            <button type="button" data-life-mark="want" data-id={item.id} aria-pressed="false">♡ ほしい</button>
+            <button type="button" data-life-mark="own" data-id={item.id} aria-pressed="false">持っている</button>
+            <a href="/collection/?view=want">ほしいものリスト</a><a href="/my/#alerts">店頭の再入荷通知</a>
+          </div>
           <div class="shop-options">
             <a href={'https://chiikawamarket.jp/search?q=' + encodeURIComponent(item.name)} data-market-name={item.name} data-official target="_blank" rel="noopener noreferrer">公式通販で検索 ↗</a>
             <a href="/official-market/#subscribe">公式通販の再入荷・予約通知を設定 →</a>
@@ -123,10 +130,12 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
     </ul>
     <button id="more-items" type="button" hidden>さらに表示</button>
     <p class="back"><a href="/stock/">← 店舗から探す</a></p>
+    <LifeMarks />
   </main>
 </Layout>
 <script>
   import { tokyoDate } from '../../../data/store-notice-display';
+  import { refreshMarks } from '../../../scripts/life-local';
   import { dateLabel, filterSoldOutLinks, matchHistory, namedCharacters, normalizeSearch as norm, searchedCharacter, updatePlanLabels } from '../../../data/store-stock-display';
   import { originalPath } from '../../../data/i18n.mjs';
   function updateDates() {
@@ -293,6 +302,7 @@ const locationIndex = new Map(locations.map((store, i) => [store.id, i]));
         placeholder.insertAdjacentHTML('beforebegin', body);
         placeholder.remove();
       }
+      refreshMarks();
       delete row.dataset.selection;
       if (!row.hidden) showSelection(row, searchedCharacter(searchTerms().join(' ')), matchingStores(row, searchTerms()));
       updateDates();
