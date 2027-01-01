@@ -5816,6 +5816,25 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2133176276014051553"
     },
     {
+      "id": "chiikawa-land-yokohama-sold-out-reported-2133174555082625187",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-16T21:17:01+09:00",
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "products": [
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "マルチケース 視力検査 クリーム",
+        "リール付きキーケース（対象の種類は公式画像参照）",
+        "レンチキュラートートバッグ レントゲン グレー",
+        "紙コップみたいなメラミンカップ（歯なみんな）",
+        "食べるのが楽しいお茶碗とレンゲセット"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133174555082625187"
+    },
+    {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2133173242194227474",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-16T21:11:48+09:00",
@@ -18603,6 +18622,47 @@
         },
         {
           "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "食べるのが楽しいお茶碗とレンゲセット",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-land-yokohama-2133174555082625187",
+      "reportedAt": "2026-12-16T21:17:01+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133174555082625187",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-land-yokohama",
+      "storeName": "ちいかわらんど 横浜店",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "リール付きキーケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レンチキュラートートバッグ レントゲン グレー",
           "status": "sold-out-reported"
         },
         {
