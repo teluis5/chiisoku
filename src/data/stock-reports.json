@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T20:00:03+09:00",
+  "updatedAt": "2027-01-01T22:00:04+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-mini-sold-out-reported-2138518729415852354",
@@ -5962,7 +5962,13 @@
         "絶対よくなる守り",
         "臓器磁器（対象の種類は公式画像参照）",
         "近況報告マグネット（対象の種類は公式画像参照）",
-        "長袖Tシャツ 歯なちいかわたち ブラック（対象のサイズは公式画像参照）"
+        "長袖Tシャツ 歯なちいかわたち ブラック（対象のサイズは公式画像参照）",
+        "【カプセルトイ】ナースなみんなのアクリルスタンド（対象の種類は公式画像参照）",
+        "こんな時は！！ホログラムステッカーセット",
+        "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+        "トレーディングポスター風きらきらカード（対象の種類は公式画像参照）",
+        "ハンドタオル（対象の種類は公式画像参照）",
+        "ボンボンドロップシール（対象の種類は公式画像参照）"
       ],
       "note": "公式画像の品切れ表示を確認できた商品のみ掲載しています。現在の販売状況は未確認です。",
       "sourceLabel": "キデイランド催事 公式X",
@@ -18671,6 +18677,123 @@
         },
         {
           "name": "食べるのが楽しいお茶碗とレンゲセット",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-2133167239771898193",
+      "reportedAt": "2026-12-16T20:47:56+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2133167239771898193",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "channel": "store",
+      "items": [
+        {
+          "name": "【カプセルトイ】ナースなみんなのアクリルスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "こんな時は！！ホログラムステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "クリアファイル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スウェットカーディガン（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングポスター風きらきらカード（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ハンドタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ボンボンドロップシール（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "メタルクリアファイル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "リール付きキーケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レンチキュラートートバッグ レントゲン グレー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなみんなの蓄光ステッカーセット",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "目を大切にウォールステッカー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "絶対よくなる守り",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "臓器磁器（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "長袖Tシャツ 歯なちいかわたち ブラック（対象のサイズは公式画像参照）",
           "status": "sold-out-reported"
         }
       ],
