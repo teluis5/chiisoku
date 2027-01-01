@@ -160,6 +160,8 @@ const related = relatedArticles(item, today, nearbySlugs);
   .article-hero :global(.x-post),
   .article-hero :global(.x-link-card) { margin: 8px 0 0; max-width: none; }
   .article-main-body { min-width: 0; }
+  .article-main-body :global(h2), .article-main-body :global(h3) { text-wrap: balance; }
+  .article-main-body :global(.ticket-date-unit) { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .article-sidebar { display: none; }
   @media(min-width:768px) {
     main.has-popup { max-width: 1100px; }
@@ -220,6 +222,32 @@ const related = relatedArticles(item, today, nearbySlugs);
   .update-log ul { margin: 4px 0 0; padding-left: 1.5em; }
 </style>
 <script>
+  // Keep each date range together, allowing the list to wrap between ranges.
+  if (document.documentElement.lang === 'ja') {
+    const unit = /\d{1,2}月\d{1,2}日(?:[〜～]\d{1,2}月\d{1,2}日)?|\d{1,2}:\d{2}|\d+時間(?:前|後)?/g;
+    for (const paragraph of document.querySelectorAll('.article-main-body :is(#ticket + p, #ticket + p + p)')) {
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      for (const node of nodes) {
+        if (node.parentElement?.closest('a, .ticket-date-unit')) continue;
+        const fragment = document.createDocumentFragment();
+        let start = 0;
+        for (const match of node.data.matchAll(unit)) {
+          const span = document.createElement('span');
+          span.className = 'ticket-date-unit';
+          span.textContent = match[0];
+          fragment.append(node.data.slice(start, match.index), span);
+          start = match.index + match[0].length;
+        }
+        if (start) {
+          fragment.append(node.data.slice(start));
+          node.replaceWith(fragment);
+        }
+      }
+    }
+  }
+
   import '../../scripts/favorites';
   import '../../scripts/event-plans';
   import '../../scripts/admin-source';
