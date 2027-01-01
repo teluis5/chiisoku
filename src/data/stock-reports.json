@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T07:00:05+09:00",
+  "updatedAt": "2027-01-01T20:00:03+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-mini-sold-out-reported-2138518729415852354",
@@ -5795,6 +5795,25 @@
       "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
       "sourceLabel": "ちいかわらんど 公式X",
       "sourceUrl": "https://x.com/chiikawa_land/status/2133181921995940350"
+    },
+    {
+      "id": "chiikawa-land-umeda-sold-out-reported-2133176276014051553",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-16T21:23:51+09:00",
+      "storeId": "chiikawa-land-umeda",
+      "storeName": "ちいかわらんど 大阪梅田店",
+      "region": "関西",
+      "products": [
+        "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "マルチケース 視力検査 クリーム",
+        "紙コップみたいなメラミンカップ（歯なみんな）",
+        "食べるのが楽しいお茶碗とレンゲセット"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133176276014051553"
     },
     {
       "id": "chiikawa-bakery-osaka-sold-out-reported-2133173242194227474",
@@ -18551,6 +18570,47 @@
       "items": [
         {
           "name": "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-land-umeda-2133176276014051553",
+      "reportedAt": "2026-12-16T21:23:51+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2133176276014051553",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-land-umeda",
+      "storeName": "ちいかわらんど 大阪梅田店",
+      "region": "関西",
+      "channel": "store",
+      "items": [
+        {
+          "name": "ぷっくりアクリルマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "食べるのが楽しいお茶碗とレンゲセット",
           "status": "sold-out-reported"
         }
       ],
