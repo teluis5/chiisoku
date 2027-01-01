@@ -90,10 +90,11 @@ const related = relatedArticles(item, today, nearbySlugs);
     <p class="article-intro">{mdxArticle?.articleIntro ?? item.summary}</p>
     <EditorialUpdates />
     {hero && hero.kind !== 'x' && <figure class="article-release-image">
+      {hero.kind === 'press' && hero.caption && <p class="photo-context">{hero.caption}</p>}
       <img src={hero.url} alt={hero.alt} loading="lazy" decoding="async" />
       <figcaption>
         {hero.kind === 'illustration' ? 'イメージ画像' : hero.kind === 'photo' ? hero.caption : <>
-          {hero.caption && <>{hero.caption}　</>}画像提供：<a href={hero.creditUrl} target="_blank" rel="noopener noreferrer">{hero.credit}（PR TIMES）</a>　<a href="/about/#copyright">画像の取り扱い</a>
+          画像提供：<a href={hero.creditUrl} target="_blank" rel="noopener noreferrer">{hero.credit}（PR TIMES）</a>　<a href="/about/#copyright">画像の取り扱い</a>
         </>}
       </figcaption>
     </figure>}
@@ -184,6 +185,14 @@ const related = relatedArticles(item, today, nearbySlugs);
   .article-intro { margin: 0 0 16px; }
   .article-release-image { margin: 20px 0 24px; }
   .article-release-image img { display: block; width: 100%; height: auto; }
+  .article-title { text-wrap: balance; }
+  /* MDX serializes right-aligned price columns as inline text-align. */
+  .article-main-body :global(td[style*="text-align:right"]),
+  :global(html[lang="ja"]) .article-main-body :global(th[style*="text-align:right"]) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .article-release-image .photo-context { margin: 0 0 8px; font-size: 14px; font-weight: 700; line-height: 1.6; }
   .article-release-image figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; text-align: right; }
   .article-release-image figcaption a { color: inherit; }
   .article-tools { margin-bottom: 12px; }

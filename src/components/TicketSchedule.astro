@@ -10,7 +10,14 @@ const { eventId, note } = Astro.props;
 const event = eventId ? events.find(item => item.id === eventId) : undefined;
 const dateLabel = (value: string) => `${Number(value.slice(0, 4))}年${Number(value.slice(5, 7))}月${Number(value.slice(8, 10))}日`;
 const period = event ? `${dateLabel(event.start)}〜${dateLabel(event.end)}` : Astro.props.period;
-const schedules = event ? getTicketStatusPeriods(event).map(row => ({ dates: row.start === row.end ? dateLabel(row.start) : `${dateLabel(row.start)}〜${dateLabel(row.end)}`, status: row.status === 'free' ? 'not-required' as const : row.status, note: '' })) : (Astro.props.schedules ?? []);
+// The period above the table provides the years. Keep them in long-running events.
+const compactDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
+function scheduleRange(start: string, end: string) {
+  const compact = event && event.end.slice(0, 7) < `${Number(event.start.slice(0, 4)) + 1}${event.start.slice(4, 7)}`;
+  const format = compact ? compactDate : dateLabel;
+  return start === end ? format(start) : `${format(start)}〜${format(end)}`;
+}
+const schedules = event ? getTicketStatusPeriods(event).map(row => ({ dates: scheduleRange(row.start, row.end), status: row.status === 'free' ? 'not-required' as const : row.status, note: '' })) : (Astro.props.schedules ?? []);
 const labels = { required: '整理券が必要', 'reservation-priority': '事前予約優先', 'entry-required': '施設入場券が必要', 'not-required': '整理券不要', closed: '休館・休業日', unknown: '要確認' };
 ---
 <section class="ticket-schedule" aria-label={event?.entryRequired ? '会期と施設入場券の案内' : '会期と整理券の日程'}>
@@ -30,7 +37,13 @@ const labels = { required: '整理券が必要', 'reservation-priority': '事前
   .ticket-schedule table { width: 100%; margin: 0; border-collapse: collapse; }
   .ticket-schedule th, .ticket-schedule td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; color: var(--ink); }
   .ticket-schedule thead th { background: transparent; color: var(--muted); }
-  .ticket-schedule tbody th { font-weight: 600; }
+  .ticket-schedule tbody th { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ticket-schedule :is(td, th) { text-wrap: balance; overflow-wrap: anywhere; }
+  @media (max-width: 600px) {
+    .ticket-schedule { padding: 16px 12px; }
+    .ticket-schedule :is(th, td) { padding: 12px 4px; font-size: 15px; }
+    .ticket-schedule tbody th { width: 47%; }
+  }
   .status { font-weight: 700; color: var(--pink); }
   .status--not-required { color: var(--ink); }
   .status--unknown { color: var(--muted); }
