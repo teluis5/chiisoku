@@ -1,10 +1,16 @@
 {
-  "chiikawa-clinic-ginza-2026": [
+  "chiikawa-clinic-hiroshima-2026": [
     {
-      "day": "2026-12-27",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JbrkPpUgFIivmU9HuAzv/booth/?eventID=JbrkPpUgFIivmU9HuAzv",
+      "day": "2027-01-03",
+      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
       "method": "先着",
       "slots": [
+        {
+          "slot": "10:15"
+        },
+        {
+          "slot": "10:30"
+        },
         {
           "slot": "11:00"
         },
@@ -34,179 +40,25 @@
         },
         {
           "slot": "15:30"
-        }
-      ]
-    }
-  ],
-  "chiikawa-clinic-hiroshima-2026": [
-    {
-      "day": "2026-12-27",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
         },
         {
-          "slot": "10:30"
+          "slot": "16:00"
         },
         {
-          "slot": "11:00"
+          "slot": "16:30"
         },
         {
-          "slot": "11:30"
+          "slot": "17:00"
         },
         {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        },
-        {
-          "slot": "13:00"
-        },
-        {
-          "slot": "13:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        },
-        {
-          "slot": "13:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-30",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-31",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-02",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-03",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
-        },
-        {
-          "slot": "10:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-04",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/ythlDuRX57T7NeJtIeoq/booth/?eventID=ythlDuRX57T7NeJtIeoq",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:15"
+          "slot": "17:30"
         }
       ]
     }
   ],
   "chiikawa-clinic-kumamoto-2026": [
     {
-      "day": "2026-12-27",
+      "day": "2027-01-03",
       "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
       "method": "先着",
       "slots": [
@@ -239,164 +91,31 @@
         },
         {
           "slot": "14:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
         },
         {
-          "slot": "10:30"
+          "slot": "15:00"
         },
         {
-          "slot": "11:00"
+          "slot": "15:30"
         },
         {
-          "slot": "11:30"
+          "slot": "16:00"
         },
         {
-          "slot": "12:00"
+          "slot": "16:30"
         },
         {
-          "slot": "12:30"
+          "slot": "17:00"
         },
         {
-          "slot": "13:00"
-        },
-        {
-          "slot": "13:30"
-        },
-        {
-          "slot": "14:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        },
-        {
-          "slot": "13:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-30",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-31",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-02",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-03",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-04",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/Mr95vgKbkuRQpqH3TDZ9/booth/?eventID=Mr95vgKbkuRQpqH3TDZ9",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
+          "slot": "17:30"
         }
       ]
     }
   ],
   "chiikawa-clinic-sapporo-2026": [
     {
-      "day": "2026-12-27",
+      "day": "2027-01-03",
       "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
       "method": "先着",
       "slots": [
@@ -429,305 +148,24 @@
         },
         {
           "slot": "14:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
         },
         {
-          "slot": "10:30"
+          "slot": "15:00"
         },
         {
-          "slot": "11:00"
+          "slot": "15:30"
         },
         {
-          "slot": "11:30"
+          "slot": "16:00"
         },
         {
-          "slot": "12:00"
+          "slot": "16:30"
         },
         {
-          "slot": "12:30"
+          "slot": "17:00"
         },
         {
-          "slot": "13:00"
-        },
-        {
-          "slot": "13:30"
-        },
-        {
-          "slot": "14:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        },
-        {
-          "slot": "13:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-30",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        },
-        {
-          "slot": "12:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-02",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        },
-        {
-          "slot": "12:00"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-03",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        },
-        {
-          "slot": "11:00"
-        },
-        {
-          "slot": "11:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-04",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        },
-        {
-          "slot": "10:30"
-        }
-      ]
-    },
-    {
-      "day": "2027-01-05",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/zQbXun1U73xNI7yVXJLo/booth/?eventID=zQbXun1U73xNI7yVXJLo",
-      "method": "先着",
-      "slots": [
-        {
-          "slot": "10:00"
-        }
-      ]
-    }
-  ],
-  "line-park-store-osaka": [
-    {
-      "day": "2026-12-27",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JzNygrBfGKJXZj1Utfrv/booth/?eventID=JzNygrBfGKJXZj1Utfrv",
-      "method": "整理券",
-      "slots": [
-        {
-          "slot": "10:00-10:30"
-        },
-        {
-          "slot": "10:30-11:00"
-        },
-        {
-          "slot": "11:00-11:30"
-        },
-        {
-          "slot": "11:30-12:00"
-        },
-        {
-          "slot": "12:00-12:30"
-        },
-        {
-          "slot": "12:30-13:00"
-        },
-        {
-          "slot": "13:00-13:30"
-        },
-        {
-          "slot": "13:30-14:00"
-        },
-        {
-          "slot": "14:00-14:30"
-        },
-        {
-          "slot": "14:30-15:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JzNygrBfGKJXZj1Utfrv/booth/?eventID=JzNygrBfGKJXZj1Utfrv",
-      "method": "整理券",
-      "slots": [
-        {
-          "slot": "10:00-10:30"
-        },
-        {
-          "slot": "10:30-11:00"
-        },
-        {
-          "slot": "11:00-11:30"
-        },
-        {
-          "slot": "11:30-12:00"
-        },
-        {
-          "slot": "12:00-12:30"
-        },
-        {
-          "slot": "12:30-13:00"
-        },
-        {
-          "slot": "13:00-13:30"
-        },
-        {
-          "slot": "13:30-14:00"
-        },
-        {
-          "slot": "14:00-14:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JzNygrBfGKJXZj1Utfrv/booth/?eventID=JzNygrBfGKJXZj1Utfrv",
-      "method": "整理券",
-      "slots": [
-        {
-          "slot": "10:00-10:30"
-        },
-        {
-          "slot": "10:30-11:00"
-        },
-        {
-          "slot": "11:00-11:30"
-        },
-        {
-          "slot": "11:30-12:00"
-        },
-        {
-          "slot": "12:00-12:30"
-        },
-        {
-          "slot": "12:30-13:00"
-        },
-        {
-          "slot": "13:00-13:30"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-30",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JzNygrBfGKJXZj1Utfrv/booth/?eventID=JzNygrBfGKJXZj1Utfrv",
-      "method": "整理券",
-      "slots": [
-        {
-          "slot": "10:00-10:30"
-        },
-        {
-          "slot": "10:30-11:00"
-        },
-        {
-          "slot": "11:00-11:30"
-        },
-        {
-          "slot": "11:30-12:00"
-        },
-        {
-          "slot": "12:00-12:30"
-        },
-        {
-          "slot": "12:30-13:00"
-        }
-      ]
-    },
-    {
-      "day": "2026-12-31",
-      "url": "https://miniapp.line.me/2007306327-qpN4VkXk/event/JzNygrBfGKJXZj1Utfrv/booth/?eventID=JzNygrBfGKJXZj1Utfrv",
-      "method": "整理券",
-      "slots": [
-        {
-          "slot": "10:00-10:30"
-        },
-        {
-          "slot": "10:30-11:00"
-        },
-        {
-          "slot": "11:00-11:30"
-        },
-        {
-          "slot": "11:30-12:00"
-        },
-        {
-          "slot": "12:00-12:30"
+          "slot": "17:30"
         }
       ]
     }
