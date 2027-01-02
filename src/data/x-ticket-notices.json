@@ -3,16 +3,6 @@
   "notices": [
     {
       "eventId": "chiikawa-sushi-kawagoe-2026",
-      "visitOn": "2027-01-02",
-      "status": "required",
-      "sourceUrl": "https://x.com/chiikawa_popup/status/2133507776601067710",
-      "postedAt": "2026-12-17T19:21:07+09:00",
-      "officialPage": "https://chiikawa-info.jp/p26/muchauma-chiikawasushi/kawagoe/index.html",
-      "previousDayAt": "19:00",
-      "laterSlotMinutes": 60
-    },
-    {
-      "eventId": "chiikawa-sushi-kawagoe-2026",
       "visitOn": "2027-01-03",
       "status": "required",
       "sourceUrl": "https://x.com/chiikawa_popup/status/2133507776601067710",
