@@ -1,3 +1,4 @@
+import { readItem, writeItem } from './reader-storage';
 import { track } from './analytics';
 import type { TicketStatus } from '../data/events';
 import { japanDate as today } from '../data/event-title';
@@ -60,7 +61,7 @@ if (root) {
 
   function readStringArray(key: string): string[] {
     try {
-      const value: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+      const value: unknown = JSON.parse(readItem(key) || '[]');
       return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
     } catch {
       return [];
@@ -69,7 +70,7 @@ if (root) {
 
   function readPlan(): PlanState {
     try {
-      const value: unknown = JSON.parse(localStorage.getItem(planKey) || 'null');
+      const value: unknown = JSON.parse(readItem(planKey) || 'null');
       if (!value || typeof value !== 'object') return emptyPlan();
       const saved = value as Partial<PlanState>;
       return {
@@ -87,11 +88,11 @@ if (root) {
 
   let plan = readPlan();
   try {
-    if (!localStorage.getItem(planKey) && (request.date || request.record)) {
+    if (!readItem(planKey) && (request.date || request.record)) {
       if (request.date) plan.date = request.date;
       const region = request.record?.dataset.region;
       if (region && region !== '全国') plan.region = region;
-    } else if (!localStorage.getItem(planKey)) {
+    } else if (!readItem(planKey)) {
       const earliestSavedEvent = readStringArray(savedOutingsKey)
         .map(id => root.querySelector<HTMLElement>(`[data-outing-record="${CSS.escape(id)}"]`))
         .filter((record): record is HTMLElement => Boolean(record && record.dataset.kind === 'event' && record.dataset.end && record.dataset.end >= plan.date))
@@ -105,7 +106,7 @@ if (root) {
 
   function save(message = 'この端末に保存しました。', action?: 'planner_add' | 'planner_remove' | 'planner_reorder', count = 1) {
     try {
-      localStorage.setItem(planKey, JSON.stringify(plan));
+      writeItem(planKey, JSON.stringify(plan));
       if (action) track(action, { item_count: count });
       if (status) status.textContent = message;
     } catch {
@@ -116,7 +117,7 @@ if (root) {
   function saveAsFavorite(id: string) {
     const saved = readStringArray(savedOutingsKey);
     if (!saved.includes(id)) {
-      try { localStorage.setItem(savedOutingsKey, JSON.stringify([...saved, id])); } catch { /* The itinerary still works if the separate saved list is unavailable. */ }
+      try { writeItem(savedOutingsKey, JSON.stringify([...saved, id])); } catch { /* The itinerary still works if the separate saved list is unavailable. */ }
     }
   }
 
@@ -383,6 +384,7 @@ if (root) {
     }
   });
 
+  window.addEventListener('reader:refresh', () => { plan = readPlan(); render(); });
   window.addEventListener('storage', event => {
     if (event.key === planKey) plan = readPlan();
     if (event.key === planKey || event.key === savedOutingsKey) render();

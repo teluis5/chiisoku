@@ -90,9 +90,16 @@ const isCurrentTab = (href: string) => {
       const valid = Array.isArray(selected) ? selected.filter(name => Object.hasOwn(themes, name)) : [];
       document.documentElement.dataset.theme = themes[valid[valid.length - 1]] || '';
     };
-    try { apply(JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]')); } catch { apply([]); }
+    const applyReader = () => {
+      try {
+        const active = JSON.parse(localStorage.getItem('chiisoku:reader:v1:active') || 'null');
+        const key = 'chiisoku:characters:v1';
+        apply(JSON.parse((active ? active.lists.data[key] : localStorage.getItem(key)) || '[]'));
+      } catch { apply([]); }
+    };
+    applyReader();
     window.addEventListener('chiisoku:characters', event => apply(event.detail));
-    window.addEventListener('storage', event => { if (event.key === 'chiisoku:characters:v1' || event.key === null) { try { apply(JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]')); } catch { apply([]); } } });
+    window.addEventListener('storage', event => { if (event.key === 'chiisoku:characters:v1' || event.key === null) applyReader(); });
   })();
 </script></head><body><header class="site-header"><div class="wrap header-inner"><a class="logo-link" href="/" aria-label="ちいそく ちいかわ速報 ホーム"><span class="logo"><img class="logo-chika" src="/chika-logo.png?v=2" alt=""/><span class="logo-soku" aria-hidden="true"></span></span><span class="logo-subtitle">ちいかわ速報</span></a><nav class="desktop-nav" aria-label="メインナビゲーション">{desktopLinks.map(({href,label,headerImage}) => <a href={href} aria-label={label} title={label} data-navigation-type="main_navigation" data-link-position="desktop_nav"><img src={headerImage} alt="" width="42" height="42" decoding="async" /></a>)}</nav><div class="header-tools"><a href="/search/" aria-label="検索" title="検索"><img src="/header-icons/search.webp" alt="" width="42" height="42" decoding="async" /></a><a href="/favorites/" aria-label="保存リスト" title="保存リスト"><img src="/home-icons/favorite.webp" alt="" width="42" height="42" decoding="async" /></a></div>
   <LanguageSwitch />
@@ -150,6 +157,7 @@ html{scroll-padding-top:72px}
 @media(max-width:600px){.header-inner{min-height:56px;gap:0}.header-tools{margin-left:auto}.header-tools a{min-width:44px}html{scroll-padding-top:64px}}
 </style>
 <script>
+  import '../scripts/reader-start';
   import { trackLink } from '../scripts/analytics';
   document.addEventListener('click', trackLink);
   document.addEventListener('auxclick', trackLink);

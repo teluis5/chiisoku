@@ -1,9 +1,10 @@
+import { readItem, writeItem } from './reader-storage';
 import { track } from './analytics';
 const key = 'chiisoku:event-plans:v1';
 
 function read(): string[] {
   try {
-    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    const value = JSON.parse(readItem(key) || '[]');
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
   } catch {
     return [];
@@ -53,7 +54,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-plan-id], [data-event-plan]'
     const removing = saved.includes(id);
     const next = removing ? saved.filter(value => value !== id) : [...saved, id];
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      writeItem(key, JSON.stringify(next));
       track(removing ? 'outing_remove' : 'outing_save');
       render();
       const control = button.closest<HTMLElement>('[data-event-plan-control]');
@@ -75,5 +76,6 @@ for (const scope of document.querySelectorAll('[data-outing-date-scope]')) {
   scope.addEventListener('change', updateLinks);
   window.addEventListener('pageshow', updateLinks);
 }
+window.addEventListener('reader:refresh', render);
 window.addEventListener('storage', render);
 render();

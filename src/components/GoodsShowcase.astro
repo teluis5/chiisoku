@@ -150,6 +150,7 @@ const goodsLink = characters.length === 1
 )}
 
 <script>
+  import { readItem } from '../scripts/reader-storage';
   import { getGoodsRelevanceScore } from '../data/goods-relevance';
 
   import { track } from '../scripts/analytics';
@@ -194,7 +195,7 @@ const goodsLink = characters.length === 1
 
   function readOshiChars(): string[] {
     try {
-      const raw = JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]');
+      const raw = JSON.parse(readItem('chiisoku:characters:v1') || '[]');
       return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string') : [];
     } catch {
       return [];

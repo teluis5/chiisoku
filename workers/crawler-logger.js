@@ -33,6 +33,17 @@ async function appendKvLog(kv, key, entry, maxItems = 500) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/reader-config.json') {
+      // Only expose the Firebase Web app identifier, never an OAuth secret or Admin credentials.
+      const key = env.CHIISOKU_READER_WEB_KEY;
+      if (request.method !== 'GET' || !/^AIza[\w-]{35}$/.test(key ?? '')) {
+        return new Response(null, {status:404, headers:{'Cache-Control':'no-store'}});
+      }
+      return Response.json({apiKey:key}, {headers:{
+        'Cache-Control':'public, max-age=300', 'X-Robots-Tag':'noindex',
+        'Cross-Origin-Resource-Policy':'same-origin', 'X-Content-Type-Options':'nosniff',
+      }});
+    }
     let response = await env.ASSETS.fetch(request);
     if ((url.pathname === '/events/' || url.pathname === '/events') && url.searchParams.has('q')
       && response.status === 200 && response.headers.get('content-type')?.includes('text/html')) {

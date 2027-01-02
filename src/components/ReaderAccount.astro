@@ -1,0 +1,135 @@
+---
+const states = {
+  guest: 'ゲスト利用中です。機種変更や別の端末に備えてリストを保存できます。',
+  loading: 'ログインの準備をしています…',
+  login: 'ログインなしでも、すべてのリストをこのブラウザで使えます。',
+  verify: 'Googleの画面でアカウントを選んでください。',
+  choose: '同期するアカウントと、取り込むデータをご確認ください。',
+  busy: '同期しています…',
+  pending: 'この端末に保存しました。同期を待っています。',
+  saved: '同期済み',
+  offline: '通信を確認できません。未同期の変更はこの端末に残り、接続後に再試行します。',
+  blocked: 'ポップアップを許可し、端末の標準ブラウザでお試しください。',
+  cancel: 'Googleの認証をキャンセルしました。',
+  error: '操作を完了できませんでした。接続とブラウザの保存設定を確認して再試行してください。',
+  denied: 'ログインの有効期限か同期の権限を確認できません。再認証してください。',
+  limit: '保存データが同期できる上限を超えています。不要な記録を減らしてください。',
+  conflict: 'データが更新されました。内容を確認してもう一度お試しください。',
+  revoked: '別の端末で同期が解除されました。',
+  unavailable: '現在ログインを利用できません。ブラウザ内の保存は引き続き使えます。',
+  locked: 'このブラウザでは同期が使えません。サイトデータの保存を許可してください。',
+  partial: '同期データを削除しました。退会を完了するには、アカウントの削除をもう一度お試しください。',
+};
+---
+<details id="account" class="reader-card" data-reader>
+  <summary>
+    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 24a6 6 0 0 1-1-12 9 9 0 0 1 17 1 5.6 5.6 0 1 1 0 11M16 27V14m-5 5 5-5 5 5" />
+    </svg>
+    <span class="reader-heading">
+      <strong>Googleログイン・端末間の同期</strong>
+      <span role="status" aria-live="polite" id="reader-status">
+        {Object.entries(states).map(([id,text]) => <span data-reader-state={id} hidden={id !== 'guest'}>{text}</span>)}
+        <time id="reader-time" translate="no" hidden></time>
+      </span>
+    </span>
+    <span class="reader-arrow" aria-hidden="true"></span>
+  </summary>
+  <div class="reader-body">
+    <div id="reader-intro">
+      <p>ほしいもの、所持品、推し、フォロー店舗、お気に入り、行きたい場所とおでかけ計画を引き継げます。</p>
+      <p>購入記録・予算は別途オンにした場合だけ同期します。おでかけのメモと通知の許可は端末ごとです。</p>
+      <button type="button" class="reader-google" id="reader-login" disabled>
+        <img src="/google-signin.svg" width="20" height="20" alt="" />
+        <span>Google でログイン</span>
+      </button>
+    </div>
+    <p id="reader-who" translate="no" hidden></p>
+    <div id="reader-setup" hidden>
+      <label class="reader-check" id="reader-import-row">
+        <input type="checkbox" id="reader-import" autocomplete="off" />
+        <span>ゲストのリスト・予定をこのアカウントに追加する</span>
+      </label>
+      <p>元のゲストデータは端末に残ります。すでにクラウドにおでかけ計画がある場合は、そちらを優先します。</p>
+      <p>家計簿は同期開始後に別途設定できます。共有端末ではログアウトしてください。</p>
+      <div class="life-actions"><button type="button" class="life-btn primary" id="reader-link">同期を始める</button></div>
+    </div>
+    <div id="reader-connected" hidden>
+      <p>リスト・予定を自動で同期します。同じ予定や記録を同時に編集すると、最後に同期した内容が反映されます。</p>
+      <div class="life-actions"><button type="button" class="life-btn primary" id="reader-sync">今すぐ同期</button></div>
+      <div class="reader-book">
+        <h3>購入記録・予算の同期</h3>
+        <p id="reader-book-ended" hidden>別の端末で家計簿の同期が停止されました。未送信の追加・変更分はこの端末だけに残っています。</p>
+        <div id="reader-book-off">
+          <p>この端末ではオフです。オンにすると購入日・商品名・個数・金額・購入メモと月別予算をクラウドに保存し、同じ設定の端末と共有します。</p>
+          <label class="reader-check" id="reader-money-row">
+            <input type="checkbox" id="reader-money" autocomplete="off" />
+            <span>ゲストの購入記録と予算も追加する</span>
+          </label>
+          <p>同じ記録や予算がある場合はクラウド側を優先します。</p>
+          <button type="button" class="life-btn" id="reader-allow">同意して家計簿の同期をオンにする</button>
+        </div>
+        <div id="reader-book-on" hidden>
+          <p>オンです。金額と購入メモも同期しています。</p>
+          <button type="button" class="life-btn" id="reader-disable">家計簿の同期を停止</button>
+        </div>
+      </div>
+    </div>
+    <div class="life-actions" id="reader-manage" hidden>
+      <button type="button" class="life-btn" id="reader-verify" hidden>再認証</button>
+      <button type="button" class="life-btn" id="reader-logout">ログアウト</button>
+      <button type="button" class="reader-danger" id="reader-delete">同期データとアカウントを削除</button>
+    </div>
+    <button type="button" class="life-btn" id="reader-retry" hidden>再試行</button>
+    <a href="/privacy/#sync">同期する情報と削除について</a>
+    <noscript>同期にはJavaScriptが必要です。</noscript>
+  </div>
+  <dialog id="reader-dialog" aria-labelledby="reader-confirm-title">
+    <h2 id="reader-confirm-title">設定の確認</h2>
+    <p id="reader-disable-text">すべての端末で家計簿の同期を停止し、クラウドの購入記録と予算を削除します。この端末にはログイン中のアカウント用に記録を残します。</p>
+    <p id="reader-delete-text">Googleで再認証すると、ちいそくのアカウント、クラウドの全記録、この端末のアカウント用データを削除します。元に戻せません。Googleアカウント自体、ゲストデータ、端末ごとの通知設定は残ります。</p>
+    <p id="reader-logout-text">未同期の変更があります。ログアウトすると未同期の変更は失われます。保存する場合はキャンセルして同期してください。</p>
+    <div class="life-actions">
+      <button type="button" class="life-btn" id="reader-cancel" autofocus>キャンセル</button>
+      <button type="button" class="life-btn" id="reader-confirm-disable">停止してクラウドから削除</button>
+      <button type="button" class="life-btn" id="reader-confirm-delete">再認証して退会する</button>
+      <button type="button" class="life-btn" id="reader-confirm-logout">変更を破棄してログアウト</button>
+    </div>
+  </dialog>
+</details>
+<style>
+  .reader-card { background: #fff; border: 1px solid var(--rule); border-radius: 18px; margin: 12px 0 18px; }
+  .reader-card summary { cursor: pointer; display: flex; gap: 13px; align-items: center; padding: 16px 20px; list-style: none; border-radius: inherit; }
+  summary::-webkit-details-marker { display: none; }
+  .reader-card summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+  summary svg { flex: none; color: var(--rose); }
+  .reader-heading { display: grid; gap: 2px; flex: 1; }
+  #reader-status { font-size: 13px; color: #665854; font-weight: normal; line-height: 1.6; }
+  #reader-status[data-tone=error], .reader-danger { color: #99313b; }
+  #reader-status[data-tone=ok] { color: var(--leaf); }
+  #reader-time { margin-left: 8px; }
+  .reader-arrow { width: 9px; height: 9px; border-right: 2px solid var(--rose); border-bottom: 2px solid var(--rose); transform: rotate(45deg); flex: none; }
+  .reader-card[open] .reader-arrow { transform: rotate(225deg); }
+  .reader-body { padding: 0 20px 18px; font-size: 14px; max-width: 780px; }
+  .reader-body p,dialog p { margin-bottom: 9px; }
+  .reader-body a { display: inline-block; font-size: 13px; margin-top: 10px; }
+  .reader-card .reader-check { display: flex; gap: 9px; align-items: flex-start; font-weight: 700; margin: 12px 0; }
+  .reader-check input { margin: 2px 0; }
+  .reader-book { background: #f9f7f3; padding: 15px; border-radius: 12px; margin: 16px 0; }
+  .reader-book h3 { margin-bottom: 6px; }
+  .reader-card button { cursor: pointer; min-height: 44px; }
+  .reader-card button:disabled { opacity: .6; cursor: wait; }
+  .reader-card .reader-google { background: white; border: 1px solid #747775; color: #1f1f1f; border-radius: 22px; display: inline-flex; gap: 12px; align-items: center; font: 500 14px/20px Roboto,Arial,sans-serif; padding: 10px 12px; }
+  .reader-google:hover { background: #f8faff; }
+  .reader-danger { background: none; border: none; font-size: 13px; text-decoration: underline; }
+  #reader-manage { margin-top: 10px; }
+  dialog { width: min(450px,calc(100vw - 32px)); background: white; color: inherit; padding: 22px; border-radius: 18px; border: none; }
+  dialog h2 { margin-bottom: 12px; }
+  dialog::backdrop { background: #28192370; }
+  @media(max-width:540px) {
+    .reader-card summary { padding: 14px; gap: 10px; }
+    .reader-body { padding: 0 14px 14px; }
+    .reader-book { padding: 12px; }
+    .reader-card summary svg { width: 26px; }
+  }
+</style>

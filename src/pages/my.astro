@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ReaderAccount from '../components/ReaderAccount.astro';
 import LifeNav from '../components/LifeNav.astro';
 import LifeMarks from '../components/LifeMarks.astro';
 import { oshiCharacters } from '../data/oshi-characters';
@@ -11,6 +12,7 @@ import { oshiCharacters } from '../data/oshi-characters';
       <div><h1>マイちいそく</h1><p>推し、よく行くお店、ほしいもの。気になる情報をひとつの画面で。</p></div>
       <img src="/home-icons/favorite.webp" width="96" height="96" alt="" />
     </header>
+    <ReaderAccount />
     <div id="my-wait" role="status">あなたのリストを読み込んでいます…</div>
     <div id="my-content" hidden>
       <nav class="life-zones" id="my-counts" aria-label="保存した情報"></nav>
@@ -61,7 +63,7 @@ import { oshiCharacters } from '../data/oshi-characters';
         <p id="my-result" role="status" aria-live="polite"></p>
         <a href="/notifications/">ほかの通知設定を見る →</a>
       </section>
-      <p class="life-muted">リスト・予定・購入記録はこのブラウザだけに保存されます。サイトデータを消すと元に戻せません。通知をオンにした項目と配信に必要な情報の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
+      <p class="life-muted">未同期の情報はブラウザのサイトデータを消すと元に戻せません。通知をオンにした項目と配信に必要な情報の扱いは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。</p>
     </div>
     <LifeMarks />
   </main>

@@ -1,3 +1,4 @@
+import { readItem, writeItem, readerKeys } from './reader-storage';
 import { oshiCharacters } from '../data/oshi-characters';
 import { japanDate } from '../data/event-title';
 import type { Catalogue, Product } from '../data/life-catalog';
@@ -16,15 +17,14 @@ export type Mark = keyof typeof groups;
 export type Purchase = { id: string; item: string; name: string; date: string; amount: number; quantity: number; memo: string };
 
 function stored(key: string): string | null {
-  try { return localStorage.getItem(key); } catch { return null; }
+  try { return readItem(key); } catch { return null; }
 }
 function parsed(key: string) {
   try { return JSON.parse(stored(key) ?? 'null'); } catch { return null; }
 }
 function write(key: string, value: string | null) {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    writeItem(key, value);
     return true;
   } catch {
     feedback('保存できません。ブラウザの空き容量とサイトデータの設定をご確認ください。');
@@ -63,7 +63,7 @@ export const savePurchase = (purchase: Purchase) => write(prefix + 'purchase:' +
 export const removePurchase = (id: string) => write(prefix + 'purchase:' + id, null);
 export function purchases(): Purchase[] {
   let keys: string[] = [];
-  try { keys = Object.keys(localStorage); } catch { return []; }
+  try { keys = readerKeys(); } catch { return []; }
   return keys.filter(key => key.startsWith(prefix + 'purchase:')).map(parsed)
     .filter(item => item && typeof item.id === 'string' && typeof item.item === 'string'
       && typeof item.name === 'string' && typeof item.memo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)

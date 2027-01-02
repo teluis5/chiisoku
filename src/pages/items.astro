@@ -282,6 +282,7 @@ const groupedByScene = scenes
 </Layout>
 
 <script>
+  import { readItem } from '../scripts/reader-storage';
   import { compareChiikawaGoods, getGoodsRelevanceScore } from '../data/goods-relevance';
 
   interface GoodsItem {
@@ -663,7 +664,7 @@ const groupedByScene = scenes
 
     let oshiChars: string[] = [];
     try {
-      const raw = JSON.parse(localStorage.getItem('chiisoku:characters:v1') || '[]');
+      const raw = JSON.parse(readItem('chiisoku:characters:v1') || '[]');
       if (Array.isArray(raw)) oshiChars = raw.filter((v) => typeof v === 'string');
     } catch {}
 

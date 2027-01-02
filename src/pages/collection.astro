@@ -8,7 +8,7 @@ import { characterNames } from '../data/store-stock-display';
   <main class="wrap life">
     <LifeNav />
     <header class="life-title">
-      <div><h1>グッズ図鑑</h1><p>ほしいもの、集めたグッズ、使った金額をこのブラウザに記録できます。</p></div>
+      <div><h1>グッズ図鑑</h1><p>ほしいもの、集めたグッズ、使った金額を記録できます。<a href="/my/#account">引き継ぎ・同期の設定</a></p></div>
       <img src="/home-icons/release.webp" alt="" width="96" height="96" />
     </header>
     <nav class="life-tabs" aria-label="図鑑の表示" id="library-tabs">
@@ -54,6 +54,7 @@ import { characterNames } from '../data/store-stock-display';
     <section id="account-book" hidden>
       <div class="life-row">
         <h2>月の予算と購入記録</h2>
+        <p class="life-muted">購入記録・予算の同期は初期設定でオフです。<a href="/my/#account">家計簿の同期設定</a></p>
         <label>対象月<input id="book-month" type="month" required pattern="[0-9]{4}-(0[1-9]|1[0-2])" /></label>
       </div>
       <div class="life-zones" id="book-summary" aria-live="polite"></div>

@@ -18,6 +18,7 @@ const days = activity.receptionDays.map(({day, receptions}) => ({
   </nav>
 </section>
 <script>
+  import { readerKeys } from '../scripts/reader-storage';
   import { japanDate } from '../data/event-title';
   import { dayRollover, onChange } from '../scripts/life-local';
   const root = document.querySelector<HTMLElement>('[data-life-days]')!;
@@ -27,7 +28,7 @@ const days = activity.receptionDays.map(({day, receptions}) => ({
     const info = root.querySelector<HTMLElement>('[data-summary]')!;
     info.textContent = today ? '受付 ' + today.tickets + '件　発売・予約 ' + today.goods + '件　開幕 ' + today.events + '件' : '発売・受付・イベントをチェック';
     try {
-      const keys = Object.keys(localStorage);
+      const keys = readerKeys();
       const wanted = keys.filter(k => k.startsWith('chiisoku:life:v1:want:')).length;
       const shops = keys.filter(k => k.startsWith('chiisoku:life:v1:shop:')).length;
       root.querySelector<HTMLElement>('[data-personal]')!.textContent = wanted || shops
