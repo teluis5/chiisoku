@@ -1,6 +1,50 @@
 {
-  "updatedAt": "2027-01-02T14:00:04+09:00",
+  "updatedAt": "2027-01-02T21:00:04+09:00",
   "reports": [
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-sold-out-reported-2139328940309389466",
+      "status": "sold-out-reported",
+      "reportedAt": "2027-01-02T20:52:20+09:00",
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "products": [
+        "3枚セットタオル（対象の種類は公式画像参照）",
+        "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+        "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+        "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+        "ほどよく飲酒する時のステンレスタンブラー",
+        "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+        "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+        "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "ボンボンドロップシール（対象の種類は公式画像参照）",
+        "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+        "マルチケース 視力検査 クリーム",
+        "ミニバスタオル",
+        "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+        "リール付きキーケース（対象の種類は公式画像参照）",
+        "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+        "紙コップみたいなメラミンカップ（歯なみんな）"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "キデイランド催事 公式X",
+      "sourceUrl": "https://x.com/kiddyevent/status/2139328940309389466"
+    },
+    {
+      "id": "chiikawa-bakery-omokado-sold-out-reported-2139315029501779991",
+      "status": "sold-out-reported",
+      "reportedAt": "2027-01-02T19:57:04+09:00",
+      "storeId": "chiikawa-bakery-omokado",
+      "storeName": "ちいかわベーカリー",
+      "region": "関東",
+      "products": [
+        "トレー (パン作りなトリオ)"
+      ],
+      "note": "公式Xで品切れを告知。投稿時点の報告であり、現在の販売状況は未確認です。",
+      "sourceLabel": "ちいかわベーカリー 公式X",
+      "sourceUrl": "https://x.com/chiikawabakery/status/2139315029501779991"
+    },
     {
       "id": "chiikawa-clinic-kumamoto-2026-sold-out-reported-2138576798732701891",
       "status": "sold-out-reported",
@@ -6829,6 +6873,23 @@
       "sourceUrl": "https://x.com/chiikawa_land/status/2132811616530145339"
     },
     {
+      "id": "chiikawa-land-ikebukuro-sold-out-reported-2132810062624395350",
+      "status": "sold-out-reported",
+      "reportedAt": "2026-12-15T21:08:39+09:00",
+      "storeId": "chiikawa-land-ikebukuro",
+      "storeName": "ちいかわらんど 池袋パルコ店",
+      "region": "関東",
+      "products": [
+        "トレーディングこそっとひとことコメントミニキーホルダー（対象の種類は公式画像参照）",
+        "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "紙コップみたいなメラミンカップ（歯なみんな）",
+        "食べるのが楽しいお茶碗とレンゲセット"
+      ],
+      "note": "公式画像で品切れ表示を確認した商品のみ掲載しています。現在の在庫状況は未確認です。",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2132810062624395350"
+    },
+    {
       "id": "chiikawa-clinic-kumamoto-2026-sold-out-reported-2132804595818856633",
       "status": "sold-out-reported",
       "reportedAt": "2026-12-15T20:46:55+09:00",
@@ -10409,28 +10470,28 @@
   ],
   "clinicInventory": {
     "chiikawa-clinic-hiroshima-2026": {
-      "reportedAt": "2026-12-31T18:29:18+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2139328940309389466",
+      "reportedAt": "2027-01-02T20:52:20+09:00",
       "timing": "閉店時",
       "edition": "",
-      "sourceUrl": "https://x.com/kiddyevent/status/2138568166527889675",
       "soldOutProducts": [
+        "3枚セットタオル（対象の種類は公式画像参照）",
         "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
-        "Tシャツ（対象のサイズは公式画像参照）",
+        "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
         "ぬいぐるみも入る！ レントゲンなクリアポーチ",
-        "ぷっくりアクリルマグネット（カブトムシ）",
         "ほどよく飲酒する時のステンレスタンブラー",
         "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
-        "アクリルチャームセット（対象の種類は公式画像参照）",
-        "スウェットカーディガン（対象のサイズは公式画像参照）",
         "ダイカットマスキングテープ（対象の種類は公式画像参照）",
         "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
         "ペン＆歯ブラシポーチ（歯をみがこう）",
+        "ボンボンドロップシール（対象の種類は公式画像参照）",
+        "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+        "マルチケース 視力検査 クリーム",
         "ミニバスタオル",
         "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
         "リール付きキーケース（対象の種類は公式画像参照）",
-        "紙コップみたいなメラミンカップ（歯なみんな）",
-        "臓器磁器（対象の種類は公式画像参照）",
-        "近況報告マグネット（対象の種類は公式画像参照）"
+        "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+        "紙コップみたいなメラミンカップ（歯なみんな）"
       ],
       "partial": true
     },
@@ -10944,6 +11005,32 @@
   },
   "clinicInventoryHistory": {
     "chiikawa-clinic-hiroshima-2026": [
+      {
+        "reportedAt": "2026-12-31T18:29:18+09:00",
+        "timing": "閉店時",
+        "edition": "",
+        "sourceUrl": "https://x.com/kiddyevent/status/2138568166527889675",
+        "soldOutProducts": [
+          "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+          "Tシャツ（対象のサイズは公式画像参照）",
+          "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+          "ぷっくりアクリルマグネット（カブトムシ）",
+          "ほどよく飲酒する時のステンレスタンブラー",
+          "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "アクリルチャームセット（対象の種類は公式画像参照）",
+          "スウェットカーディガン（対象のサイズは公式画像参照）",
+          "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+          "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
+          "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "ミニバスタオル",
+          "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "リール付きキーケース（対象の種類は公式画像参照）",
+          "紙コップみたいなメラミンカップ（歯なみんな）",
+          "臓器磁器（対象の種類は公式画像参照）",
+          "近況報告マグネット（対象の種類は公式画像参照）"
+        ],
+        "partial": true
+      },
       {
         "sourceUrl": "https://x.com/kiddyevent/status/2138459918911090916",
         "reportedAt": "2026-12-31T11:19:09+09:00",
@@ -14448,6 +14535,91 @@
     ]
   },
   "imageStockSnapshots": [
+    {
+      "id": "chiikawa-clinic-hiroshima-2026-2139328940309389466",
+      "reportedAt": "2027-01-02T20:52:20+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2139328940309389466",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-hiroshima-2026",
+      "storeName": "ちいかわクリニック キデイランド広島popup",
+      "region": "中国・九州・沖縄",
+      "channel": "store",
+      "items": [
+        {
+          "name": "3枚セットタオル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "4枚入りマイナンバーカードケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ぬいぐるみも入る！ レントゲンなクリアポーチ",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ほどよく飲酒する時のステンレスタンブラー",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ダイカットマスキングテープ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "トレーディングスライダーポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ボンボンドロップシール（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ポケッタブルエコバッグ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "マルチケース 視力検査 クリーム",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ミニバスタオル",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "リール付きキーケース（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンだもん！ 光る3Dマグネット（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
     {
       "id": "chiikawa-clinic-kumamoto-2026-2138576798732701891",
       "reportedAt": "2026-12-31T19:03:36+09:00",
@@ -20891,6 +21063,39 @@
         },
         {
           "name": "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "食べるのが楽しいお茶碗とレンゲセット",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-land-ikebukuro-2132810062624395350",
+      "reportedAt": "2026-12-15T21:08:39+09:00",
+      "sourceUrl": "https://x.com/chiikawa_land/status/2132810062624395350",
+      "sourceLabel": "ちいかわらんど 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-land-ikebukuro",
+      "storeName": "ちいかわらんど 池袋パルコ店",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "トレーディングこそっとひとことコメントミニキーホルダー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ペン＆歯ブラシポーチ（歯をみがこう）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "紙コップみたいなメラミンカップ（歯なみんな）",
           "status": "sold-out-reported"
         },
         {
