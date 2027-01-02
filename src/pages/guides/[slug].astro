@@ -24,7 +24,7 @@ const market = [
   { name: '再入荷商品', date: '2026-12-10', path: 're20261210', text: 'ちいかわレストランのランチョンマット、映画ちいかわのメモなど。再入荷後に売り切れる場合があります。' },
 ];
 ---
-<GuideLayout kind="特集" title={guide.title} intro={guide.intro} noindex={thinGuide}>
+<GuideLayout kind="特集" title={guide.title} intro={guide.intro} description={'description' in guide ? guide.description : guide.intro} noindex={thinGuide}>
     <EditorialUpdates />
   {guide.slug === 'sushi' && <>
     <GuideVenues items={venues} title="ちいかわ寿司はどこで開催？ 会場別の入場方法" />
