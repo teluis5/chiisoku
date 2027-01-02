@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T22:00:04+09:00",
+  "updatedAt": "2027-01-02T09:00:07+09:00",
   "reports": [
     {
       "id": "chiikawa-bakery-mini-sold-out-reported-2138518729415852354",
@@ -6006,7 +6006,10 @@
         "絶対よくなる守り",
         "血行促進リラクシングウェア（対象のサイズは公式画像参照）",
         "負け知らず守り",
-        "食べるのが楽しいお茶碗とレンゲセット"
+        "食べるのが楽しいお茶碗とレンゲセット",
+        "Tシャツ（対象のサイズは公式画像参照）",
+        "スウェットカーディガン（対象のサイズは公式画像参照）",
+        "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）"
       ],
       "note": "公式画像の品切れ表示を確認できた商品のみ掲載しています。現在の販売状況は未確認です。",
       "sourceLabel": "キデイランド催事 公式X",
@@ -18794,6 +18797,59 @@
         },
         {
           "name": "長袖Tシャツ 歯なちいかわたち ブラック（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        }
+      ],
+      "partial": true
+    },
+    {
+      "id": "chiikawa-clinic-ginza-2026-2133164785978212734",
+      "reportedAt": "2026-12-16T20:38:11+09:00",
+      "sourceUrl": "https://x.com/kiddyevent/status/2133164785978212734",
+      "sourceLabel": "キデイランド催事 公式X",
+      "keywords": [
+        "ちいかわクリニック",
+        "クリニック"
+      ],
+      "storeId": "chiikawa-clinic-ginza-2026",
+      "storeName": "ちいかわクリニック ギンザミライミュージアム",
+      "region": "関東",
+      "channel": "store",
+      "items": [
+        {
+          "name": "Tシャツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "おくすりになっちゃったポーチ（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "お薬手帳＆診察券カバー（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "そのままかざれる！B4ポスター（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "みんなでみがこう 歯なみんなのマルチスタンド（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "スウェットカーディガン（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "メタルクリアファイル（対象の種類は公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "ユニセックスボクサーパンツ（対象のサイズは公式画像参照）",
+          "status": "sold-out-reported"
+        },
+        {
+          "name": "レントゲンなレンチキュラーキーホルダー（対象の種類は公式画像参照）",
           "status": "sold-out-reported"
         }
       ],
